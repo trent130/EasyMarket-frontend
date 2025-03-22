@@ -1,14 +1,14 @@
 'use client';
 
-import { CloudFog, Compass } from "lucide-react";
+import { ShoppingCart, Home } from "lucide-react";
 import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="relative min-h-screen overflow-hidden flex items-center justify-center">
-      {/* Animated fog effect */}
+    <div className="relative min-h-screen overflow-hidden flex items-center justify-center bg-gray-100">
+      {/* Background Image with a subtle gradient effect */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-white/5 to-transparent animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-t from-gray-50 to-white animate-pulse" />
         <div className="absolute inset-0 opacity-50">
           {[...Array(6)].map((_, i) => (
             <div
@@ -17,31 +17,46 @@ export default function NotFound() {
               style={{
                 animation: `float ${20 + i * 4}s linear infinite`,
                 animationDelay: `${i * -10}s`,
-                opacity: 0.1
+                opacity: 0.08,
               }}
             >
-              <div className="h-full w-full bg-gradient-to-br from-white/20 to-transparent rounded-full blur-3xl" />
+              <div className="h-full w-full bg-gradient-to-br from-blue-50 to-transparent rounded-full blur-2xl" />
             </div>
           ))}
         </div>
       </div>
 
-      {/* Content */}
+      {/* Content Section */}
       <div className="relative z-10 text-center px-4">
+        {/* Icon for shopping cart */}
         <div className="mb-8 flex justify-center">
-          <CloudFog className="h-24 w-24 text-slate-400 animate-pulse" />
+          <ShoppingCart className="h-24 w-24 text-blue-500 animate-pulse" />
         </div>
-        <h1 className="text-7xl font-bold text-white mb-4">404</h1>
-        <h2 className="text-3xl font-semibold text-slate-300 mb-6">Lost in the Fog</h2>
+        {/* Main Title */}
+        <h1 className="text-7xl font-bold text-black mb-4">404</h1>
+        {/* Subheading */}
+        <h2 className="text-3xl font-semibold text-slate-300 mb-6">Oops! Lost in the Store</h2>
+        {/* Description Text */}
         <p className="text-slate-400 max-w-md mx-auto mb-8">
-          The page you're looking for seems to have vanished into the mist. Let's help you find your way back.
+        Oops! It seems the page you're looking for is out of stock. Let's help you continue shopping.
         </p>
+
+        {/* Navigation Button: Go Home */}
         <Link
-          href="/home"
-          className="inline-flex items-center px-6 py-3 text-lg font-medium text-white bg-slate-700/50 rounded-full hover:bg-slate-600/50 transition-colors duration-200 backdrop-blur-sm group"
+          href="/"
+          className="inline-flex items-center px-6 py-3 text-lg font-medium text-white bg-blue-600/50 rounded-full hover:bg-blue-500/70 transition-colors duration-200 backdrop-blur-sm group mb-4"
         >
-          <Compass className="mr-2 h-5 w-5 group-hover:animate-spin" />
-          Navigate Home
+          <Home className="mr-2 h-5 w-5 group-hover:animate-spin" />
+          Go to Homepage
+        </Link>
+
+        {/* Suggestion Button: Shop Now */}
+        <Link
+          href="/product"
+          className="inline-flex items-center px-6 py-3 text-lg font-medium text-white bg-green-600/50 rounded-full hover:bg-green-500/70 transition-colors duration-200 backdrop-blur-sm group"
+        >
+          <ShoppingCart className="mr-2 h-5 w-5 group-hover:animate-spin" />
+          Start Shopping
         </Link>
       </div>
     </div>
