@@ -65,14 +65,14 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
 
   const navItems = [
     { path: '/dashboard', label: 'Dashboard', icon: <Dashboard /> },
-    { path: '/my-product', label: 'Products', icon: <Inventory /> },
-    { path: '/orders', label: 'Orders', icon: <ShoppingCart /> },
-    { path: '/customers', label: 'Customers', icon: <People /> },
-    { path: '/textbook-exchange', label: 'Textbooks', icon: <People /> },
-    { path: '/analytics', label: 'Analytics', icon: <Analytics /> },
-    {path: '/calendar', label: 'Calendar', icon: <Calendar />},
-    {path: '/messages', label: 'Message', icon: <Message />},
-    { path: '/settings', label: 'Settings', icon: <Settings /> },
+    { path: '/dashboard/my-product', label: 'Products', icon: <Inventory /> },
+    { path: '/dashboard/orders', label: 'Orders', icon: <ShoppingCart /> },
+    { path: '/dashboard/customers', label: 'Customers', icon: <People /> },
+    { path: '/dashboard/textbooks', label: 'Textbooks', icon: <Inventory /> },
+    { path: '/dashboard/analytics', label: 'Analytics', icon: <Analytics /> },
+    { path: '/dashboard/calendar', label: 'Calendar', icon: <Calendar className="w-5 h-5" /> },
+    { path: '/dashboard/messages', label: 'Messages', icon: <Message /> },
+    { path: '/dashboard/settings', label: 'Settings', icon: <Settings /> },
   ];
 
   return (
@@ -92,7 +92,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
         id="sidebar"
         className={`fixed inset-y-0 left-0 z-30 w-64 transform bg-white shadow-lg pt-16 transition-transform duration-300 ease-in-out md:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        } flex flex-col`}
       >
         {/* User Profile Section */}
         <div className="p-4 border-b border-gray-200 mt-4">
@@ -107,31 +107,33 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
           </div>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="mt-4 px-2 space-y-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.path}
-              href={item.path}
-              className={`flex items-center px-4 py-3 text-sm font-medium rounded-md transition-colors ${
-                isActive(item.path)
-                  ? 'bg-blue-50 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
-            >
-              <span className="mr-3 text-xl">{item.icon}</span>
-              {item.label}
-            </Link>
-          ))}
+        {/* Navigation Links - Using flex-grow to push footer down */}
+        <nav className="flex-grow overflow-y-auto px-2 py-4">
+          <div className="space-y-1">
+            {navItems.map((item) => (
+              <Link
+                key={item.path}
+                href={item.path}
+                className={`flex items-center px-4 py-3 text-sm font-medium rounded-md transition-colors ${
+                  isActive(item.path)
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-700 hover:bg-gray-100'
+                }`}
+              >
+                <span className="flex-shrink-0 min-w-[24px] mr-3 flex items-center justify-center">{item.icon}</span>
+                <span className="whitespace-nowrap overflow-hidden text-ellipsis">{item.label}</span>
+              </Link>
+            ))}
+          </div>
         </nav>
 
-        {/* Footer Links */}
-        <div className="absolute bottom-0 w-full p-4 border-t border-gray-200">
+        {/* Footer Links - Now using border-t instead of absolute positioning */}
+        <div className="flex-shrink-0 p-4 border-t border-gray-200">
           <Link
             href="/user/profile"
             className="flex items-center px-4 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100"
           >
-            <Person className="mr-3" />
+            <Person className="flex-shrink-0 min-w-[24px] mr-3" />
             Profile
           </Link>
         </div>

@@ -103,18 +103,15 @@ const Navigation = () => {
         {/* Desktop Navigation Links */}
         <div className="hidden md:flex items-center space-x-2 text-black">
           <Link href="/" className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${isActive('/')}`}>
-            <Home className="mr-1" fontSize="small" />
             Home
           </Link>
           
           <Link href="/product" className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${isActive('/product')}`}>
-            <Inventory className="mr-1" fontSize="small" />
               Products
           </Link>
           
           {isAuthenticated && (
             <Link href="/dashboard" className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${isActive('/dashboard')}`}>
-              <Dashboard className="mr-1" fontSize="small" />
               Dashboard
             </Link>
           )}
