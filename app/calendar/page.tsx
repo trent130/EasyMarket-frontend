@@ -4,11 +4,10 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CalendarEvent } from '@/types/calendar';
 import DashboardLayout from '@/components/DashboardLayout';
-import { toast } from "@/hooks/use-toast"
+import { toast } from "@/hooks/use-toast";
 import { calendarApi } from "@/services/api/calendarApi";
 import { useRouter } from 'next/navigation';
 import { LoadingState } from '@/components/LoadingState';
-import { Calendar as UiCalendar } from '@/components/ui/calendar';
 
 /**
  * A calendar component that shows a grid of days in a month
@@ -19,7 +18,7 @@ export default function CalendarPage() {
     const [events, setEvents] = useState<CalendarEvent[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<Error | null>(null);
-    const router = useRouter()
+    const router = useRouter();
 
     useEffect(() => {
         const fetchEvents = async () => {
@@ -56,14 +55,18 @@ export default function CalendarPage() {
     ];
 
     const previousMonth = () => {
-        setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() - 1)));
+        const newDate = new Date(currentDate);
+        newDate.setMonth(newDate.getMonth() - 1);
+        setCurrentDate(newDate);
     };
 
     const nextMonth = () => {
-        setCurrentDate(new Date(currentDate.setMonth(currentDate.getMonth() + 1)));
+        const newDate = new Date(currentDate);
+        newDate.setMonth(newDate.getMonth() + 1);
+        setCurrentDate(newDate);
     };
 
-    const getEventsForDay = (day: number) => {
+    const getEventsForDay = (day: number): CalendarEvent[] => {
         return events.filter(event => {
             const eventDate = new Date(event.date);
             return eventDate.getDate() === day &&
@@ -72,8 +75,8 @@ export default function CalendarPage() {
         });
     };
 
-    const renderCalendarDays = () => {
-        const days = [];
+    const renderCalendarDays = (): React.ReactNode[] => {
+        const days: React.ReactNode[] = [];
         const totalDays = firstDayOfMonth + daysInMonth;
         const weeks = Math.ceil(totalDays / 7);
 
@@ -85,8 +88,9 @@ export default function CalendarPage() {
             days.push(
                 <div
                     key={i}
-                    className={`min-h-[120px] border border-gray-200 p-2 ${isCurrentMonth ? 'bg-white' : 'bg-gray-50'
-                        }`}
+                    className={`min-h-[120px] border border-gray-200 p-2 ${
+                        isCurrentMonth ? 'bg-white' : 'bg-gray-50'
+                    }`}
                 >
                     {isCurrentMonth && (
                         <>
@@ -95,14 +99,15 @@ export default function CalendarPage() {
                                 {dayEvents.map(event => (
                                     <div
                                         key={event.id}
-                                        className={`text-xs p-1 rounded truncate ${event.type === 'product_launch'
-                                            ? 'bg-blue-100 text-blue-800'
-                                            : event.type === 'sale'
-                                                ? 'bg-green-100 text-green-800'
-                                                : event.type === 'promotion'
-                                                    ? 'bg-purple-100 text-purple-800'
-                                                    : 'bg-gray-100 text-gray-800'
-                                            }`}
+                                        className={`text-xs p-1 rounded truncate ${
+                                            event.type === 'product_launch'
+                                                ? 'bg-blue-100 text-blue-800'
+                                                : event.type === 'sale'
+                                                    ? 'bg-green-100 text-green-800'
+                                                    : event.type === 'promotion'
+                                                        ? 'bg-purple-100 text-purple-800'
+                                                        : 'bg-gray-100 text-gray-800'
+                                        }`}
                                         title={`${event.title}\n${event.description}`}
                                     >
                                         {event.title}

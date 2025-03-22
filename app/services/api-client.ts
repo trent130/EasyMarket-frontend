@@ -4,7 +4,6 @@ import { Cache } from '../utils/cache';
 // Storage keys for consistency
 export const STORAGE_KEYS = {
   TOKEN: 'token',
-  REFRESH_TOKEN: 'refreshToken',
   USER: 'user'
 };
 
@@ -12,15 +11,6 @@ export const STORAGE_KEYS = {
 interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
   retried?: boolean;
 }
-
-// Create a separate instance for token refresh to avoid interceptor loops
-const tokenRefreshClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  withCredentials: true,
-});
 
 // Cache instance for API responses
 const apiCache = new Cache<AxiosResponse>({
@@ -37,42 +27,20 @@ const getCacheKey = (config: AxiosRequestConfig): string => {
   return `${method}:${url}:${JSON.stringify(params)}:${JSON.stringify(data)}`;
 };
 
-const apiClient: AxiosInstance = axios.create({
-    baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
-    headers: {
-        'Content-Type': 'application/json',
-    },
-    withCredentials: true, // Enable sending cookies
+const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
+
+export const apiClient = axios.create({
+  baseURL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
-
-// Create a flag to track refresh attempts
-let isRefreshing = false;
-// Store pending requests
-let failedQueue: Array<{
-  resolve: (value: unknown) => void;
-  reject: (reason?: any) => void;
-  config: any;
-}> = [];
-
-// Process the queue of failed requests
-const processQueue = (error: any, token: string | null = null) => {
-  failedQueue.forEach(promise => {
-    if (error) {
-      promise.reject(error);
-    } else if (token) {
-      promise.config.headers['Authorization'] = `Bearer ${token}`;
-      promise.resolve(apiClient(promise.config));
-    }
-  });
-  failedQueue = [];
-};
 
 // Initialize auth headers from localStorage on client side
 if (typeof window !== 'undefined') {
   const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
   if (token) {
     apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    tokenRefreshClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
   }
 }
 
@@ -116,7 +84,7 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
-// Add response interceptor for token refresh
+// Add response interceptor for handling auth errors
 apiClient.interceptors.response.use(
   (response) => {
     const cacheKey = getCacheKey(response.config);
@@ -130,105 +98,13 @@ apiClient.interceptors.response.use(
     return response;
   },
   async (error: AxiosError) => {
-    const originalRequest: any = error.config;
-    
-    // If the error is not 401 or we've already tried to refresh, reject
-    if (!error.response || error.response.status !== 401 || originalRequest._retry) {
+    if (error.response?.status === 401) {
+      // Clear auth data and redirect to login
+      clearAuthData();
+      window.location.href = '/auth/login';
       return Promise.reject(error);
     }
-    
-    // Mark this request as retried
-    originalRequest._retry = true;
-    
-    // If we're already refreshing, queue this request
-    if (isRefreshing) {
-      return new Promise((resolve, reject) => {
-        failedQueue.push({ resolve, reject, config: originalRequest });
-      });
-    }
-    
-    isRefreshing = true;
-    
-    try {
-      const refreshToken = localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
-      if (!refreshToken) {
-        throw new Error('No refresh token available');
-      }
-      
-      const response = await tokenRefreshClient.post('/marketplace/token/refresh/', {
-        refresh: refreshToken
-      });
 
-      const { access } = response.data;
-      
-      // Update tokens in localStorage
-      localStorage.setItem(STORAGE_KEYS.TOKEN, access);
-
-      // Update auth headers
-      apiClient.defaults.headers.common['Authorization'] = `Bearer ${access}`;
-      tokenRefreshClient.defaults.headers.common['Authorization'] = `Bearer ${access}`;
-      
-      // Process queued requests
-      processQueue(null, access);
-
-      // Return the original request with new token
-      return apiClient(originalRequest);
-    } catch (refreshError) {
-      // Handle refresh failure
-      processQueue(refreshError, null);
-      
-      // Clear auth data
-      clearAuthData();
-      
-      return Promise.reject(refreshError);
-    } finally {
-      isRefreshing = false;
-    }
-  }
-);
-
-/**
- * Clears all authentication data from localStorage and removes auth headers
- */
-export const clearAuthData = () => {
-  if (typeof window === 'undefined') return;
-  
-  // Clear storage
-  localStorage.removeItem(STORAGE_KEYS.TOKEN);
-  localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
-  localStorage.removeItem(STORAGE_KEYS.USER);
-  
-  // Clear auth headers
-  delete apiClient.defaults.headers.common['Authorization'];
-  delete tokenRefreshClient.defaults.headers.common['Authorization'];
-  
-  // Dispatch auth change event
-  window.dispatchEvent(new Event('authChange'));
-};
-
-// Export a function to set the auth token programmatically
-export const setAuthToken = (token: string) => {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem(STORAGE_KEYS.TOKEN, token);
-    apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    tokenRefreshClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-  }
-};
-
-// Response interceptor for caching successful responses
-apiClient.interceptors.response.use(
-  (response) => {
-    const cacheKey = getCacheKey(response.config);
-
-    // Cache GET responses
-    if (response.config.method?.toLowerCase() === 'get') {
-      apiCache.set(cacheKey, response);
-      pendingRequests.delete(cacheKey);
-    }
-
-    return response;
-  },
-  async (error: AxiosError) => {
     // Handle cached responses
     if (error.response && (error as any).isCache) {
       return error.response;
@@ -255,5 +131,30 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+/**
+ * Clears all authentication data from localStorage and removes auth headers
+ */
+export const clearAuthData = () => {
+  if (typeof window === 'undefined') return;
+  
+  // Clear storage
+  localStorage.removeItem(STORAGE_KEYS.TOKEN);
+  localStorage.removeItem(STORAGE_KEYS.USER);
+  
+  // Clear auth headers
+  delete apiClient.defaults.headers.common['Authorization'];
+  
+  // Dispatch auth change event
+  window.dispatchEvent(new Event('authChange'));
+};
+
+// Export a function to set the auth token programmatically
+export const setAuthToken = (token: string) => {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(STORAGE_KEYS.TOKEN, token);
+    apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  }
+};
 
 export default apiClient;
