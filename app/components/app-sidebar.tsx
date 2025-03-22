@@ -35,7 +35,7 @@ const NavigationLinks = ({ links, className }: { links: typeof navigationLinks; 
   const pathname = usePathname()
 
   return (
-    <nav className={cn("space-y-1", className)}>
+    <nav className={cn("space-y-1, overflow-y-auto", className)}>
       {links.map((link) => {
         const Icon = link.icon
         const isActive = pathname === link.href
