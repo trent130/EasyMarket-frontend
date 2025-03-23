@@ -4,19 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from "@/hooks/use-toast"
 import { securityApi } from '@/services/api/security';
-
-interface SecurityLog {
-    id: string;
-    userId: number;
-    action: string;
-    ipAddress: string;
-    userAgent: string;
-    location: string;
-    timestamp: string;
-    status: 'success' | 'failure';
-    details?: Record<string, unknown>;
-}
-
+import { SecurityLog } from '@/types/security';
 
 export default function UserActivity() {
     const [activityLogs, setActivityLogs] = useState<SecurityLog[]>([]);

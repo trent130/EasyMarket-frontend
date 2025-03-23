@@ -1,105 +1,214 @@
 # Profile Management
 
-This document describes the profile management features implemented in our application.
+This document describes the profile management features in our Next.js frontend application, which integrates with our Django backend for user profile management.
 
 ## Features
 
-1. View Profile Information
-2. Update Profile Information
-3. Change Password
-4. Manage Two-Factor Authentication
-5. View and Revoke Third-Party App Access
-6. Download User Data
-7. Delete Account
+- View and edit user profile information
+- Update profile picture
+- Manage notification preferences
+- View activity history
+- Manage connected accounts
+- Update security settings
 
-## View Profile Information
+## Implementation
 
-Users can view their profile information, including:
-- Name
-- Email address
-- Account creation date
-- Last login date
+### Profile API Integration
 
-## Update Profile Information
+```typescript
+// Profile management service
+export const profileApi = {
+  // Profile operations
+  async getProfile(): Promise<UserProfile>,
+  async updateProfile(data: Partial<UserProfile>): Promise<UserProfile>,
+  async uploadProfilePicture(file: File): Promise<{ url: string }>,
+  async deleteProfilePicture(): Promise<void>,
 
-Users can update the following information:
-- Name
-- Email address (requires email verification for the new address)
+  // Notification preferences
+  async getNotificationPreferences(): Promise<NotificationPreferences>,
+  async updateNotificationPreferences(prefs: Partial<NotificationPreferences>): Promise<NotificationPreferences>,
 
-### Process
+  // Activity history
+  async getActivityHistory(params: ActivityParams): Promise<PaginatedResponse<Activity>>,
+  
+  // Connected accounts
+  async getConnectedAccounts(): Promise<ConnectedAccount[]>,
+  async linkAccount(provider: string): Promise<void>,
+  async unlinkAccount(accountId: string): Promise<void>
+};
+```
 
-1. User navigates to the profile page
-2. User modifies their information
-3. User submits the changes
-4. System validates the input
-5. If valid, the system updates the user's information
-6. If the email is changed, a verification email is sent to the new address
+### Types
 
-## Change Password
+```typescript
+interface UserProfile {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber?: string;
+  avatarUrl?: string;
+  timezone: string;
+  language: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
-Users can change their password from the profile page.
+interface NotificationPreferences {
+  email: boolean;
+  push: boolean;
+  marketing: boolean;
+  security: boolean;
+  updates: boolean;
+}
 
-### Process
+interface Activity {
+  id: string;
+  type: string;
+  description: string;
+  timestamp: string;
+  metadata: Record<string, any>;
+}
 
-1. User navigates to the change password section
-2. User enters their current password and new password
-3. System validates the current password and the strength of the new password
-4. If valid, the system updates the password
+interface ConnectedAccount {
+  id: string;
+  provider: string;
+  email: string;
+  connected: string;
+}
+```
 
-## Manage Two-Factor Authentication
+## Components
 
-Users can enable, disable, and manage two-factor authentication (2FA) methods.
+### Profile Form Component
+```typescript
+const ProfileForm = () => {
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-### Supported 2FA Methods
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const data = await profileApi.getProfile();
+        setProfile(data);
+      } catch (error) {
+        setError('Failed to load profile');
+      } finally {
+        setLoading(false);
+      }
+    };
 
-- Time-based One-Time Password (TOTP)
-- WebAuthn (for supported devices)
+    loadProfile();
+  }, []);
 
-### Process
+  const handleSubmit = async (data: Partial<UserProfile>) => {
+    try {
+      const updated = await profileApi.updateProfile(data);
+      setProfile(updated);
+      // Show success message
+    } catch (error) {
+      // Handle error
+    }
+  };
 
-1. User navigates to the 2FA settings
-2. User can enable/disable 2FA
-3. When enabling, user chooses the 2FA method
-4. System guides the user through the setup process
-5. User can generate backup codes for account recovery
+  if (loading) return <LoadingSpinner />;
+  if (error) return <ErrorMessage message={error} />;
 
-## View and Revoke Third-Party App Access
+  return (
+    <form onSubmit={handleSubmit}>
+      {/* Profile form fields */}
+    </form>
+  );
+};
+```
 
-Users can view which third-party applications have access to their account and revoke access if needed.
+### Profile Picture Component
+```typescript
+const ProfilePicture = () => {
+  const [uploading, setUploading] = useState(false);
 
-### Process
+  const handleUpload = async (file: File) => {
+    try {
+      setUploading(true);
+      const { url } = await profileApi.uploadProfilePicture(file);
+      // Update avatar URL
+    } catch (error) {
+      // Handle error
+    } finally {
+      setUploading(false);
+    }
+  };
 
-1. User navigates to the third-party app section
-2. System displays a list of authorized applications
-3. User can revoke access for any application
-4. System confirms the action and removes the application's access
+  return (
+    <div>
+      {/* Profile picture upload UI */}
+    </div>
+  );
+};
+```
 
-## Download User Data
+## API Endpoints
 
-Users can request a download of their account data for portability and transparency.
+### Profile Management
+- GET /api/profile - Get user profile
+- PATCH /api/profile - Update user profile
+- POST /api/profile/avatar - Upload profile picture
+- DELETE /api/profile/avatar - Remove profile picture
 
-### Process
+### Notification Preferences
+- GET /api/profile/notifications - Get notification preferences
+- PATCH /api/profile/notifications - Update notification preferences
 
-1. User requests to download their data
-2. System generates a JSON file containing the user's information
-3. User downloads the file
+### Activity History
+- GET /api/profile/activity - Get activity history
+- GET /api/profile/activity/{id} - Get specific activity details
 
-## Delete Account
+### Connected Accounts
+- GET /api/profile/connected-accounts - List connected accounts
+- POST /api/profile/connected-accounts - Link new account
+- DELETE /api/profile/connected-accounts/{id} - Unlink account
 
-Users can choose to delete their account and all associated data.
+## Error Handling
 
-### Process
+### Common Error Cases
+- Validation errors
+- File upload errors
+- Network errors
+- Authorization errors
 
-1. User requests account deletion
-2. System asks for confirmation
-3. If confirmed, the system schedules the account for deletion
-4. After a grace period (e.g., 14 days), the account and all associated data are permanently deleted
+### Error Response Format
+```typescript
+interface ProfileError {
+  code: string;
+  message: string;
+  field?: string;
+  details?: Record<string, any>;
+}
+```
 
 ## Security Considerations
 
-- All profile changes require re-authentication
-- Sensitive actions (e.g., changing email, enabling/disabling 2FA) require additional verification
-- Account deletion has a grace period to prevent accidental or malicious deletions
+1. Profile updates require authentication
+2. Sensitive fields are validated server-side
+3. File uploads are restricted by type and size
+4. Activity history is paginated
+5. Connected accounts require OAuth verification
 
-For more details on the API endpoints related to profile management, please refer to the [API Documentation](../api/README.md).
+## Configuration
+
+### Environment Variables
+```
+NEXT_PUBLIC_MAX_UPLOAD_SIZE=5242880
+NEXT_PUBLIC_ALLOWED_FILE_TYPES=image/jpeg,image/png
+NEXT_PUBLIC_OAUTH_PROVIDERS=google,github
+```
+
+## Notes
+
+1. All profile data is stored and validated by the Django backend
+2. Frontend handles form validation and file upload UI
+3. Activity history is retained for 30 days
+4. Profile pictures are stored in cloud storage
+5. Connected accounts use OAuth 2.0 for authentication
 

@@ -1,108 +1,141 @@
 # Glossary
 
-This glossary provides definitions for common terms used throughout the documentation of our authentication system.
+This document provides definitions for common terms used throughout the application and documentation.
 
 ## A
 
-### Access Token
-A credential used by an application to access an API. It represents the authorization of a specific application to access specific parts of a user's data.
+### API Key
+A unique identifier used to authenticate requests to the API. Generated for third-party applications to access specific resources.
 
 ### Authentication
-The process of verifying the identity of a user, system, or entity.
+The process of verifying a user's identity, typically through email/password or OAuth providers.
 
 ### Authorization
-The process of granting or denying access rights and permissions to resources.
+The process of determining what actions an authenticated user is allowed to perform.
 
 ## B
 
-### Bcrypt
-A password hashing function designed to be slow and resist rainbow table attacks.
+### Backend
+The Django server that handles data processing, storage, and business logic.
 
-### Brute Force Attack
-An attempt to guess a password or encryption key by systematically trying every possible combination.
+### Bearer Token
+An authentication token included in HTTP request headers, typically in the format "Bearer {token}".
 
 ## C
 
-### CAPTCHA
-A type of challenge-response test used to determine whether the user is human.
+### CORS (Cross-Origin Resource Sharing)
+A security feature that controls how web pages in one domain can request and interact with resources from another domain.
 
-### CSRF (Cross-Site Request Forgery)
-An attack that forces an end user to execute unwanted actions on a web application in which they're currently authenticated.
+### Client
+The Next.js frontend application that users interact with directly in their browser.
+
+### Connected Account
+A third-party account (e.g., Google, GitHub) that has been linked to a user's profile.
 
 ## D
 
+### Django
+The Python web framework used for our backend implementation.
+
 ### Data Export
-A feature that allows users to download a copy of their personal data stored in the system.
+A feature that allows users to download their personal data in various formats (JSON, CSV).
 
 ## E
 
-### Encryption
-The process of encoding information in such a way that only authorized parties can access it.
+### Environment Variables
+Configuration values stored outside the codebase, used to customize the application's behavior in different environments.
+
+### Endpoint
+A specific URL in our API that accepts requests and returns responses.
 
 ## F
 
-### Factor (in Multi-Factor Authentication)
-A category of credential used for authentication. Common factors are something you know (like a password), something you have (like a phone), and something you are (like a fingerprint).
+### Frontend
+The Next.js application that provides the user interface and client-side functionality.
 
-## G
-
-### GDPR (General Data Protection Regulation)
-A regulation in EU law on data protection and privacy for all individuals within the European Union and the European Economic Area.
-
-## H
-
-### Hashing
-The process of converting input data into a fixed-size string of bytes, typically for the purpose of data integrity verification or password storage.
-
-### HSTS (HTTP Strict Transport Security)
-A web security policy mechanism that helps to protect websites against protocol downgrade attacks and cookie hijacking.
+### Form Validation
+The process of checking user input for correctness and security before processing.
 
 ## J
 
 ### JWT (JSON Web Token)
-A compact and self-contained way for securely transmitting information between parties as a JSON object.
+A secure way of transmitting information between parties as a JSON object, used for authentication.
 
-## M
+### JSON
+JavaScript Object Notation, a lightweight data format used for data exchange.
 
-### Multi-Factor Authentication (MFA)
-An authentication method that requires the user to provide two or more verification factors to gain access to a resource.
+## N
+
+### Next.js
+The React framework used for building our frontend application.
+
+### Notification
+A message sent to users about important events or updates in the application.
 
 ## O
 
 ### OAuth
-An open standard for access delegation, commonly used as a way for Internet users to grant websites or applications access to their information on other websites but without giving them the passwords.
+An open standard for access delegation, commonly used for implementing "Sign in with X" functionality.
+
+### OTP (One-Time Password)
+A automatically generated password that can only be used once, typically for two-factor authentication.
 
 ## P
 
-### Password Reset
-A feature that allows users to regain access to their account by setting a new password, typically via email verification.
+### PKCE (Proof Key for Code Exchange)
+A security extension for OAuth 2.0 used to prevent authorization code interception attacks.
+
+### Protected Route
+A route that requires authentication before it can be accessed.
 
 ## R
 
 ### Rate Limiting
-The practice of limiting the number of requests a sender can make to a receiver in a given time frame.
+A strategy to control the number of requests a client can make to the API within a specific time period.
 
 ### Refresh Token
-A special kind of token used to obtain a renewed access token without requiring the user to re-authenticate.
+A special token used to obtain new access tokens without requiring the user to log in again.
 
 ## S
 
-### Salt
-Random data that is used as an additional input to a one-way function that hashes data, a password or passphrase.
-
 ### Session
-A temporary and interactive information interchange between two or more communicating devices, or between a computer and user.
+A period of time during which a user is logged in and actively using the application.
+
+### Security Questions
+A backup authentication method where users answer pre-set questions to verify their identity.
+
+### SSR (Server-Side Rendering)
+The process of rendering React components on the server before sending them to the client.
 
 ## T
 
-### TOTP (Time-based One-Time Password)
-A temporary passcode that is computed using a secret key and the current time.
+### Token
+A string of characters used for authentication and maintaining user sessions.
 
 ### Two-Factor Authentication (2FA)
-A subset of multi-factor authentication, which requires exactly two different factors of authentication.
+An extra layer of security that requires a second form of verification beyond just a password.
+
+## U
+
+### User Profile
+A collection of information about a user, including their preferences and personal details.
+
+### URL Parameters
+Data passed in the URL, used for filtering, pagination, or identifying resources.
+
+## V
+
+### Validation
+The process of ensuring data meets specific criteria before it's processed or stored.
+
+### Verification
+The process of confirming a user's identity or the authenticity of their data.
 
 ## W
 
-### WebAuthn (Web Authentication)
-A web standard published by the World Wide Web Consortium (W3C) that allows servers to register and authenticate users using public key cryptography instead of a password.
+### Webhook
+An HTTP callback that occurs when a specific event happens in the application.
+
+### WebSocket
+A communication protocol that provides full-duplex communication channels over a single TCP connection.
 

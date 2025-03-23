@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { authApi } from '@/services/api/auth'; 
+import { twoFactorApi } from '@/services/api/auth'; 
 
 export default function Enable2FA() {
   const [qrCode, setQrCode] = useState<string | null>(null);
@@ -14,7 +14,7 @@ export default function Enable2FA() {
   const handleEnable2FA = async () => {
     try {
       // Use the authApi to enable 2FA
-      const response = await authApi.enable();
+      const response = await twoFactorApi.enable();
       setQrCode(response.qrCodeUrl);
       setSecret(response.secret);
     } catch (error: any) {
@@ -29,7 +29,7 @@ export default function Enable2FA() {
         setError('Secret key is missing.');
         return;
       }
-      const response = await authApi.verify(verificationCode, secret);
+      const response = await twoFactorApi.verify(verificationCode, secret);
 
       if (response.success) {
         setSuccess('Two-factor authentication enabled successfully');

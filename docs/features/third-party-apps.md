@@ -1,83 +1,234 @@
-# Third-Party App Management
+# Third-Party Apps Integration
 
-This document describes the third-party app management functionality implemented in our application, which allows users to control access to their account by external applications.
-
-## Overview
-
-The third-party app management feature enables users to view, authorize, and revoke access for external applications that integrate with our system. This promotes transparency and gives users control over their data and account access.
+This document describes the third-party app integration features in our Next.js frontend application, which integrates with our Django backend for managing third-party application connections.
 
 ## Features
 
-1. View authorized third-party apps
-2. Revoke access for specific apps
-3. Authorize new third-party apps
-4. Detailed access information for each app
+- OAuth2 integration with multiple providers
+- Social login support
+- Third-party app authorization
+- API key management
+- Connected app permissions
 
-## Process
+## Implementation
 
-### Viewing Authorized Apps
+### Third-Party Apps API Integration
 
-1. User navigates to their account settings or a dedicated "Connected Apps" page
-2. System displays a list of all third-party apps currently authorized to access the user's account
+```typescript
+// Third-party apps service
+export const thirdPartyApi = {
+  // OAuth operations
+  async getOAuthProviders(): Promise<OAuthProvider[]>,
+  async initiateOAuth(provider: string): Promise<{ authUrl: string }>,
+  async completeOAuth(provider: string, code: string): Promise<OAuthResult>,
+  
+  // Connected apps
+  async getConnectedApps(): Promise<ConnectedApp[]>,
+  async revokeAccess(appId: string): Promise<void>,
+  async updatePermissions(appId: string, permissions: string[]): Promise<void>,
+  
+  // API keys
+  async generateApiKey(name: string, scopes: string[]): Promise<ApiKey>,
+  async listApiKeys(): Promise<ApiKey[]>,
+  async revokeApiKey(keyId: string): Promise<void>
+};
+```
 
-### Revoking Access
+### Types
 
-1. User selects the "Revoke Access" option next to an authorized app
-2. System prompts for confirmation
-3. If confirmed, the system immediately revokes the app's access tokens
-4. The app is removed from the list of authorized apps
+```typescript
+interface OAuthProvider {
+  id: string;
+  name: string;
+  icon: string;
+  scopes: string[];
+  description: string;
+}
 
-### Authorizing New Apps
+interface OAuthResult {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  tokenType: string;
+  scope: string;
+}
 
-1. User initiates the authorization process from a third-party app
-2. User is redirected to our application's authorization page
-3. System displays information about the app and the permissions it's requesting
-4. User reviews and approves (or denies) the access request
-5. If approved, the system generates and provides access tokens to the third-party app
+interface ConnectedApp {
+  id: string;
+  name: string;
+  icon: string;
+  permissions: string[];
+  lastUsed: string;
+  connectedAt: string;
+}
 
-### Detailed Access Information
+interface ApiKey {
+  id: string;
+  name: string;
+  key: string;
+  scopes: string[];
+  createdAt: string;
+  lastUsed?: string;
+}
+```
 
-For each authorized app, the system displays:
-- App name and logo (if available)
-- Date of authorization
-- Scope of access (e.g., read profile, post updates)
-- Last access date (if available)
+## Components
 
-## Security Considerations
+### OAuth Login Component
+```typescript
+const OAuthLogin = () => {
+  const [providers, setProviders] = useState<OAuthProvider[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-- Access tokens are securely stored and encrypted
-- Revoked tokens are immediately invalidated
-- Users are notified via email when a new app is authorized or when access is revoked
-- Regular audits are performed to detect and remove unused or suspicious authorizations
+  useEffect(() => {
+    const loadProviders = async () => {
+      try {
+        const data = await thirdPartyApi.getOAuthProviders();
+        setProviders(data);
+      } catch (error) {
+        setError('Failed to load providers');
+      } finally {
+        setLoading(false);
+      }
+    };
 
-## OAuth 2.0 Implementation
+    loadProviders();
+  }, []);
 
-Our third-party app integration uses the OAuth 2.0 protocol:
+  const handleOAuth = async (providerId: string) => {
+    try {
+      const { authUrl } = await thirdPartyApi.initiateOAuth(providerId);
+      window.location.href = authUrl;
+    } catch (error) {
+      setError('Failed to initiate OAuth');
+    }
+  };
 
-1. Authorization Request: The third-party app redirects the user to our authorization endpoint
-2. User Authentication: The user logs in to our system (if not already logged in)
-3. Application Authorization: User reviews and approves the requested permissions
-4. Authorization Grant: Our system issues an authorization code to the third-party app
-5. Access Token Request: The third-party app exchanges the authorization code for an access token
-6. API Access: The third-party app uses the access token to make API requests on behalf of the user
+  if (loading) return <LoadingSpinner />;
+  if (error) return <ErrorMessage message={error} />;
+
+  return (
+    <div className="oauth-providers">
+      {providers.map(provider => (
+        <button
+          key={provider.id}
+          onClick={() => handleOAuth(provider.id)}
+          className={`oauth-button ${provider.id}`}
+        >
+          <img src={provider.icon} alt={provider.name} />
+          Continue with {provider.name}
+        </button>
+      ))}
+    </div>
+  );
+};
+```
+
+### Connected Apps Component
+```typescript
+const ConnectedApps = () => {
+  const [apps, setApps] = useState<ConnectedApp[]>([]);
+
+  useEffect(() => {
+    loadConnectedApps();
+  }, []);
+
+  const loadConnectedApps = async () => {
+    try {
+      const data = await thirdPartyApi.getConnectedApps();
+      setApps(data);
+    } catch (error) {
+      // Handle error
+    }
+  };
+
+  const handleRevoke = async (appId: string) => {
+    try {
+      await thirdPartyApi.revokeAccess(appId);
+      await loadConnectedApps();
+    } catch (error) {
+      // Handle error
+    }
+  };
+
+  return (
+    <div className="connected-apps">
+      {apps.map(app => (
+        <div key={app.id} className="app-card">
+          <img src={app.icon} alt={app.name} />
+          <h3>{app.name}</h3>
+          <p>Connected: {new Date(app.connectedAt).toLocaleDateString()}</p>
+          <button onClick={() => handleRevoke(app.id)}>
+            Revoke Access
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+};
+```
 
 ## API Endpoints
 
-The following API endpoints are related to third-party app management:
+### OAuth
+- GET /api/oauth/providers - List OAuth providers
+- POST /api/oauth/initiate - Start OAuth flow
+- POST /api/oauth/callback - Handle OAuth callback
 
-- GET /api/user/authorized-apps: List all authorized apps for the current user
-- POST /api/oauth/authorize: Authorize a new third-party app
-- DELETE /api/user/revoke-app-access: Revoke access for a specific app
+### Connected Apps
+- GET /api/apps/connected - List connected apps
+- DELETE /api/apps/{appId} - Revoke app access
+- PATCH /api/apps/{appId}/permissions - Update app permissions
 
-For detailed information about these endpoints, please refer to the [API Documentation](../api/README.md#third-party-apps).
+### API Keys
+- POST /api/keys - Generate new API key
+- GET /api/keys - List API keys
+- DELETE /api/keys/{keyId} - Revoke API key
 
-## User Interface
+## Error Handling
 
-In the user interface, the third-party app management feature is typically located in the user's account settings or a dedicated "Connected Apps" or "Authorized Applications" page. It presents a list of authorized apps with options to view details and revoke access.
+### Common Error Cases
+- OAuth authorization errors
+- Invalid callback parameters
+- Permission validation errors
+- Rate limiting errors
+- Invalid API key errors
 
-## Limitations and Considerations
+### Error Response Format
+```typescript
+interface ThirdPartyError {
+  code: string;
+  message: string;
+  details?: {
+    provider?: string;
+    reason?: string;
+  };
+}
+```
 
-- Users cannot modify the scope of access for an app after authorization (they must revoke and re-authorize)
-- There may be a limit to the number of third-party apps that can be authorized per user account
-- Some core integrations or system apps may not be revocable by the user
+## Security Considerations
+
+1. OAuth state parameter validation
+2. PKCE for OAuth flows
+3. Secure API key storage
+4. Permission scope validation
+5. Rate limiting for API key usage
+
+## Configuration
+
+### Environment Variables
+```
+NEXT_PUBLIC_OAUTH_PROVIDERS=google,github,facebook
+NEXT_PUBLIC_OAUTH_SCOPES=profile,email
+NEXT_PUBLIC_API_KEY_EXPIRY_DAYS=90
+```
+
+## Notes
+
+1. OAuth flows are handled by the Django backend
+2. Frontend manages OAuth redirects and callbacks
+3. API keys are stored securely in the database
+4. Connected apps are regularly audited
+5. Permission scopes are strictly enforced
 

@@ -1,67 +1,154 @@
-# Security Measures
+# Security Documentation
 
-This document outlines the security measures implemented in our application to protect user data and prevent unauthorized access.
+This document outlines the security measures implemented in our Next.js frontend application, which works in conjunction with our Django backend.
 
 ## Authentication
 
-1. **Password Hashing**: All user passwords are hashed using bcrypt with a cost factor of 12.
-2. **Multi-Factor Authentication (MFA)**: Users can enable 2FA using TOTP or WebAuthn.
-3. **Session Management**: We use secure, HTTP-only cookies for session management.
-4. **Account Lockout**: After 5 failed login attempts, the account is temporarily locked for 30 minutes.
+### JWT-Based Authentication
+- All authentication is handled through JWT tokens
+- Tokens are stored in localStorage
+- Automatically included in API requests via Authorization header
+- Token expiration and validation handled by Django backend
 
-## Authorization
+### Session Management
+- Multiple concurrent sessions supported
+- Each session tracked with device and IP information
+- Ability to view and terminate individual sessions
+- Force logout from all devices option available
 
-1. **Role-Based Access Control (RBAC)**: Different user roles (e.g., user, admin) have different levels of access.
-2. **Principle of Least Privilege**: Users and processes are given the minimum levels of access necessary.
+### Password Security
+- Password requirements enforced by Django backend
+- Password history maintained by backend
+- Secure password reset flow via email
+- Password change requires current password verification
 
-## Data Protection
+### Security Questions
+- Additional account recovery method
+- Required for sensitive operations
+- Answers stored securely in Django backend
+- Verification required for password reset
 
-1. **Encryption at Rest**: All sensitive data is encrypted in the database using AES-256.
-2. **Encryption in Transit**: All communications use TLS 1.3 or higher.
-3. **Data Minimization**: We only collect and retain necessary user data.
+## Frontend Security Measures
 
-## API Security
+### API Communication
+```typescript
+// All API calls are centralized through the apiClient
+import { apiClient } from '../api-client';
 
-1. **Rate Limiting**: API requests are rate-limited to prevent abuse.
-2. **Input Validation**: All user inputs are validated and sanitized to prevent injection attacks.
-3. **OAuth 2.0**: We use OAuth 2.0 for secure authorization of third-party applications.
+// Automatic token inclusion in requests
+apiClient.interceptors.request.use(config => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
 
-## Infrastructure Security
+// Automatic handling of authentication errors
+apiClient.interceptors.response.use(
+  response => response,
+  error => {
+    if (error.response?.status === 401) {
+      // Clear auth data and redirect to login
+      clearAuthData();
+      window.location.href = '/auth/login';
+    }
+    return Promise.reject(error);
+  }
+);
+```
 
-1. **Firewall**: A web application firewall (WAF) is in place to filter malicious traffic.
-2. **Regular Updates**: All systems and dependencies are regularly updated to patch known vulnerabilities.
-3. **Logging and Monitoring**: Comprehensive logging and real-time monitoring are in place to detect and alert on suspicious activities.
+### Data Storage
+- No sensitive data stored in frontend except JWT token
+- Token stored in localStorage for persistence
+- Session data managed by backend
+- User preferences stored in backend
 
-## Compliance
+### Error Handling
+- Standardized error responses
+- No sensitive information in error messages
+- Proper handling of authentication errors
+- Rate limiting handled by backend
 
-1. **GDPR Compliance**: We adhere to GDPR requirements, including the right to data portability and the right to be forgotten.
-2. **Privacy by Design**: Security and privacy considerations are built into the system architecture and development process.
+## Security Best Practices
 
-## Secure Development Practices
+### API Requests
+- All requests use HTTPS
+- Authentication token included in Authorization header
+- No sensitive data in URL parameters
+- Request validation handled by backend
 
-1. **Code Reviews**: All code changes undergo peer review before being merged.
-2. **Static Analysis**: Automated static analysis tools are used to identify potential security issues in the code.
-3. **Dependency Scanning**: Regular scans are performed to identify and update dependencies with known vulnerabilities.
+### Form Security
+- Input validation on both frontend and backend
+- CSRF protection handled by Django
+- Rate limiting on authentication attempts
+- Proper error handling and user feedback
 
-## Incident Response
+### Route Protection
+- Protected routes require authentication
+- Role-based access control
+- Automatic redirect to login for unauthorized access
+- Session validation on sensitive operations
 
-1. **Incident Response Plan**: A documented plan is in place for responding to security incidents.
-2. **Regular Drills**: The team regularly conducts security incident response drills.
+## Development Guidelines
 
-## User Education
+1. **API Integration**
+   - Use the `authApi` service for all auth operations
+   - Never store sensitive data in frontend state
+   - Always handle authentication errors
+   - Validate input before sending to API
 
-1. **Security Guidelines**: Users are provided with guidelines for secure account management.
-2. **Transparency**: We maintain transparency about our security practices and promptly notify users of any security incidents that may affect them.
+2. **Security Headers**
+   ```typescript
+   // Example of required headers
+   const headers = {
+     'Content-Type': 'application/json',
+     'Authorization': `Bearer ${token}`,
+   };
+   ```
 
-## Third-Party Security
+3. **Error Handling**
+   ```typescript
+   try {
+     const response = await authApi.login(credentials);
+     // Handle success
+   } catch (error) {
+     // Handle error without exposing sensitive details
+     handleError(error);
+   }
+   ```
 
-1. **Vendor Assessment**: All third-party services undergo a security assessment before integration.
-2. **Limited Access**: Third-party services are given only the necessary level of access to function.
+4. **Protected Routes**
+   ```typescript
+   // Example of protected route
+   const ProtectedRoute = ({ children }) => {
+     const { user, loading } = useAuth();
+     
+     if (loading) return <LoadingSpinner />;
+     if (!user) return <Navigate to="/login" />;
+     
+     return children;
+   };
+   ```
 
-## Continuous Improvement
+## Security Checklist
 
-1. **Regular Audits**: We conduct regular security audits and penetration testing.
-2. **Threat Modeling**: We perform threat modeling to identify and mitigate potential security risks.
+- [ ] Use HTTPS for all API communication
+- [ ] Implement proper token storage
+- [ ] Handle authentication errors
+- [ ] Validate input data
+- [ ] Protect sensitive routes
+- [ ] Implement proper error handling
+- [ ] Use security questions for recovery
+- [ ] Monitor session activity
+- [ ] Implement password policies
+- [ ] Regular security audits
 
-For more detailed information about specific security features, please refer to the individual feature documentation in the [features](../features) directory.
+## Notes
+
+1. All security-critical operations are handled by the Django backend
+2. Frontend focuses on proper integration and user experience
+3. Regular security audits should be performed
+4. Keep dependencies updated for security patches
+5. Follow Django security best practices
 

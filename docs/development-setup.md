@@ -1,94 +1,230 @@
-# Development Environment Setup
+# Development Setup Guide
 
-This guide will help you set up your development environment to work on this project.
+This document provides instructions for setting up the development environment for our Next.js frontend application that integrates with our Django backend.
 
 ## Prerequisites
 
-Before you begin, ensure you have the following installed on your system:
-
-- Node.js (v14 or later)
-- npm (usually comes with Node.js)
+- Node.js (v18 or higher)
+- pnpm (v8 or higher)
 - Git
-- A code editor (we recommend Visual Studio Code)
+- VS Code (recommended)
+- Python 3.10 or higher (for backend development)
 
-## Step 1: Clone the Repository
+## Installation
 
-1. Open your terminal
-2. Run the following command:
-   ```
-   git clone https://github.com/trent130/easymarket-frontend.git
-   cd easymarket-frontend
-   ```
-
-## Step 2: Install Dependencies
-
-1. In the project root directory, run:
-   ```
-   npm install
-   ```
-
-## Step 3: Set Up Environment Variables
-
-1. Copy the `.env.example` file to `.env.local`:
-   ```
-   cp .env.example .env.local
-   ```
-2. Open `.env.local` in your text editor and fill in the necessary values
-
-## Step 4: Set Up the Database
-
-1. Install PostgreSQL if you haven't already
-2. Create a new database for the project
-3. Update the database connection string in your `.env.local` file
-
-## Step 5: Run Migrations
-
-1. Run the following command to set up your database schema:
-   ```
-   npm run migrate
-   ```
-
-## Step 6: Start the Development Server
-
-1. Run the following command:
-   ```
-   npm run dev
-   ```
-2. Open your browser and navigate to `http://localhost:3000`
-
-## Running Tests
-
-To run the test suite, use the following command:
-```
-npm test
+1. Clone the repository:
+```bash
+git clone https://github.com/your-org/easymarket-frontend.git
+cd easymarket-frontend
 ```
 
-## Linting
-
-To lint your code, run:
-```
-npm run lint
+2. Install dependencies:
+```bash
+pnpm install
 ```
 
-## Building for Production
-
-To create a production build, use:
-```
-npm run build
+3. Set up environment variables:
+```bash
+cp .env.example .env.local
 ```
 
-## Troubleshooting
+Edit `.env.local` with your configuration:
+```
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_OAUTH_PROVIDERS=google,github
+NEXT_PUBLIC_UPLOAD_MAX_SIZE=5242880
+```
 
-If you encounter any issues during setup, please check the following:
+## Development Server
 
-1. Ensure all prerequisites are correctly installed
-2. Make sure all environment variables are properly set
-3. Check that your database is running and accessible
-4. Ensure you have the necessary permissions to install packages and run scripts
+1. Start the development server:
+```bash
+pnpm dev
+```
 
-If you still face issues, please refer to the [Troubleshooting Guide](./troubleshooting.md) or open an issue on the GitHub repository.
+2. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-## Contributing
+## Project Structure
 
-Please read our [Contributing Guidelines](./CONTRIBUTING.md) before making any changes to the project.
+```
+├── app/
+│   ├── components/     # Reusable components
+│   ├── hooks/         # Custom React hooks
+│   ├── lib/           # Utility functions
+│   ├── services/      # API services
+│   ├── styles/        # Global styles
+│   └── types/         # TypeScript types
+├── public/           # Static assets
+├── docs/            # Documentation
+└── tests/           # Test files
+```
+
+## VS Code Setup
+
+1. Install recommended extensions:
+```json
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "ms-vscode.vscode-typescript-next"
+  ]
+}
+```
+
+2. Configure workspace settings:
+```json
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": true
+  }
+}
+```
+
+## Available Scripts
+
+```bash
+# Development
+pnpm dev         # Start development server
+pnpm lint        # Run ESLint
+pnpm test        # Run tests
+pnpm type-check  # Run TypeScript compiler
+
+# Production
+pnpm build       # Build for production
+pnpm start       # Start production server
+```
+
+## Testing
+
+1. Run unit tests:
+```bash
+pnpm test
+```
+
+2. Run tests in watch mode:
+```bash
+pnpm test:watch
+```
+
+3. Run e2e tests:
+```bash
+pnpm test:e2e
+```
+
+## Code Style
+
+We use ESLint and Prettier for code formatting:
+
+```bash
+# Format code
+pnpm format
+
+# Check formatting
+pnpm format:check
+```
+
+## Git Workflow
+
+1. Create a new branch:
+```bash
+git checkout -b feature/your-feature
+```
+
+2. Make your changes and commit:
+```bash
+git add .
+git commit -m "feat: add new feature"
+```
+
+3. Push changes and create PR:
+```bash
+git push origin feature/your-feature
+```
+
+## Backend Integration
+
+1. Clone the backend repository:
+```bash
+git clone https://github.com/your-org/easymarket-backend.git
+cd easymarket-backend
+```
+
+2. Follow backend setup instructions in its README
+
+3. Start both servers:
+```bash
+# Terminal 1 (Frontend)
+pnpm dev
+
+# Terminal 2 (Backend)
+python manage.py runserver
+```
+
+## Environment Configuration
+
+### Development
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+NEXT_PUBLIC_ENV=development
+NEXT_PUBLIC_DEBUG=true
+```
+
+### Production
+```env
+NEXT_PUBLIC_API_URL=https://api.example.com
+NEXT_PUBLIC_ENV=production
+NEXT_PUBLIC_DEBUG=false
+```
+
+## Debugging
+
+1. Browser DevTools:
+- React Developer Tools
+- Network tab for API requests
+- Console for errors
+
+2. VS Code Debugging:
+```json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Next.js: Debug",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}"
+    }
+  ]
+}
+```
+
+## Common Issues
+
+1. **CORS Errors**
+- Check API URL configuration
+- Verify backend CORS settings
+- Use proper credentials mode
+
+2. **Build Errors**
+- Clear `.next` directory
+- Update dependencies
+- Check TypeScript errors
+
+3. **Hot Reload Issues**
+- Restart development server
+- Clear browser cache
+- Check file watchers
+
+## Notes
+
+1. Keep dependencies up to date
+2. Follow coding standards
+3. Write tests for new features
+4. Document API changes
+5. Use TypeScript for type safety
 

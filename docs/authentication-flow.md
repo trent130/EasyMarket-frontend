@@ -1,51 +1,119 @@
-# Authentication Flow Diagram
+# Authentication Flow
 
-This diagram illustrates the basic flow of the authentication process in our system.
+This document describes the authentication flow in our Django-backed Next.js application.
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant Client
-    participant AuthServer
-    participant ResourceServer
+    participant Frontend
+    participant Django
     participant Database
 
-    User->>Client: Enter Credentials
-    Client->>AuthServer: Send Credentials
-    AuthServer->>Database: Validate Credentials
-    Database-->>AuthServer: Credentials Valid
-    AuthServer->>AuthServer: Generate Tokens
-    AuthServer-->>Client: Return Access & Refresh Tokens
-    Client->>ResourceServer: Request Resource with Access Token
-    ResourceServer->>AuthServer: Validate Token
-    AuthServer-->>ResourceServer: Token Valid
-    ResourceServer-->>Client: Return Requested Resource
-    Client-->>User: Display Resource
+    User->>Frontend: Enter Credentials
+    Frontend->>Django: POST /auth/login
+    Django->>Database: Validate Credentials
+    Database-->>Django: Credentials Valid
+    Django->>Django: Generate JWT Token
+    Django-->>Frontend: Return User & Token
+    Frontend->>Frontend: Store Token in localStorage
+    Frontend->>Django: Request Protected Resource
+    Note over Frontend,Django: Include Bearer Token
+    Django->>Django: Validate Token
+    Django-->>Frontend: Return Resource
+    Frontend-->>User: Display Resource
 
-    Note over User,Database: If 2FA is enabled
-    AuthServer->>User: Request 2FA Code
-    User->>AuthServer: Provide 2FA Code
-    AuthServer->>AuthServer: Validate 2FA Code
+    Note over User,Database: Password Reset Flow
+    User->>Frontend: Request Password Reset
+    Frontend->>Django: POST /auth/password/reset
+    Django->>User: Send Reset Email
+    User->>Frontend: Click Reset Link
+    Frontend->>Django: POST /auth/password/reset/confirm
+    Django->>Database: Update Password
+    Django-->>Frontend: Password Updated
 
-    Note over User,Database: OAuth Flow
-    User->>Client: Request OAuth Login
-    Client->>AuthServer: Redirect to OAuth Provider
-    AuthServer->>User: Request Authorization
-    User->>AuthServer: Grant Authorization
-    AuthServer-->>Client: Return Authorization Code
-    Client->>AuthServer: Exchange Code for Tokens
-    AuthServer-->>Client: Return Access & Refresh Tokens
+    Note over User,Database: Security Questions
+    User->>Frontend: Set Security Questions
+    Frontend->>Django: POST /auth/security-questions
+    Django->>Database: Store Questions
+    Database-->>Django: Confirm Storage
+    Django-->>Frontend: Questions Saved
 ```
 
-This diagram shows the following key steps:
+## Authentication API Endpoints
 
-1. User enters credentials in the client application.
-2. Client sends credentials to the authentication server.
-3. Auth server validates credentials against the database.
-4. If valid, auth server generates access and refresh tokens.
-5. Client receives tokens and uses the access token to request resources.
-6. Resource server validates the token with the auth server before serving the resource.
-7. If 2FA is enabled, there's an additional step for 2FA code validation.
-8. For OAuth flow, there are additional steps involving user authorization and code exchange.
+All authentication-related functionality is handled through the following endpoints:
 
-Note: This is a simplified representation. Actual implementation may involve additional steps and security measures.
+### Basic Authentication
+- `POST /auth/login` - Login with email and password
+- `POST /auth/register` - Register new user
+- `POST /auth/logout` - Logout user
+- `GET /auth/me` - Get current user info
+
+### Security Questions
+- `GET /auth/security-questions` - Check if user has set security questions
+- `POST /auth/security-questions` - Set security questions
+- `POST /auth/security-questions/verify` - Verify security question answers
+
+### Session Management
+- `GET /auth/sessions` - List active sessions
+- `DELETE /auth/sessions/:id` - Terminate specific session
+- `DELETE /auth/sessions` - Terminate all sessions
+
+### Password Management
+- `POST /auth/change-password` - Change password (requires old password)
+- `POST /auth/password/reset` - Request password reset
+- `POST /auth/password/reset/confirm` - Reset password with token
+
+## Frontend Implementation
+
+The frontend uses the `authApi` service to interact with these endpoints:
+
+```typescript
+// Example usage of authApi
+const handleLogin = async (credentials: LoginCredentials) => {
+  try {
+    const user = await authApi.login(credentials);
+    // User is now logged in
+  } catch (error) {
+    // Handle login error
+  }
+};
+```
+
+## Security Features
+
+1. **JWT Authentication**
+   - Tokens are stored in localStorage
+   - Automatically included in API requests
+   - Token expiration handled by Django
+
+2. **Session Management**
+   - Multiple device sessions supported
+   - Ability to terminate individual sessions
+   - Session tracking with device and IP information
+
+3. **Password Security**
+   - Password reset via email
+   - Password change requires current password
+   - Password history and complexity handled by Django
+
+4. **Security Questions**
+   - Additional account recovery method
+   - Required for sensitive operations
+   - Answers stored securely in Django
+
+## Error Handling
+
+The API returns standardized error responses:
+- 401 - Unauthorized (invalid/expired token)
+- 403 - Forbidden (insufficient permissions)
+- 404 - Not Found
+- 422 - Validation Error
+- 500 - Server Error
+
+## Notes
+
+- All security-critical operations are handled by the Django backend
+- Frontend only manages token storage and API communication
+- Session state is maintained through JWT tokens
+- No sensitive data is stored in the frontend except the JWT token

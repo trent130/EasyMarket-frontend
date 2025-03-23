@@ -1,6 +1,192 @@
 # Two-Factor Authentication (2FA)
 
-This document describes the two-factor authentication (2FA) system implemented in our application.
+This document describes the two-factor authentication implementation in our Next.js frontend application, which integrates with our Django backend for secure 2FA handling.
+
+## Overview
+
+Two-factor authentication adds an extra layer of security to user accounts by requiring a second form of verification in addition to the password. In our application, 2FA is handled entirely by the Django backend, with the frontend providing the necessary UI components and API integration.
+
+## Features
+
+- Email-based 2FA codes
+- Backup codes generation and management
+- Device remember functionality
+- 2FA setup and configuration
+- 2FA recovery options
+
+## Implementation
+
+### 2FA API Integration
+
+```typescript
+// Two-factor authentication service
+export const twoFactorApi = {
+  // 2FA setup
+  async enable2FA(): Promise<{ secret: string; qrCode: string }>,
+  async verify2FASetup(code: string): Promise<void>,
+  async disable2FA(code: string): Promise<void>,
+
+  // 2FA verification
+  async verify2FACode(code: string): Promise<{ token: string }>,
+  async resend2FACode(): Promise<void>,
+
+  // Backup codes
+  async generateBackupCodes(): Promise<string[]>,
+  async verifyBackupCode(code: string): Promise<{ token: string }>,
+
+  // Device management
+  async getTrustedDevices(): Promise<Device[]>,
+  async removeTrustedDevice(deviceId: string): Promise<void>
+};
+```
+
+### Usage Examples
+
+#### Enable 2FA
+```typescript
+const handle2FASetup = async () => {
+  try {
+    // Get 2FA setup data
+    const { secret, qrCode } = await twoFactorApi.enable2FA();
+    
+    // Display QR code and secret to user
+    setQRCode(qrCode);
+    setSecret(secret);
+    
+    // Verify setup with code from authenticator app
+    await twoFactorApi.verify2FASetup(code);
+    
+    // 2FA enabled successfully
+  } catch (error) {
+    // Handle setup error
+  }
+};
+```
+
+#### Verify 2FA Code
+```typescript
+const handle2FAVerification = async (code: string) => {
+  try {
+    const { token } = await twoFactorApi.verify2FACode(code);
+    // Store token and complete login
+  } catch (error) {
+    // Handle verification error
+  }
+};
+```
+
+## User Flow
+
+1. User enables 2FA in account settings
+2. Backend generates secret and QR code
+3. User scans QR code with authenticator app
+4. User verifies setup with code from app
+5. 2FA is now required for future logins
+6. Backup codes are generated for recovery
+
+## Frontend Components
+
+### 2FA Setup Component
+```typescript
+const TwoFactorSetup = () => {
+  const [step, setStep] = useState<'initial' | 'qr' | 'verify'>('initial');
+  const [qrCode, setQRCode] = useState<string>('');
+  const [secret, setSecret] = useState<string>('');
+
+  const handleSetup = async () => {
+    try {
+      const { qrCode, secret } = await twoFactorApi.enable2FA();
+      setQRCode(qrCode);
+      setSecret(secret);
+      setStep('qr');
+    } catch (error) {
+      // Handle error
+    }
+  };
+
+  return (
+    <div>
+      {/* Render appropriate setup step */}
+    </div>
+  );
+};
+```
+
+### 2FA Verification Component
+```typescript
+const TwoFactorVerification = () => {
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+
+  const handleVerify = async () => {
+    try {
+      const { token } = await twoFactorApi.verify2FACode(code);
+      // Complete login with token
+    } catch (error) {
+      setError('Invalid code');
+    }
+  };
+
+  return (
+    <div>
+      <input
+        type="text"
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+        placeholder="Enter 2FA code"
+      />
+      <button onClick={handleVerify}>Verify</button>
+      {error && <p>{error}</p>}
+    </div>
+  );
+};
+```
+
+## Error Handling
+
+### Common Error Cases
+- Invalid 2FA code
+- Expired 2FA code
+- Setup verification failed
+- Network errors
+- Backend validation errors
+
+### Error Response Format
+```typescript
+interface TwoFactorError {
+  code: string;
+  message: string;
+  details?: {
+    remainingAttempts?: number;
+    timeoutSeconds?: number;
+  };
+}
+```
+
+## Security Considerations
+
+1. All 2FA secrets and verification logic are handled by the Django backend
+2. Frontend only manages UI and API communication
+3. Backup codes are generated and validated by the backend
+4. Rate limiting is enforced by the backend
+5. Device trust tokens are securely stored
+
+## Configuration
+
+### Environment Variables
+```
+NEXT_PUBLIC_2FA_ENABLED=true
+NEXT_PUBLIC_2FA_ATTEMPTS_LIMIT=3
+NEXT_PUBLIC_2FA_CODE_EXPIRY=300
+```
+
+## Notes
+
+1. 2FA implementation follows TOTP standard (RFC 6238)
+2. Compatible with standard authenticator apps (Google Authenticator, Authy, etc.)
+3. Backup codes are one-time use only
+4. Device trust expires after 30 days
+5. Rate limiting applies to all 2FA-related endpoints
 
 ## Supported 2FA Methods
 
