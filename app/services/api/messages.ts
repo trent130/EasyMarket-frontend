@@ -1,3 +1,4 @@
+import { Conversation, Message } from '@/types/message';
 import apiClient from '../api-client';
 import { API_CONFIG } from './config';
 import { ApiError } from '@/types/api';
