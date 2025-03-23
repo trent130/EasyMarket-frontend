@@ -1,71 +1,46 @@
+import { PaginatedResponse } from "./api";
 import { MarketplaceListing } from "./marketplace";
+import { Product } from "./product";
 
 export type SortOption = 'price_asc' | 'price_desc' | 'newest' | 'rating' | 'popularity';
-
 export interface User {
-    id: number;
-    username: string;
-    email: string;
-    firstName?: string;
-    lastName?: string;
-    avatar?: string;
-    role: UserRole;
-    status: UserStatus;
-}
-export interface Review {
   id: number;
-  productId: number;
-  user: User;
-  rating: number;
-  comment: string;
-  images?: string[];
-  createdAt: string;
-  updatedAt: string;
+  username: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  avatar?: string;
+  role: UserRole;
+  status: UserStatus;
+  is_2fa_enabled?: boolean;
 }
 
-
-export interface Product {
-    id: number;
-    name: string;
-    description: string;
-    price: number;
-    stock: number;
-    category: string;
-    images: string[];
+export interface UserProfile {
+  id: string;
+  username: string;
+  name: string;
+  email: string;
+  phone: string;
+  address: string;
+  two_factor_enabled: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Address {
-    street: string;
-    city: string;
-    state: string;
-    postalCode: string;
-    country: string;
+  street: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
 }
 
 export type UserRole = 'admin' | 'seller' | 'buyer';
 export type UserStatus = 'active' | 'inactive' | 'suspended';
 
-export interface PaginatedResponse<T> {
-    data: T[];
-    totalCount: number;
-    pageCount: number;
-    currentPage: number;
-} 
-
 export interface SingleResponse<T> {
-    data: T;
-  }
-  
-  
-  export interface SearchParams {
-    query?: string;
-    category?: number;
-    min_price?: number;
-    max_price?: number;
-    condition?: string;
-    in_stock?: boolean;
-    sort_by?: SortOption;
-  }
+  data: T;
+}
 
 export interface Student {
   id: number;
@@ -78,64 +53,45 @@ export interface Student {
   status: 'active' | 'inactive' | 'graduated';
 }
 
-export interface Message {
-    id: number;
-    senderId: number;
-    receiverId: number;
-    content: string;
-    attachments?: string[];
-    read: boolean;
-    createdAt: string;
-}
-
-export interface Conversation {
-    id: number;
-    participants: User[];
-    lastMessage: Message;
-    unreadCount: number;
-    updatedAt: string;
+export interface GroupConversation {
+  id: number;
+  participants: User[];
+  lastMessage: GroupMessage;
+  unreadCount: number;
+  updatedAt: string;
 }
 
 export interface GroupChat {
-    id: number;
-    name: string;
-    description?: string;
-    avatar?: string;
-    members: User[];
-    admins: User[];
-    createdAt: string;
-    updatedAt: string;
+  id: number;
+  name: string;
+  description?: string;
+  avatar?: string;
+  members: User[];
+  admins: User[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface GroupMessage {
-    id: number;
-    groupId: number;
-    sender: User;
-    content: string;
-    attachments?: string[];
-    reactions: MessageReaction[];
-    createdAt: string;
+  id: number;
+  groupId: number;
+  sender: User;
+  content: string;
+  attachments?: string[];
+  reactions: MessageReaction[];
+  createdAt: string;
 }
 
 export interface MessageReaction {
-    userId: number;
-    emoji: string;
-    createdAt: string;
-}
-
-export interface CalendarEvent {
-  id: string;
-  title: string;
-  description: string;
-  date: Date;
-  type: 'product_launch' | 'sale' | 'promotion';
-  productId?: string;
+  userId: number;
+  emoji: string;
+  createdAt: string;
 }
 
 export interface Notification {
   id: number;
   userId: number;
-  type: 'order' | 'payment' | 'system' | 'message';
+  type: 'order' | 'payment' | 'system' | 'message' | 'alert' | 'success';
   title: string;
   message: string;
   read: boolean;
@@ -165,15 +121,3 @@ export interface SearchResults {
   suggestions: string[];
 }
 
-export interface SearchParams {
-  query?: string;
-  filters?: {
-      category?: string[];
-      priceRange?: [number, number];
-      rating?: number;
-      availability?: boolean;
-  };
-  sort?: 'price_asc' | 'price_desc' | 'rating' | 'newest';
-  page?: number;
-  pageSize?: number;
-}

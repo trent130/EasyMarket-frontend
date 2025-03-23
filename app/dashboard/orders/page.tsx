@@ -22,7 +22,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ordersApi, type Order, type OrderFilters } from '@/services/api/ordersApi';
-import { LoadingSpinner } from '@/components/LoadingSpinner';
+import { LoadingState as LoadingSpinner } from '@/components/LoadingState';
 import { useToast } from '@/hooks/use-toast';
 
 const statusColors = {

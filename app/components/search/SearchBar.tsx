@@ -25,7 +25,7 @@ export default function SearchBar() {
         p: '2px 4px',
         display: 'flex',
         alignItems: 'center',
-        width: isMediumScreen ? '40px' : 220, // change width for smaller screens
+        width: isMediumScreen ? '40px' : 220,
         justifyContent: 'space-between',
       }}
       onSubmit={handleSearch}

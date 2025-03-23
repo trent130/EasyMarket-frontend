@@ -9,6 +9,7 @@ import { productService } from '@/services/api/products';
 import ProductCard from './ProductCard';
 import ProductFilter from './ProductFilter';
 import debounce from 'lodash/debounce';
+import { mt } from 'date-fns/locale';
 
 interface ProductListProps {
     initialProducts?: Product[];
@@ -118,7 +119,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                         onChange={handleFilterChange}
                     />
                 </Grid>
-                <Grid item xs={12} md={9}>
+                <Grid item xs={12} md={9} sx={{mt: 4}}>
                     {loading ? (
                         <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
                             <CircularProgress />

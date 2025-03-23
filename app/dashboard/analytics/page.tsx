@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import ProtectedRoute from '@/components/ProtectedRoute';
+// import ProtectedRoute from '@/components/ProtectedRoute';
 import {
   BarChart,
   Bar,
@@ -39,7 +39,6 @@ export default function Analytics() {
     const fetchAnalyticsData = async () => {
       setLoading(true);
       try {
-        // In a real app, this would be API calls with the timeframe parameter
         setTimeout(() => {
           // Sample sales data
           const sales = [

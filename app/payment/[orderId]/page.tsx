@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import { PaymentForm } from '../../components/Payment/PaymentForm';
+import { PaymentForm } from '@/components/Payment/PaymentForm';
 
 interface Order {
   id: number;

@@ -17,19 +17,9 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
 import { authApi } from '@/services/api/auth';
-import { marketplaceApi } from '@/services/api/marketplace';
+import { UserProfile } from '@/types/profile';
+// import { marketplaceApi } from '@/services/api/marketplace';
 
-interface UserProfile {
-    id: string;
-    username: string;
-    name: string;
-    email: string;
-    phone: string;
-    address: string;
-    two_factor_enabled: boolean;
-    created_at: string;
-    updated_at: string;
-}
 
 export default function UserProfilePage() {
     const [profile, setProfile] = useState<UserProfile | null>(null);
