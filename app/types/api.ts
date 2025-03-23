@@ -1,39 +1,5 @@
-export interface Product {
-  id: string | number;
-  title?: string;
-  name?: string;
-  slug: string;
-  description: string;
-  price: string | number;
-  image_url?: string;
-  imageUrl?: string;
-  category_id: string | number;
-  category_name: string;
-  student_id: string | number;
-  student_name: string;
-  condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor';
-  available_stock?: number;
-  stock?: number;
-  average_rating?: number;
-  rating?: number;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CartItem {
-  id: number;
-  product: Product;
-  quantity: number;
-  price: number;
-}
-
-export interface Cart {
-  id: number;
-  items: CartItem[];
-  totalItems: number;
-  totalAmount: number;
-  userId: number;
-}
+import { User } from "./common";
+import { Product } from "./product";
 
 export interface WishlistItem {
   id: number;
@@ -45,15 +11,6 @@ export interface Wishlist {
   id: number;
   user: number;
   items: WishlistItem[];
-}
-
-export interface User {
-  id: number;
-  email: string;
-  username?: string;
-  name?: string;
-  profile_image?: string;
-  is_2fa_enabled?: boolean;
 }
 
 export interface LoginCredentials {
@@ -80,31 +37,6 @@ export interface AuthContextType {
   logout: () => void;
   requires2FA: boolean;
   verify2FA: (token: string) => Promise<void>;
-}
-
-export interface Order {
-  id: number;
-  items: OrderItem[];
-  total: number;
-  status: string;
-  created_at: string;
-}
-
-export interface OrderItem {
-  id: number;
-  product: Product;
-  quantity: number;
-  price: number;
-}
-
-export interface Category {
-  id: number;
-  name: string;
-  slug: string;
-  description: string;
-  image: string;
-  product_count: number;
-  is_active: boolean;
 }
 
 export interface ApiResponse<T> {

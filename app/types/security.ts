@@ -59,7 +59,7 @@ export interface SecurityLog {
     location: string;
     timestamp: string;
     status: 'success' | 'failure';
-    details?: Record<string, unknown>; // Updated to use 'unknown' instead of 'any'
+    details?: Record<string, unknown>; 
 }
 
 export interface SecuritySettings {

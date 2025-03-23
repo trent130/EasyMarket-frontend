@@ -1,15 +1,5 @@
 export type SortOption = 'price_asc' | 'price_desc' | 'newest' | 'rating' | 'popularity';
 
-export interface Category {
-  id: number;
-  name: string;
-  slug: string;
-  description: string;
-  image: string;
-  product_count: number;
-  is_active: boolean;
-}
-
 export interface PaginationParams {
   page?: number;
   limit?: number;

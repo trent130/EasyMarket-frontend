@@ -3,8 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CalendarEvent } from '@/types/calendar';
-// import DashboardLayout from '@/components/DashboardLayout';
-// import { toast } from "@/hooks/use-toast";
 import { calendarApi } from "@/services/api/calendarApi";
 import { useRouter } from 'next/navigation';
 import { LoadingState } from '@/components/LoadingState';

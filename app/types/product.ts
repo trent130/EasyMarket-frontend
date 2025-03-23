@@ -10,20 +10,6 @@ export interface Category {
     is_active: boolean;
 }
 
-export interface ProductReview {
-    id: number;
-    rating: number;
-    comment: string;
-    reviewer_name: string;
-    created_at: string;
-}
-
-export interface ProductReviews {
-    average: number;
-    count: number;
-    recent: ProductReview[];
-}
-
 export interface ProductStudent {
     id: number;
     username: string;
@@ -50,25 +36,24 @@ export interface ProductBase {
 }
 
 export interface Product {
-    id: string | number;
-    title?: string;
-    name?: string;
-    slug: string;
-    description: string;
-    price: string | number;
-    image_url?: string;
-    imageUrl?: string;
-    category_id: string | number;
-    category_name: string;
-    student_id: string | number;
-    student_name: string;
-    condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor';
-    available_stock?: number;
-    stock?: number;
-    average_rating?: number;
-    rating?: number;
-    created_at: string;
-    updated_at: string;
+  id: string | number;
+  title?: string;
+  name?: string;
+  slug: string;
+  description: string;
+  price: string | number;
+  image_url?: string;
+  category_id: string | number;
+  category_name: string;
+  student_id: string | number;
+  student_name: string;
+  condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor';
+  available_stock?: number;
+  stock?: number;
+  average_rating?: number;
+  rating?: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ProductDetail extends Omit<ProductBase, 'category' | 'category_name' | 'student'> {
@@ -131,8 +116,8 @@ export interface ProductVariant {
     available_stock: number;
     final_price: number;
     is_active: boolean;
-  }
-  
+}
+
 export interface ProductDetails extends Product {
     reviews: ProductReview[];
     related_products: Product[];
@@ -142,6 +127,12 @@ export interface ProductDetails extends Product {
         rating: number;
         total_sales: number;
     };
+}
+
+export interface ProductReviews {
+    average: number;
+    count: number;
+    recent: ProductReview[];
 }
 
 export interface ProductReview {
@@ -177,6 +168,6 @@ export interface ProductReviews {
 }
 
 export type ProductFormData = Omit<Product, 'id' | 'created_at' | 'updated_at' | 'slug'> & {
-  images: File[];
+    images: File[];
 };
 

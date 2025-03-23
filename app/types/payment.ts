@@ -10,7 +10,6 @@ export interface PaymentMethod {
   };
 }
 
-
 export interface MpesaPaymentRequest {
   phone_number: string;
   order_id: number;

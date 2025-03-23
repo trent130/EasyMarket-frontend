@@ -1,17 +1,27 @@
-import { Address } from "cluster";
-import { User } from "next-auth";
-import { Product } from "./api";
+// import { Address } from "cluster";
+// import { User } from "next-auth";
+import { Product } from "./product";
 
 export interface Orders {
     id: number;
-    user: User;
+    user: {
+        id: number;
+        username: string;
+        email: string;
+    };
     items: OrderItem[];
-    total: number;
+    total_amount: number;
     status: OrderStatus;
+    shipping_address: {
+        street: string;
+        city: string;
+        state: string;
+        postal_code: string;
+        country: string;
+    };
     paymentStatus: PaymentStatus;
-    shippingAddress: Address;
-    createdAt: string;
-    updatedAt: string;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface OrderItem {
@@ -21,14 +31,14 @@ export interface OrderItem {
     price: number;
 }
 
-export type OrderStatus = 
+export type OrderStatus =
     | 'pending'
     | 'confirmed'
     | 'shipped'
     | 'delivered'
     | 'cancelled';
 
-export type PaymentStatus = 
+export type PaymentStatus =
     | 'pending'
     | 'paid'
     | 'failed'

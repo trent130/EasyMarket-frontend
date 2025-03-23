@@ -12,18 +12,10 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-// import {
-//   Select,
-//   SelectContent,
-//   SelectItem,
-//   SelectTrigger,
-//   SelectValue,
-// } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { customersApi, type Customer, type CustomerFilters } from '@/services/api/customersApi';
-import { LoadingSpinner } from '@/components/LoadingSpinner';
+import { LoadingState as LoadingSpinner } from '@/components/LoadingState';
 import { useToast } from '@/hooks/use-toast';
-// import DashboardLayout from '@/components/DashboardLayout';
 
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
