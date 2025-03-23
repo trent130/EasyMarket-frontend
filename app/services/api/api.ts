@@ -6,16 +6,11 @@ import {
     TwoFactorAuthResponse,
     TwoFactorStatusResponse,
 	TwoFactorVerifyResponse,
-	// ForgotPasswordResponse,
-	// SignUpResponse,
-	// SignInResponse,
     AuthTokens,
-    User,
-    Order,
-    Category,
-    Product,
-    ApiResponse
 } from '../../types/api';
+import { User } from '@/types/common';
+import { Category, Product } from '@/types/product';
+import { Orders } from '@/types/orders';
 
 /**
  * Formats API errors consistently
@@ -107,7 +102,7 @@ export const apiService = {
                 }
                 
                 if (refreshToken) {
-                    localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken);
+                    localStorage.setItem(STORAGE_KEYS.TOKEN, refreshToken);
                 }
                 
                 return data;
@@ -504,9 +499,9 @@ export const apiService = {
   },
 
     // Orders
-    createOrder: async (orderData: Partial<Order>): Promise<Order> => {
+    createOrder: async (orderData: Partial<Orders>): Promise<Orders> => {
         try {
-            const response = await apiClient.post<Order>('/orders/', orderData);
+            const response = await apiClient.post<Orders>('/orders/', orderData);
             return response.data;
         } catch (error) {
             if (isApiError(error)) {
@@ -517,9 +512,9 @@ export const apiService = {
         }
     },
 
-    fetchOrders: async (): Promise<Order[]> => {
+    fetchOrders: async (): Promise<Orders[]> => {
         try {
-            const response = await apiClient.get<Order[]>('/orders/');
+            const response = await apiClient.get<Orders[]>('/orders/');
             return response.data;
         } catch (error) {
             if (isApiError(error)) {

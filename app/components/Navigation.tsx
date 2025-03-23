@@ -7,15 +7,8 @@ import SearchBar from "./search/SearchBar"
 import { ShoppingCart, Heart, Bell, User, LayoutDashboard, Menu, X, Home, Package } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import NotificationPopup from "./NotificationPopup"
+import { useAuth } from "@/contexts/AuthContext"
 
-// Mock auth context for demonstration
-const useAuth = () => {
-  return {
-    isAuthenticated: true,
-    user: { name: "User", username: "user123" },
-    logout: async () => console.log("Logged out"),
-  }
-}
 
 const Navigation = () => {
   const { isAuthenticated, user, logout } = useAuth()
@@ -164,10 +157,10 @@ const Navigation = () => {
             <div className="flex items-center ml-2">
               <Link href="/user/profile" className="flex items-center">
                 <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-semibold mr-2 border border-blue-200">
-                  {user?.name?.charAt(0) || user?.username?.charAt(0) || "U"}
+                  {user?.firstName?.charAt(0) || user?.username?.charAt(0) || "U"}
                 </div>
                 <span className="hidden lg:inline text-sm font-medium mr-2">
-                  {user?.name || user?.username || "User"}
+                  {user?.firstName || user?.username || "User"}
                 </span>
               </Link>
               <Button
@@ -194,7 +187,7 @@ const Navigation = () => {
       {menuOpen && (
         <div className="md:hidden bg-white text-black py-2 mt-2 rounded-md shadow-lg border border-gray-100">
           {/* Mobile Search */}
-          <div className="px-3 py-2">
+          <div className="">
             <SearchBar />
           </div>
 

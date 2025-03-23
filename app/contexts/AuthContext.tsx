@@ -2,24 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { apiService } from '@/services/api/api';
-import { User } from '@/types/api';
+import { AuthContextType, User } from '@/types/api';
 import { STORAGE_KEYS, setAuthToken, clearAuthData } from '@/services/api-client';
-
-/**
- * Authentication Context Type Definition
- * Defines the shape of the authentication context
- */
-interface AuthContextType {
-  user: User | null;
-  isAuthenticated: boolean;
-  loading: boolean;
-  error: string | null;
-  login: (email: string, password: string) => Promise<any>;
-  logout: () => void;
-  register: (userData: any) => Promise<any>;
-  refreshUserData: () => Promise<void>;
-  updateUser: (userData: Partial<User>) => Promise<void>;
-}
 
 // Create context with default values
 const AuthContext = createContext<AuthContextType | undefined>(undefined);

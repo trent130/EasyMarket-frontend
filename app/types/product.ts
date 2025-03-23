@@ -1,83 +1,136 @@
-export type ProductCondition = 'new' | 'like_new' | 'good' | 'fair' | 'poor';
+/**
+ * Valid product condition values
+ */
+export type ProductCondition = 'new' | 'likeNew' | 'good' | 'fair' | 'poor';
 
+/**
+ * Sort options for product search
+ */
+export type ProductSortOption = 'priceAsc' | 'priceDesc' | 'newest' | 'rating' | 'popularity';
+
+/**
+ * Product bulk actions
+ */
+export type ProductBulkAction = 'delete' | 'activate' | 'deactivate';
+
+/**
+ * Product category
+ */
 export interface Category {
     id: number;
     name: string;
     slug: string;
     description: string;
     image: string;
-    product_count: number;
-    is_active: boolean;
+    productCount: number;
+    isActive: boolean;
 }
 
-export interface ProductStudent {
+/**
+ * Student/seller information for products
+ */
+export interface ProductSeller {
     id: number;
     username: string;
     rating: number;
-    products_count: number;
-    joined_date: string;
+    productsCount: number;
+    joinedDate: string;
+    totalSales?: number;
 }
 
+/**
+ * Base product information returned in lists
+ */
 export interface ProductBase {
     id: number;
-    title: string;
+    name: string;
     slug: string;
     price: number;
-    category: number;
-    category_name: string;
-    image_url: string;
-    is_active: boolean;
-    student_name: string;
-    average_rating: number;
-    is_wishlisted: boolean;
-    available_stock: number;
+    categoryId: number;
+    categoryName: string;
+    imageUrl: string;
+    isActive: boolean;
+    studentName: string;
+    averageRating: number;
+    isWishlisted: boolean;
+    availableStock: number;
     condition: ProductCondition;
-    created_at: string;
+    createdAt: string;
 }
 
+/**
+ * Complete product information with normalized types
+ */
 export interface Product {
-  id: string | number;
-  title?: string;
-  name?: string;
-  slug: string;
-  description: string;
-  price: string | number;
-  image_url?: string;
-  category_id: string | number;
-  category_name: string;
-  student_id: string | number;
-  student_name: string;
-  condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor';
-  available_stock?: number;
-  stock?: number;
-  average_rating?: number;
-  rating?: number;
-  created_at: string;
-  updated_at: string;
+    id: number;
+    name: string;
+    slug: string;
+    description: string;
+    price: number;
+    imageUrl: string;
+    categoryId: number;
+    categoryName: string;
+    studentId: number;
+    studentName: string;
+    condition: ProductCondition;
+    availableStock: number;
+    averageRating?: number;
+    createdAt: string;
+    updatedAt: string;
 }
 
-export interface ProductDetail extends Omit<ProductBase, 'category' | 'category_name' | 'student'> {
+/**
+ * Product review
+ */
+export interface ProductReview {
+    id: string;
+    userId: string;
+    userName: string;
+    rating: number;
+    comment: string;
+    createdAt: string;
+}
+
+/**
+ * Summary of product reviews
+ */
+export interface ProductReviews {
+    average: number;
+    count: number;
+    recent: ProductReview[];
+}
+
+/**
+ * Detailed product information including related data
+ */
+export interface ProductDetail extends Omit<ProductBase, 'categoryId' | 'categoryName'> {
     description: string;
     category: Category;
-    student: ProductStudent;
+    seller: ProductSeller;
     reviews: ProductReviews;
-    related_products: ProductBase[];
-    views_count: number;
-    updated_at: string;
+    relatedProducts: ProductBase[];
+    viewsCount: number;
+    updatedAt: string;
 }
 
+/**
+ * Product search/filter parameters
+ */
 export interface ProductSearchFilters {
     query?: string;
     category?: number;
-    min_price?: number;
-    max_price?: number;
+    minPrice?: number;
+    maxPrice?: number;
     condition?: ProductCondition;
-    sort_by?: 'price_asc' | 'price_desc' | 'newest' | 'rating' | 'popularity';
-    in_stock?: boolean;
+    sortBy?: ProductSortOption;
+    inStock?: boolean;
     page?: number;
-    page_size?: number;
+    pageSize?: number;
 }
 
+/**
+ * Paginated product search response
+ */
 export interface ProductSearchResponse {
     count: number;
     next: string | null;
@@ -85,6 +138,9 @@ export interface ProductSearchResponse {
     results: ProductBase[];
 }
 
+/**
+ * Data required to create a new product
+ */
 export interface CreateProductData {
     title: string;
     description: string;
@@ -95,79 +151,70 @@ export interface CreateProductData {
     stock: number;
 }
 
+/**
+ * Data for updating an existing product
+ */
 export interface UpdateProductData extends Partial<CreateProductData> {
-    is_active?: boolean;
+    isActive?: boolean;
 }
 
+/**
+ * Data for bulk actions on multiple products
+ */
 export interface BulkActionData {
-    product_ids: number[];
-    action: 'delete' | 'activate' | 'deactivate';
+    productIds: number[];
+    action: ProductBulkAction;
 }
 
+/**
+ * Data for updating product stock
+ */
 export interface UpdateStockData {
     stock: number;
 }
 
+/**
+ * Product variant information
+ */
 export interface ProductVariant {
     id: number;
     name: string;
     sku: string;
-    price_adjustment: number;
-    available_stock: number;
-    final_price: number;
-    is_active: boolean;
+    priceAdjustment: number;
+    availableStock: number;
+    finalPrice: number;
+    isActive: boolean;
 }
 
+/**
+ * Detailed product information with related data
+ */
 export interface ProductDetails extends Product {
     reviews: ProductReview[];
-    related_products: Product[];
-    seller_info: {
+    relatedProducts: Product[];
+    sellerInfo: {
         id: string;
         name: string;
         rating: number;
-        total_sales: number;
+        totalSales: number;
     };
 }
 
-export interface ProductReviews {
-    average: number;
-    count: number;
-    recent: ProductReview[];
-}
-
-export interface ProductReview {
-    id: string;
-    user_id: string;
-    user_name: string;
-    rating: number;
-    comment: string;
-    created_at: string;
-}
-
+/**
+ * Product performance statistics
+ */
 export interface ProductStatistics {
-    total_sales: number;
-    total_revenue: number;
-    last_sale_date: string;
-    average_rating: number;
-    review_count: number;
-    views_count: number;
+    totalSales: number;
+    totalRevenue: number;
+    lastSaleDate: string;
+    averageRating: number;
+    reviewCount: number;
+    viewsCount: number;
 }
 
-export interface ProductSeller {
-    id: number;
-    username: string;
-    rating: number;
-    products_count: number;
-    joined_date: string;
-}
-
-export interface ProductReviews {
-    average: number;
-    count: number;
-    recent: ProductReview[];
-}
-
-export type ProductFormData = Omit<Product, 'id' | 'created_at' | 'updated_at' | 'slug'> & {
+/**
+ * Form data for creating or updating a product
+ */
+export type ProductFormData = Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'slug'> & {
     images: File[];
 };
-

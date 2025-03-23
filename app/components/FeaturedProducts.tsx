@@ -5,7 +5,6 @@ import { Product } from '@/types/product';
 import { productsApi } from '@/services/api/productsApi';
 import { LoadingState } from './LoadingState';
 import { ProductCard } from './ProductCard';
-import { ErrorBoundary } from './ErrorBoundary';
 
 export const FeaturedProducts = () => {
   const [products, setProducts] = useState<Product[]>([]);

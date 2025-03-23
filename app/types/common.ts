@@ -1,31 +1,8 @@
-import { PaginatedResponse } from "./api";
+import { PaginatedResponse, User } from "./api";
 import { MarketplaceListing } from "./marketplace";
 import { Product } from "./product";
 
 export type SortOption = 'price_asc' | 'price_desc' | 'newest' | 'rating' | 'popularity';
-export interface User {
-  id: number;
-  username: string;
-  email: string;
-  firstName?: string;
-  lastName?: string;
-  avatar?: string;
-  role: UserRole;
-  status: UserStatus;
-  is_2fa_enabled?: boolean;
-}
-
-export interface UserProfile {
-  id: string;
-  username: string;
-  name: string;
-  email: string;
-  phone: string;
-  address: string;
-  two_factor_enabled: boolean;
-  created_at: string;
-  updated_at: string;
-}
 
 export interface Address {
   street: string;

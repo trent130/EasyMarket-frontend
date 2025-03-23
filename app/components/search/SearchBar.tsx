@@ -41,14 +41,14 @@ export default function SearchBar() {
       ) : (
         <IconButton
           type="submit"
-          sx={{ p: '10px' }}
+          sx={{ p: '5px' }}
           aria-label="search"
         >
           <SearchIcon />
         </IconButton>
       )}
       {!isMediumScreen && (
-        <IconButton type="submit" sx={{ p: '10px' }} aria-label="search">
+        <IconButton type="submit" sx={{ p: '5px' }} aria-label="search">
           <SearchIcon />
         </IconButton>
       )}
