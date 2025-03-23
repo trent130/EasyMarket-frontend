@@ -4,8 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import ReCAPTCHA from "react-google-recaptcha";
-import { checkPasswordStrength, PasswordStrengthResult } from '../../utils/passwordStrength';
-import { apiService } from "@/services/api/api"; // Import the apiService
+import { checkPasswordStrength, PasswordStrengthResult } from '@/utils/passwordStrength';
+// import { apiService } from "@/services/api/api";
+import { useAuth } from '@/contexts/AuthContext';
 
 /**
  * Handles the sign up form submission.
@@ -28,6 +29,7 @@ export default function SignUp() {
   const [passwordStrength, setPasswordStrength] = useState<PasswordStrengthResult | null>(null);
   const router = useRouter();
   const recaptchaRef = React.useRef<ReCAPTCHA>(null);
+  const { register } = useAuth();
 
 /**
  * Handles the password input change event.
@@ -86,8 +88,8 @@ export default function SignUp() {
     //}
 
     try {
-      // Use the apiService.signUp
-      const response = await apiService.signUp(username, email, password);
+      // Use the authcontext register
+      const response = await register(username, email, password);
 
       setSuccess(response.message);
       setTimeout(() => router.push('/auth/signin'), 3000);

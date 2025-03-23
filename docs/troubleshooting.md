@@ -1,155 +1,369 @@
 # Troubleshooting Guide
 
-This guide addresses common issues that users and developers might encounter when working with our authentication system.
+This document provides solutions for common issues you might encounter while working with our Next.js frontend application and its integration with the Django backend.
 
-## User Authentication Issues
+## Authentication Issues
 
-### 1. Unable to Log In
+### JWT Token Issues
 
-**Symptoms:**
-- "Invalid credentials" error message
-- Unable to access the account despite entering correct credentials
+**Problem**: JWT token validation fails or expires unexpectedly
 
-**Possible Causes and Solutions:**
-1. **Incorrect email or password**
-   - Double-check the email address and password
-   - Use the "Forgot Password" feature to reset the password if unsure
+**Solution**:
+1. Check token expiration time
+2. Verify token format in localStorage
+3. Ensure refresh token is working
 
-2. **Account not verified**
-   - Check email for a verification link
-   - Request a new verification email from the login page
+```typescript
+// Check token validity
+const checkToken = () => {
+  const token = localStorage.getItem('token');
+  if (!token) return false;
+  
+  try {
+    const decoded = jwtDecode(token);
+    return decoded.exp * 1000 > Date.now();
+  } catch (error) {
+    return false;
+  }
+};
+```
 
-3. **Account locked due to too many failed attempts**
-   - Wait for the lockout period to end (usually 30 minutes)
-   - Contact support if the issue persists
+### OAuth Integration
 
-### 2. Two-Factor Authentication (2FA) Problems
+**Problem**: OAuth login flow fails or returns errors
 
-**Symptoms:**
-- Unable to receive or enter 2FA code
-- 2FA code is always invalid
+**Solution**:
+1. Verify OAuth provider configuration
+2. Check callback URL configuration
+3. Validate state parameter
 
-**Possible Causes and Solutions:**
-1. **Time synchronization issue**
-   - Ensure the device's time is correctly synchronized
-   - For TOTP: Try generating a new code after syncing time
+```typescript
+// OAuth error handling
+const handleOAuthError = (error: OAuthError) => {
+  switch (error.code) {
+    case 'invalid_state':
+      // Clear session and restart flow
+      break;
+    case 'access_denied':
+      // Show user permission denied message
+      break;
+    default:
+      // Handle other errors
+  }
+};
+```
 
-2. **Incorrect 2FA setup**
-   - Verify that the 2FA was set up correctly
-   - If using an authenticator app, ensure the correct account is selected
+## API Integration
 
-3. **Lost access to 2FA device**
-   - Use one of the backup codes provided during 2FA setup
-   - Contact support for assistance in disabling 2FA
+### CORS Issues
 
-## API Integration Issues
+**Problem**: API requests fail with CORS errors
 
-### 1. "Unauthorized" Error When Making API Requests
+**Solution**:
+1. Check API domain configuration
+2. Verify request headers
+3. Ensure proper proxy setup
 
-**Symptoms:**
-- Receiving a 401 Unauthorized response from the API
+```typescript
+// API client configuration
+const api = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  withCredentials: true
+});
+```
 
-**Possible Causes and Solutions:**
-1. **Invalid or expired access token**
-   - Ensure the correct access token is being used
-   - If expired, use the refresh token to obtain a new access token
+### Request Failures
 
-2. **Incorrect Authorization header format**
-   - Verify the header format: `Authorization: Bearer <access_token>`
+**Problem**: API requests fail or timeout
 
-3. **Insufficient permissions**
-   - Check if the user has the necessary permissions for the requested resource
+**Solution**:
+1. Implement retry logic
+2. Add request timeout
+3. Handle network errors
 
-### 2. Rate Limiting Errors
+```typescript
+// API request with retry
+const fetchWithRetry = async (url: string, options: RequestInit, retries = 3) => {
+  try {
+    return await fetch(url, options);
+  } catch (error) {
+    if (retries > 0) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      return fetchWithRetry(url, options, retries - 1);
+    }
+    throw error;
+  }
+};
+```
 
-**Symptoms:**
-- Receiving a 429 Too Many Requests response
+## State Management
 
-**Possible Causes and Solutions:**
-1. **Exceeding rate limits**
-   - Implement proper request throttling in your application
-   - Review your API usage and optimize if necessary
+### Context Issues
 
-2. **Shared IP address being rate-limited**
-   - If on a shared hosting, consider upgrading to a dedicated IP
+**Problem**: Components not receiving updated context values
 
-## Data Export Issues
+**Solution**:
+1. Check provider hierarchy
+2. Verify context updates
+3. Use proper memoization
 
-### 1. Data Export Taking Too Long
+```typescript
+// Context provider with proper memoization
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  
+  const value = useMemo(() => ({
+    user,
+    setUser
+  }), [user]);
+  
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+```
 
-**Symptoms:**
-- Data export request seems to be stuck or taking an unusually long time
+### State Updates
 
-**Possible Causes and Solutions:**
-1. **Large amount of data**
-   - For large accounts, exports may take several hours. Be patient.
-   - Check the status of the export using the provided API endpoint
+**Problem**: Component state not updating properly
 
-2. **System overload**
-   - Try requesting the export during off-peak hours
+**Solution**:
+1. Check update timing
+2. Verify state dependencies
+3. Use proper state update patterns
 
-### 2. Incomplete or Corrupted Export Data
+```typescript
+// Proper state update pattern
+const [items, setItems] = useState<Item[]>([]);
 
-**Symptoms:**
-- Downloaded data is incomplete or cannot be opened
+const addItem = (newItem: Item) => {
+  setItems(prev => [...prev, newItem]);
+};
 
-**Possible Causes and Solutions:**
-1. **Download interrupted**
-   - Ensure stable internet connection and try downloading again
+const updateItem = (id: string, updates: Partial<Item>) => {
+  setItems(prev => prev.map(item => 
+    item.id === id ? { ...item, ...updates } : item
+  ));
+};
+```
 
-2. **File corruption during transfer**
-   - Verify file integrity using provided checksum (if available)
-   - Request a new data export
+## Performance Issues
 
-## Third-Party App Integration Issues
+### Slow Page Loads
 
-### 1. Unable to Authorize Third-Party App
+**Problem**: Pages take too long to load
 
-**Symptoms:**
-- Authorization process fails or hangs
+**Solution**:
+1. Implement code splitting
+2. Optimize image loading
+3. Use proper caching
 
-**Possible Causes and Solutions:**
-1. **Incorrect OAuth configuration**
-   - Verify client ID and secret are correct
-   - Ensure redirect URIs are properly set
+```typescript
+// Dynamic import with loading state
+const DynamicComponent = dynamic(() => import('./HeavyComponent'), {
+  loading: () => <LoadingSpinner />,
+  ssr: false
+});
+```
 
-2. **Permissions issue**
-   - Check if the requested scopes are approved for the application
+### Memory Leaks
 
-### 2. Third-Party App Loses Access
+**Problem**: Memory usage grows over time
 
-**Symptoms:**
-- Third-party app suddenly unable to access the API
+**Solution**:
+1. Clean up event listeners
+2. Cancel pending requests
+3. Clear intervals/timeouts
 
-**Possible Causes and Solutions:**
-1. **Access token expired**
-   - Implement proper token refresh mechanism in the third-party app
+```typescript
+// Proper cleanup in useEffect
+useEffect(() => {
+  const controller = new AbortController();
+  const interval = setInterval(fetchData, 5000);
+  
+  return () => {
+    controller.abort();
+    clearInterval(interval);
+  };
+}, []);
+```
 
-2. **User revoked access**
-   - Prompt user to re-authorize the application
+## Build Issues
 
-3. **Changed API permissions**
-   - Review any recent changes to API access or permissions
+### TypeScript Errors
 
-## General Troubleshooting Steps
+**Problem**: TypeScript compilation fails
 
-1. **Check system status**
-   - Verify if there are any ongoing system issues or maintenance
+**Solution**:
+1. Check type definitions
+2. Update dependencies
+3. Verify tsconfig settings
 
-2. **Clear browser cache and cookies**
-   - This can resolve many front-end related issues
+```typescript
+// Type checking utility
+const isValidResponse = (data: unknown): data is ApiResponse => {
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    'status' in data &&
+    'data' in data
+  );
+};
+```
 
-3. **Use incognito/private browsing mode**
-   - Helps isolate browser extension or caching issues
+### Next.js Build Failures
 
-4. **Check for client-side console errors**
-   - Use browser developer tools to identify JavaScript errors
+**Problem**: Next.js build fails or produces errors
 
-5. **Verify API endpoint URLs**
-   - Ensure you're using the correct API version and endpoints
+**Solution**:
+1. Clear build cache
+2. Check environment variables
+3. Verify page structure
 
-6. **Review recent changes**
-   - If the issue started recently, review any recent code or configuration changes
+```bash
+# Clear Next.js cache
+rm -rf .next
+pnpm cache clean
+pnpm install
+pnpm run build
+```
 
-If you encounter an issue not covered in this guide or if the suggested solutions don't resolve your problem, please contact our support team for further assistance.
+## Development Environment
+
+### Hot Reload Issues
+
+**Problem**: Hot reload not working properly
+
+**Solution**:
+1. Check file watching settings
+2. Verify development dependencies
+3. Clear cache if needed
+
+```json
+// next.config.js
+{
+  "webpack": (config, { dev }) => {
+    if (dev) {
+      config.watchOptions = {
+        poll: 1000,
+        aggregateTimeout: 300,
+      }
+    }
+    return config
+  }
+}
+```
+
+### Environment Variables
+
+**Problem**: Environment variables not available
+
+**Solution**:
+1. Check .env file location
+2. Verify variable naming
+3. Restart development server
+
+```bash
+# Verify environment variables
+echo "NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL"
+pnpm run dev
+```
+
+## Common Error Messages
+
+### "Invalid Hook Call"
+
+**Problem**: React hooks throwing invalid hook call errors
+
+**Solution**:
+1. Check hook usage rules
+2. Verify component hierarchy
+3. Check for multiple React versions
+
+```typescript
+// Custom hook with proper dependencies
+const useDataFetching = (url: string) => {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  
+  useEffect(() => {
+    let mounted = true;
+    
+    const fetchData = async () => {
+      try {
+        const response = await fetch(url);
+        const json = await response.json();
+        if (mounted) setData(json);
+      } catch (error) {
+        if (mounted) setError(error);
+      }
+    };
+    
+    fetchData();
+    return () => { mounted = false; };
+  }, [url]);
+  
+  return { data, error };
+};
+```
+
+### "Hydration Failed"
+
+**Problem**: React hydration errors in console
+
+**Solution**:
+1. Check for SSR/CSR differences
+2. Verify data consistency
+3. Use proper conditional rendering
+
+```typescript
+// Safe hydration component
+const SafeHydrate = ({ children }) => {
+  const [mounted, setMounted] = useState(false);
+  
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  
+  return mounted ? children : null;
+};
+```
+
+## Debugging Tools
+
+### Browser DevTools
+
+1. React DevTools for component inspection
+2. Network tab for API requests
+3. Console for error messages
+
+### Logging
+
+```typescript
+// Enhanced logging utility
+const logger = {
+  debug: (...args: any[]) => {
+    if (process.env.NODE_ENV === 'development') {
+      console.debug(...args);
+    }
+  },
+  error: (error: Error, context?: object) => {
+    console.error(error, context);
+    // Send to error tracking service
+  }
+};
+```
+
+## Notes
+
+1. Always check browser console for errors
+2. Use React DevTools for component debugging
+3. Monitor network requests for API issues
+4. Keep dependencies up to date
+5. Use TypeScript strict mode for better error catching
 

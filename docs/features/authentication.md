@@ -1,72 +1,195 @@
-# User Authentication
+# Authentication Features
 
-This document describes the authentication system implemented in our application.
+This document describes the authentication features available in our Next.js frontend application, which integrates with our Django backend.
 
-## Features
+## Core Features
 
-1. Email and Password Authentication
-2. OAuth2 Social Login (Google, GitHub)
-3. Multi-factor Authentication (MFA)
-4. Password Reset Functionality
-5. Account Lockout Protection
+### User Authentication
+- Email and password-based login
+- User registration with validation
+- Secure password reset flow
+- Session management across devices
 
-## Email and Password Authentication
+### Security Questions
+- Additional account security
+- Required for sensitive operations
+- Customizable questions and answers
+- Used in account recovery
 
-Users can create an account using their email address and a password. The system implements the following security measures:
+### Session Management
+- View active sessions
+- Terminate individual sessions
+- Force logout from all devices
+- Session tracking with device info
 
-- Passwords are hashed using bcrypt before storage
-- Password strength is checked using zxcvbn library
-- Email verification is required to activate the account
+### Password Management
+- Secure password change
+- Password reset via email
+- Password history tracking
+- Password complexity requirements
 
-### Registration Process
+## Implementation
 
-1. User submits email and password
-2. System validates email format and password strength
-3. If valid, the password is hashed, and a new user account is created
-4. A verification email is sent to the user's email address
-5. User clicks the verification link to activate their account
+### Authentication API
+```typescript
+// Authentication service
+export const authApi = {
+  // Basic auth operations
+  async login(credentials: LoginCredentials): Promise<User>
+  async register(data: RegisterData): Promise<User>
+  async logout(): Promise<void>
+  async me(): Promise<User>
 
-### Login Process
+  // Security questions
+  async checkSecurityQuestions(): Promise<{ hasSecurityQuestions: boolean }>
+  async setSecurityQuestions(questions: SecurityQuestion[]): Promise<void>
+  async verifySecurityQuestions(answers: SecurityQuestion[]): Promise<boolean>
 
-1. User submits email and password
-2. System checks if the email exists and if the account is verified
-3. If verified, the system compares the submitted password with the stored hash
-4. If matched, a session is created for the user
+  // Session management
+  async getSessions(): Promise<Session[]>
+  async terminateSession(sessionId: string): Promise<void>
+  async terminateAllSessions(): Promise<void>
 
-## OAuth2 Social Login
+  // Password management
+  async changePassword(oldPassword: string, newPassword: string): Promise<void>
+  async requestPasswordReset(email: string): Promise<void>
+  async resetPassword(token: string, newPassword: string): Promise<void>
+};
+```
 
-Users can sign in using their Google or GitHub accounts. The process is as follows:
+### Usage Examples
 
-1. User clicks on "Sign in with Google/GitHub" button
-2. User is redirected to the respective OAuth provider
-3. After successful authentication, the user is redirected back to our application
-4. The system creates or updates the user account based on the information provided by the OAuth provider
+#### Login
+```typescript
+const handleLogin = async (credentials: LoginCredentials) => {
+  try {
+    const user = await authApi.login(credentials);
+    // Handle successful login
+  } catch (error) {
+    // Handle login error
+  }
+};
+```
 
-## Multi-factor Authentication (MFA)
+#### Security Questions
+```typescript
+const handleSetSecurityQuestions = async (questions: SecurityQuestion[]) => {
+  try {
+    await authApi.setSecurityQuestions(questions);
+    // Questions set successfully
+  } catch (error) {
+    // Handle error
+  }
+};
+```
 
-Two types of MFA are supported:
+#### Session Management
+```typescript
+const handleTerminateSession = async (sessionId: string) => {
+  try {
+    await authApi.terminateSession(sessionId);
+    // Session terminated
+  } catch (error) {
+    // Handle error
+  }
+};
+```
 
-1. Time-based One-Time Password (TOTP)
-2. WebAuthn (for supported devices)
+## Integration Points
 
-Users can enable MFA from their profile settings. Once enabled, they will be required to provide the second factor during login.
+### Protected Routes
+```typescript
+const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+  
+  if (loading) return <LoadingSpinner />;
+  if (!user) return <Navigate to="/login" />;
+  
+  return children;
+};
+```
 
-## Password Reset Functionality
+### Auth Context
+```typescript
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
-Users can reset their password if forgotten:
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        const user = await authApi.me();
+        setUser(user);
+      } catch (error) {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-1. User requests a password reset
-2. An email with a reset link is sent to the user's email address
-3. User clicks the link and is directed to a password reset page
-4. User sets a new password
+    initAuth();
+  }, []);
 
-## Account Lockout Protection
+  return (
+    <AuthContext.Provider value={{ user, loading }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+```
 
-To prevent brute-force attacks, the system implements account lockout:
+## Configuration
 
-- After a certain number of failed login attempts, the account is temporarily locked
-- The lockout duration increases with subsequent failed attempts
-- IP-based rate limiting is also implemented to prevent attacks from a single IP address
+### API Client Setup
+```typescript
+const apiClient = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
 
-For more details on the API endpoints related to authentication, please refer to the [API Documentation](../api/README.md).
+// Add auth token to requests
+apiClient.interceptors.request.use(config => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+```
+
+## Error Handling
+
+### Standard Error Responses
+- 401 - Unauthorized
+- 403 - Forbidden
+- 404 - Not Found
+- 422 - Validation Error
+- 500 - Server Error
+
+### Error Handling Example
+```typescript
+const handleError = (error: any) => {
+  if (error.response?.status === 401) {
+    // Handle unauthorized
+    return;
+  }
+  
+  if (error.response?.status === 422) {
+    // Handle validation errors
+    return;
+  }
+  
+  // Handle other errors
+};
+```
+
+## Notes
+
+1. All authentication logic is handled by the Django backend
+2. Frontend only manages token storage and API communication
+3. Security questions are required for sensitive operations
+4. Session management allows for multiple device support
+5. Password policies are enforced by the backend
 

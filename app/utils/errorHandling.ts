@@ -119,8 +119,7 @@ export function logError(error: unknown, context?: string) {
 export function createErrorHandler(context?: string) {
     return (error: unknown) => {
         const errorMessage = handleApiError(error);
-        // You can add additional error reporting logic here
-        // For example, sending error to a monitoring service
+        // for additional configurations
         logError(error, context);
         return errorMessage;
     };

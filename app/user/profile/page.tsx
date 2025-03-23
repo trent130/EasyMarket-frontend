@@ -16,8 +16,9 @@ import {
 } from '@mui/material';
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
-import { authApi } from '@/services/api/auth';
-import { UserProfile } from '@/types/profile';
+import { authApi, twoFactorApi } from '@/services/api/auth';
+import { UserProfile } from '@/types/api';
+import { apiService } from '@/services/api/api';
 // import { marketplaceApi } from '@/services/api/marketplace';
 
 
@@ -26,12 +27,7 @@ export default function UserProfilePage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [isEditing, setIsEditing] = useState(false);
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        phone: '',
-        address: ''
-    });
+    const [formData, setFormData] = useState();
     const { toast } = useToast();
     const router = useRouter();
 
@@ -39,7 +35,7 @@ export default function UserProfilePage() {
         const fetchProfile = async () => {
             try {
                 setLoading(true);
-                const userProfile = await authApi.getProfile();
+                const userProfile = await apiService.user.getProfile();
                 setProfile(userProfile);
                 setFormData({
                     name: userProfile.name || '',
@@ -90,20 +86,20 @@ export default function UserProfilePage() {
 
     const handleTwoFactorToggle = async () => {
         try {
-            if (profile?.two_factor_enabled) {
-                await authApi.disableTwoFactor();
+            if (profile?.is2faEnabled) {
+                await twoFactorApi.disable();
                 toast({
                     description: 'Two-factor authentication disabled.'
                 });
             } else {
-                await authApi.enableTwoFactor();
+                await twoFactorApi.enable();
                 toast({
                     description: 'Two-factor authentication enabled.'
                 });
             }
             setProfile(prev => prev ? {
                 ...prev,
-                two_factor_enabled: !prev.two_factor_enabled
+                two_factor_enabled: !prev.is2faEnabled
             } : null);
         } catch (e: any) {
             toast({
@@ -203,7 +199,7 @@ export default function UserProfilePage() {
                                 <FormControlLabel
                                     control={
                                         <Switch
-                                            checked={profile.two_factor_enabled}
+                                            checked={profile.is2faEnabled}
                                             onChange={handleTwoFactorToggle}
                                         />
                                     }
