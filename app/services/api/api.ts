@@ -71,7 +71,7 @@ export const apiService = {
                 } catch (err: any) {
                     if (err.response?.status === 404) {
                         // Try alternative endpoint
-                        console.log('Trying alternative login endpoint: /marketplace/token/');
+                        console.log('Trying alternative login endpoint: /token/');
                         response = await apiClient.post<AuthTokens>('/marketplace/token/', credentials);
                     } else {
                         throw err;

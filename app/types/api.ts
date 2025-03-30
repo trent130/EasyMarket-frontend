@@ -1,4 +1,3 @@
-import { User } from "./common";
 import { Product } from "./product";
 
 export interface WishlistItem {
@@ -19,6 +18,32 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface RegisterData extends LoginCredentials {
+  name: string;
+}
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: 'user' | 'moderator' | 'admin';
+  token: string;
+  image?: string;
+}
+
+export interface Session {
+  id: string;
+  device: string;
+  ip_address: string;
+  last_active: string;
+  is_current: boolean;
+}
+
+export interface AuthResponse {
+  user: User;
+  token: string;
+}
+
 export interface AuthTokens {
   token?: string;
   access?: string;
@@ -33,8 +58,9 @@ export interface AuthContextType {
   isAuthenticated: boolean;
   loading: boolean;
   user: User | null;
-  login: (identifier: string, password: string) => Promise<void>;
+  login: (identifier: string, password: string) => Promise<LoginCredentials>;
   logout: () => void;
+  register: (identifier: string, password: string, email: string) => Promise<RegisterData>;
   requires2FA: boolean;
   verify2FA: (token: string) => Promise<void>;
 }

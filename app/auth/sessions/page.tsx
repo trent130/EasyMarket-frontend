@@ -4,13 +4,7 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from "next/navigation";
 import { fetchSessions, terminateSession } from '@/auth/actions';
-
-interface Session {
-  id: string;
-  userAgent: string;
-  ip: string;
-  lastActive: number;
-}
+import { Session } from '@/types/api';
 
 export default function ManageSessions() {
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -66,9 +60,9 @@ export default function ManageSessions() {
         {sessions.map((s) => (
           <li key={s.id} className="border p-4 rounded-lg flex justify-between items-center">
             <div>
-              <p><strong>Device:</strong> {s.userAgent}</p>
-              <p><strong>IP Address:</strong> {s.ip}</p>
-              <p><strong>Last Active:</strong> {new Date(s.lastActive).toLocaleString()}</p>
+              <p><strong>Device:</strong> {s.device}</p>
+              <p><strong>IP Address:</strong> {s.ip_address}</p>
+              <p><strong>Last Active:</strong> {new Date(s.last_active).toLocaleString()}</p>
             </div>
             <button
               onClick={() => handleTerminateSession(s.id)}

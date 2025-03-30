@@ -1,21 +1,12 @@
 // app/auth/actions.ts
 'use server';
 
+import { Session } from '@/types/api';
+import { SecurityQuestion } from '@/types/security';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-export interface SecurityQuestion {
-    question: string;
-    answer: string;
-}
-
-interface Session {
-  id: string;
-  userAgent: string;
-  ip: string;
-  lastActive: number;
-}
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
@@ -23,7 +14,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 // their security questions
 export async function checkSecurityQuestions(): Promise<{ hasSecurityQuestions: boolean; } | { error: string; }> {
     try {
-        const token = cookies().get('authToken')?.value;
+        const token = (await cookies()).get('authToken')?.value;
         if (!token) {
             return { error: 'Unauthorized' };
         }
@@ -50,7 +41,7 @@ export async function checkSecurityQuestions(): Promise<{ hasSecurityQuestions: 
 // the security questions.
 export async function submitSecurityQuestions(securityQuestions: SecurityQuestion[]): Promise<{ message: string; } | { error: string; }> {
     try {
-        const token = cookies().get('authToken')?.value;
+        const token = (await cookies()).get('authToken')?.value;
         if (!token) {
             return { error: 'Unauthorized' };
         }
@@ -79,7 +70,7 @@ export async function submitSecurityQuestions(securityQuestions: SecurityQuestio
 // Fetch Sessions
 export async function fetchSessions(): Promise<Session[] | { error: string }> {
     try {
-        const token = cookies().get('authToken')?.value;
+        const token = (await cookies()).get('authToken')?.value;
         if (!token) {
             return { error: 'Unauthorized' };
         }
@@ -104,7 +95,7 @@ export async function fetchSessions(): Promise<Session[] | { error: string }> {
 // Terminate Session
 export async function terminateSession(sessionId: string): Promise<{ message: string } | { error: string }> {
     try {
-        const token = cookies().get('authToken')?.value;
+        const token = (await cookies()).get('authToken')?.value;
         if (!token) {
             return { error: 'Unauthorized' };
         }

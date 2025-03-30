@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from "next/navigation";
-import { checkPasswordStrength, PasswordStrengthResult } from '../../utils/passwordStrength';
-import { checkSecurityQuestions, SecurityQuestion, submitSecurityQuestions } from '@/auth/actions';
+import { checkSecurityQuestions, submitSecurityQuestions } from '@/auth/actions';
+import { SecurityQuestion } from '@/types/security';
 
 const SECURITY_QUESTIONS = [
     "What was the name of your first pet?",

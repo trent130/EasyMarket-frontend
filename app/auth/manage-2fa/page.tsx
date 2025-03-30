@@ -46,7 +46,7 @@ export default function Manage2FA() {
   };
 
   const handleGenerateBackupCodes = async () => {
-    //Not implemented this functionallity
+    //Not implemented this functionality
     setMessage('Not implimented funcitonallity');
   };
 

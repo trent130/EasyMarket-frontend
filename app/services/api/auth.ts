@@ -1,6 +1,6 @@
 import apiClient from '../api-client';
 import { API_CONFIG } from './config';
-import { ApiError, AuthResponse, ChangePasswordData, LoginCredentials, RegisterData, TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse, UpdatePreferencesData, UpdateProfileData, UpdateSettingsData, UserSettings } from '@/types/api';
+import { ApiError, AuthResponse, LoginCredentials, RegisterData, TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse  } from '@/types/api';
 import { handleApiError } from '@/utils/errorHandling';
 
 
