@@ -1,11 +1,6 @@
+import { CalendarEvent } from '@/types/calendar';
 import apiClient from '../api-client';
 
-export interface CalendarEvent {
-  id: string;
-  title: string;
-  date: Date;
-  type: 'deadline' | 'meeting' | 'reminder';
-}
 
 export const calendarApi = {
   getEvents: async (): Promise<CalendarEvent[]> => {

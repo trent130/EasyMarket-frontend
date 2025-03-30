@@ -30,7 +30,8 @@ export interface SecurityQuestion {
     id: string;
     question: string;
     lastUpdated: string;
-}
+    answer: string;
+} 
 
 export interface TrustedDevice {
     id: string;

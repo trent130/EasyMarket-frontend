@@ -5,7 +5,7 @@ export const API_CONFIG = {
       TOKEN: '/marketplace/token/',
       REFRESH: '/marketplace/token/refresh/',
       LOGOUT: '/marketplace/logout/',
-      REGISTER: '/marketplace/register/',
+      REGISTER: 'marketplace/register/',
       ME: '/marketplace/me/'
     },
     PRODUCTS: {
