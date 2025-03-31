@@ -2,11 +2,11 @@ export const API_CONFIG = {
   BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000',
   ENDPOINTS: {
     AUTH: {
-      TOKEN: '/marketplace/token/',
-      REFRESH: '/marketplace/token/refresh/',
-      LOGOUT: '/marketplace/logout/',
-      REGISTER: 'marketplace/register/',
-      ME: '/marketplace/me/'
+      TOKEN: '/users/token/',
+      REFRESH: '/users/token/refresh/',
+      LOGOUT: '/users/logout/',
+      REGISTER: 'users/register/',
+      ME: '/users/me/'
     },
     PRODUCTS: {
       LIST: '/products/api/products/',

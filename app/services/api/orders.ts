@@ -1,9 +1,9 @@
 import apiClient from "../api-client";
-import { 
-  OrderFilters, 
-  Orders, 
-  OrderStatus, 
-  PaymentStatus, 
+import {
+  OrderFilters,
+  Orders,
+  OrderStatus,
+  PaymentStatus,
   OrdersResponse,
   OrderItem
 } from "@/types/orders";
@@ -35,7 +35,7 @@ const handleApiError = (error: { response?: { data?: { message?: string }; statu
     apiError.message = error.response?.data?.message || apiError.message;
     apiError.status = error.response?.status || apiError.status;
   }
-  
+
   throw apiError;
 };
 
@@ -56,8 +56,8 @@ export const ordersApi = {
    */
   getOrders: async (filters: OrderFilters = {}): Promise<OrdersResponse> => {
     try {
-      const response = await apiClient.get<OrdersResponse>('/api/orders', { 
-        params: filters 
+      const response = await apiClient.get<OrdersResponse>('/api/orders', {
+        params: filters
       });
       return response.data;
     } catch (error) {
@@ -332,3 +332,5 @@ export const ordersApi = {
     }
   }
 };
+
+

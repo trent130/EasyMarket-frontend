@@ -6,12 +6,12 @@ import { handleApiError } from '@/utils/errorHandling';
 
 export const twoFactorApi = {
   enable: async (): Promise<TwoFactorAuthResponse> => {
-    const response = await apiClient.post<TwoFactorAuthResponse>('/marketplace/enable-2fa/');
+    const response = await apiClient.post<TwoFactorAuthResponse>('/users/enable-2fa/');
     return response.data;
   },
 
   verify: async (token: string, secret: string): Promise<TwoFactorVerifyResponse> => {
-    const response = await apiClient.post<TwoFactorVerifyResponse>('/marketplace/verify-2fa/', {
+    const response = await apiClient.post<TwoFactorVerifyResponse>('/users/verify-2fa/', {
       token,
       secret,
     });
@@ -19,17 +19,17 @@ export const twoFactorApi = {
   },
 
   getStatus: async (): Promise<TwoFactorStatusResponse> => {
-    const response = await apiClient.get<TwoFactorStatusResponse>('/marketplace/2fa-status/');
+    const response = await apiClient.get<TwoFactorStatusResponse>('/users/2fa-status/');
     return response.data;
   },
 
   disable: async (): Promise<TwoFactorVerifyResponse> => {
-    const response = await apiClient.post<TwoFactorVerifyResponse>('/marketplace/disable-2fa/');
+    const response = await apiClient.post<TwoFactorVerifyResponse>('/users/disable-2fa/');
     return response.data;
   },
 
   validateToken: async (token: string): Promise<TwoFactorVerifyResponse> => {
-    const response = await apiClient.post<TwoFactorVerifyResponse>('/marketplace/validate-2fa/', {
+    const response = await apiClient.post<TwoFactorVerifyResponse>('/users/validate-2fa/', {
       token,
     });
     return response.data;
@@ -150,7 +150,7 @@ export const authApi = {
 
   requestPasswordReset: async (email: string): Promise<void> => {
     try {
-      await apiClient.post('/marketplace/password-reset/', { email });
+      await apiClient.post('/users/password-reset/', { email });
     } catch (error) {
       throw handleApiError(error);
     }
@@ -158,7 +158,7 @@ export const authApi = {
 
   resetPassword: async (token: string, password: string): Promise<void> => {
     try {
-      await apiClient.post('/marketplace/password-reset/confirm/', {
+      await apiClient.post('/users/password-reset/confirm/', {
         token,
         password
       });

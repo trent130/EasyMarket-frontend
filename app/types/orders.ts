@@ -1,5 +1,3 @@
-// import { Address } from "cluster";
-// import { User } from "next-auth";
 import { Product } from "./product";
 
 export interface Orders {

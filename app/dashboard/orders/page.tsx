@@ -21,9 +21,10 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ordersApi, type Order, type OrderFilters } from '@/services/api/ordersApi';
+import { ordersApi } from '@/services/api';
 import { LoadingState as LoadingSpinner } from '@/components/LoadingState';
 import { useToast } from '@/hooks/use-toast';
+import { OrderFilters, Orders } from '@/types/orders';
 
 const statusColors = {
   pending: 'bg-yellow-100 text-yellow-800',
@@ -39,7 +40,7 @@ const paymentStatusColors = {
 };
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<Orders[]>([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<OrderFilters>({
     page: 1,
@@ -60,7 +61,7 @@ export default function OrdersPage() {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const response = await ordersApi.getOrders(filters);
+      const response = await ordersApi.ordersApi.getOrders(filters);
       setOrders(response.data);
       setMeta(response.meta);
     } catch (error: any) {
@@ -74,9 +75,9 @@ export default function OrdersPage() {
     }
   };
 
-  const handleStatusChange = async (orderId: number, status: Order['status']) => {
+  const handleStatusChange = async (orderId: number, status: Orders['status']) => {
     try {
-      await ordersApi.updateOrderStatus(orderId, status);
+      await ordersApi.ordersApi.updateOrderStatus(orderId, status);
       await fetchOrders();
       toast({
         description: 'Order status updated successfully',
@@ -90,9 +91,9 @@ export default function OrdersPage() {
     }
   };
 
-  const handlePaymentStatusChange = async (orderId: number, status: Order['payment_status']) => {
+  const handlePaymentStatusChange = async (orderId: number, status: Orders['paymentStatus']) => {
     try {
-      await ordersApi.updatePaymentStatus(orderId, status);
+      await ordersApi.ordersApi.updatePaymentStatus(orderId, status);
       await fetchOrders();
       toast({
         description: 'Payment status updated successfully',
@@ -122,7 +123,7 @@ export default function OrdersPage() {
             />
             <Select
               value={filters.status}
-              onValueChange={(value: Order['status']) => 
+              onValueChange={(value: Orders['status']) => 
                 setFilters({ ...filters, status: value, page: 1 })
               }
             >
@@ -139,8 +140,8 @@ export default function OrdersPage() {
             </Select>
             <Select
               value={filters.payment_status}
-              onValueChange={(value: Order['payment_status']) => 
-                setFilters({ ...filters, payment_status: value, page: 1 })
+              onValueChange={(value: Orders['paymentStatus']) => 
+                setFilters({ ...filters, paymentStatus: value, page: 1 })
               }
             >
               <SelectTrigger className="w-[180px]">
@@ -177,11 +178,11 @@ export default function OrdersPage() {
                   <TableBody>
                     {orders.map((order) => (
                       <TableRow key={order.id}>
-                        <TableCell>{order.order_number}</TableCell>
+                        <TableCell>{order.user.id}</TableCell>
                         <TableCell>
                           <div>
-                            <div className="font-medium">{order.customer_name}</div>
-                            <div className="text-sm text-gray-500">{order.customer_email}</div>
+                            <div className="font-medium">{order.user.username}</div>
+                            <div className="text-sm text-gray-500">{order.user.email}</div>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -190,7 +191,7 @@ export default function OrdersPage() {
                         <TableCell>
                           <Select
                             value={order.status}
-                            onValueChange={(value: Order['status']) => 
+                            onValueChange={(value: Orders['status']) => 
                               handleStatusChange(order.id, value)
                             }
                           >
@@ -211,15 +212,15 @@ export default function OrdersPage() {
                         </TableCell>
                         <TableCell>
                           <Select
-                            value={order.payment_status}
-                            onValueChange={(value: Order['payment_status']) => 
+                            value={order.paymentStatus}
+                            onValueChange={(value: Orders['paymentStatus']) => 
                               handlePaymentStatusChange(order.id, value)
                             }
                           >
                             <SelectTrigger className="w-[130px]">
                               <SelectValue>
-                                <Badge className={paymentStatusColors[order.payment_status]}>
-                                  {order.payment_status}
+                                <Badge className={paymentStatusColors[order.paymentStatus]}>
+                                  {order.paymentStatus}
                                 </Badge>
                               </SelectValue>
                             </SelectTrigger>
