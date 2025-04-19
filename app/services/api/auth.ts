@@ -8,7 +8,7 @@ import { handleApiError } from '@/utils/errorHandling';
 export const twoFactorApi = {
   enable: async (): Promise<TwoFactorAuthResponse> => {
     try {
-      const response = await apiClient.post<TwoFactorAuthResponse>('/users/enable-2fa/');
+      const response = await apiClient.post<TwoFactorAuthResponse>('/users/auth/enable-2fa/');
       return response.data;
     } catch (error) {
       return handleApiError(error);
@@ -17,7 +17,7 @@ export const twoFactorApi = {
 
   verify: async (token: string, secret: string): Promise<TwoFactorVerifyResponse> => {
     try {
-      const response = await apiClient.post('/users/verify-2fa/', {
+      const response = await apiClient.post('/users/auth/verify-2fa/', {
         secret,
         token
       });
@@ -30,7 +30,7 @@ export const twoFactorApi = {
 
   getStatus: async (): Promise<TwoFactorStatusResponse> => {
     try {
-      const response = await apiClient.get<TwoFactorStatusResponse>('/users/2fa-status/');
+      const response = await apiClient.get<TwoFactorStatusResponse>('/users/auth/2fa-status/');
       return response.data;
     } catch (error) {
       return handleApiError(error);
@@ -39,7 +39,7 @@ export const twoFactorApi = {
 
   disable: async (token: string): Promise<TwoFactorVerifyResponse> => {
     try {
-      const response = await apiClient.post<TwoFactorVerifyResponse>('/users/disable-2fa/', { token });
+      const response = await apiClient.post<TwoFactorVerifyResponse>('/users/auth/disable-2fa/', { token });
       return response.data;
     } catch (error) {
       return handleApiError(error);
@@ -48,7 +48,7 @@ export const twoFactorApi = {
 
   validateToken: async (token: string): Promise<TwoFactorVerifyResponse> => {
     try {
-      const response = await apiClient.post<TwoFactorVerifyResponse>('/users/validate-2fa/', { token });
+      const response = await apiClient.post<TwoFactorVerifyResponse>('/users/auth/validate-2fa/', { token });
       return response.data;
     } catch (error) {
       return handleApiError(error);
@@ -57,7 +57,7 @@ export const twoFactorApi = {
 
   regenerateBackupCodes: async (): Promise<any> => {
     try {
-      const response = await apiClient.post('/users/regenerate-2-fa/');
+      const response = await apiClient.post('/users/auth/regenerate-2-fa/');
       return response.data;
     } catch (error) {
       return handleApiError(error);

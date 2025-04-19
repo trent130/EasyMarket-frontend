@@ -1,4 +1,4 @@
-import { User } from "next-auth";
+import { User } from "./api";
 import { Product } from "./product";
 
 export interface MarketplaceListing {
