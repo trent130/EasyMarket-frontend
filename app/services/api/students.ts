@@ -1,7 +1,6 @@
 import { PaginatedResponse } from "@/types/api";
 import apiClient from "../api-client";
 import { Student } from "@/types/common";
-// import { AxiosResponse } from "axios";
 
 // Merged content from students.ts and studentsApi.ts
 export const studentFunctions = {
@@ -19,3 +18,5 @@ export const studentFunctions = {
 };
 
 // Add any additional functions or logic as needed
+// TODO: implement error handling for these apis that haave no explicit return responses
+// i.e using the abitrary then function

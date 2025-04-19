@@ -7,38 +7,8 @@ import {
   OrdersResponse,
   // OrderItem
 } from "@/types/orders";
-import { ApiError } from "@/types/api";
 import { CreateOrderInput } from "@/types/common";
-
-/**
- * Checks if an error is an ApiError.
- *
- * @param error - The error to check.
- * @returns True if the error is an ApiError, false otherwise.
- */
-const isApiError = (error: unknown): error is { response?: { data?: { message?: string }; status?: number } } => {
-  return typeof error === 'object' && error !== null && 'response' in error;
-};
-
-/**
- * Handles API errors consistently across all API calls.
- *
- * @param error - The error to handle.
- * @throws ApiError with standardized format
- */
-const handleApiError = (error: { response?: { data?: { message?: string }; status?: number } }): never => {
-  const apiError: ApiError = {
-    message: 'An error occurred',
-    status: 500
-  };
-
-  if (isApiError(error)) {
-    apiError.message = error.response?.data?.message || apiError.message;
-    apiError.status = error.response?.status || apiError.status;
-  }
-
-  throw apiError;
-};
+import { handleApiError } from "@/utils/errorHandling";
 
 export const ordersApi = {
   /**
@@ -51,7 +21,7 @@ export const ordersApi = {
       });
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -68,7 +38,7 @@ export const ordersApi = {
       const response = await apiClient.get<Orders[]>("/orders/orders/");
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -84,7 +54,7 @@ export const ordersApi = {
       const response = await apiClient.get<Orders>(`/api/orders/${id}`);
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -100,7 +70,7 @@ export const ordersApi = {
       const response = await apiClient.post<Orders>('/orders', data);
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -116,7 +86,7 @@ export const ordersApi = {
       const response = await apiClient.post<Orders>(`/api/orders/${id}/cancel`);
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -140,7 +110,7 @@ export const ordersApi = {
       });
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -156,7 +126,7 @@ export const ordersApi = {
       const response = await apiClient.patch<Orders>(`/api/orders/${id}/status`, { status });
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -172,7 +142,7 @@ export const ordersApi = {
       const response = await apiClient.patch<Orders>(`/api/orders/${id}/payment`, { status });
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -204,7 +174,7 @@ export const ordersApi = {
       }>("/api/orders/history", { params });
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -240,7 +210,7 @@ export const ordersApi = {
       }>(`/api/orders/${id}/track`);
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -272,7 +242,7 @@ export const ordersApi = {
       }>("/api/orders/stats", { params });
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -290,7 +260,7 @@ export const ordersApi = {
       });
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -314,7 +284,7 @@ export const ordersApi = {
       });
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });

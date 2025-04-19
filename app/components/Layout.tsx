@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState } from 'react';
-import { Container, Fab } from '@mui/material';
-import ChatIcon from '@mui/icons-material/Chat';
-import ChatUI from './chat/ChatUI';
+import React  from 'react'; //{ useState }
+import { Container } from '@mui/material'; //Fab
+// import ChatIcon from '@mui/icons-material/Chat';
+// import ChatUI from './chat/ChatUI';
 import ClientLayout from './ClientLayout';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  const [isChatOpen, setIsChatOpen] = useState(false);
+  // const [isChatOpen, setIsChatOpen] = useState(false);
 
   return (
     <>

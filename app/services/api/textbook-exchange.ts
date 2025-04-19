@@ -1,6 +1,5 @@
 import apiClient from '../api-client';
 import { API_CONFIG } from './config';
-import { ApiError } from '@/types/api';
 import { TextbookData, TextbookSearchParams } from '@/types/common';
 import { Product } from '@/types/product';
 import { handleApiError } from '@/utils/errorHandling';

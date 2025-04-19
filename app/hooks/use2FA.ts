@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { apiService } from '@/services/api/api';
 import { TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse } from '@/types/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { twoFactorApi } from '@/services/api/auth';
-import { access } from 'fs';
+// import { access } from 'fs';
 
 /**
  * Custom hook for managing 2FA functionality
