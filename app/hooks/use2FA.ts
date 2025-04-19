@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { apiService } from '@/services/api/api';
 import { TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse } from '@/types/api';
 import { useAuth } from '@/contexts/AuthContext';
+import { twoFactorApi } from '@/services/api/auth';
+import { access } from 'fs';
 
 /**
  * Custom hook for managing 2FA functionality
@@ -22,7 +24,7 @@ export const use2FA = () => {
     setError(null);
     
     try {
-      const response = await apiService.get2FAStatus();
+      const response = await twoFactorApi.getStatus();
       setIs2FAEnabled(response.isEnabled);
       return response;
     } catch (err: any) {
@@ -41,7 +43,7 @@ export const use2FA = () => {
     setError(null);
     
     try {
-      const response = await apiService.enable2FA();
+      const response = await twoFactorApi.enable();
       setQrCode(response.qrCodeUrl);
       setSecret(response.secret);
       return response;
@@ -56,12 +58,12 @@ export const use2FA = () => {
   /**
    * Verify 2FA setup with a token
    */
-  const verifySetup = async (token: string): Promise<TwoFactorVerifyResponse> => {
+  const verifySetup = async (token: string, access: string): Promise<TwoFactorVerifyResponse> => {
     setLoading(true);
     setError(null);
     
     try {
-      const response = await apiService.verify2FASetup(token);
+      const response = await twoFactorApi.verify(token, access);
       if (response.success) {
         setIs2FAEnabled(true);
         // Refresh user data to update 2FA status
@@ -84,7 +86,7 @@ export const use2FA = () => {
     setError(null);
     
     try {
-      const response = await apiService.disable2FA(token);
+      const response = await twoFactorApi.disable(token);
       if (response.success) {
         setIs2FAEnabled(false);
         setQrCode(null);
@@ -109,7 +111,7 @@ export const use2FA = () => {
     setError(null);
     
     try {
-      const response = await apiService.validate2FAToken(token);
+      const response = await twoFactorApi.validateToken(token);
       return response;
     } catch (err: any) {
       setError(err.message || 'Invalid 2FA token');

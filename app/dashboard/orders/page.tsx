@@ -141,7 +141,7 @@ export default function OrdersPage() {
             <Select
               value={filters.payment_status}
               onValueChange={(value: Orders['paymentStatus']) => 
-                setFilters({ ...filters, paymentStatus: value, page: 1 })
+                setFilters({ ...filters, payment_status: value, page: 1 })
               }
             >
               <SelectTrigger className="w-[180px]">

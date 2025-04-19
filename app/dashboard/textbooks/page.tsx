@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Search, Book, SwapHoriz, School, LocalOffer, BookmarkBorder, Share, Message, FilterList, Sort, Add } from '@mui/icons-material';
+import { Search, SwapHoriz,  BookmarkBorder, Share, Message,  Add } from '@mui/icons-material'; //FilterList, Sort, School, LocalOffer, Book, 
 import { textbookExchangeApi } from '@/services/api/textbook-exchange';
 import { Product } from '@/types/product';
 
@@ -54,17 +54,17 @@ export default function TextbookExchange() {
           title: product.title,
           author: product.student_name,
           isbn: product.isbn,
-          condition: product.condition === 'new' ? 'New' : product.condition === 'like_new' ? 'Like New' : 'Good', // Adjust as needed
+          condition: product.condition === 'new' ? 'New' : product.condition === 'likeNew' ? 'Like New' : 'Good', // Adjust as needed
           price: product.price,
           exchangeOption: product.exchangeOption,
           course: product.course_code || 'N/A',
           subject: product.subject || 'N/A',
           edition: product.edition || 'N/A',
-          image: product.images[0] || '', // Assuming the first image is the main image
+          image: product.imageUrl[0] || '', // Assuming the first image is the main image
           owner: {
-            name: product.owner.name,
-            avatar: product.owner.avatar,
-            rating: product.owner.rating,
+            name: product.student.username,
+            avatar: product.student.image,
+            rating: product.student.rating,
           },
           postedDate: new Date(product.postedDate),
         }));

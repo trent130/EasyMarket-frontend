@@ -24,3 +24,5 @@ export const customersApi = {
     return response.data;
   },
 }; 
+
+export type { CustomerFilters, Customer }; //TODO: to look into this part, fixed the typescript warning though

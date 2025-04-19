@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Box, TextField, Button, Typography, Paper } from '@mui/material';
+import { Box, TextField, Typography, Paper } from '@mui/material'; //Button,
 import { ProductSeller } from '@/types';
 
 interface ChatUIProps {

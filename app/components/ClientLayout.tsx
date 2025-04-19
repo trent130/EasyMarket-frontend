@@ -1,13 +1,13 @@
 'use client';
 
 import React from 'react';
-import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
-import { useSession, signIn, signOut } from 'next-auth/react';
+import { AppBar} from '@mui/material'; //, Toolbar, Typography, Button, Box 
+// import { useSession,} from 'next-auth/react'; // signIn, signOut 
 // import Link from 'next/link';
 // import SearchBar from './search/SearchBar';
 
 export default function ClientLayout() {
-  const { data: session } = useSession();
+  // const { data: session } = useSession();
 
   return (
     <AppBar position="static">

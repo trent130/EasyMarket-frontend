@@ -227,3 +227,12 @@ export interface TextbookSearchParams {
   page?: number;
   limit?: number;
 }
+
+export interface UserSettings {
+  email_notifications: boolean;
+  push_notifications: boolean;
+  dark_mode: boolean;
+  language: string;
+  currency: string;
+  timezone: string;
+}

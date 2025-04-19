@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { AddProductModal } from "./addProductModal";
 import { useState } from "react";
+
 export const AddProductButton = () => {
   const [isOpen, setIsOpen] = useState(false);
   return (

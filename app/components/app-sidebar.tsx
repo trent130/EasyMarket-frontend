@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { cn } from "@/lib/útils"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Home, Settings, Users, BarChart3, Files, Calendar, MessagesSquare, Menu } from "lucide-react"
 import Link from "next/link"
@@ -35,7 +35,7 @@ const NavigationLinks = ({ links, className }: { links: typeof navigationLinks; 
   const pathname = usePathname()
 
   return (
-    <nav className={cn("space-y-1, overflow-y-auto", className)}>
+    <nav className={cn("space-y-1, overflow-y-auto", className='')}>
       {links.map((link) => {
         const Icon = link.icon
         const isActive = pathname === link.href
