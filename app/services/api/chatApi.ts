@@ -1,13 +1,8 @@
 import apiClient from '../api-client';
-import { Conversation, Message, User } from '../../types/common';
-import { AxiosResponse } from 'axios';
-
-interface ChatParams {
-    page?: number;
-    pageSize?: number;
-    before?: string;
-    after?: string;
-}
+// import { AxiosResponse } from 'axios';
+import { Conversation, Message } from '@/types/message';
+// import { User } from '@/types/api';
+// import { ChatParams } from '@/types/common';
 
 export const chatApi = {
     getConversations: (params?: Record<string, string | number>): Promise<Conversation[]> =>
@@ -34,4 +29,4 @@ export const chatApi = {
 
 export type ChatApi = typeof chatApi;
 
-// backend implimentations of the same needed
+// TODO: backend implimentations not sufficient
