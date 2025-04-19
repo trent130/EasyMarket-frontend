@@ -1,55 +1,13 @@
 import apiClient from '../api-client';
 import { Product } from '../../types/product';
-import { ApiError, WishlistItem } from '../../types/api';
+import {  WishlistItem } from '../../types/api';
 import { Review, CartItem } from '../../types/marketplace';
 import { API_CONFIG } from './config';
 import { Orders } from '@/types/orders';
 import { Category } from '@/types/product';
 import { productCache, categoryCache, cartCache, wishlistCache, generateCacheKey } from './cache';
-import axios from 'axios';
+import { handleApiError } from '@/utils/errorHandling';
 
-// Error handler
-// const handleApiError = (error: { response?: { data?: { message?: string }; status?: number } }): never => {
-//   const apiError: ApiError = {
-//     message: error.response?.data?.message || 'An error occurred',
-//     status: error.response?.status || 500
-//   };
-
-//   if(isApiError(error)) {
-//     apiError.message = error.response?.data?.message || 'An error occurred';
-//     apiError.status = error.response?.status || apiError.status;
-//   }
-//   throw apiError;
-// };
-
-const handleApiError = (error: unknown): never => {
-  if (isApiError(error)) {
-    const apiError: ApiError = {
-      message: error.response?.data?.message || 'An error occurred',
-      status: error.response?.status || 500,
-      //code: error.response?.data?.code,
-      //details: error.response?.data?.details
-    };
-    throw apiError;
-  }
-
-  // For non-API errors
-  throw {
-    message: error instanceof Error ? error.message : 'An unexpected error occurred',
-    status: 500
-  } as ApiError;
-};
-
-/**
- * Checks if an error is an ApiError.
- *
- * @param error - The error to check.
- * @returns True if the error is an ApiError, false otherwise.
- */
-const isApiError = (error: unknown): error is { response?: { data?: { message?: string }; status?: number } } => {
-  // return typeof error === 'object' && error !== null && 'response' in error;
-  return axios.isAxiosError(error);
-};
 
 export const marketplaceApi = {
   // Categories
@@ -129,7 +87,7 @@ export const marketplaceApi = {
       wishlistCache.set(cacheKey, response.data);
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -143,7 +101,7 @@ export const marketplaceApi = {
       wishlistCache.delete('wishlist'); // Invalidate wishlist cache
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -156,7 +114,7 @@ export const marketplaceApi = {
       await apiClient.post<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}${productId}/remove/`, { product_id: productId });
       wishlistCache.delete('wishlist'); // Invalidate wishlist cache
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -183,7 +141,7 @@ export const marketplaceApi = {
       cartCache.set(cacheKey, response.data);
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -200,7 +158,7 @@ export const marketplaceApi = {
       cartCache.delete('cart'); // Invalidate cart cache
       return response.data;
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -213,7 +171,7 @@ export const marketplaceApi = {
       await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}items/${itemId}/`);
       cartCache.delete('cart'); // Invalidate cart cache
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
@@ -339,7 +297,7 @@ export const marketplaceApi = {
         message
       });
     } catch (error) {
-      if (isApiError(error)) {
+      if (error) {
         throw handleApiError(error);
       } else {
         throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });

@@ -18,7 +18,7 @@ export const myProductsApi = {
         results: Product[];
         total: number;
         page: number;
-      }>('/marketplace/my-products/', { params });
+      }>(API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCTS, { params });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -27,7 +27,7 @@ export const myProductsApi = {
 
   createProduct: async (data: CreateProductData): Promise<Product> => {
     try {
-      const response = await apiClient.post<Product>('/marketplace/my-products/', data);
+      const response = await apiClient.post<Product>('API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCTS', data);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -36,7 +36,7 @@ export const myProductsApi = {
 
   updateProduct: async (data: UpdateProductData): Promise<Product> => {
     try {
-      const response = await apiClient.patch<Product>(`/marketplace/my-products/${data.id}/`, data);
+      const response = await apiClient.patch<Product>(`${API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCT_DETAIL}`, data);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -45,15 +45,15 @@ export const myProductsApi = {
 
   deleteProduct: async (productId: number): Promise<void> => {
     try {
-      await apiClient.delete<void>(`/marketplace/my-products/${productId}/`);
+      await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCTS}${productId}/`);
     } catch (error) {
       throw handleApiError(error);
     }
   },
 
-  updateProductStatus: async (productId: number, status: 'active' | 'sold' | 'draft'): Promise<Product> => {
+  updateProductStatus: async ( status: 'active' | 'sold' | 'draft'): Promise<Product> => {
     try {
-      const response = await apiClient.patch<Product>(`/marketplace/my-products/${productId}/status/`, {
+      const response = await apiClient.patch<Product>(`${API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCT_STATUS}`, {
         status
       });
       return response.data;
@@ -62,13 +62,13 @@ export const myProductsApi = {
     }
   },
 
-  uploadProductImage: async (productId: number, imageFile: File): Promise<{ url: string }> => {
+  uploadProductImage: async ( imageFile: File): Promise<{ url: string }> => {
     try {
       const formData = new FormData();
       formData.append('image', imageFile);
 
       const response = await apiClient.post<{ url: string }>(
-        `/marketplace/my-products/${productId}/images/`,
+        `${API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCT_IMAGES}`,
         formData,
         {
           headers: {
@@ -82,9 +82,9 @@ export const myProductsApi = {
     }
   },
 
-  deleteProductImage: async (productId: number, imageUrl: string): Promise<void> => {
+  deleteProductImage: async ( imageUrl: string): Promise<void> => {
     try {
-      await apiClient.delete<void>(`/marketplace/my-products/${productId}/images/`, {
+      await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCT_IMAGES}`, {
         data: { image_url: imageUrl }
       });
     } catch (error) {

@@ -3,6 +3,7 @@ import apiClient, { STORAGE_KEYS, clearAuthData, setAuthToken } from '../api-cli
 import { API_CONFIG } from './config';
 import { AuthResponse, AuthTokens, LoginCredentials, RegisterData, Session, TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse, User } from '@/types/api';
 import { handleApiError } from '@/utils/errorHandling';
+import { UserSettings } from '@/types/common';
 
 
 export const twoFactorApi = {
