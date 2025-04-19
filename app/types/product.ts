@@ -133,18 +133,7 @@ export interface ProductSearchResponse {
     results: ProductBase[];
 }
 
-/**
- * Data required to create a new product
- */
-export interface CreateProductData {
-    title: string;
-    description: string;
-    price: number;
-    category: number;
-    image?: File;
-    condition: ProductCondition;
-    stock: number;
-}
+
 
 /**
  * Data for updating an existing product
@@ -239,13 +228,16 @@ export interface ProductDraft {
     draft: boolean;
 }
 
+/**
+ * Data required to create a new product
+ */
 export interface CreateProductData {
     title: string;
     description: string;
     price: number;
     category: number;
-    condition: string;
-    images: string[];
+    image?: File;
+    condition: ProductCondition;
     in_stock: boolean;
 }
 

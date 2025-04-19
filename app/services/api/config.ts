@@ -9,14 +9,14 @@ export const API_CONFIG = {
       ME: '/users/auth/me/'
     },
     PRODUCTS: {
-      LIST: '/products/api/products/',
-      DETAIL: (slug: string) => `/products/api/products/${slug}/`,
-      REVIEWS: (productId: number) => `/products/api/${productId}/reviews/`,
+      LIST: '/products/products/',
+      DETAIL: (slug: string) => `/products/products/${slug}/`,
+      REVIEWS: (productId: number) => `/products/${productId}/reviews/`,
       MY_PRODUCTS: '/marketplace/my-products/',
       MY_PRODUCT_DETAIL: (id: number) => `/marketplace/my-products/${id}/`,
       MY_PRODUCT_STATUS: (id: number) => `/marketplace/my-products/${id}/status/`,
       MY_PRODUCT_IMAGES: (id: number) => `/marketplace/my-products/${id}/images/`,
-      SEARCH: '/product/api/search/',
+      SEARCH: '/product/search/',
       DRAFT: {
         CREATE: '/marketplace/my-products/draft/',
         GET: (id: number) => `/marketplace/my-products/draft/${id}/`,
