@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
 import { useRouter } from "next/navigation";
 import { fetchSessions, terminateSession } from '@/auth/actions';
 import { Session } from '@/types/api';
@@ -9,7 +8,6 @@ import { Session } from '@/types/api';
 export default function ManageSessions() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [error, setError] = useState('');
-  const { data: session, status } = useSession();
   const router = useRouter();
 
   useEffect(() => {
