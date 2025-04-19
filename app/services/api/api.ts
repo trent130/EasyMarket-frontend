@@ -54,232 +54,6 @@ const ensureArray = <T>(data: T | T[] | null | undefined): T[] => {
  * API Service - Centralized API interaction layer
  */
 export const apiService = {
-    // Auth endpoints
-    auth: {
-        login: async (credentials: LoginCredentials): Promise<AuthTokens> => {
-            try {
-                console.log('Sending login request with credentials:', {
-                    ...credentials,
-                    password: credentials.password ? '********' : undefined
-                });
-
-                // Try different possible login endpoints
-                let response;
-                try {
-                    // First try the endpoint from the Django URLs
-                    response = await apiClient.post<AuthTokens>('/users/signin/', credentials);
-                } catch (err: any) {
-                    if (err.response?.status === 404) {
-                        // Try alternative endpoint
-                        console.log('Trying alternative login endpoint: /token/');
-                        response = await apiClient.post<AuthTokens>('/users/token/', credentials);
-                    } else {
-                        throw err;
-                    }
-                }
-
-                const data = response.data;
-
-                console.log('Login response:', {
-                    ...data,
-                    token: data.token ? '[REDACTED]' : undefined,
-                    access: data.access ? '[REDACTED]' : undefined,
-                    refresh: data.refresh ? '[REDACTED]' : undefined,
-                    refreshToken: data.refreshToken ? '[REDACTED]' : undefined
-                });
-
-                // Validate response
-                if (!data?.token && !data?.access) {
-                    throw new Error('Invalid authentication response from server');
-                }
-
-                // Store tokens securely
-                const token = data.token || data.access;
-                const refreshToken = data.refreshToken || data.refresh;
-
-                if (token) {
-                    setAuthToken(token);
-                }
-
-                if (refreshToken) {
-                    localStorage.setItem(STORAGE_KEYS.TOKEN, refreshToken);
-                }
-
-                return data;
-            } catch (error) {
-                console.error('Login API error:', error);
-                return handleApiError(error);
-            }
-        },
-
-        logout: async (): Promise<void> => {
-            try {
-                // Call backend logout endpoint
-                await apiClient.post('/users/logout/');
-            } catch (error) {
-                console.error('Logout API error:', error);
-            } finally {
-                // Always clear auth data regardless of API success
-                clearAuthData();
-            }
-        },
-
-        register: async (userData: any): Promise<any> => {
-            try {
-                const response = await apiClient.post('/users/signup/', userData);
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        refreshToken: async (refreshToken: string): Promise<AuthTokens> => {
-            try {
-                const response = await apiClient.post('/users/token/refresh/', { refresh: refreshToken });
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        verifyToken: async (token: string): Promise<{ valid: boolean }> => {
-            try {
-                // There's no explicit token verify endpoint in the URLs, so we'll use a profile endpoint
-                // to check if the token is valid
-                await apiClient.get('/users/api/profile/');
-                return { valid: true };
-            } catch (error) {
-                return { valid: false };
-            }
-        },
-
-        forgotPassword: async (email: string): Promise<any> => {
-            try {
-                const response = await apiClient.post('/users/forgot_password/', { email });
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        resetPassword: async (data: { token: string; password: string }): Promise<any> => {
-            try {
-                const response = await apiClient.post('/users/reset_password', data);
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        }
-    },
-
-    // User related endpoints
-    user: {
-        getProfile: async (): Promise<User> => {
-            try {
-                // Try the correct profile endpoint from the Django URLs
-                try {
-                    const response = await apiClient.get('/users/profile/');
-                    return response.data;
-                } catch (err: any) {
-                    if (err.response?.status === 404) {
-                        // Try alternative endpoint
-                        const altResponse = await apiClient.get('/users/profile/me/');
-                        return altResponse.data;
-                    }
-                    throw err;
-                }
-            } catch (error) {
-                console.error('Error fetching user profile:', error);
-                // Return a minimal user object based on stored data
-                if (typeof window !== 'undefined') {
-                    const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
-                    if (storedUser) {
-                        try {
-                            return JSON.parse(storedUser);
-                        } catch (e) {
-                            console.error('Failed to parse stored user data:', e);
-                        }
-                    }
-                }
-                return handleApiError(error);
-            }
-        },
-
-        updateProfile: async (userData: Partial<User>): Promise<User> => {
-            try {
-                const response = await apiClient.put('/users/profile/', userData);
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        changePassword: async (data: { current_password: string; new_password: string }): Promise<void> => {
-            try {
-                await apiClient.post('/users/change-password/', data);
-            } catch (error) {
-                return handleApiError(error);
-            }
-        }
-    },
-
-    // Two-factor authentication endpoints
-    twoFactor: {
-        getStatus: async (): Promise<TwoFactorStatusResponse> => {
-            try {
-                const response = await apiClient.get('/users/2fa-status/');
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        enable: async (): Promise<TwoFactorAuthResponse> => {
-            try {
-                const response = await apiClient.post('/users/enable-2fa/');
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        verify: async (token: string): Promise<TwoFactorVerifyResponse> => {
-            try {
-                const response = await apiClient.post('/users/verify-2fa/', { token });
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        disable: async (token: string): Promise<TwoFactorVerifyResponse> => {
-            try {
-                const response = await apiClient.post('/users/disable-2fa/', { token });
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        validate: async (token: string): Promise<TwoFactorVerifyResponse> => {
-            try {
-                const response = await apiClient.post('/users/validate-2fa/', { token });
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        regenerateBackupCodes: async (): Promise<any> => {
-            try {
-                const response = await apiClient.post('/users/regenerate-2-fa/');
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        }
-    },
-
     // Product related endpoints
     products: {
         getList: async (params?: Record<string, string | number>): Promise<Product[]> => {
@@ -468,60 +242,34 @@ export const apiService = {
         }
     },
 
-    // Convenience methods for 2FA
-    get2FAStatus: async (): Promise<TwoFactorStatusResponse> => {
-        return apiService.twoFactor.getStatus();
-    },
+    // // Convenience methods for 2FA
+    // get2FAStatus: async (): Promise<TwoFactorStatusResponse> => {
+    //     return apiService.twoFactor.getStatus();
+    // },
 
-    enable2FA: async (): Promise<TwoFactorAuthResponse> => {
-        return apiService.twoFactor.enable();
-    },
+    // enable2FA: async (): Promise<TwoFactorAuthResponse> => {
+    //     return apiService.twoFactor.enable();
+    // },
 
-    verify2FASetup: async (token: string): Promise<TwoFactorVerifyResponse> => {
-        return apiService.twoFactor.verify(token);
-    },
+    // verify2FASetup: async (token: string): Promise<TwoFactorVerifyResponse> => {
+    //     return apiService.twoFactor.verify(token);
+    // },
 
-    disable2FA: async (token: string): Promise<TwoFactorVerifyResponse> => {
-        return apiService.twoFactor.disable(token);
-    },
+    // disable2FA: async (token: string): Promise<TwoFactorVerifyResponse> => {
+    //     return apiService.twoFactor.disable(token);
+    // },
 
-    validate2FAToken: async (token: string): Promise<TwoFactorVerifyResponse> => {
-        return apiService.twoFactor.validate(token);
-    },
+    // validate2FAToken: async (token: string): Promise<TwoFactorVerifyResponse> => {
+    //     return apiService.twoFactor.validate(token);
+    // },
 
     // Convenience methods for auth
-    login: async (credentials: LoginCredentials): Promise<AuthTokens> => {
-        return apiService.auth.login(credentials);
-    },
+    // login: async (credentials: LoginCredentials): Promise<AuthTokens> => {
+    //     return apiService.auth.login(credentials);
+    // },
 
-    logout: async (): Promise<void> => {
-        return apiService.auth.logout();
-    },
+    // logout: async (): Promise<void> => {
+    //     return apiService.auth.logout();
+    // },
 
-    // Orders
-    createOrder: async (orderData: Partial<Orders>): Promise<Orders> => {
-        try {
-            const response = await apiClient.post<Orders>('/orders/', orderData);
-            return response.data;
-        } catch (error) {
-            if (isApiError(error)) {
-                throw handleApiError(error);
-            } else {
-                throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-            }
-        }
-    },
-
-    fetchOrders: async (): Promise<Orders[]> => {
-        try {
-            const response = await apiClient.get<Orders[]>('/orders/');
-            return response.data;
-        } catch (error) {
-            if (isApiError(error)) {
-                throw handleApiError(error);
-            } else {
-                throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-            }
-        }
-    }
 };
