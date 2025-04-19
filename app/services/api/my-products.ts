@@ -1,21 +1,7 @@
 import apiClient from '../api-client';
 import { API_CONFIG } from './config';
 import { ApiError } from '@/types/api';
-import { Product } from '@/types/product';
-
-interface CreateProductData {
-  title: string;
-  description: string;
-  price: number;
-  category: number;
-  condition: string;
-  images: string[];
-  in_stock: boolean;
-}
-
-interface UpdateProductData extends Partial<CreateProductData> {
-  id: number;
-}
+import { CreateProductData, Product, UpdateProductData } from '@/types/product';
 
 export const myProductsApi = {
   getMyProducts: async (params?: {

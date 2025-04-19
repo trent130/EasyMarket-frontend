@@ -1,15 +1,7 @@
+import { PaginatedResponse } from "@/types/api";
 import apiClient from "../api-client";
-import { PaginatedResponse, Student } from "@/types/common";
-import { AxiosResponse } from "axios";
-
-interface StudentQueryParams {
-    page?: number;
-    pageSize?: number;
-    search?: string;
-    course?: string;
-    year?: number;
-    status?: Student['status'];
-}
+import { Student } from "@/types/common";
+// import { AxiosResponse } from "axios";
 
 // Merged content from students.ts and studentsApi.ts
 export const studentFunctions = {

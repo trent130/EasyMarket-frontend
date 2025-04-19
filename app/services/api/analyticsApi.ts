@@ -1,29 +1,6 @@
+import { AnalyticsData } from '@/types/common';
 import apiClient from '../api-client';
-import { AxiosResponse } from 'axios';
-
-interface AnalyticsData {
-    views: number;
-    uniqueVisitors: number;
-    averageTime: number;
-    bounceRate: number;
-    topProducts: Array<{
-        productId: number;
-        name: string;
-        views: number;
-        conversions: number;
-    }>;
-    salesTrends: Array<{
-        date: string;
-        revenue: number;
-        orders: number;
-    }>;
-}
-
-interface AnalyticsParams {
-    startDate: string;
-    endDate: string;
-    granularity?: 'day' | 'week' | 'month';
-}
+// import { AxiosResponse } from 'axios';
 
 export const analyticsApi = {
     getDashboardMetrics: (params: Record<string, string | number>): Promise<AnalyticsData> =>

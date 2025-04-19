@@ -219,3 +219,36 @@ export interface ProductStatistics {
 export type ProductFormData = Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'slug'> & {
     images: File[];
 };
+
+export interface ProductValidationResult {
+    isValid: boolean;
+    errors?: {
+        [key: string]: string[];
+    };
+}
+
+export interface ProductDraft {
+    id?: number;
+    title: string;
+    description: string;
+    price: number;
+    category: number;
+    condition: string;
+    images: string[];
+    in_stock: boolean;
+    draft: boolean;
+}
+
+export interface CreateProductData {
+    title: string;
+    description: string;
+    price: number;
+    category: number;
+    condition: string;
+    images: string[];
+    in_stock: boolean;
+}
+
+export interface UpdateProductData extends Partial<CreateProductData> {
+    id: number;
+}

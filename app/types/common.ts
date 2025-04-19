@@ -112,3 +112,118 @@ export interface CategoryStats {
   total_sales: number;
   average_price: number;
 }
+
+export interface AnalyticsData {
+  views: number;
+  uniqueVisitors: number;
+  averageTime: number;
+  bounceRate: number;
+  topProducts: Array<{
+      productId: number;
+      name: string;
+      views: number;
+      conversions: number;
+  }>;
+  salesTrends: Array<{
+      date: string;
+      revenue: number;
+      orders: number;
+  }>;
+}
+
+export interface AnalyticsParams {
+  startDate: string;
+  endDate: string;
+  granularity?: 'day' | 'week' | 'month';
+}
+
+export interface Customer {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string;
+  address?: string;
+  total_orders: number;
+  total_spent: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CustomersResponse {
+  data: Customer[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+}
+
+export interface CustomerFilters {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  sort_by?: 'name' | 'email' | 'total_orders' | 'total_spent' | 'created_at';
+  sort_order?: 'asc' | 'desc';
+}
+
+
+export interface FooterLink {
+  id: number;
+  title: string;
+  url: string;
+  category: 'quick_links' | 'categories';
+}
+
+export interface ContactInfo {
+  address: {
+    street: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
+  };
+  phone: string;
+  email: string;
+}
+
+export interface FooterData {
+  quickLinks: FooterLink[];
+  categories: FooterLink[];
+  contactInfo: ContactInfo;
+}
+
+export interface CreateOrderInput {
+  items: { product_id: number; quantity: number }[];
+  shipping_address: {
+    street: string;
+    city: string;
+    state: string;
+    postal_code: string;
+    country: string;
+  };
+}
+
+export interface TextbookData {
+  isbn: string;
+  title: string;
+  author: string;
+  edition?: string;
+  condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor';
+  price: number;
+  description?: string;
+  course_code?: string;
+  images: string[];
+}
+
+export interface TextbookSearchParams {
+  isbn?: string;
+  course_code?: string;
+  title?: string;
+  author?: string;
+  condition?: string;
+  min_price?: number;
+  max_price?: number;
+  page?: number;
+  limit?: number;
+}

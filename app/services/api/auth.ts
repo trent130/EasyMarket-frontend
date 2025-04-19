@@ -1,7 +1,7 @@
 import { SecurityQuestion } from '@/types/security';
 import apiClient, { STORAGE_KEYS, clearAuthData, setAuthToken } from '../api-client';
 import { API_CONFIG } from './config';
-import { ApiError, AuthResponse, AuthTokens, LoginCredentials, RegisterData, Session, TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse, User } from '@/types/api';
+import { AuthResponse, AuthTokens, LoginCredentials, RegisterData, Session, TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse, User } from '@/types/api';
 import { handleApiError } from '@/utils/errorHandling';
 
 
