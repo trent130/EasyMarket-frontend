@@ -1,12 +1,12 @@
 'use client';
 
-import { SessionProvider } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import { Providers } from '../providers';
 import Navigation from './Navigation';
 import Layout from './Layout';
 import DashboardLayout from './DashboardLayout';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { SessionProvider } from 'next-auth/react';
 
 export default function ClientWrapper({
   children,

@@ -1,6 +1,6 @@
+import { handleApiError } from '@/utils/errorHandling';
 import apiClient from '../api-client';
 import { API_CONFIG } from './config';
-import { ApiError } from '@/types/api';
 import { Product, ProductDraft, ProductValidationResult } from '@/types/product';
 
 export const addProductApi = {
@@ -105,21 +105,3 @@ export const addProductApi = {
     }
   }
 };
-
-const handleApiError = (error: unknown): never => {
-  const apiError: ApiError = {
-    message: 'An error occurred',
-    status: 500
-  };
-
-  if (isApiError(error)) {
-    apiError.message = error.response?.data?.message || 'An error occurred';
-    apiError.status = error.response?.status || 500;
-  }
-
-  throw apiError;
-};
-
-const isApiError = (error: unknown): error is { response?: { data?: { message?: string }; status?: number } } => {
-  return typeof error === 'object' && error !== null && 'response' in error;
-}; 

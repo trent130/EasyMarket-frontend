@@ -1,9 +1,9 @@
 import apiClient from "../api-client";
 import { Product } from "../../types/product";
-import { Orders } from "./orders";
 import { AdminDashboardData, UserManagementFilters } from '@/types/admin';  // UserManagementData,
 import { AxiosResponse } from "axios";
 import { Student } from "@/types/common";
+import { Orders } from "@/types/orders";
 
 
 export const adminApi = {
