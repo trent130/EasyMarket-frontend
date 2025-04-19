@@ -66,6 +66,7 @@ export interface AuthContextType {
 }
 
 export interface ApiResponse<T> {
+  results: never[]; // to check this out
   data: T;
   message?: string;
   status: number;

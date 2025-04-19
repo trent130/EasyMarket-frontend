@@ -11,11 +11,18 @@ import type {
     Product
 } from '@/types/product';
 import apiClient from '@/services/api-client';
+import { handleApiError } from '@/utils/errorHandling';
+import { ApiResponse } from '@/types/api';
+import { CategoryStats } from '@/types/common';
 
-// Error handler
-const handleApiError = (error: any): never => {
-    const message = error.response?.data?.error || 'An error occurred';
-    throw new Error(message);
+/**
+ * Ensures data is always returned as an array
+ * This helps prevent "map is not a function" errors
+ */
+const ensureArray = <T>(data: T | T[] | null | undefined): T[] => {
+    if (!data) return [];
+    if (Array.isArray(data)) return data;
+    return [data];
 };
 
 export const productService = {
@@ -148,6 +155,24 @@ export const productService = {
         }
     },
 
+    getReviews: async (productId: string): Promise<any[]> => {
+        try {
+            const response = await apiClient.get(`/marketplace/products/${productId}/reviews/`);
+            return ensureArray(response.data?.results || response.data);
+        } catch (error) {
+            return handleApiError(error);
+        }
+    },
+
+    addReview: async (productId: string, reviewData: any): Promise<any> => {
+        try {
+            const response = await apiClient.post(`/marketplace/products/${productId}/reviews/`, reviewData);
+            return response.data;
+        } catch (error) {
+            return handleApiError(error);
+        }
+    },
+
     // Get all categories
     getCategories: async (): Promise<Category[]> => {
         try {
@@ -156,6 +181,32 @@ export const productService = {
         } catch (error) {
             throw handleApiError(error);
         }
+    },
+
+    // fetch category using the slug identifier
+    fetchCategoryBySlug: async (slug: string): Promise<Category> => {
+        try {
+            const response = await apiClient.get<Category>(`/products/categories/${slug}/`);
+            return response.data;
+        } catch (error) {
+            throw handleApiError(error)
+        }
+    },
+    
+    // Featured Categories
+    fetchFeaturedCategories: async (): Promise<Category[]> => {
+        try {
+            const response = await apiClient.get<ApiResponse<Category>>('/products/categories/featured/');
+            return response.data.results || [];
+        } catch (error) {
+            throw handleApiError(error)
+        }
+    },
+
+    // fetch stats for the category
+    fetchCategoryStats: async (categoryId: number): Promise<CategoryStats> => {
+        const response = await apiClient.get<CategoryStats>(`/categories/${categoryId}/stats/`);
+        return response.data;
     },
 
     // Get products by category

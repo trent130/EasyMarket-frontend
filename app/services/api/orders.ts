@@ -107,7 +107,7 @@ export const ordersApi = {
    */
   create: async (data: CreateOrderInput): Promise<Orders> => {
     try {
-      const response = await apiClient.post<Orders>('/api/orders', data);
+      const response = await apiClient.post<Orders>('/orders', data);
       return response.data;
     } catch (error) {
       if (isApiError(error)) {
