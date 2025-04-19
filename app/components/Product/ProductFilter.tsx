@@ -29,7 +29,7 @@ interface ProductFilterProps {
 
 const conditions: { value: ProductCondition; label: string }[] = [
         { value: 'new', label: 'New' },
-        { value: 'like_new', label: 'Like New' },
+        { value: 'likeNew', label: 'Like New' },
         { value: 'good', label: 'Good' },
         { value: 'fair', label: 'Fair' },
         { value: 'poor', label: 'Poor' }
@@ -50,7 +50,7 @@ export default function ProductFilter({ categories, filters, onChange }: Product
     };
 
     const handleCategoryChange = (event: React.ChangeEvent<{ value: unknown }>) => {
-        onChange({ category: event.target.value as string });
+        onChange({ category: event.target.value as number }); // this was originally string will definately look into this why the as number type is functioning though
     };
 
     const handleConditionChange = (event: React.ChangeEvent<{ value: unknown }>) => {
@@ -58,7 +58,7 @@ export default function ProductFilter({ categories, filters, onChange }: Product
     };
 
     const handleInStockChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        onChange({ in_stock: event.target.checked });
+        onChange({ inStock: event.target.checked });
     };
 
     const clearFilters = () => {
@@ -67,7 +67,7 @@ export default function ProductFilter({ categories, filters, onChange }: Product
             min_price: 0,
             max_price: 1000,
             condition: undefined,
-            in_stock: false
+            inStock: false
         });
     };
 
@@ -128,7 +128,7 @@ export default function ProductFilter({ categories, filters, onChange }: Product
             <FormControlLabel
                 control={
                     <Switch
-                        checked={filters.in_stock || false}
+                        checked={filters.inStock || false}
                         onChange={handleInStockChange}
                     />
                 }

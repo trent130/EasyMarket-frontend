@@ -25,7 +25,7 @@ import {
   formatNumber, 
   getConditionInfo,
   getStockStatus 
-} from '../../../lib/utils';
+} from '@/lib/utils';
 // import { fetchProductBySlug } from '../../../lib/api-client';
 import type { Product } from '@/types/product';
 import { isValidSlug } from '@/utils/validation';

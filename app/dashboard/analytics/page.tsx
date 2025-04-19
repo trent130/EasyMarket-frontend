@@ -24,10 +24,10 @@ import {
   FilterList,
   Download
 } from '@mui/icons-material';
-import DashboardLayout from '@/components/DashboardLayout';
+// import DashboardLayout from '@/components/DashboardLayout';
 
 export default function Analytics() {
-  const { user } = useAuth();
+  // const { user } = useAuth();
   const [timeframe, setTimeframe] = useState('month');
   const [loading, setLoading] = useState(true);
   const [salesData, setSalesData] = useState([]);

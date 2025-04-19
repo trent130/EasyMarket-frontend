@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { Product } from '@/types/product';
-import { productsApi } from '@/services/api/productsApi';
 import { LoadingState } from './LoadingState';
 import { ProductCard } from './ProductCard';
+import { productService } from '@/services/api/products';
 
 export const TrendingProducts = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -15,7 +15,7 @@ export const TrendingProducts = () => {
     const fetchTrendingProducts = async () => {
       try {
         setIsLoading(true);
-        const data = await productsApi.getTrendingProducts();
+        const data = await productService.getTrendingProducts();
         setProducts(data);
         setError(null);
       } catch (err) {

@@ -23,16 +23,9 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
 import { authApi } from '@/services/api/auth';
+import { UserSettings } from '@/types/common';
 // import { marketplaceApi } from '@/services/api/marketplace';
 
-interface UserSettings {
-    email_notifications: boolean;
-    push_notifications: boolean;
-    dark_mode: boolean;
-    language: string;
-    currency: string;
-    timezone: string;
-}
 
 export default function SettingsPage() {
     const [activeTab, setActiveTab] = useState(0);
@@ -144,7 +137,7 @@ export default function SettingsPage() {
                                     <TextField
                                         fullWidth
                                         label="Email"
-                                        value={settings.email}
+                                        value={settings.email_notifications}
                                         disabled
                                     />
                                 </Grid>

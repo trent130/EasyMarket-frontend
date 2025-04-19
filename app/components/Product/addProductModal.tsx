@@ -5,6 +5,7 @@ import {
     DialogTitle,
   } from "@/components/ui/dialog";
   import { AddProductForm } from "./ProductForm";
+  
   interface AddProductModalProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;

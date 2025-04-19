@@ -26,7 +26,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{product.description}</p>
           <div className="mt-2 flex items-center justify-between">
             <p className="text-lg font-semibold text-primary">${product.price.toFixed(2)}</p>
-            {product.stock > 0 ? (
+            {product.availableStock > 0 ? (
               <span className="text-sm text-green-600 dark:text-green-400">In Stock</span>
             ) : (
               <span className="text-sm text-red-600 dark:text-red-400">Out of Stock</span>

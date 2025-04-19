@@ -25,11 +25,12 @@ export interface RegisterData extends LoginCredentials {
 
 export interface User {
   id: number;
-  name: string;
+  username: string;
   email: string;
   role: 'user' | 'moderator' | 'admin';
   token: string;
   image?: string;
+  firstName: string;
 }
 
 export interface Session {
@@ -58,7 +59,7 @@ export interface AuthTokens {
 export interface AuthContextType {
   isAuthenticated: boolean;
   loading: boolean;
-  user: User | null;
+  user: User;
   login: (identifier: string, password: string) => Promise<LoginCredentials>;
   logout: () => void;
   register: (identifier: string, password: string, email: string) => Promise<RegisterData>;

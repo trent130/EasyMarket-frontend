@@ -9,6 +9,7 @@ import type { Message } from "@/types/message";
 // import { myProductsApi } from '@/services/api/my-products';
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast"
+import { handleApiError } from "@/utils/errorHandling";
 
 export default function MessageList() {
     const [messages, setMessages] = useState<Message[]>([]);
@@ -20,20 +21,24 @@ export default function MessageList() {
 
     useEffect(() => {
         const loadMessages = async () => {
-            setLoading(true);
-            setError(null);
-            setMessages([])
             try {
-                return true;
-            } catch (e: any) {
-                setError(e.message || "message was error on loading")
-                toast({
-                    variant: "destructive",
-                    title: "Uh oh! Something went wrong.",
-                    description: "loadMessages",
-                })
-            } finally {
-                setLoading(false);
+                setLoading(true);
+                setError(null);
+                setMessages([])
+                try {
+                    return true;
+                } catch (e: any) {
+                    setError(e.message || "message was error on loading")
+                    toast({
+                        variant: "destructive",
+                        title: "Uh oh! Something went wrong.",
+                        description: "loadMessages",
+                    })
+                } finally {
+                    setLoading(false);
+                }
+            } catch (error) {
+                throw handleApiError(error)
             }
         };
 

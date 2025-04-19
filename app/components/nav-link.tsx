@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/útils";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ReactNode, useEffect, useState } from "react";
 

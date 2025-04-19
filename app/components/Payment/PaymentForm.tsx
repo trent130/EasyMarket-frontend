@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { paymentApi } from '@/services/api/payment';
-import { MpesaPaymentRequest } from '@/types/payment';
+import { MpesaPaymentRequest, PaymentFormProps } from '@/types/payment';
 
 
 export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentFormProps) {
