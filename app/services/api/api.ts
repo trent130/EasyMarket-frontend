@@ -1,5 +1,5 @@
 import apiClient, { STORAGE_KEYS, clearAuthData, setAuthToken } from '../api-client';
-import axios, { AxiosResponse, AxiosError } from "axios";
+import axios, { AxiosError } from "axios";
 import {
     LoginCredentials,
     ApiError,
@@ -178,12 +178,12 @@ export const apiService = {
             try {
                 // Try the correct profile endpoint from the Django URLs
                 try {
-                    const response = await apiClient.get('/users/api/profile/');
+                    const response = await apiClient.get('/users/profile/');
                     return response.data;
                 } catch (err: any) {
                     if (err.response?.status === 404) {
                         // Try alternative endpoint
-                        const altResponse = await apiClient.get('/users/api/profile/me/');
+                        const altResponse = await apiClient.get('/users/profile/me/');
                         return altResponse.data;
                     }
                     throw err;
@@ -207,7 +207,7 @@ export const apiService = {
 
         updateProfile: async (userData: Partial<User>): Promise<User> => {
             try {
-                const response = await apiClient.put('/users/api/profile/', userData);
+                const response = await apiClient.put('/users/profile/', userData);
                 return response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -216,7 +216,7 @@ export const apiService = {
 
         changePassword: async (data: { current_password: string; new_password: string }): Promise<void> => {
             try {
-                await apiClient.post('/users/user/change-password/', data);
+                await apiClient.post('/users/change-password/', data);
             } catch (error) {
                 return handleApiError(error);
             }
@@ -284,7 +284,7 @@ export const apiService = {
     products: {
         getList: async (params?: Record<string, string | number>): Promise<Product[]> => {
             try {
-                const response = await apiClient.get('/marketplace/api/search/', { params });
+                const response = await apiClient.get('/marketplace/search/', { params });
                 // Ensure we always return an array of products
                 const products = response.data?.results || response.data?.data || response.data;
                 return ensureArray(products);
@@ -295,7 +295,7 @@ export const apiService = {
 
         getDetail: async (id: string): Promise<Product> => {
             try {
-                const response = await apiClient.get(`/marketplace/api/products/${id}`);
+                const response = await apiClient.get(`/marketplace/products/${id}`);
                 return response.data?.data || response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -304,7 +304,7 @@ export const apiService = {
 
         create: async (data: Partial<Product>): Promise<Product> => {
             try {
-                const response = await apiClient.post('/marketplace/api/products', data);
+                const response = await apiClient.post('/marketplace/products', data);
                 return response.data?.data || response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -313,7 +313,7 @@ export const apiService = {
 
         getReviews: async (productId: string): Promise<any[]> => {
             try {
-                const response = await apiClient.get(`/marketplace/api/products/${productId}/reviews/`);
+                const response = await apiClient.get(`/marketplace/products/${productId}/reviews/`);
                 return ensureArray(response.data?.results || response.data);
             } catch (error) {
                 return handleApiError(error);
@@ -322,7 +322,7 @@ export const apiService = {
 
         addReview: async (productId: string, reviewData: any): Promise<any> => {
             try {
-                const response = await apiClient.post(`/marketplace/api/products/${productId}/reviews/`, reviewData);
+                const response = await apiClient.post(`/marketplace/products/${productId}/reviews/`, reviewData);
                 return response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -336,7 +336,7 @@ export const apiService = {
             try {
                 // There's no explicit categories endpoint in the URLs, so we might need to
                 // extract categories from products or use a different approach
-                const response = await apiClient.get('/marketplace/api/search/', { params: { category: true } });
+                const response = await apiClient.get('/marketplace/search/', { params: { category: true } });
 
                 // Debug the response to see what's coming back
                 console.log('Categories response:', response.data);
@@ -373,7 +373,7 @@ export const apiService = {
 
         getDetail: async (id: string): Promise<Category> => {
             try {
-                const response = await apiClient.get(`/marketplace/api/search/`, { params: { category: id } });
+                const response = await apiClient.get(`/marketplace/search/`, { params: { category: id } });
                 return response.data?.data || response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -385,7 +385,7 @@ export const apiService = {
     cart: {
         get: async (): Promise<any> => {
             try {
-                const response = await apiClient.get('/marketplace/api/cart/');
+                const response = await apiClient.get('/marketplace/cart/');
                 return response.data?.data || response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -394,7 +394,7 @@ export const apiService = {
 
         addItem: async (cartId: string, data: any): Promise<any> => {
             try {
-                const response = await apiClient.post(`/marketplace/api/cart/${cartId}/add/`, data);
+                const response = await apiClient.post(`/marketplace/cart/${cartId}/add/`, data);
                 return response.data?.data || response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -403,7 +403,7 @@ export const apiService = {
 
         removeItem: async (cartId: string, data: any): Promise<any> => {
             try {
-                const response = await apiClient.post(`/marketplace/api/cart/${cartId}/remove/`, data);
+                const response = await apiClient.post(`/marketplace/cart/${cartId}/remove/`, data);
                 return response.data?.data || response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -412,7 +412,7 @@ export const apiService = {
 
         clear: async (cartId: string): Promise<void> => {
             try {
-                await apiClient.post(`/marketplace/api/cart/${cartId}/clear/`);
+                await apiClient.post(`/marketplace/cart/${cartId}/clear/`);
             } catch (error) {
                 return handleApiError(error);
             }
@@ -423,7 +423,7 @@ export const apiService = {
     wishlist: {
         get: async (): Promise<any> => {
             try {
-                const response = await apiClient.get('/marketplace/api/wishlist/');
+                const response = await apiClient.get('/marketplace/wishlist/');
                 return response.data?.data || response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -432,7 +432,7 @@ export const apiService = {
 
         addProduct: async (wishlistId: string, data: any): Promise<any> => {
             try {
-                const response = await apiClient.post(`/marketplace/api/wishlist/${wishlistId}/add/`, data);
+                const response = await apiClient.post(`/marketplace/wishlist/${wishlistId}/add/`, data);
                 return response.data?.data || response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -441,7 +441,7 @@ export const apiService = {
 
         removeProduct: async (wishlistId: string, data: any): Promise<any> => {
             try {
-                const response = await apiClient.post(`/marketplace/api/wishlist/${wishlistId}/remove/`, data);
+                const response = await apiClient.post(`/marketplace/wishlist/${wishlistId}/remove/`, data);
                 return response.data?.data || response.data;
             } catch (error) {
                 return handleApiError(error);
@@ -452,7 +452,7 @@ export const apiService = {
     // Search and recommendations
     search: async (query: string): Promise<any[]> => {
         try {
-            const response = await apiClient.get('/marketplace/api/search/', { params: { q: query } });
+            const response = await apiClient.get('/marketplace/search/', { params: { q: query } });
             return ensureArray(response.data?.results || response.data);
         } catch (error) {
             return handleApiError(error);
@@ -461,7 +461,7 @@ export const apiService = {
 
     getRecommendations: async (): Promise<any[]> => {
         try {
-            const response = await apiClient.get('/marketplace/api/recommendations/');
+            const response = await apiClient.get('/marketplace/recommendations/');
             return ensureArray(response.data?.results || response.data);
         } catch (error) {
             return handleApiError(error);

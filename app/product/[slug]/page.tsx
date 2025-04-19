@@ -27,8 +27,8 @@ import {
   getStockStatus 
 } from '../../../lib/utils';
 // import { fetchProductBySlug } from '../../../lib/api-client';
-import type { Product } from '../../types/product';
-import { isValidSlug } from '../../utils/validation';
+import type { Product } from '@/types/product';
+import { isValidSlug } from '@/utils/validation';
 import { handleApiError, logError } from '@/utils/errorHandling';
 import { productService } from '@/services/api/products';
 
@@ -191,7 +191,7 @@ if (params.slug) {
 
   // Render product details (keep your existing render logic)
   const { color: conditionColor, label: conditionLabel } = getConditionInfo(product.condition);
-  const stockStatus = getStockStatus(product.available_stock);
+  const stockStatus = getStockStatus(product.availableStock);
 
   return (
     <Container sx={{ py: 4 }}>
@@ -200,7 +200,7 @@ if (params.slug) {
         <Grid item xs={12} md={6}>
           <Box
             component="img"
-            src={product.image_url || '/placeholder.jpg'}
+            src={product.imageUrl || '/placeholder.jpg'}
             alt={product.title}
             sx={{
               width: '100%',
@@ -310,19 +310,19 @@ if (params.slug) {
           <Grid container spacing={2}>
             <ProductStatCard 
               title="Total Sales" 
-              value={formatNumber(product.statistics.total_sales)} 
+              value={formatNumber(product.statistics.totalSales)} 
             />
             <ProductStatCard 
               title="Revenue" 
-              value={formatPrice(product.statistics.total_revenue)} 
+              value={formatPrice(product.statistics.totalRevenue)} 
             />
             <ProductStatCard 
               title="Views" 
-              value={formatNumber(product.statistics.views_count)} 
+              value={formatNumber(product.statistics.viewsCount)} 
             />
             <ProductStatCard 
               title="Rating" 
-              value={product.statistics.average_rating.toFixed(1)} 
+              value={product.statistics.averageRating.toFixed(1)} 
             />
           </Grid>
         </Grid>

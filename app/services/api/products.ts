@@ -1,4 +1,3 @@
-import apiClient from '../api-client';
 import type {
     ProductBase,
     ProductDetail,
@@ -10,8 +9,8 @@ import type {
     UpdateStockData,
     Category,
     Product
-} from '../../types/product';
-import { AxiosResponse } from 'axios';
+} from '@/types/product';
+import apiClient from '@/services/api-client';
 
 // Error handler
 const handleApiError = (error: any): never => {
@@ -23,7 +22,7 @@ export const productService = {
     // Get all products with pagination and caching
     getProducts: async (page = 1): Promise<ProductSearchResponse> => {
         try {
-            const response = await apiClient.get<ProductSearchResponse>('/products/api/products/', {
+            const response = await apiClient.get<ProductSearchResponse>('/products/products/', {
                 params: { page }
             });
             return response.data;
@@ -35,7 +34,7 @@ export const productService = {
     // Get single product by ID or slug
     getProduct: async (identifier: number | string): Promise<ProductDetail> => {
         try {
-            const response = await apiClient.get<ProductDetail>(`/products/api/products/${identifier}/`);
+            const response = await apiClient.get<ProductDetail>(`/products/products/${identifier}/`);
             return response.data;
         } catch (error) {
             throw handleApiError(error);
@@ -45,7 +44,7 @@ export const productService = {
     // Search products with filters
     searchProducts: async (filters: ProductSearchFilters): Promise<ProductSearchResponse> => {
         try {
-            const response = await apiClient.get<ProductSearchResponse>('/products/api/products/search/', {
+            const response = await apiClient.get<ProductSearchResponse>('/products/products/search/', {
                 params: filters
             });
             return response.data;
@@ -57,7 +56,7 @@ export const productService = {
     // Get featured products
     getFeaturedProducts: async (): Promise<ProductBase[]> => {
         try {
-            const response = await apiClient.get<ProductBase[]>('/products/api/products/featured/');
+            const response = await apiClient.get<ProductBase[]>('/products/products/featured/');
             return response.data;
         } catch (error) {
             throw handleApiError(error);
@@ -67,7 +66,7 @@ export const productService = {
     // Get trending products
     getTrendingProducts: async (): Promise<ProductBase[]> => {
         try {
-            const response = await apiClient.get<ProductBase[]>('/products/api/products/trending/');
+            const response = await apiClient.get<ProductBase[]>('/products/products/trending/');
             return response.data;
         } catch (error) {
             throw handleApiError(error);
@@ -85,7 +84,7 @@ export const productService = {
                 }
             });
 
-            const response = await apiClient.post<ProductDetail>('/products/api/products/', formData, {
+            const response = await apiClient.post<ProductDetail>('/products/products/', formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                 },
@@ -107,7 +106,7 @@ export const productService = {
                 }
             });
 
-            const response = await apiClient.patch<ProductDetail>(`/products/api/products/${id}/`, formData, {
+            const response = await apiClient.patch<ProductDetail>(`/products/products/${id}/`, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                 },
@@ -121,7 +120,7 @@ export const productService = {
     // Delete product (soft delete)
     deleteProduct: async (id: number): Promise<void> => {
         try {
-            await apiClient.delete(`/products/api/products/${id}/`);
+            await apiClient.delete(`/products/products/${id}/`);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -131,7 +130,7 @@ export const productService = {
     updateStock: async (id: number, data: UpdateStockData): Promise<ProductDetail> => {
         try {
             const response = await apiClient.post<ProductDetail>(
-                `/products/api/products/${id}/update_stock/`,
+                `/products/products/${id}/update_stock/`,
                 data
             );
             return response.data;
@@ -143,7 +142,7 @@ export const productService = {
     // Perform bulk actions on products
     bulkAction: async (data: BulkActionData): Promise<void> => {
         try {
-            await apiClient.post('/products/api/products/bulk_action/', data);
+            await apiClient.post('/products/products/bulk_action/', data);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -152,7 +151,7 @@ export const productService = {
     // Get all categories
     getCategories: async (): Promise<Category[]> => {
         try {
-            const response = await apiClient.get<Category[]>('/products/api/categories/');
+            const response = await apiClient.get<Category[]>('/products/categories/');
             return response.data;
         } catch (error) {
             throw handleApiError(error);
@@ -163,7 +162,7 @@ export const productService = {
     getProductsByCategory: async (slug: string, page = 1): Promise<ProductSearchResponse> => {
         try {
             const response = await apiClient.get<ProductSearchResponse>(
-                `/products/api/categories/${slug}/products/`,
+                `/products/categories/${slug}/products/`,
                 {
                     params: { page }
                 }
@@ -184,7 +183,7 @@ export const productService = {
         try {
             const response = await apiClient.get<Product>(`/products/${slug}/`);
             return response.data;
-        } catch (error) {
+        } catch (error: any) {
             if (error.response?.status === 404) {
                 throw new Error('Product not found');
             }
@@ -195,7 +194,7 @@ export const productService = {
     // Cache management
     clearProductCache: async (): Promise<void> => {
         try {
-            await apiClient.post('/products/api//products/clear_cache/');
+            await apiClient.post('/products/products/clear_cache/');
         } catch (error) {
             throw handleApiError(error);
         }

@@ -1,8 +1,10 @@
 import apiClient from '../api-client';
 import { Product } from '../../types/product';
 import { ApiError, WishlistItem } from '../../types/api';
-import { Category, Review, CartItem, Order } from '../../types/marketplace';
+import { Review, CartItem} from '../../types/marketplace';
 import { API_CONFIG } from './config';
+import { Orders } from '@/types/orders';
+import { Category } from '@/types/product';
 import { productCache, categoryCache, cartCache, wishlistCache, generateCacheKey } from './cache';
 
 // Error handler
@@ -293,12 +295,12 @@ export const marketplaceApi = {
     page?: number;
     limit?: number;
   }): Promise<{
-    results: Order[];
+    results: Orders[];
     total: number;
     page: number;
   }> => {
     const response = await apiClient.get<{
-      results: Order[];
+      results: Orders[];
       total: number;
       page: number;
     }>(API_CONFIG.ENDPOINTS.MARKETPLACE.ORDERS, { params });

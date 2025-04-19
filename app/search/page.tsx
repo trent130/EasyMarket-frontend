@@ -11,6 +11,7 @@ import { useRouter } from 'next/navigation';
 import { Product, ProductSearchFilters, Category } from "@/types/product"
 import { marketplaceApi } from '@/services/api/marketplace';
 import { productService } from '@/services/api/products';
+// import { ProductSortOption } from '@/types/product';
 
 export default function SearchPage() {
     const searchParams = useSearchParams();
@@ -24,13 +25,13 @@ export default function SearchPage() {
         category: undefined,
         min_price: 0,
         max_price: 1000,
-        sort_by: 'relevance',
         page: 1,
-        page_size: 12
+        page_size: 12,
+        sort_by: 'relevance',
     });
     const [showFilters, setShowFilters] = useState(false);
     const { toast } = useToast()
-    const router = useRouter()
+    // const router = useRouter()
 
     // Fetch categories on component mount
     useEffect(() => {
