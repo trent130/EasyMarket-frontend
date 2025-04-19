@@ -35,7 +35,7 @@ const NavigationLinks = ({ links, className }: { links: typeof navigationLinks; 
   const pathname = usePathname()
 
   return (
-    <nav className={cn("space-y-1, overflow-y-auto", className='')}>
+    <nav className={cn("space-y-1, overflow-y-auto", className = '')}>
       {links.map((link) => {
         const Icon = link.icon
         const isActive = pathname === link.href
@@ -95,7 +95,7 @@ export function Sidebar({ className, isSidebarOpen, onToggleSidebar }: SidebarPr
   }
 
   return (
-    <div className={cn("relative h-screen bg-slate-600 sm:flex sm:flex-col sm:w-0 mt-6 sm:z-auto", className='')}>
+    <div className={cn("relative h-screen bg-slate-600 sm:flex sm:flex-col sm:w-0 mt-6 sm:z-auto", className = '')}>
       {/* Hamburger Menu for Mobile and Medium Screens */}
       <div className="absolute top-4 left-4 z-10 md:hidden">
         <Button variant="ghost" size="icon" onClick={toggleSidebar} className="p-2">

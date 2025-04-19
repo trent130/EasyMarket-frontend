@@ -39,10 +39,10 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
   });
   const onSubmit = async (data: FormValues) => {
     console.log("Form submitted:", data);
-    
+
     // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    
+
     toast.success("Product added successfully");
     form.reset();
     onSuccess?.();

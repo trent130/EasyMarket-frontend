@@ -28,11 +28,11 @@ interface ProductFilterProps {
 }
 
 const conditions: { value: ProductCondition; label: string }[] = [
-        { value: 'new', label: 'New' },
-        { value: 'likeNew', label: 'Like New' },
-        { value: 'good', label: 'Good' },
-        { value: 'fair', label: 'Fair' },
-        { value: 'poor', label: 'Poor' }
+    { value: 'new', label: 'New' },
+    { value: 'likeNew', label: 'Like New' },
+    { value: 'good', label: 'Good' },
+    { value: 'fair', label: 'Fair' },
+    { value: 'poor', label: 'Poor' }
 ];
 
 export default function ProductFilter({ categories, filters, onChange }: ProductFilterProps) {
@@ -103,7 +103,7 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                     <MenuItem value="">All Categories</MenuItem>
                     {categories.map((category: Category) => (
                         <MenuItem key={category.id} value={category.id}>
-                                    {category.name}
+                            {category.name}
                         </MenuItem>
                     ))}
                 </Select>
@@ -112,12 +112,12 @@ export default function ProductFilter({ categories, filters, onChange }: Product
             <FormControl fullWidth sx={{ mb: 2 }}>
                 <InputLabel>Condition</InputLabel>
                 <Select
-                            value={filters.condition || ''}
+                    value={filters.condition || ''}
                     label="Condition"
                     onChange={handleConditionChange}
-                        >
+                >
                     <MenuItem value="">All Conditions</MenuItem>
-                            {conditions.map((condition) => (
+                    {conditions.map((condition) => (
                         <MenuItem key={condition.value} value={condition.value}>
                             {condition.label}
                         </MenuItem>
@@ -136,14 +136,14 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                 sx={{ mb: 2 }}
             />
 
-                    <Button
+            <Button
                 variant="outlined"
                 color="secondary"
                 onClick={clearFilters}
                 fullWidth
-                    >
-                        Clear Filters
-                    </Button>
+            >
+                Clear Filters
+            </Button>
         </Box>
     );
 

@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react';
 
 import { paymentApi } from '@/services/api/payment';
 import type { PaymentReceipt } from '@/types/payment';
-import { useRouter } from 'next/dist/client/router';
-import { useSearchParams } from 'next/dist/client/components/navigation';
+import { useRouter } from 'next/router';
+import { useSearchParams } from 'next/navigation';
+
 
 export default function PaymentSuccessPage() {
   const router = useRouter();

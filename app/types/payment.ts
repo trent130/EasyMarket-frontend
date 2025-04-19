@@ -132,25 +132,25 @@ export interface PaymentReceipt {
 
 
 export interface StatusCacheEntry {
-    status: PaymentStatus;
-    timestamp: number;
+  status: PaymentStatus;
+  timestamp: number;
 }
 
 export interface Payment {
-    id: number;
-    orderId: number;
-    amount: number;
-    currency: string;
-    paymentMethod: string;
-    paymentDate: string;
-    status: 'pending' | 'completed' | 'failed' | 'refunded';
+  id: number;
+  orderId: number;
+  amount: number;
+  currency: string;
+  paymentMethod: string;
+  paymentDate: string;
+  status: 'pending' | 'completed' | 'failed' | 'refunded';
 }
 
 export interface PaymentIntent {
-    id: string;
-    amount: number;
-    currency: string;
-    clientSecret: string;
+  id: string;
+  amount: number;
+  currency: string;
+  clientSecret: string;
 }
 
 export interface PaymentFormProps {

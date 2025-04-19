@@ -39,10 +39,10 @@ export interface GroupConversation {
 }
 
 export interface ChatParams {
-    page?: number;
-    pageSize?: number;
-    before?: string;
-    after?: string;
+  page?: number;
+  pageSize?: number;
+  before?: string;
+  after?: string;
 }
 
 export interface GroupChat {
@@ -119,15 +119,15 @@ export interface AnalyticsData {
   averageTime: number;
   bounceRate: number;
   topProducts: Array<{
-      productId: number;
-      name: string;
-      views: number;
-      conversions: number;
+    productId: number;
+    name: string;
+    views: number;
+    conversions: number;
   }>;
   salesTrends: Array<{
-      date: string;
-      revenue: number;
-      orders: number;
+    date: string;
+    revenue: number;
+    orders: number;
   }>;
 }
 

@@ -2,11 +2,9 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { WebSocketService, WebSocketMessageType } from '../lib/websocket';
-import { Wishlist, Product } from './types/api';
 import { marketplaceApi } from './services/api/marketplace';
-
-
 import { useAuth } from '@/contexts/AuthContext';
+import { Product } from './types/product';
 
 
 
@@ -117,7 +115,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const addToWishlist = async (product: Product) => {
     try {
       if (wishlist.some(item => item.id === product.id)) return;
-      await marketplaceApi.addToWishlist(product.id);
+      await marketplaceApi.addToWishlist(product.slug);
       setWishlist(prev => [...prev, product]);
     } catch (error) {
       console.error('Failed to add to wishlist:', error);

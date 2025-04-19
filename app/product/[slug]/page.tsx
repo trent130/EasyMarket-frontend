@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { 
-  Box, 
-  Container, 
-  Grid, 
-  Typography, 
-  Rating, 
+import {
+  Box,
+  Container,
+  Grid,
+  Typography,
+  Rating,
   Chip,
   Table,
   TableBody,
@@ -19,14 +19,13 @@ import {
   Alert,
   CircularProgress,
 } from '@mui/material';
-import { 
-  formatPrice, 
-  formatDate, 
-  formatNumber, 
+import {
+  formatPrice,
+  formatDate,
+  formatNumber,
   getConditionInfo,
-  getStockStatus 
-} from '@/lib/utils';
-// import { fetchProductBySlug } from '../../../lib/api-client';
+  getStockStatus
+} from '../../../lib/utils';
 import type { Product } from '@/types/product';
 import { isValidSlug } from '@/utils/validation';
 import { handleApiError, logError } from '@/utils/errorHandling';
@@ -108,68 +107,68 @@ export default function ProductDetail() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-/**
- * Fetches detailed information about a product using the product slug 
- * from URL parameters. Updates the product state with the fetched data. 
- * If the operation fails, sets an error message. 
- * Updates the loading state accordingly.
- */
-const loadProduct = async () => {
-  // Reset state
-  setLoading(true);
-  setError(null);
+    /**
+     * Fetches detailed information about a product using the product slug 
+     * from URL parameters. Updates the product state with the fetched data. 
+     * If the operation fails, sets an error message. 
+     * Updates the loading state accordingly.
+     */
+    const loadProduct = async () => {
+      // Reset state
+      setLoading(true);
+      setError(null);
 
-  try {
-    // Validate slug
-    const slug = params.slug;
-    
-    // Ensure slug is a string and not undefined
-    if (!slug || typeof slug !== 'string') {
-      throw new Error('Invalid slug');
+      try {
+        // Validate slug
+        const slug = params.slug;
+
+        // Ensure slug is a string and not undefined
+        if (!slug || typeof slug !== 'string') {
+          throw new Error('Invalid slug');
+        }
+
+        // Validate slug format
+        if (!isValidSlug(slug)) {
+          throw new Error('Invalid slug format');
+        }
+
+        // Fetch product details
+        console.log('productsApi:', productService);
+        const data = await productService.getProductDetails(slug);
+
+        // Validate fetched data
+        if (!data) {
+          throw new Error('No product data found');
+        }
+
+        setProduct(data);
+      } catch (error) {
+        // Log the full error for debugging
+        logError(error, 'ProductDetail');
+
+        // Set user-friendly error message
+        const errorMessage = handleApiError(error);
+        setError(errorMessage);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    // Only attempt to load if slug is present
+    if (params.slug) {
+      loadProduct();
     }
-
-    // Validate slug format
-    if (!isValidSlug(slug)) {
-      throw new Error('Invalid slug format');
-    }
-
-    // Fetch product details
-    console.log('productsApi:', productService);
-    const data = await productService.getProductDetails(slug);
-    
-    // Validate fetched data
-    if (!data) {
-      throw new Error('No product data found');
-    }
-
-    setProduct(data);
-  } catch (error) {
-    // Log the full error for debugging
-    logError(error, 'ProductDetail');
-
-    // Set user-friendly error message
-    const errorMessage = handleApiError(error);
-    setError(errorMessage);
-  } finally {
-    setLoading(false);
-  }
-};
-
-// Only attempt to load if slug is present
-if (params.slug) {
-  loadProduct();
-}
-}, [params.slug]); // Dependency array with explicitly typed slug
+  }, [params.slug]); // Dependency array with explicitly typed slug
 
 
   // Loading state
   if (loading) {
     return (
-      <Container 
-        sx={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          alignItems: 'center', 
+      <Container
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
           height: '100vh',
         }}
       >
@@ -229,11 +228,11 @@ if (params.slug) {
           </Typography>
 
           <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
-            <Chip 
-              label={conditionLabel} 
-              color={conditionColor as any} 
+            <Chip
+              label={conditionLabel}
+              color={conditionColor as any}
             />
-            <Chip 
+            <Chip
               label={stockStatus.message}
               color={stockStatus.color as any}
             />
@@ -308,21 +307,21 @@ if (params.slug) {
             Product Statistics
           </Typography>
           <Grid container spacing={2}>
-            <ProductStatCard 
-              title="Total Sales" 
-              value={formatNumber(product.statistics.totalSales)} 
+            <ProductStatCard
+              title="Total Sales"
+              value={formatNumber(product.statistics.totalSales)}
             />
-            <ProductStatCard 
-              title="Revenue" 
-              value={formatPrice(product.statistics.totalRevenue)} 
+            <ProductStatCard
+              title="Revenue"
+              value={formatPrice(product.statistics.totalRevenue)}
             />
-            <ProductStatCard 
-              title="Views" 
-              value={formatNumber(product.statistics.viewsCount)} 
+            <ProductStatCard
+              title="Views"
+              value={formatNumber(product.statistics.viewsCount)}
             />
-            <ProductStatCard 
-              title="Rating" 
-              value={product.statistics.averageRating.toFixed(1)} 
+            <ProductStatCard
+              title="Rating"
+              value={product.statistics.averageRating.toFixed(1)}
             />
           </Grid>
         </Grid>

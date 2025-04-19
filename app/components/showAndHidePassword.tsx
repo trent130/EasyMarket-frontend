@@ -15,9 +15,9 @@ export default function PasswordInput({ register, error, id: propId }: PasswordI
   const id = useId();
   const inputId = propId || `password-${id}`;
   const [isVisible, setIsVisible] = useState<boolean>(false);
-  
+
   const toggleVisibility = () => setIsVisible((prevState) => !prevState);
-  
+
   return (
     <div className="space-y-2">
       <div className="relative">

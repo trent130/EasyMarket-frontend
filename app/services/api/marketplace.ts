@@ -1,7 +1,7 @@
 import apiClient from '../api-client';
 import { Product } from '../../types/product';
 import { ApiError, WishlistItem } from '../../types/api';
-import { Review, CartItem} from '../../types/marketplace';
+import { Review, CartItem } from '../../types/marketplace';
 import { API_CONFIG } from './config';
 import { Orders } from '@/types/orders';
 import { Category } from '@/types/product';
@@ -24,19 +24,19 @@ import axios from 'axios';
 
 const handleApiError = (error: unknown): never => {
   if (isApiError(error)) {
-      const apiError: ApiError = {
-          message: error.response?.data?.message || 'An error occurred',
-          status: error.response?.status || 500,
-          //code: error.response?.data?.code,
-          //details: error.response?.data?.details
-      };
-      throw apiError;
+    const apiError: ApiError = {
+      message: error.response?.data?.message || 'An error occurred',
+      status: error.response?.status || 500,
+      //code: error.response?.data?.code,
+      //details: error.response?.data?.details
+    };
+    throw apiError;
   }
 
   // For non-API errors
   throw {
-      message: error instanceof Error ? error.message : 'An unexpected error occurred',
-      status: 500
+    message: error instanceof Error ? error.message : 'An unexpected error occurred',
+    status: 500
   } as ApiError;
 };
 
@@ -97,7 +97,7 @@ export const marketplaceApi = {
       page: number;
       total_pages: number;
     }>(API_CONFIG.ENDPOINTS.PRODUCTS.LIST, { params });
-    
+
     productCache.set(cacheKey, response.data);
     return response.data;
   },
@@ -137,7 +137,7 @@ export const marketplaceApi = {
     }
   },
 
-  addToWishlist: async (productId: number): Promise<WishlistItem> => {
+  addToWishlist: async (productId: string): Promise<WishlistItem> => {
     try {
       const response = await apiClient.post<WishlistItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}${productId}/add/`, { product_id: productId });
       wishlistCache.delete('wishlist'); // Invalidate wishlist cache
@@ -151,7 +151,7 @@ export const marketplaceApi = {
     }
   },
 
-  removeFromWishlist: async (productId: number): Promise<void> => {
+  removeFromWishlist: async (productId: string): Promise<void> => {
     try {
       await apiClient.post<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}${productId}/remove/`, { product_id: productId });
       wishlistCache.delete('wishlist'); // Invalidate wishlist cache
@@ -191,7 +191,7 @@ export const marketplaceApi = {
     }
   },
 
-  addToCart: async (productId: number, quantity: number = 1): Promise<CartItem> => {
+  addToCart: async (productId: string, quantity: number = 1): Promise<CartItem> => {
     try {
       const response = await apiClient.post<CartItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}add/`, {
         product_id: productId,

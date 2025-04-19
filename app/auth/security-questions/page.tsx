@@ -42,7 +42,7 @@ export default function SecurityQuestions() {
             // This function needs to be run on the server side
             const data = await checkSecurityQuestions();
             if ("hasSecurityQuestions" in data) {
-              setSuccess('You have already set up your security questions.');
+                setSuccess('You have already set up your security questions.');
             } else {
                 setError(data.error)
             }

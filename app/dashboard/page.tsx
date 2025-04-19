@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { 
+import {
     Box,
     Grid,
     Card,
@@ -25,26 +25,26 @@ import { Orders } from '@/types/orders';
 export default function DashboardPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-  const [stats, setStats] = useState({
-    totalSales: 0,
-    totalOrders: 0,
-    totalProducts: 0,
+    const [stats, setStats] = useState({
+        totalSales: 0,
+        totalOrders: 0,
+        totalProducts: 0,
         recentOrders: [] as Orders[],
         topProducts: [] as Product[]
-  });
+    });
     const { toast } = useToast();
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
+    useEffect(() => {
+        const fetchDashboardData = async () => {
             try {
-      setLoading(true);
+                setLoading(true);
                 const [metrics, orders, products] = await Promise.all([
                     analyticsApi.getDashboardMetrics(),
                     marketplaceApi.getOrders(),
                     marketplaceApi.getProducts()
                 ]);
 
-          setStats({
+                setStats({
                     totalSales: metrics.total_sales,
                     totalOrders: metrics.total_orders,
                     totalProducts: metrics.total_products,
@@ -60,11 +60,11 @@ export default function DashboardPage() {
                     description: e.message || 'Failed to fetch dashboard data',
                 });
             } finally {
-        setLoading(false);
-      }
-    };
+                setLoading(false);
+            }
+        };
 
-    fetchDashboardData();
+        fetchDashboardData();
     }, [toast]);
 
     if (loading) {
@@ -83,7 +83,7 @@ export default function DashboardPage() {
         );
     }
 
-  return (
+    return (
         <Box p={3}>
             <Typography variant="h4" gutterBottom>
                 Dashboard
@@ -128,7 +128,7 @@ export default function DashboardPage() {
                     </Card>
                 </Grid>
 
-          {/* Recent Orders */}
+                {/* Recent Orders */}
                 <Grid item xs={12} md={6}>
                     <Card>
                         <CardContent>
@@ -161,7 +161,7 @@ export default function DashboardPage() {
                     </Card>
                 </Grid>
 
-          {/* Top Products */}
+                {/* Top Products */}
                 <Grid item xs={12} md={6}>
                     <Card>
                         <CardContent>
@@ -193,5 +193,5 @@ export default function DashboardPage() {
                 </Grid>
             </Grid>
         </Box>
-  );
+    );
 }

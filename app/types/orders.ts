@@ -49,24 +49,24 @@ export interface OrderQueryParams {
     startDate?: string;
     endDate?: string;
     userId?: number;
-} 
+}
 
 export interface OrdersResponse {
-  data: Orders[];
-  meta: {
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-  };
+    data: Orders[];
+    meta: {
+        current_page: number;
+        last_page: number;
+        per_page: number;
+        total: number;
+    };
 }
 
 export interface OrderFilters {
-  page?: number;
-  per_page?: number;
-  status?: Orders['status'];
-  payment_status?: Orders['paymentStatus'];
-  search?: string;
-  start_date?: string;
-  end_date?: string;
+    page?: number;
+    per_page?: number;
+    status?: Orders['status'];
+    payment_status?: Orders['paymentStatus'];
+    search?: string;
+    start_date?: string;
+    end_date?: string;
 }

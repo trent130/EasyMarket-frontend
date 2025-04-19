@@ -17,8 +17,6 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
 import { authApi, twoFactorApi } from '@/services/api/auth';
-import { UserProfile } from '@/types/api';
-import { apiService } from '@/services/api/api';
 // import { marketplaceApi } from '@/services/api/marketplace';
 
 
@@ -35,10 +33,10 @@ export default function UserProfilePage() {
         const fetchProfile = async () => {
             try {
                 setLoading(true);
-                const userProfile = await apiService.user.getProfile();
+                const userProfile = await authApi.getProfile();
                 setProfile(userProfile);
                 setFormData({
-                    name: userProfile.name || '',
+                    username: userProfile.username || '',
                     email: userProfile.email || '',
                     phone: userProfile.phone || '',
                     address: userProfile.address || ''

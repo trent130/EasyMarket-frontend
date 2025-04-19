@@ -116,8 +116,8 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                   key={item.path}
                   href={item.path}
                   className={`flex items-center px-4 py-3 text-sm font-medium rounded-md transition-colors ${isActive(item.path)
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-gray-700 hover:bg-gray-100'
+                    ? 'bg-blue-50 text-blue-700'
+                    : 'text-gray-700 hover:bg-gray-100'
                     }`}
                 >
                   <span className="flex-shrink-0 min-w-[24px] mr-3 flex items-center justify-center">{item.icon}</span>

@@ -13,6 +13,6 @@ const AddProductPage = () => {
             </div>
         </DashboardLayout>
     );
-};  
+};
 
 export default AddProductPage;

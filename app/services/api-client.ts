@@ -137,14 +137,14 @@ apiClient.interceptors.response.use(
  */
 export const clearAuthData = () => {
   if (typeof window === 'undefined') return;
-  
+
   // Clear storage
   localStorage.removeItem(STORAGE_KEYS.TOKEN);
   localStorage.removeItem(STORAGE_KEYS.USER);
-  
+
   // Clear auth headers
   delete apiClient.defaults.headers.common['Authorization'];
-  
+
   // Dispatch auth change event
   window.dispatchEvent(new Event('authChange'));
 };

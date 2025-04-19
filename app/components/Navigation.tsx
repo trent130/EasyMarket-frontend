@@ -98,18 +98,16 @@ const Navigation = () => {
         <div className="hidden md:flex items-center space-x-2 text-black">
           <Link
             href="/"
-            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${
-              isActive("/") ? "bg-blue-100 text-blue-700" : ""
-            }`}
+            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${isActive("/") ? "bg-blue-100 text-blue-700" : ""
+              }`}
           >
             Home
           </Link>
 
           <Link
             href="/product"
-            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${
-              isActive("/product") ? "bg-blue-100 text-blue-700" : ""
-            }`}
+            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${isActive("/product") ? "bg-blue-100 text-blue-700" : ""
+              }`}
           >
             Products
           </Link>
@@ -117,9 +115,8 @@ const Navigation = () => {
           {isAuthenticated && (
             <Link
               href="/dashboard"
-              className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${
-                isActive("/dashboard") ? "bg-blue-100 text-blue-700" : ""
-              }`}
+              className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${isActive("/dashboard") ? "bg-blue-100 text-blue-700" : ""
+                }`}
             >
               Dashboard
             </Link>
@@ -127,9 +124,8 @@ const Navigation = () => {
 
           <Link
             href="/cart"
-            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${
-              isActive("/cart") ? "bg-blue-100 text-blue-700" : ""
-            }`}
+            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${isActive("/cart") ? "bg-blue-100 text-blue-700" : ""
+              }`}
           >
             <ShoppingCart className="mr-1 h-4 w-4" />
             Cart
@@ -137,9 +133,8 @@ const Navigation = () => {
 
           <Link
             href="/wishlist"
-            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${
-              isActive("/wishlist") ? "bg-blue-100 text-blue-700" : ""
-            }`}
+            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${isActive("/wishlist") ? "bg-blue-100 text-blue-700" : ""
+              }`}
           >
             <Heart className="mr-1 h-4 w-4" />
             Wishlist
@@ -194,9 +189,8 @@ const Navigation = () => {
           <div className="px-2 pt-2 pb-3 space-y-1">
             <Link
               href="/"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${
-                isActive("/") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
-              }`}
+              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+                }`}
             >
               <Home className="mr-2 h-5 w-5" />
               Home
@@ -204,9 +198,8 @@ const Navigation = () => {
 
             <Link
               href="/product"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${
-                isActive("/product") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
-              }`}
+              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/product") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+                }`}
             >
               <Package className="mr-2 h-5 w-5" />
               Products
@@ -215,9 +208,8 @@ const Navigation = () => {
             {isAuthenticated && (
               <Link
                 href="/dashboard"
-                className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${
-                  isActive("/dashboard") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
-                }`}
+                className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/dashboard") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+                  }`}
               >
                 <LayoutDashboard className="mr-2 h-5 w-5" />
                 Dashboard
@@ -226,9 +218,8 @@ const Navigation = () => {
 
             <Link
               href="/cart"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${
-                isActive("/cart") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
-              }`}
+              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/cart") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+                }`}
             >
               <ShoppingCart className="mr-2 h-5 w-5" />
               Cart
@@ -236,9 +227,8 @@ const Navigation = () => {
 
             <Link
               href="/wishlist"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${
-                isActive("/wishlist") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
-              }`}
+              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/wishlist") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+                }`}
             >
               <Heart className="mr-2 h-5 w-5" />
               Wishlist
@@ -253,9 +243,8 @@ const Navigation = () => {
               <>
                 <Link
                   href="/user/profile"
-                  className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${
-                    isActive("/user/profile") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
-                  }`}
+                  className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/user/profile") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+                    }`}
                 >
                   <User className="mr-2 h-5 w-5" />
                   Profile

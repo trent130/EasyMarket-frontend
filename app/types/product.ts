@@ -1,3 +1,5 @@
+import { CartItem } from "./marketplace";
+
 /**
  * Valid product condition values
  */
@@ -243,4 +245,14 @@ export interface CreateProductData {
 
 export interface UpdateProductData extends Partial<CreateProductData> {
     id: number;
+}
+
+export interface AppContextType {
+    cart: CartItem[];
+    wishlist: Product[];
+    addToWishlist: (product: Product) => Promise<void>;
+    removeFromWishlist: (productId: number) => Promise<void>;
+    addToCart: (product: Product) => void;
+    removeFromCart: (productId: number) => void;
+    checkout: () => Promise<void>;
 }

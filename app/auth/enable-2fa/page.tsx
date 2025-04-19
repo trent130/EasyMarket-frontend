@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { twoFactorApi } from '@/services/api/auth'; 
+import { twoFactorApi } from '@/services/api/auth';
 
 export default function Enable2FA() {
   const [qrCode, setQrCode] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export default function Enable2FA() {
       } else {
         setError(response.message || 'Verification failed');
       }
-    } catch (error:any) {
+    } catch (error: any) {
       setError(error.message || 'An error occurred');
     }
   };

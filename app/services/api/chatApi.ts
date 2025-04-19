@@ -24,7 +24,7 @@ export const chatApi = {
     },
 
     markAsRead: (conversationId: number): Promise<void> =>
-        apiClient.put<void>(`/api/chat/conversations/${conversationId}/read`).then(() => {}),
+        apiClient.put<void>(`/api/chat/conversations/${conversationId}/read`).then(() => { }),
 };
 
 export type ChatApi = typeof chatApi;

@@ -4,10 +4,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-export default function ProtectedRoute({ 
+export default function ProtectedRoute({
   children,
   redirectTo = '/auth/signin'
-}: { 
+}: {
   children: React.ReactNode,
   redirectTo?: string
 }) {
@@ -19,12 +19,12 @@ export default function ProtectedRoute({
     // Function to check auth state
     const checkAuthState = async () => {
       setIsChecking(true);
-      
+
       if (!isAuthenticated && !loading) {
         // Redirect to login if not authenticated
         router.push(redirectTo);
       }
-      
+
       setIsChecking(false);
     };
 
@@ -36,19 +36,19 @@ export default function ProtectedRoute({
     const handleAuthChange = () => {
       checkAuthState();
     };
-    
+
     window.addEventListener("authChange", handleAuthChange);
     return () => window.removeEventListener("authChange", handleAuthChange);
   }, []);
 
   const checkAuthState = async () => {
     setIsChecking(true);
-    
+
     if (!isAuthenticated && !loading) {
       // Redirect to login if not authenticated
       router.push(redirectTo);
     }
-    
+
     setIsChecking(false);
   };
 

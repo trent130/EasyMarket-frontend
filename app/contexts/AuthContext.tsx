@@ -25,22 +25,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       try {
         // Check if we have a token in localStorage
         const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
-        
+
         if (token) {
           // Set the token in the API client
           setAuthToken(token);
-          
+
           // Try to get user data to validate the token
           try {
             const userData = await authApi.authApi.getProfile();
             setUser(userData);
             setIsAuthenticated(true);
-            
+
             // Broadcast auth state change
             window.dispatchEvent(new Event('authChange'));
           } catch (profileError) {
             console.error('Failed to fetch profile, checking token validity:', profileError);
-            
+
             // If we can't get the profile, check if the token is still valid
             try {
               const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
@@ -105,63 +105,63 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const login = async (email: string, password: string) => {
     setLoading(true);
     setError(null);
-    
+
     try {
       // Try different credential formats to match what the backend expects
       let response;
-      
+
       // Format 1: email/username and password
       const credentials1 = {
         email: email.includes('@') ? email : undefined,
         username: !email.includes('@') ? email : undefined,
         password
       };
-      
+
       // Format 2: username as email and password
       const credentials2 = {
         username: email,
         password
       };
-      
+
       // Format 3: email as username and password
       const credentials3 = {
         email: email,
         password
       };
-      
+
       // Try the first format
       try {
         console.log('Trying login with format 1:', { ...credentials1, password: '********' });
         response = await authApi.authApi.login(credentials1);
       } catch (err1) {
         console.log('Format 1 failed, trying format 2');
-        
+
         // Try the second format
         try {
           console.log('Trying login with format 2:', { ...credentials2, password: '********' });
           response = await authApi.authApi.login(credentials2);
         } catch (err2) {
           console.log('Format 2 failed, trying format 3');
-          
+
           // Try the third format
           console.log('Trying login with format 3:', { ...credentials3, password: '********' });
           response = await authApi.authApi.login(credentials3);
         }
       }
-      
+
       if (response.token || response.access) {
         // Get user data
         try {
           const userData = await authApi.authApi.getProfile();
           setUser(userData);
           setIsAuthenticated(true);
-          
+
           // Store user data
           localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
-          
+
           // Broadcast auth state change
           window.dispatchEvent(new Event('authChange'));
-          
+
           return response;
         } catch (profileError) {
           console.error('Failed to fetch user profile:', profileError);
@@ -169,7 +169,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setIsAuthenticated(true);
         }
       }
-      
+
       return response;
     } catch (err: any) {
       console.error('Login failed:', err);
@@ -182,7 +182,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = async () => {
     setLoading(true);
-    
+
     try {
       // Call logout API if available
       await authApi.authApi.logout();
@@ -194,7 +194,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(null);
       setIsAuthenticated(false);
       setLoading(false);
-      
+
       // Broadcast auth state change
       window.dispatchEvent(new Event('authChange'));
     }
@@ -203,7 +203,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const register = async (userData: any) => {
     setLoading(true);
     setError(null);
-    
+
     try {
       const response = await authApi.authApi.register(userData);
       return response;
@@ -217,7 +217,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const refreshUserData = async () => {
     if (!isAuthenticated) return;
-    
+
     setLoading(true);
     try {
       const userData = await authApi.authApi.getProfile();

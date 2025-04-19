@@ -105,7 +105,7 @@ export default function SettingsPage() {
         );
     }
 
-  return (
+    return (
         <Box p={3}>
             <Typography variant="h4" gutterBottom>
                 Settings
@@ -258,9 +258,9 @@ export default function SettingsPage() {
                                 <Button
                                     variant="contained"
                                     color="primary"
-                    onClick={handleSave}
-                  >
-                    Save Changes
+                                    onClick={handleSave}
+                                >
+                                    Save Changes
                                 </Button>
                             </Box>
                         </Grid>
@@ -268,5 +268,5 @@ export default function SettingsPage() {
                 </CardContent>
             </Card>
         </Box>
-  );
+    );
 }
