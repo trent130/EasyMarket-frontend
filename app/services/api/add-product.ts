@@ -1,26 +1,7 @@
 import apiClient from '../api-client';
 import { API_CONFIG } from './config';
 import { ApiError } from '@/types/api';
-import { Product } from '@/types/product';
-
-interface ProductValidationResult {
-  isValid: boolean;
-  errors?: {
-    [key: string]: string[];
-  };
-}
-
-interface ProductDraft {
-  id?: number;
-  title: string;
-  description: string;
-  price: number;
-  category: number;
-  condition: string;
-  images: string[];
-  in_stock: boolean;
-  draft: boolean;
-}
+import { Product, ProductDraft, ProductValidationResult } from '@/types/product';
 
 export const addProductApi = {
   validateProduct: async (data: Partial<ProductDraft>): Promise<ProductValidationResult> => {

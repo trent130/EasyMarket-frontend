@@ -1,34 +1,5 @@
+import { Customer, CustomerFilters, CustomersResponse } from '@/types/common';
 import { apiClient } from '../api-client';
-
-export interface Customer {
-  id: number;
-  name: string;
-  email: string;
-  phone?: string;
-  address?: string;
-  total_orders: number;
-  total_spent: number;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface CustomersResponse {
-  data: Customer[];
-  meta: {
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-  };
-}
-
-export interface CustomerFilters {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  sort_by?: 'name' | 'email' | 'total_orders' | 'total_spent' | 'created_at';
-  sort_order?: 'asc' | 'desc';
-}
 
 export const customersApi = {
   async getCustomers(filters: CustomerFilters = {}): Promise<CustomersResponse> {

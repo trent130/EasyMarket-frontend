@@ -8,6 +8,7 @@ import {
   // OrderItem
 } from "@/types/orders";
 import { ApiError } from "@/types/api";
+import { CreateOrderInput } from "@/types/common";
 
 /**
  * Checks if an error is an ApiError.
@@ -38,17 +39,6 @@ const handleApiError = (error: { response?: { data?: { message?: string }; statu
 
   throw apiError;
 };
-
-export interface CreateOrderInput {
-  items: { product_id: number; quantity: number }[];
-  shipping_address: {
-    street: string;
-    city: string;
-    state: string;
-    postal_code: string;
-    country: string;
-  };
-}
 
 export const ordersApi = {
   /**

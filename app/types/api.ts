@@ -1,3 +1,4 @@
+import { Student } from "./common";
 import { Product } from "./product";
 
 export interface WishlistItem {
@@ -127,4 +128,13 @@ export interface ApiErrorResponseData {
   message?: string,
   code?: string,
   details?: any
+}
+
+export interface StudentQueryParams {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  course?: string;
+  year?: number;
+  status?: Student['status'];
 }
