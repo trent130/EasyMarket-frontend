@@ -1,32 +1,10 @@
 import apiClient from '../api-client';
 import { API_CONFIG } from './config';
 import { ApiError } from '@/types/api';
+import { TextbookData, TextbookSearchParams } from '@/types/common';
 import { Product } from '@/types/product';
 import { handleApiError } from '@/utils/errorHandling';
 
-interface TextbookData {
-  isbn: string;
-  title: string;
-  author: string;
-  edition?: string;
-  condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor';
-  price: number;
-  description?: string;
-  course_code?: string;
-  images: string[];
-}
-
-interface TextbookSearchParams {
-  isbn?: string;
-  course_code?: string;
-  title?: string;
-  author?: string;
-  condition?: string;
-  min_price?: number;
-  max_price?: number;
-  page?: number;
-  limit?: number;
-}
 
 export const textbookExchangeApi = {
   searchTextbooks: async (params: TextbookSearchParams): Promise<{
@@ -113,7 +91,7 @@ export const textbookExchangeApi = {
 
   getCourseCodes: async (): Promise<string[]> => {
     try {
-      const response = await apiClient.get<string[]>('/marketplace/textbooks/course-codes/');
+      const response = await apiClient.get<string[]>(API_CONFIG.ENDPOINTS.TEXTBOOKS.COURSE_CODES);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -135,3 +113,7 @@ export const textbookExchangeApi = {
     }
   }
 }; 
+
+// look at importantation from the config and why there is an
+// error when i try to import from the current implementation expecially from the ones that have the
+// data type specified
