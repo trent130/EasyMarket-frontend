@@ -19,7 +19,8 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { analyticsApi } from '@/services/api/analyticsApi';
 import { marketplaceApi } from '@/services/api/marketplace';
-import { Order, Product } from '@/types/product';
+import { Product } from '@/types/product';
+import { Orders } from '@/types/orders';
 
 export default function DashboardPage() {
     const [loading, setLoading] = useState(true);
@@ -28,7 +29,7 @@ export default function DashboardPage() {
     totalSales: 0,
     totalOrders: 0,
     totalProducts: 0,
-        recentOrders: [] as Order[],
+        recentOrders: [] as Orders[],
         topProducts: [] as Product[]
   });
     const { toast } = useToast();
@@ -47,6 +48,7 @@ export default function DashboardPage() {
                     totalSales: metrics.total_sales,
                     totalOrders: metrics.total_orders,
                     totalProducts: metrics.total_products,
+                    // topProducts: metrics.topProducts,
                     recentOrders: orders.slice(0, 5),
                     topProducts: products.slice(0, 5)
                 });
@@ -144,7 +146,7 @@ export default function DashboardPage() {
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
-                                        {stats.recentOrders.map((order: Order) => (
+                                        {stats.recentOrders.map((order: Orders) => (
                                             <TableRow key={order.id}>
                                                 <TableCell>{order.id}</TableCell>
                                                 <TableCell>{new Date(order.created_at).toLocaleDateString()}</TableCell>

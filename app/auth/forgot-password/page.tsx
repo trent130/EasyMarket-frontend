@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { apiService } from '@/services/api/api';// Import the apiService
+import { authApi } from '@/services/api';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,8 +19,8 @@ export default function ForgotPassword() {
     }
 
     try {
-      // Use the apiService to trigger forgotPassword
-      const response = await apiService.forgotPassword(email);
+      // Use the authApi to trigger forgotPassword
+      const response = authApi.authApi.forgotPassword;
       setMessage(response.message);
     } catch (error:any) {
       setError(error.message || 'An error occurred');

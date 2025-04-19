@@ -1,9 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { apiService } from '@/services/api/api';
 import { AuthContextType, User } from '@/types/api';
 import { STORAGE_KEYS, setAuthToken, clearAuthData } from '@/services/api-client';
+import { authApi } from '@/services/api';
 
 // Create context with default values
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -32,7 +32,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           
           // Try to get user data to validate the token
           try {
-            const userData = await apiService.user.getProfile();
+            const userData = await authApi.authApi.getProfile();
             setUser(userData);
             setIsAuthenticated(true);
             
@@ -51,7 +51,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 console.log('Using stored user data:', parsedUser);
               } else {
                 // If no stored user, try to verify token
-                const isValid = await apiService.auth.verifyToken(token);
+                const isValid = await authApi.authApi.verifyToken(token);
                 if (isValid.valid) {
                   setIsAuthenticated(true);
                   console.log('Token is valid, but no user data available');
@@ -132,27 +132,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Try the first format
       try {
         console.log('Trying login with format 1:', { ...credentials1, password: '********' });
-        response = await apiService.auth.login(credentials1);
+        response = await authApi.authApi.login(credentials1);
       } catch (err1) {
         console.log('Format 1 failed, trying format 2');
         
         // Try the second format
         try {
           console.log('Trying login with format 2:', { ...credentials2, password: '********' });
-          response = await apiService.auth.login(credentials2);
+          response = await authApi.authApi.login(credentials2);
         } catch (err2) {
           console.log('Format 2 failed, trying format 3');
           
           // Try the third format
           console.log('Trying login with format 3:', { ...credentials3, password: '********' });
-          response = await apiService.auth.login(credentials3);
+          response = await authApi.authApi.login(credentials3);
         }
       }
       
       if (response.token || response.access) {
         // Get user data
         try {
-          const userData = await apiService.user.getProfile();
+          const userData = await authApi.authApi.getProfile();
           setUser(userData);
           setIsAuthenticated(true);
           
@@ -185,7 +185,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     
     try {
       // Call logout API if available
-      await apiService.auth.logout();
+      await authApi.authApi.logout();
     } catch (err) {
       console.error('Logout API error:', err);
     } finally {
@@ -205,7 +205,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setError(null);
     
     try {
-      const response = await apiService.auth.register(userData);
+      const response = await authApi.authApi.register(userData);
       return response;
     } catch (err: any) {
       setError(err.message || 'Registration failed');
@@ -220,7 +220,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     
     setLoading(true);
     try {
-      const userData = await apiService.user.getProfile();
+      const userData = await authApi.authApi.getProfile();
       setUser(userData);
     } catch (err: any) {
       console.error('Failed to refresh user data:', err);
@@ -238,7 +238,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const updateUser = async (userData: Partial<User>) => {
     setLoading(true);
     try {
-      const updatedUser = await apiService.user.updateProfile(userData);
+      const updatedUser = await authApi.authApi.updateProfile(userData);
       setUser(updatedUser);
       return updatedUser;
     } catch (err: any) {
@@ -258,7 +258,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     logout,
     register,
     refreshUserData,
-    updateUser
+    updateUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

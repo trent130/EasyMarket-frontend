@@ -2,6 +2,7 @@ import { SearchResults } from '@/types/common';
 import apiClient from '../api-client';
 import { SearchParams } from '@/types/index';
 import { handleApiError } from '@/utils/errorHandling';
+import { API_CONFIG } from './config';
 
 
 /**
@@ -16,7 +17,7 @@ const ensureArray = <T>(data: T | T[] | null | undefined): T[] => {
 
 export const searchApi = {
     search: (params: SearchParams): Promise<SearchResults> =>
-        apiClient.get<SearchResults>('/marketplace/search', {
+        apiClient.get<SearchResults>(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, {
             params: Object.fromEntries(
                 Object.entries(params).map(([key, value]) => [
                     key,
@@ -26,7 +27,7 @@ export const searchApi = {
         }).then(response => response.data),
 
     getAutoComplete: (query: string): Promise<string[]> =>
-        apiClient.get<string[]>('/marketplace/search/autocomplete', {
+        apiClient.get<string[]>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH}autocomplete/`, {
             params: { query }
         }).then(response => response.data),
 
@@ -35,7 +36,7 @@ export const searchApi = {
     // reviewing this
     searchR: async (query: string): Promise<any[]> => {
         try {
-            const response = await apiClient.get('/marketplace/search/', { params: { q: query } });
+            const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, { params: { q: query } });
             return ensureArray(response.data?.results || response.data);
         } catch (error) {
             return handleApiError(error);
@@ -44,7 +45,7 @@ export const searchApi = {
 
     getRecommendations: async (): Promise<any[]> => {
         try {
-            const response = await apiClient.get('/marketplace/recommendations/');
+            const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.RECOMMENDATIONS);
             return ensureArray(response.data?.results || response.data);
         } catch (error) {
             return handleApiError(error);
@@ -52,7 +53,7 @@ export const searchApi = {
     },
 
     getPopularSearches: (): Promise<string[]> =>
-        apiClient.get<string[]>('/marketplace/search/popular').then(response => response.data),
+        apiClient.get<string[]>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH}popular/`).then(response => response.data),
 };
 
 export type SearchApi = typeof searchApi;

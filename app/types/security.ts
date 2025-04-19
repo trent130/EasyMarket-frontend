@@ -29,7 +29,7 @@ export type ActivityEventType =
 export interface SecurityQuestion {
     id: string;
     question: string;
-    lastUpdated: string;
+    lastUpdated?: string;
     answer: string;
 } 
 

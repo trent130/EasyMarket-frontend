@@ -1,6 +1,5 @@
 export * as adminApi from './admin';
 export * as authApi from './auth';
-export * as categoriesApi from './categories';
 export * as marketplaceApi from './marketplace';
 export * as ordersApi from './orders';
 export * as paymentApi from './payment';

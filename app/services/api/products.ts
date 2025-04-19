@@ -14,6 +14,7 @@ import apiClient from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
 import { ApiResponse } from '@/types/api';
 import { CategoryStats } from '@/types/common';
+import { API_CONFIG } from './config';
 
 /**
  * Ensures data is always returned as an array
@@ -41,7 +42,7 @@ export const productService = {
     // Get single product by ID or slug
     getProduct: async (identifier: number | string): Promise<ProductDetail> => {
         try {
-            const response = await apiClient.get<ProductDetail>(`/products/products/${identifier}/`);
+            const response = await apiClient.get<ProductDetail>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}${identifier}/`);
             return response.data;
         } catch (error) {
             throw handleApiError(error);
@@ -51,7 +52,7 @@ export const productService = {
     // Search products with filters
     searchProducts: async (filters: ProductSearchFilters): Promise<ProductSearchResponse> => {
         try {
-            const response = await apiClient.get<ProductSearchResponse>('/products/products/search/', {
+            const response = await apiClient.get<ProductSearchResponse>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}search/`, {
                 params: filters
             });
             return response.data;
@@ -63,7 +64,7 @@ export const productService = {
     // Get featured products
     getFeaturedProducts: async (): Promise<ProductBase[]> => {
         try {
-            const response = await apiClient.get<ProductBase[]>('/products/products/featured/');
+            const response = await apiClient.get<ProductBase[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}featured/`);
             return response.data;
         } catch (error) {
             throw handleApiError(error);
@@ -73,7 +74,7 @@ export const productService = {
     // Get trending products
     getTrendingProducts: async (): Promise<ProductBase[]> => {
         try {
-            const response = await apiClient.get<ProductBase[]>('/products/products/trending/');
+            const response = await apiClient.get<ProductBase[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}trending/`);
             return response.data;
         } catch (error) {
             throw handleApiError(error);
@@ -91,7 +92,7 @@ export const productService = {
                 }
             });
 
-            const response = await apiClient.post<ProductDetail>('/products/products/', formData, {
+            const response = await apiClient.post<ProductDetail>(API_CONFIG.ENDPOINTS.PRODUCTS.LIST, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                 },
@@ -113,7 +114,7 @@ export const productService = {
                 }
             });
 
-            const response = await apiClient.patch<ProductDetail>(`/products/products/${id}/`, formData, {
+            const response = await apiClient.patch<ProductDetail>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}${id}/`, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                 },
@@ -127,7 +128,7 @@ export const productService = {
     // Delete product (soft delete)
     deleteProduct: async (id: number): Promise<void> => {
         try {
-            await apiClient.delete(`/products/products/${id}/`);
+            await apiClient.delete(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}/${id}/`);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -137,7 +138,7 @@ export const productService = {
     updateStock: async (id: number, data: UpdateStockData): Promise<ProductDetail> => {
         try {
             const response = await apiClient.post<ProductDetail>(
-                `/products/products/${id}/update_stock/`,
+                `${API_CONFIG.ENDPOINTS.PRODUCTS.DETAIL}/update_stock/`,
                 data
             );
             return response.data;
@@ -149,7 +150,7 @@ export const productService = {
     // Perform bulk actions on products
     bulkAction: async (data: BulkActionData): Promise<void> => {
         try {
-            await apiClient.post('/products/products/bulk_action/', data);
+            await apiClient.post(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}bulk_action/`, data);
         } catch (error) {
             throw handleApiError(error);
         }
