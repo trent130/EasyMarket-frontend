@@ -284,7 +284,7 @@ export const authApi = {
   updatePreferences: async (data: UpdatePreferencesData): Promise<AuthResponse['user']> => {
     try {
       const response = await apiClient.patch<AuthResponse['user']>(
-        `${API_CONFIG.ENDPOINTS.AUTH.ME}/preferences/`,
+        `${API_CONFIG.ENDPOINTS.AUTH.ME}preferences/`,
         data
       );
       return response.data;
@@ -341,7 +341,7 @@ export const authApi = {
 
   getSettings: async (): Promise<UserSettings> => {
     try {
-      const response = await apiClient.get<UserSettings>(`${API_CONFIG.ENDPOINTS.AUTH.ME}/settings/`);
+      const response = await apiClient.get<UserSettings>(`${API_CONFIG.ENDPOINTS.AUTH.ME}settings/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);

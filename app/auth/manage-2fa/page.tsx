@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { authApi } from '@/services/api/auth'; // Import the authApi
+import { authApi, twoFactorApi } from '@/services/api/auth'; // Import the authApi
 
 export default function Manage2FA() {
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);
@@ -20,7 +20,7 @@ export default function Manage2FA() {
       // For this example, we'll just use a mock value
       const fetch2FAStatus = async () => {
         try {
-          const response = await authApi.getStatus();
+          const response = await twoFactorApi.getStatus();
           setIs2FAEnabled(response.isEnabled);
         } catch (error: any) {
           setMessage(error.message || 'An error occurred while fetching 2FA status.');
@@ -30,9 +30,9 @@ export default function Manage2FA() {
     }
   }, [status, router]);
 
-  const handleDisable2FA = async () => {
+  const handleDisable2FA = async (token: string) => {
     try {
-      const response = await authApi.disable();
+      const response = await twoFactorApi.disable(token);
 
       if (response.success) {
         setIs2FAEnabled(false);
