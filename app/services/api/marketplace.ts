@@ -6,19 +6,38 @@ import { API_CONFIG } from './config';
 import { Orders } from '@/types/orders';
 import { Category } from '@/types/product';
 import { productCache, categoryCache, cartCache, wishlistCache, generateCacheKey } from './cache';
+import axios from 'axios';
 
 // Error handler
-const handleApiError = (error: { response?: { data?: { message?: string }; status?: number } }): never => {
-  const apiError: ApiError = {
-    message: error.response?.data?.message || 'An error occurred',
-    status: error.response?.status || 500
-  };
+// const handleApiError = (error: { response?: { data?: { message?: string }; status?: number } }): never => {
+//   const apiError: ApiError = {
+//     message: error.response?.data?.message || 'An error occurred',
+//     status: error.response?.status || 500
+//   };
 
-  if(isApiError(error)) {
-    apiError.message = error.response?.data?.message || 'An error occurred';
-    apiError.status = error.response?.status || apiError.status;
+//   if(isApiError(error)) {
+//     apiError.message = error.response?.data?.message || 'An error occurred';
+//     apiError.status = error.response?.status || apiError.status;
+//   }
+//   throw apiError;
+// };
+
+const handleApiError = (error: unknown): never => {
+  if (isApiError(error)) {
+      const apiError: ApiError = {
+          message: error.response?.data?.message || 'An error occurred',
+          status: error.response?.status || 500,
+          //code: error.response?.data?.code,
+          //details: error.response?.data?.details
+      };
+      throw apiError;
   }
-  throw apiError;
+
+  // For non-API errors
+  throw {
+      message: error instanceof Error ? error.message : 'An unexpected error occurred',
+      status: 500
+  } as ApiError;
 };
 
 /**
@@ -28,7 +47,8 @@ const handleApiError = (error: { response?: { data?: { message?: string }; statu
  * @returns True if the error is an ApiError, false otherwise.
  */
 const isApiError = (error: unknown): error is { response?: { data?: { message?: string }; status?: number } } => {
-  return typeof error === 'object' && error !== null && 'response' in error;
+  // return typeof error === 'object' && error !== null && 'response' in error;
+  return axios.isAxiosError(error);
 };
 
 export const marketplaceApi = {
@@ -210,8 +230,12 @@ export const marketplaceApi = {
   },
 
   clearCart: async (): Promise<void> => {
-    await apiClient.post<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}clear/`);
-    cartCache.delete('cart'); // Invalidate cart cache
+    try {
+      await apiClient.post<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}clear/`);
+      cartCache.delete('cart'); // Invalidate cart cache
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Reviews
@@ -323,3 +347,44 @@ export const marketplaceApi = {
     }
   }
 };
+
+
+// implementations 
+
+    // // Cart related endpoints
+    // cart: {
+    //     get: async (): Promise<any> => {
+    //         try {
+    //             const response = await apiClient.get('/marketplace/cart/');
+    //             return response.data?.data || response.data;
+    //         } catch (error) {
+    //             return handleApiError(error);
+    //         }
+    //     },
+
+    //     addItem: async (cartId: string, data: any): Promise<any> => {
+    //         try {
+    //             const response = await apiClient.post(`/marketplace/cart/${cartId}/add/`, data);
+    //             return response.data?.data || response.data;
+    //         } catch (error) {
+    //             return handleApiError(error);
+    //         }
+    //     },
+
+    //     removeItem: async (cartId: string, data: any): Promise<any> => {
+    //         try {
+    //             const response = await apiClient.post(`/marketplace/cart/${cartId}/remove/`, data);
+    //             return response.data?.data || response.data;
+    //         } catch (error) {
+    //             return handleApiError(error);
+    //         }
+    //     },
+
+    //     clear: async (cartId: string): Promise<void> => {
+    //         try {
+    //             await apiClient.post(`/marketplace/cart/${cartId}/clear/`);
+    //         } catch (error) {
+    //             return handleApiError(error);
+    //         }
+    //     }
+    // },

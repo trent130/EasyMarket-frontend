@@ -1,16 +1,7 @@
-import apiClient, { STORAGE_KEYS, clearAuthData, setAuthToken } from '../api-client';
 import axios, { AxiosError } from "axios";
-import {
-    LoginCredentials,
-    ApiError,
-    TwoFactorAuthResponse,
-    TwoFactorStatusResponse,
-    TwoFactorVerifyResponse,
-    AuthTokens,
-    User,
-} from '../../types/api';
 import { Category, Product } from '@/types/product';
-import { Orders } from '@/types/orders';
+import { ApiError } from '@/types/api';
+import apiClient from "../api-client";
 
 /**
  * Formats API errors consistently
@@ -36,9 +27,9 @@ const handleApiError = (error: unknown): never => {
 /**
  * Type guard for API errors
  */
-const isApiError = (error: unknown): error is AxiosError => {
+const isApiError = (error: unknown): error is { response?: { data?: { message?: string }; status?: number } } => {
     return axios.isAxiosError(error);
-};
+  };
 
 /**
  * Ensures data is always returned as an array
@@ -55,54 +46,19 @@ const ensureArray = <T>(data: T | T[] | null | undefined): T[] => {
  */
 export const apiService = {
     // Product related endpoints
-    products: {
-        getList: async (params?: Record<string, string | number>): Promise<Product[]> => {
-            try {
-                const response = await apiClient.get('/marketplace/search/', { params });
-                // Ensure we always return an array of products
-                const products = response.data?.results || response.data?.data || response.data;
-                return ensureArray(products);
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        getDetail: async (id: string): Promise<Product> => {
-            try {
-                const response = await apiClient.get(`/marketplace/products/${id}`);
-                return response.data?.data || response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        create: async (data: Partial<Product>): Promise<Product> => {
-            try {
-                const response = await apiClient.post('/marketplace/products', data);
-                return response.data?.data || response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        getReviews: async (productId: string): Promise<any[]> => {
-            try {
-                const response = await apiClient.get(`/marketplace/products/${productId}/reviews/`);
-                return ensureArray(response.data?.results || response.data);
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        addReview: async (productId: string, reviewData: any): Promise<any> => {
-            try {
-                const response = await apiClient.post(`/marketplace/products/${productId}/reviews/`, reviewData);
-                return response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        }
-    },
+    // products: {
+    //     getList: async (params?: Record<string, string | number>): Promise<Product[]> => {
+    //         try {
+    //             // what do you do surely?
+    //             const response = await apiClient.get('/marketplace/search/', { params });
+    //             // Ensure we always return an array of products
+    //             const products = response.data?.results || response.data?.data || response.data;
+    //             return ensureArray(products);
+    //         } catch (error) {
+    //             return handleApiError(error);
+    //         }
+    //     },
+    // },
 
     // Category related endpoints
     categories: {
@@ -152,93 +108,6 @@ export const apiService = {
             } catch (error) {
                 return handleApiError(error);
             }
-        }
-    },
-
-    // Cart related endpoints
-    cart: {
-        get: async (): Promise<any> => {
-            try {
-                const response = await apiClient.get('/marketplace/cart/');
-                return response.data?.data || response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        addItem: async (cartId: string, data: any): Promise<any> => {
-            try {
-                const response = await apiClient.post(`/marketplace/cart/${cartId}/add/`, data);
-                return response.data?.data || response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        removeItem: async (cartId: string, data: any): Promise<any> => {
-            try {
-                const response = await apiClient.post(`/marketplace/cart/${cartId}/remove/`, data);
-                return response.data?.data || response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        clear: async (cartId: string): Promise<void> => {
-            try {
-                await apiClient.post(`/marketplace/cart/${cartId}/clear/`);
-            } catch (error) {
-                return handleApiError(error);
-            }
-        }
-    },
-
-    // Wishlist related endpoints
-    wishlist: {
-        get: async (): Promise<any> => {
-            try {
-                const response = await apiClient.get('/marketplace/wishlist/');
-                return response.data?.data || response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        addProduct: async (wishlistId: string, data: any): Promise<any> => {
-            try {
-                const response = await apiClient.post(`/marketplace/wishlist/${wishlistId}/add/`, data);
-                return response.data?.data || response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        },
-
-        removeProduct: async (wishlistId: string, data: any): Promise<any> => {
-            try {
-                const response = await apiClient.post(`/marketplace/wishlist/${wishlistId}/remove/`, data);
-                return response.data?.data || response.data;
-            } catch (error) {
-                return handleApiError(error);
-            }
-        }
-    },
-
-    // Search and recommendations
-    search: async (query: string): Promise<any[]> => {
-        try {
-            const response = await apiClient.get('/marketplace/search/', { params: { q: query } });
-            return ensureArray(response.data?.results || response.data);
-        } catch (error) {
-            return handleApiError(error);
-        }
-    },
-
-    getRecommendations: async (): Promise<any[]> => {
-        try {
-            const response = await apiClient.get('/marketplace/recommendations/');
-            return ensureArray(response.data?.results || response.data);
-        } catch (error) {
-            return handleApiError(error);
         }
     },
 
