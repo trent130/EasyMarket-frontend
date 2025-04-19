@@ -24,6 +24,7 @@ export interface RegisterData extends LoginCredentials {
 }
 
 export interface User {
+  address: string;
   id: number;
   username: string;
   email: string;
@@ -31,6 +32,7 @@ export interface User {
   token: string;
   image?: string;
   firstName: string;
+  phone: number;
 }
 
 export interface Session {

@@ -1,12 +1,5 @@
+import { PasswordStrengthResult } from '@/types/security';
 import zxcvbn from 'zxcvbn';
-
-export interface PasswordStrengthResult {
-  score: number;
-  feedback: {
-    warning: string;
-    suggestions: string[];
-  };
-}
 
 export function checkPasswordStrength(password: string): PasswordStrengthResult {
   const result = zxcvbn(password);

@@ -79,7 +79,7 @@ export default function NotificationPopup() {
   const markAsRead = async (id: number) => {
     try {
       await notificationsApi.markAsRead(id);
-      setNotifications(notifications.map(n => 
+      setNotifications(notifications.map(n =>
         n.id === id ? { ...n, read: true } : n
       ));
     } catch (err) {
@@ -135,9 +135,8 @@ export default function NotificationPopup() {
                 {notifications.map((notification) => (
                   <div
                     key={notification.id}
-                    className={`p-4 hover:bg-gray-50 transition-colors ${
-                      !notification.read ? 'bg-indigo-50' : ''
-                    }`}
+                    className={`p-4 hover:bg-gray-50 transition-colors ${!notification.read ? 'bg-indigo-50' : ''
+                      }`}
                     onClick={() => !notification.read && markAsRead(notification.id)}
                   >
                     <div className="flex items-start">

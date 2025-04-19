@@ -193,7 +193,7 @@ export const productService = {
             throw handleApiError(error)
         }
     },
-    
+
     // Featured Categories
     fetchFeaturedCategories: async (): Promise<Category[]> => {
         try {
@@ -225,12 +225,12 @@ export const productService = {
         }
     },
 
-        /**
-     * Fetches detailed information about a product using its slug.
-     *
-     * @param slug - The unique identifier for the product.
-     * @returns A promise that resolves to a Product object containing detailed information.
-     */
+    /**
+ * Fetches detailed information about a product using its slug.
+ *
+ * @param slug - The unique identifier for the product.
+ * @returns A promise that resolves to a Product object containing detailed information.
+ */
     getProductDetails: async (slug: string): Promise<Product> => {
         try {
             const response = await apiClient.get<Product>(`/products/${slug}/`);

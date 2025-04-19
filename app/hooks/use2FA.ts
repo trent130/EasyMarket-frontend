@@ -22,7 +22,7 @@ export const use2FA = () => {
   const getStatus = async (): Promise<TwoFactorStatusResponse> => {
     setLoading(true);
     setError(null);
-    
+
     try {
       const response = await twoFactorApi.getStatus();
       setIs2FAEnabled(response.isEnabled);
@@ -41,7 +41,7 @@ export const use2FA = () => {
   const enable2FA = async (): Promise<TwoFactorAuthResponse> => {
     setLoading(true);
     setError(null);
-    
+
     try {
       const response = await twoFactorApi.enable();
       setQrCode(response.qrCodeUrl);
@@ -61,7 +61,7 @@ export const use2FA = () => {
   const verifySetup = async (token: string, access: string): Promise<TwoFactorVerifyResponse> => {
     setLoading(true);
     setError(null);
-    
+
     try {
       const response = await twoFactorApi.verify(token, access);
       if (response.success) {
@@ -84,7 +84,7 @@ export const use2FA = () => {
   const disable2FA = async (token: string): Promise<TwoFactorVerifyResponse> => {
     setLoading(true);
     setError(null);
-    
+
     try {
       const response = await twoFactorApi.disable(token);
       if (response.success) {
@@ -109,7 +109,7 @@ export const use2FA = () => {
   const validateToken = async (token: string): Promise<TwoFactorVerifyResponse> => {
     setLoading(true);
     setError(null);
-    
+
     try {
       const response = await twoFactorApi.validateToken(token);
       return response;

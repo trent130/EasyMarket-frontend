@@ -22,7 +22,7 @@ export default function ForgotPassword() {
       // Use the authApi to trigger forgotPassword
       const response = authApi.authApi.forgotPassword;
       setMessage(response.message);
-    } catch (error:any) {
+    } catch (error: any) {
       setError(error.message || 'An error occurred');
     }
   };

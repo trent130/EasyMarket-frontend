@@ -6,7 +6,7 @@ import type { GenerateAuthenticationOptionsOpts, GenerateRegistrationOptionsOpts
 const challengeStore = new Map<string, string>();
 const authenticatorStore = new Map<string, any[]>();
 
-export const generateRegistrationOptionsHelper = (userId: string, userName: string, userDisplayName: string) => {
+export const generateRegistrationOptionsHelper = async (userId: string, userName: string, userDisplayName: string) => {
   const opts: GenerateRegistrationOptionsOpts = {
     rpName: 'EasyMarket',
     rpID: 'localhost',
@@ -25,7 +25,7 @@ export const generateRegistrationOptionsHelper = (userId: string, userName: stri
   const options = generateRegistrationOptions(opts);
   
   // Store the challenge for later verification
-  challengeStore.set(userId, options.challenge);
+  challengeStore.set(userId, (await options).challenge);
 
   return options;
 };

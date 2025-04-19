@@ -1,9 +1,5 @@
+import { ValidationRule } from '@/types/security';
 import { ValidationError } from './errorHandling';
-
-interface ValidationRule<T> {
-  validate: (value: T) => boolean;
-  message: string;
-}
 
 export class Validator<T> {
   private rules: ValidationRule<T>[] = [];

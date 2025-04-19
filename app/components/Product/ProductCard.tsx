@@ -4,14 +4,8 @@ import React, { useState } from "react";
 import Image from 'next/image';
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
-// import type { ProductBase } from "@/types/common";
 import { Button } from "../ui/button";
-// import { Card, CardContent, CardFooter } from "../ui/card";
-import { Badge } from "../ui/badge";
-// import { cn, formatPrice, getConditionInfo } from "@/lib/utils";
 import { useAppContext } from "../../AppContext";
-// import ChatUI from "../chat/ChatUI";
-// import type { Product } from "@/types/api";
 import {
     // CardMedia,
     // Typography,

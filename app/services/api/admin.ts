@@ -1,7 +1,7 @@
 import apiClient from "../api-client";
 import { Product } from "../../types/product";
 import { Orders } from "./orders";
-import { AdminDashboardData,  UserManagementFilters } from '@/types/admin';  // UserManagementData,
+import { AdminDashboardData, UserManagementFilters } from '@/types/admin';  // UserManagementData,
 import { AxiosResponse } from "axios";
 import { Student } from "@/types/common";
 
@@ -10,7 +10,7 @@ export const adminApi = {
   // Dashboard Statistics
   getDashboardData: (): Promise<AdminDashboardData> =>
     apiClient.get<AdminDashboardData>('/api/admin/dashboard').then((response: AxiosResponse<AdminDashboardData>) => response.data)
-    .then(data => data),
+      .then(data => data),
 
   // User Management
   getUsers: (filters?: UserManagementFilters): Promise<{
@@ -28,7 +28,7 @@ export const adminApi = {
   },
 
   updateUserStatus: (userId: number, status: string): Promise<void> =>
-    apiClient.put<void>(`/api/admin/users/${userId}/status`, { status }).then(() => {}),
+    apiClient.put<void>(`/api/admin/users/${userId}/status`, { status }).then(() => { }),
 
   suspendUser: async (userId: number, reason: string): Promise<any> => {
     const response = await apiClient.post(`/admin/users/${userId}/suspend/`, {

@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
 import apiClient from '@/services/api-client';
-import { 
-    InitiatePaymentInput,
-    MpesaPaymentRequest,
-    Payment, 
-    PaymentIntent, 
-    PaymentMethod, 
-    PaymentReceipt, 
-    PaymentStatus, 
-    PaymentVerification, 
-    RefundRequest, 
-    StatusCacheEntry, 
-    Transaction 
-  } from '@/types/payment';
+import {
+  InitiatePaymentInput,
+  MpesaPaymentRequest,
+  Payment,
+  PaymentIntent,
+  PaymentMethod,
+  PaymentReceipt,
+  PaymentStatus,
+  PaymentVerification,
+  RefundRequest,
+  StatusCacheEntry,
+  Transaction
+} from '@/types/payment';
 
 // Constants for configuration
 const POLL_MAX_ATTEMPTS = 24; // 2 minutes total with exponential backoff
@@ -163,7 +163,7 @@ export const paymentApi = {
 
   // Generate payment receipt
   generateReceipt: async (transactionId: string): Promise<Blob> => {
-    const response = await apiClient.get(`/payment/transactions/${transactionId}/receipt/`,{ responseType: "blob" });
+    const response = await apiClient.get(`/payment/transactions/${transactionId}/receipt/`, { responseType: "blob" });
     return response.data;
   },
 
@@ -180,16 +180,16 @@ export const paymentApi = {
   },
 
   getPayments: (params?: Record<string, string | number>): Promise<Payment[]> =>
-        apiClient.get<Payment[]>("/api/payments", { params }).then(response => response.data),
+    apiClient.get<Payment[]>("/api/payments", { params }).then(response => response.data),
 
   getPaymentDetails: (id: number): Promise<Payment> =>
-        apiClient.get<Payment>(`/api/payments/${id}`).then(response => response.data),
+    apiClient.get<Payment>(`/api/payments/${id}`).then(response => response.data),
 
   createPaymentIntent: (orderId: number, amount: number, currency: string): Promise<PaymentIntent> =>
-        apiClient.post<PaymentIntent>("/api/payments/create-intent", { orderId, amount, currency }).then(response => response.data),
+    apiClient.post<PaymentIntent>("/api/payments/create-intent", { orderId, amount, currency }).then(response => response.data),
 
   processRefund: (paymentId: number, amount?: number): Promise<any> =>
-        apiClient.post(`/api/payments/${paymentId}/refund`, { amount }).then(response => response.data),
+    apiClient.post(`/api/payments/${paymentId}/refund`, { amount }).then(response => response.data),
 
   // Initiate M-Pesa payment
   initiateMpesaPayment: async (data: MpesaPaymentRequest): Promise<PaymentResponse> => {
@@ -207,7 +207,7 @@ export const paymentApi = {
       const response = await apiClient.post<PaymentResponse>('/payment/api/payment/verify/', data);
       return response.data;
     } catch (error: any) {
-   throw new Error(error.response?.data?.error || ERROR_MESSAGES.VERIFICATION_FAILED);
+      throw new Error(error.response?.data?.error || ERROR_MESSAGES.VERIFICATION_FAILED);
     }
   },
 
@@ -240,7 +240,7 @@ export const paymentApi = {
         // Check cache first
         const cached = statusCache.get(transactionId);
         const [currentTime, setCurrentTime] = useState(0);
-        
+
         useEffect(() => {
           setCurrentTime(Date.now()); // Only updates on the client
         }, []);
@@ -302,7 +302,7 @@ export const paymentApi = {
     useEffect(() => {
       setCurrentTime(Date.now()); // Only updates on the client
     }, []);
-    
+
     // Convert Map entries to array to avoid iterator issues
     Array.from(statusCache.entries()).forEach(([key, value]) => {
       if (currentTime - value.timestamp > CACHE_TTL) {

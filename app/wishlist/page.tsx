@@ -47,7 +47,7 @@ export default function WishlistPage() {
     const handleRemoveFromWishlist = async (productId: string) => {
         try {
             await marketplaceApi.removeFromWishlist(productId);
-            setWishlistItems(prevItems => prevItems.filter(item => item.id !== productId));
+            setWishlistItems(prevItems => prevItems.filter(item => item.slug !== productId));
             toast({
                 description: 'Product removed from wishlist.'
             });
@@ -107,7 +107,7 @@ export default function WishlistPage() {
                                 <CardMedia
                                     component="img"
                                     height="200"
-                                    image={product.image_url}
+                                    image={product.imageUrl}
                                     alt={product.title}
                                     sx={{ objectFit: 'cover' }}
                                 />
@@ -126,14 +126,14 @@ export default function WishlistPage() {
                                             variant="contained"
                                             color="primary"
                                             startIcon={<ShoppingCart />}
-                                            onClick={() => handleAddToCart(product.id)}
+                                            onClick={() => handleAddToCart(product.slug)}
                                             fullWidth
                                         >
                                             Add to Cart
                                         </Button>
                                         <IconButton
                                             color="error"
-                                            onClick={() => handleRemoveFromWishlist(product.id)}
+                                            onClick={() => handleRemoveFromWishlist(product.slug)}
                                         >
                                             <Delete />
                                         </IconButton>

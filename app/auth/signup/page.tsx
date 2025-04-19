@@ -31,35 +31,35 @@ export default function SignUp() {
   const recaptchaRef = React.useRef<ReCAPTCHA>(null);
   const { register } = useAuth();
 
-/**
- * Handles the password input change event.
- *
- * Updates the password state with the new value and evaluates the password
- * strength using the checkPasswordStrength function. The strength result
- * is then stored in the passwordStrength state.
- *
- * @param e - The change event for the password input field.
- */
+  /**
+   * Handles the password input change event.
+   *
+   * Updates the password state with the new value and evaluates the password
+   * strength using the checkPasswordStrength function. The strength result
+   * is then stored in the passwordStrength state.
+   *
+   * @param e - The change event for the password input field.
+   */
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newPassword = e.target.value;
     setPassword(newPassword);
     setPasswordStrength(checkPasswordStrength(newPassword));
   };
 
-/**
- * Handles the form submission for the signup process.
- *
- * Prevents default form submission behavior, clears any existing error or success messages,
- * and performs input validation. Validates that all fields are filled, passwords match,
- * password strength is sufficient, and CAPTCHA is completed. If validation passes, sends
- * a signup request to the server with the user's name, email, password, and CAPTCHA token.
- *
- * Displays an appropriate success message and redirects to the signin page on successful
- * signup, or shows an error message if the signup fails. Resets the CAPTCHA regardless of
- * the outcome.
- *
- * @param e - The form event triggered by the submission.
- */
+  /**
+   * Handles the form submission for the signup process.
+   *
+   * Prevents default form submission behavior, clears any existing error or success messages,
+   * and performs input validation. Validates that all fields are filled, passwords match,
+   * password strength is sufficient, and CAPTCHA is completed. If validation passes, sends
+   * a signup request to the server with the user's name, email, password, and CAPTCHA token.
+   *
+   * Displays an appropriate success message and redirects to the signin page on successful
+   * signup, or shows an error message if the signup fails. Resets the CAPTCHA regardless of
+   * the outcome.
+   *
+   * @param e - The form event triggered by the submission.
+   */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -81,10 +81,10 @@ export default function SignUp() {
       return;
     }
 
-   // const captchaToken = recaptchaRef.current?.getValue();
+    // const captchaToken = recaptchaRef.current?.getValue();
     //if (!captchaToken) {
     //  setError('Please complete the CAPTCHA');
-      //return;
+    //return;
     //}
 
     try {
@@ -94,7 +94,7 @@ export default function SignUp() {
       setSuccess(response.message);
       setTimeout(() => router.push('/auth/signin'), 3000);
 
-    } catch (error:any) {
+    } catch (error: any) {
       setError(error.message || 'An error occurred during signup');
     } finally {
       recaptchaRef.current?.reset();
@@ -153,9 +153,8 @@ export default function SignUp() {
           </div>
           {passwordStrength && (
             <div className="text-sm">
-              <p className={`font-semibold ${
-                passwordStrength.score < 3 ? 'text-red-500' : 'text-green-500'
-              }`}>
+              <p className={`font-semibold ${passwordStrength.score < 3 ? 'text-red-500' : 'text-green-500'
+                }`}>
                 Password strength: {['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'][passwordStrength.score]}
               </p>
               {passwordStrength.feedback.warning && (
@@ -206,7 +205,7 @@ export default function SignUp() {
         <div className="text-center text-sm text-indigo-600 hover:text-indigo-500">
           Already have an account?
           <Link href="/auth/signin" className="hover:underline ">
-             Sign in
+            Sign in
           </Link>
         </div>
       </div>

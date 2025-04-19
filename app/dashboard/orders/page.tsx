@@ -123,7 +123,7 @@ export default function OrdersPage() {
             />
             <Select
               value={filters.status}
-              onValueChange={(value: Orders['status']) => 
+              onValueChange={(value: Orders['status']) =>
                 setFilters({ ...filters, status: value, page: 1 })
               }
             >
@@ -140,7 +140,7 @@ export default function OrdersPage() {
             </Select>
             <Select
               value={filters.payment_status}
-              onValueChange={(value: Orders['paymentStatus']) => 
+              onValueChange={(value: Orders['paymentStatus']) =>
                 setFilters({ ...filters, payment_status: value, page: 1 })
               }
             >
@@ -191,7 +191,7 @@ export default function OrdersPage() {
                         <TableCell>
                           <Select
                             value={order.status}
-                            onValueChange={(value: Orders['status']) => 
+                            onValueChange={(value: Orders['status']) =>
                               handleStatusChange(order.id, value)
                             }
                           >
@@ -213,7 +213,7 @@ export default function OrdersPage() {
                         <TableCell>
                           <Select
                             value={order.paymentStatus}
-                            onValueChange={(value: Orders['paymentStatus']) => 
+                            onValueChange={(value: Orders['paymentStatus']) =>
                               handlePaymentStatusChange(order.id, value)
                             }
                           >

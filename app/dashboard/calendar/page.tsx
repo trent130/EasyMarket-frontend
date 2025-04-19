@@ -97,12 +97,12 @@ export default function CalendarPage() {
                                     <div
                                         key={event.id}
                                         className={`text-xs p-1 rounded truncate ${event.type === 'product_launch'
-                                                ? 'bg-blue-100 text-blue-800'
-                                                : event.type === 'sale'
-                                                    ? 'bg-green-100 text-green-800'
-                                                    : event.type === 'promotion'
-                                                        ? 'bg-purple-100 text-purple-800'
-                                                        : 'bg-gray-100 text-gray-800'
+                                            ? 'bg-blue-100 text-blue-800'
+                                            : event.type === 'sale'
+                                                ? 'bg-green-100 text-green-800'
+                                                : event.type === 'promotion'
+                                                    ? 'bg-purple-100 text-purple-800'
+                                                    : 'bg-gray-100 text-gray-800'
                                             }`}
                                         title={`${event.title}\n${event.description}`}
                                     >

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { authApi, twoFactorApi } from '@/services/api/auth'; // Import the authApi
+import { twoFactorApi } from '@/services/api/auth';
 
 export default function Manage2FA() {
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);

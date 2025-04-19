@@ -109,6 +109,6 @@ const handleApiError = (error: unknown): never => {
 
 const isApiError = (error: unknown): error is { response?: { data?: { message?: string }; status?: number } } => {
   return typeof error === 'object' && error !== null && 'response' in error;
-}; 
+};
 
 // TODO: implement the my-product endpoint in the backend

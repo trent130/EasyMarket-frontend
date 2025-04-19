@@ -29,7 +29,7 @@ const handleApiError = (error: unknown): never => {
  */
 const isApiError = (error: unknown): error is { response?: { data?: { message?: string }; status?: number } } => {
     return axios.isAxiosError(error);
-  };
+};
 
 /**
  * Ensures data is always returned as an array

@@ -112,7 +112,7 @@ export const textbookExchangeApi = {
       throw handleApiError(error);
     }
   }
-}; 
+};
 
 // look at importantation from the config and why there is an
 // error when i try to import from the current implementation expecially from the ones that have the

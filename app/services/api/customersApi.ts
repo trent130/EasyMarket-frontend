@@ -23,6 +23,6 @@ export const customersApi = {
     const response = await apiClient.patch<Customer>(`/customers/${id}`, data);
     return response.data;
   },
-}; 
+};
 
 export type { CustomerFilters, Customer }; //TODO: to look into this part, fixed the typescript warning though

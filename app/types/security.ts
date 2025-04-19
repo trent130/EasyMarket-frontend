@@ -70,3 +70,16 @@ export interface SecuritySettings {
     passwordLastChanged: string;
     securityQuestionsSet: boolean;
 }
+
+export interface PasswordStrengthResult {
+    score: number;
+    feedback: {
+      warning: string;
+      suggestions: string[];
+    };
+  }
+
+export interface ValidationRule<T> {
+  validate: (value: T) => boolean;
+  message: string;
+}

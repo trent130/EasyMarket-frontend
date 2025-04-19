@@ -91,11 +91,10 @@ export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentForm
           {paymentMethods.map((method) => (
             <div
               key={method.id}
-              className={`relative rounded-lg border p-4 cursor-pointer ${
-                selectedMethod === method.id
+              className={`relative rounded-lg border p-4 cursor-pointer ${selectedMethod === method.id
                   ? 'border-blue-500 bg-blue-50'
                   : 'border-gray-300'
-              }`}
+                }`}
               onClick={() => setSelectedMethod(method.id)}
             >
               <div className="flex items-center justify-between">
@@ -106,11 +105,10 @@ export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentForm
                   </div>
                 </div>
                 <div
-                  className={`h-5 w-5 rounded-full border flex items-center justify-center ${
-                    selectedMethod === method.id
+                  className={`h-5 w-5 rounded-full border flex items-center justify-center ${selectedMethod === method.id
                       ? 'border-blue-500 bg-blue-500'
                       : 'border-gray-300'
-                  }`}
+                    }`}
                 >
                   {selectedMethod === method.id && (
                     <div className="h-2.5 w-2.5 rounded-full bg-white"></div>
@@ -154,11 +152,10 @@ export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentForm
 
           <button
             type="submit"
-            className={`w-full py-2 px-4 rounded-md text-white font-medium ${
-              isLoading || isProcessing
+            className={`w-full py-2 px-4 rounded-md text-white font-medium ${isLoading || isProcessing
                 ? 'bg-blue-400 cursor-not-allowed'
                 : 'bg-blue-600 hover:bg-blue-700'
-            }`}
+              }`}
             disabled={isLoading || isProcessing || selectedMethod !== 'mpesa'}
           >
             {isLoading || isProcessing ? (

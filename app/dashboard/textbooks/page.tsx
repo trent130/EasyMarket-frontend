@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Search, SwapHoriz,  BookmarkBorder, Share, Message,  Add } from '@mui/icons-material'; //FilterList, Sort, School, LocalOffer, Book, 
+import { Search, SwapHoriz, BookmarkBorder, Share, Message, Add } from '@mui/icons-material'; //FilterList, Sort, School, LocalOffer, Book, 
 import { textbookExchangeApi } from '@/services/api/textbook-exchange';
 import { Product } from '@/types/product';
 

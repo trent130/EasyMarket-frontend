@@ -7,10 +7,9 @@ import { ShoppingCart, Favorite, Search, FilterList } from '@mui/icons-material'
 import Layout from '../components/Layout';
 import Link from 'next/link';
 import { useToast } from "@/hooks/use-toast"
-import { useRouter } from 'next/navigation';
-import { Product, ProductSearchFilters, Category } from "@/types/product"
 import { marketplaceApi } from '@/services/api/marketplace';
 import { productService } from '@/services/api/products';
+import { Category, Product, ProductSearchFilters } from '@/types/product';
 // import { ProductSortOption } from '@/types/product';
 
 export default function SearchPage() {
@@ -129,7 +128,7 @@ export default function SearchPage() {
                 <Typography variant="h4" gutterBottom>
                     Search Results {query && `for "${query}"`}
                 </Typography>
-                
+
                 <Box component="form" onSubmit={handleSearch} sx={{ mb: 2 }}>
                     <TextField
                         fullWidth
@@ -220,7 +219,7 @@ export default function SearchPage() {
                                     <CardMedia
                                         component="img"
                                         height="200"
-                                        image={product.image_url}
+                                        image={product.imageUrl}
                                         alt={product.title}
                                     />
                                     <CardContent>

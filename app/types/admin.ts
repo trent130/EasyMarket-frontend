@@ -22,7 +22,7 @@ export interface UserManagementFilters {
     verificationStatus?: 'pending' | 'verified' | 'rejected';
     sortBy?: 'name' | 'email' | 'dateJoined' | 'status';
     sortOrder?: 'asc' | 'desc';
-    page?: number; 
+    page?: number;
     pageSize?: number;
 }
 
@@ -38,20 +38,20 @@ export interface UserQueryParams {
     pageSize?: number;
     search?: string;
     status?: 'active' | 'inactive' | 'all';
-} 
+}
 
 export interface AdminStats {
-  total_users: number;
-  total_products: number;
-  total_orders: number;
-  total_revenue: number;
-  active_users: number;
-  pending_verifications: number;
-  recent_transactions: number;
-  system_health: {
-    cpu_usage: number;
-    memory_usage: number;
-    disk_usage: number;
-    response_time: number;
-  };
+    total_users: number;
+    total_products: number;
+    total_orders: number;
+    total_revenue: number;
+    active_users: number;
+    pending_verifications: number;
+    recent_transactions: number;
+    system_health: {
+        cpu_usage: number;
+        memory_usage: number;
+        disk_usage: number;
+        response_time: number;
+    };
 }

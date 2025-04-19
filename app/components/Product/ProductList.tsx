@@ -9,7 +9,7 @@ import { productService } from '@/services/api/products';
 import ProductCard from './ProductCard';
 import ProductFilter from './ProductFilter';
 import debounce from 'lodash/debounce';
-import { mt } from 'date-fns/locale';
+// import { mt } from 'date-fns/locale';
 
 interface ProductListProps {
     initialProducts?: Product[];
