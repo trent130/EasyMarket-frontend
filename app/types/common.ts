@@ -38,6 +38,13 @@ export interface GroupConversation {
   updatedAt: string;
 }
 
+export interface ChatParams {
+    page?: number;
+    pageSize?: number;
+    before?: string;
+    after?: string;
+}
+
 export interface GroupChat {
   id: number;
   name: string;
