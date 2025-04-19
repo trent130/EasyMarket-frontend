@@ -105,3 +105,10 @@ export interface SearchResults {
   suggestions: string[];
 }
 
+// Category Statistics
+export interface CategoryStats {
+  total_products: number;
+  active_products: number;
+  total_sales: number;
+  average_price: number;
+}
