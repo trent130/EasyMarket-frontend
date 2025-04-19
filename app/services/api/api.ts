@@ -1,45 +1,7 @@
-import axios, { AxiosError } from "axios";
-import { Category, Product } from '@/types/product';
-import { ApiError } from '@/types/api';
+import { Category } from '@/types/product';
 import apiClient from "../api-client";
+import { handleApiError } from '@/utils/errorHandling';
 
-/**
- * Formats API errors consistently
- */
-const handleApiError = (error: unknown): never => {
-    if (isApiError(error)) {
-        const apiError: ApiError = {
-            message: error.response?.data?.message || 'An error occurred',
-            status: error.response?.status || 500,
-            //code: error.response?.data?.code,
-            //details: error.response?.data?.details
-        };
-        throw apiError;
-    }
-
-    // For non-API errors
-    throw {
-        message: error instanceof Error ? error.message : 'An unexpected error occurred',
-        status: 500
-    } as ApiError;
-};
-
-/**
- * Type guard for API errors
- */
-const isApiError = (error: unknown): error is { response?: { data?: { message?: string }; status?: number } } => {
-    return axios.isAxiosError(error);
-};
-
-/**
- * Ensures data is always returned as an array
- * This helps prevent "map is not a function" errors
- */
-const ensureArray = <T>(data: T | T[] | null | undefined): T[] => {
-    if (!data) return [];
-    if (Array.isArray(data)) return data;
-    return [data];
-};
 
 /**
  * API Service - Centralized API interaction layer

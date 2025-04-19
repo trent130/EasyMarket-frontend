@@ -13,6 +13,7 @@ import {
   StatusCacheEntry,
   Transaction
 } from '@/types/payment';
+import { handleApiError } from '@/utils/errorHandling';
 
 // Constants for configuration
 const POLL_MAX_ATTEMPTS = 24; // 2 minutes total with exponential backoff
@@ -108,21 +109,29 @@ export const paymentApi = {
     page: number;
     total_pages: number;
   }> => {
-    const response = await apiClient.get<{
-      results: Transaction[];
-      total: number;
-      page: number;
-      total_pages: number;
-    }>("/payment/transactions/", { params });
-    return response.data;
+    try {
+      const response = await apiClient.get<{
+        results: Transaction[];
+        total: number;
+        page: number;
+        total_pages: number;
+      }>("/payment/transactions/", { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Get transaction details
   getTransactionDetails: async (id: string): Promise<Transaction> => {
-    const response = await apiClient.get<Transaction>(
-      `/payment/transactions/${id}/`
-    );
-    return response.data;
+    try {
+      const response = await apiClient.get<Transaction>(
+        `/payment/transactions/${id}/`
+      );
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Request refund
@@ -137,12 +146,16 @@ export const paymentApi = {
     status: "pending" | "approved" | "rejected";
     amount: number;
   }> => {
-    const response = await apiClient.post<{
-      refund_id: string;
-      status: "pending" | "approved" | "rejected";
-      amount: number;
-    }>(`/payment/transactions/${transactionId}/refund/`, data);
-    return response.data;
+    try {
+      const response = await apiClient.post<{
+        refund_id: string;
+        status: "pending" | "approved" | "rejected";
+        amount: number;
+      }>(`/payment/transactions/${transactionId}/refund/`, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Get refund status
@@ -152,19 +165,27 @@ export const paymentApi = {
     processed_at?: string;
     reason?: string;
   }> => {
-    const response = await apiClient.get<{
-      status: "pending" | "approved" | "rejected";
-      amount: number;
-      processed_at?: string;
-      reason?: string;
-    }>(`/payment/refunds/${refundId}/`);
-    return response.data;
+    try {
+      const response = await apiClient.get<{
+        status: "pending" | "approved" | "rejected";
+        amount: number;
+        processed_at?: string;
+        reason?: string;
+      }>(`/payment/refunds/${refundId}/`);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Generate payment receipt
   generateReceipt: async (transactionId: string): Promise<Blob> => {
-    const response = await apiClient.get(`/payment/transactions/${transactionId}/receipt/`, { responseType: "blob" });
-    return response.data;
+    try {
+      const response = await apiClient.get(`/payment/transactions/${transactionId}/receipt/`, { responseType: "blob" });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Validate M-Pesa number
@@ -172,11 +193,15 @@ export const paymentApi = {
     valid: boolean;
     formatted_number?: string;
   }> => {
-    const response = await apiClient.post<{
-      valid: boolean;
-      formatted_number?: string;
-    }>("/payment/validate-mpesa/", { phone_number: phoneNumber });
-    return response.data;
+    try {
+      const response = await apiClient.post<{
+        valid: boolean;
+        formatted_number?: string;
+      }>("/payment/validate-mpesa/", { phone_number: phoneNumber });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   getPayments: (params?: Record<string, string | number>): Promise<Payment[]> =>
@@ -233,85 +258,99 @@ export const paymentApi = {
 
   // Optimized payment status polling with caching and exponential backoff
   pollPaymentStatus: async (transactionId: string, orderId: number): Promise<PaymentResponse> => {
-    let attempts = 0;
+    try {
+      let attempts = 0;
 
-    const poll = async (): Promise<PaymentResponse> => {
-      try {
-        // Check cache first
-        const cached = statusCache.get(transactionId);
-        const [currentTime, setCurrentTime] = useState(0);
-
-        useEffect(() => {
-          setCurrentTime(Date.now()); // Only updates on the client
-        }, []);
-
-        if (cached && (currentTime - cached.timestamp) < CACHE_TTL) {
-          if (isFinalStatus(cached.status)) {
-            return {
-              message: `Payment ${cached.status}`,
-              transaction_id: transactionId,
-              status: cached.status
-            };
+      const poll = async (): Promise<PaymentResponse> => {
+        try {
+          // Check cache first
+          const cached = statusCache.get(transactionId);
+          const [currentTime, setCurrentTime] = useState(0);
+  
+          useEffect(() => {
+            setCurrentTime(Date.now()); // Only updates on the client
+          }, []);
+  
+          if (cached && (currentTime - cached.timestamp) < CACHE_TTL) {
+            if (isFinalStatus(cached.status)) {
+              return {
+                message: `Payment ${cached.status}`,
+                transaction_id: transactionId,
+                status: cached.status
+              };
+            }
           }
+  
+          const response = await apiClient.get<PaymentResponse>(`/payment/check_payment_status/${transactionId}/`);
+  
+          // Update cache if status is present
+          if (response.data.status) {
+            statusCache.set(transactionId, {
+              status: response.data.status,
+              timestamp: currentTime
+            });
+          }
+  
+          if (response.data.status && isFinalStatus(response.data.status)) {
+            return response.data;
+          }
+  
+          attempts++;
+          if (attempts >= POLL_MAX_ATTEMPTS) {
+            throw new Error(ERROR_MESSAGES.PAYMENT_TIMEOUT);
+          }
+  
+          // Exponential backoff
+          const delay = Math.min(POLL_BASE_DELAY * Math.pow(2, attempts), POLL_MAX_DELAY);
+          await new Promise(resolve => setTimeout(resolve, delay));
+  
+          return poll();
+        } catch (error: any) {
+          if (error.response?.status === 408) {
+            throw new Error(ERROR_MESSAGES.PAYMENT_TIMEOUT);
+          }
+          throw new Error(error.response?.data?.error || ERROR_MESSAGES.VERIFICATION_FAILED);
         }
-
-        const response = await apiClient.get<PaymentResponse>(`/payment/check_payment_status/${transactionId}/`);
-
-        // Update cache if status is present
-        if (response.data.status) {
-          statusCache.set(transactionId, {
-            status: response.data.status,
-            timestamp: currentTime
-          });
-        }
-
-        if (response.data.status && isFinalStatus(response.data.status)) {
-          return response.data;
-        }
-
-        attempts++;
-        if (attempts >= POLL_MAX_ATTEMPTS) {
-          throw new Error(ERROR_MESSAGES.PAYMENT_TIMEOUT);
-        }
-
-        // Exponential backoff
-        const delay = Math.min(POLL_BASE_DELAY * Math.pow(2, attempts), POLL_MAX_DELAY);
-        await new Promise(resolve => setTimeout(resolve, delay));
-
-        return poll();
-      } catch (error: any) {
-        if (error.response?.status === 408) {
-          throw new Error(ERROR_MESSAGES.PAYMENT_TIMEOUT);
-        }
-        throw new Error(error.response?.data?.error || ERROR_MESSAGES.VERIFICATION_FAILED);
-      }
-    };
-
-    return poll();
+      };
+  
+      return poll();
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Clear cache when no longer needed
   clearStatusCache: (transactionId: string) => {
-    statusCache.delete(transactionId);
+    try {
+      statusCache.delete(transactionId);
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Clear expired cache entries (can be called periodically)
   clearExpiredCache: () => {
-    const [currentTime, setCurrentTime] = useState(0)
+    try {
+      const [currentTime, setCurrentTime] = useState(0)
 
-    useEffect(() => {
-      setCurrentTime(Date.now()); // Only updates on the client
-    }, []);
-
-    // Convert Map entries to array to avoid iterator issues
-    Array.from(statusCache.entries()).forEach(([key, value]) => {
-      if (currentTime - value.timestamp > CACHE_TTL) {
-        statusCache.delete(key);
-      }
-    });
+      useEffect(() => {
+        setCurrentTime(Date.now()); // Only updates on the client
+      }, []);
+  
+      // Convert Map entries to array to avoid iterator issues
+      Array.from(statusCache.entries()).forEach(([key, value]) => {
+        if (currentTime - value.timestamp > CACHE_TTL) {
+          statusCache.delete(key);
+        }
+      });
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
 };
 
 export type PaymentApi = typeof paymentApi;
 // Add any additional functions or logic as needed
+
+// TODO: implement a try catch for the methods that do not explicitly return a response

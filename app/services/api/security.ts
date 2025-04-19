@@ -1,7 +1,5 @@
 import { SecurityLog, SecuritySettings } from '@/types/security';
 import apiClient from '../api-client';
-// import { AxiosResponse } from 'axios';
-
 
 export const securityApi = {
     // Security Settings
@@ -84,3 +82,4 @@ export const securityApi = {
 export type SecurityApi = typeof securityApi;
 
 // Note: The following URLs are not implemented in the backend, so this is a work in progress.
+// TODO: review the error handling of these apis

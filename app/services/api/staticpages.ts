@@ -1,77 +1,126 @@
 import { StaticPage, MetaTags, FAQ, FAQCategory, ContactMessage, Testimonial, SiteSettings } from '@/types/staticpages';
 import apiClient from '../api-client';
+import { handleApiError } from '@/utils/errorHandling';
 
 
 export const staticPagesApi = {
   // Static Pages
   getPage: async (slug: string): Promise<StaticPage> => {
-    const response = await apiClient.get<StaticPage>(`/api/pages/${slug}/`);
-    return response.data;
+    try {
+      const response = await apiClient.get<StaticPage>(`/api/pages/${slug}/`);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   getHomePage: async (): Promise<StaticPage> => {
-    const response = await apiClient.get<StaticPage>('/api/pages/home/');
-    return response.data;
+    try {
+      const response = await apiClient.get<StaticPage>('/api/pages/home/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   getPageMeta: async (slug: string): Promise<MetaTags> => {
-    const response = await apiClient.get<MetaTags>(`/api/pages/${slug}/meta/`);
-    return response.data;
+    try {
+      const response = await apiClient.get<MetaTags>(`/api/pages/${slug}/meta/`);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // FAQs
   getAllFAQs: async (): Promise<FAQ[]> => {
-    const response = await apiClient.get<FAQ[]>('/api/faqs/');
-    return response.data;
+    try {
+      const response = await apiClient.get<FAQ[]>('/api/faqs/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   getFAQsByCategory: async (): Promise<FAQCategory[]> => {
-    const response = await apiClient.get<FAQCategory[]>('/api/faqs/categories/');
-    return response.data;
+    try {
+      const response = await apiClient.get<FAQCategory[]>('/api/faqs/categories/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   searchFAQs: async (query: string): Promise<FAQ[]> => {
-    const response = await apiClient.get<FAQ[]>('/api/faqs/search/', {
-      params: { q: query }
-    });
-    return response.data;
+    try {
+      const response = await apiClient.get<FAQ[]>('/api/faqs/search/', {
+        params: { q: query }
+      });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Contact
   sendContactMessage: async (data: ContactMessage): Promise<any> => {
-    const response = await apiClient.post('/api/contact/', data);
-    return response.data;
+    try {
+      const response = await apiClient.post('/api/contact/', data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Testimonials
   getTestimonials: async (): Promise<Testimonial[]> => {
-    const response = await apiClient.get<Testimonial[]>('/api/testimonials/');
-    return response.data;
+    try {
+      const response = await apiClient.get<Testimonial[]>('/api/testimonials/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   getFeaturedTestimonials: async (): Promise<Testimonial[]> => {
-    const response = await apiClient.get<Testimonial[]>('/api/testimonials/featured/');
-    return response.data;
+    try {
+      const response = await apiClient.get<Testimonial[]>('/api/testimonials/featured/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   addTestimonial: async (data: Omit<Testimonial, 'id' | 'student' | 'created_at' | 'is_featured'>): Promise<Testimonial> => {
-    const response = await apiClient.post<Testimonial>('/api/testimonials/', data);
-    return response.data;
+    try {
+      const response = await apiClient.post<Testimonial>('/api/testimonials/', data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Site Settings
   getSiteSettings: async (): Promise<SiteSettings> => {
-    const response = await apiClient.get<SiteSettings>('/api/settings/');
-    return response.data;
+    try {
+      const response = await apiClient.get<SiteSettings>('/api/settings/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Newsletter
   subscribeNewsletter: async (email: string, name?: string): Promise<any> => {
-    const response = await apiClient.post('/api/newsletter/subscribe/', {
-      email,
-      name
-    });
-    return response.data;
+    try {
+      const response = await apiClient.post('/api/newsletter/subscribe/', {
+        email,
+        name
+      });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Feedback
@@ -81,47 +130,71 @@ export const staticPagesApi = {
     description: string;
     screenshot?: File;
   }): Promise<any> => {
-    const formData = new FormData();
-    Object.entries(data).forEach(([key, value]) => {
-      if (value !== undefined) {
-        formData.append(key, value);
-      }
-    });
-
-    const response = await apiClient.post('/api/feedback/', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
-    return response.data;
+    try {
+      const formData = new FormData();
+      Object.entries(data).forEach(([key, value]) => {
+        if (value !== undefined) {
+          formData.append(key, value);
+        }
+      });
+  
+      const response = await apiClient.post('/api/feedback/', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // SEO
   getSitemap: async (): Promise<any> => {
-    const response = await apiClient.get('/api/seo/sitemap/');
-    return response.data;
+    try {
+      const response = await apiClient.get('/api/seo/sitemap/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   getRobots: async (): Promise<any> => {
-    const response = await apiClient.get('/api/seo/robots/');
-    return response.data;
+    try {
+      const response = await apiClient.get('/api/seo/robots/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   getMetaTags: async (): Promise<MetaTags> => {
-    const response = await apiClient.get<MetaTags>('/api/seo/meta-tags/');
-    return response.data;
+    try {
+      const response = await apiClient.get<MetaTags>('/api/seo/meta-tags/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Analytics
   getPageViews: async (slug: string): Promise<any> => {
-    const response = await apiClient.get(`/api/analytics/page-views/`, {
-      params: { slug }
-    });
-    return response.data;
+    try {
+      const response = await apiClient.get(`/api/analytics/page-views/`, {
+        params: { slug }
+      });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   getPopularPages: async (): Promise<any> => {
-    const response = await apiClient.get('/api/analytics/popular-pages/');
-    return response.data;
+    try {
+      const response = await apiClient.get('/api/analytics/popular-pages/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   }
 };

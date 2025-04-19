@@ -34,14 +34,14 @@ export const searchApi = {
 
     // Search and recommendations
     // reviewing this
-    searchR: async (query: string): Promise<any[]> => {
-        try {
-            const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, { params: { q: query } });
-            return ensureArray(response.data?.results || response.data);
-        } catch (error) {
-            return handleApiError(error);
-        }
-    },
+    // searchR: async (query: string): Promise<any[]> => {
+    //     try {
+    //         const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, { params: { q: query } });
+    //         return ensureArray(response.data?.results || response.data);
+    //     } catch (error) {
+    //         return handleApiError(error);
+    //     }
+    // },
 
     getRecommendations: async (): Promise<any[]> => {
         try {
@@ -60,3 +60,4 @@ export type SearchApi = typeof searchApi;
 
 
 // look at the search implementation whether the first or the second one is efficient
+// TODO: review the error handling of these apis

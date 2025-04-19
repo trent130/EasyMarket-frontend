@@ -206,8 +206,12 @@ export const productService = {
 
     // fetch stats for the category
     fetchCategoryStats: async (categoryId: number): Promise<CategoryStats> => {
-        const response = await apiClient.get<CategoryStats>(`/categories/${categoryId}/stats/`);
-        return response.data;
+        try {
+            const response = await apiClient.get<CategoryStats>(`/categories/${categoryId}/stats/`);
+            return response.data;
+        } catch (error) {
+            throw handleApiError(error)
+        }
     },
 
     // Get products by category
