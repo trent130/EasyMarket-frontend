@@ -1,6 +1,7 @@
 import apiClient from '@/services/api-client';
-import type { Review, ReviewQueryParams, User } from '../../types/common';
-import { AxiosResponse } from 'axios';
+import type { ReviewQueryParams } from '../../types/common';
+// import { AxiosResponse } from 'axios';
+import { Review } from '@/types/marketplace';
 
 // Reviews
 export const fetchReviews = async (params?: ReviewQueryParams): Promise<Review[]> => {

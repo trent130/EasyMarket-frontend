@@ -1,11 +1,11 @@
-import apiClient from "../api-client";
+import apiClient from "@/services/api-client";
 import {
   OrderFilters,
   Orders,
   OrderStatus,
   PaymentStatus,
   OrdersResponse,
-  OrderItem
+  // OrderItem
 } from "@/types/orders";
 import { ApiError } from "@/types/api";
 

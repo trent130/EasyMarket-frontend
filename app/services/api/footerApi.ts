@@ -27,7 +27,7 @@ export interface FooterData {
 
 export const footerApi = {
   getFooterData: async (): Promise<FooterData> => {
-    const response = await apiClient.get<FooterData>('/api/footer');
+    const response = await apiClient.get<FooterData>('/footer');
     return response.data;
   }
 };

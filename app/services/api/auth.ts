@@ -1,6 +1,7 @@
+import { SecurityQuestion } from '@/types/security';
 import apiClient from '../api-client';
 import { API_CONFIG } from './config';
-import { ApiError, AuthResponse, LoginCredentials, RegisterData, TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse  } from '@/types/api';
+import { ApiError, AuthResponse, LoginCredentials, RegisterData, Session, TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse  } from '@/types/api';
 import { handleApiError } from '@/utils/errorHandling';
 
 
@@ -40,7 +41,10 @@ export const authApi = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
     try {
       const response = await apiClient.post<AuthResponse>(API_CONFIG.ENDPOINTS.AUTH.TOKEN, credentials);
-      return response.data;
+      return {
+        ...response.data,
+        token: response.data.token,
+      };
     } catch (error) {
       throw handleApiError(error);
     }
@@ -49,7 +53,10 @@ export const authApi = {
   register: async (data: RegisterData): Promise<AuthResponse> => {
     try {
       const response = await apiClient.post<AuthResponse>(API_CONFIG.ENDPOINTS.AUTH.REGISTER, data);
-      return response.data;
+      return {
+        ...response.data,
+        token: response.data.token,
+      };
     } catch (error) {
       throw handleApiError(error);
     }
@@ -82,6 +89,65 @@ export const authApi = {
       throw handleApiError(error);
     }
   },
+
+  checkSecurityQuestions: async (): Promise<{ hasSecurityQuestions: boolean }> {
+    try{
+      const response = await apiClient.get('/auth/security-questions');
+      return response.data;
+    } catch(error) {
+      throw handleApiError(error)
+    }
+  },
+
+  async setSecurityQuestions(questions: SecurityQuestion[]): Promise<void> {
+    try {
+    await apiClient.post('/auth/security-questions', { securityQuestions: questions });
+    } catch(error) {
+      throw handleApiError(error)
+    }
+  },
+
+  async verifySecurityQuestions(answers: SecurityQuestion[]): Promise<boolean> {
+    try {
+      const response = await apiClient.post('/auth/security-questions/verify', { answers });
+      return response.data.verified;
+    } catch(error) {
+      throw handleApiError(error)
+    }
+  },
+
+  async getSessions(): Promise<Session[]> {
+    try {
+      const response = await apiClient.get('/auth/sessions');
+      return response.data;
+    } catch(error) {
+      throw handleApiError(error)
+    }
+  },
+
+  async terminateSession(sessionId: string): Promise<void> {
+    try {
+      await apiClient.delete(`/auth/sessions/${sessionId}`);
+    } catch(error) {
+      throw handleApiError(error)
+    }
+  },
+
+  async terminateAllSessions(): Promise<void> {
+    try {
+      await apiClient.delete('/auth/sessions');
+    } catch(error) {
+      throw handleApiError(error)
+    }
+  },
+
+  async changePassword(oldPassword: string, newPassword: string): Promise<void> {
+    await apiClient.post('/auth/change-password', {
+      old_password: oldPassword,
+      new_password: newPassword,
+    });
+  },
+
 
   updateProfile: async (data: UpdateProfileData): Promise<AuthResponse['user']> => {
     try {
@@ -150,7 +216,7 @@ export const authApi = {
 
   requestPasswordReset: async (email: string): Promise<void> => {
     try {
-      await apiClient.post('/users/password-reset/', { email });
+      await apiClient.post('/users/auth/password-reset/', { email });
     } catch (error) {
       throw handleApiError(error);
     }
@@ -158,7 +224,7 @@ export const authApi = {
 
   resetPassword: async (token: string, password: string): Promise<void> => {
     try {
-      await apiClient.post('/users/password-reset/confirm/', {
+      await apiClient.post('/users/auth/password-reset/confirm/', {
         token,
         password
       });

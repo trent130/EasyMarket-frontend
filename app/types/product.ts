@@ -26,17 +26,6 @@ export interface Category {
     isActive: boolean;
 }
 
-/**
- * Student/seller information for products
- */
-export interface ProductSeller {
-    id: number;
-    username: string;
-    rating: number;
-    productsCount: number;
-    joinedDate: string;
-    totalSales?: number;
-}
 
 /**
  * Base product information returned in lists
@@ -50,7 +39,7 @@ export interface ProductBase {
     categoryName: string;
     imageUrl: string;
     isActive: boolean;
-    studentName: string;
+    student: ProductSeller;
     averageRating: number;
     isWishlisted: boolean;
     availableStock: number;
@@ -62,6 +51,7 @@ export interface ProductBase {
  * Complete product information with normalized types
  */
 export interface Product {
+    title: string | undefined;
     id: number;
     name: string;
     slug: string;
@@ -70,13 +60,15 @@ export interface Product {
     imageUrl: string;
     categoryId: number;
     categoryName: string;
-    studentId: number;
-    studentName: string;
+    student: ProductSeller;
     condition: ProductCondition;
     availableStock: number;
     averageRating?: number;
     createdAt: string;
     updatedAt: string;
+    variants: ProductVariant;
+    statistics: ProductStatistics;
+    reviews: ProductReview;
 }
 
 /**
@@ -85,10 +77,13 @@ export interface Product {
 export interface ProductReview {
     id: string;
     userId: string;
-    userName: string;
+    reviewer_name: string;
     rating: number;
     comment: string;
-    createdAt: string;
+    created_at: string;
+    recent: ProductReview[];
+    average: number;
+    count: number;
 }
 
 /**
@@ -119,13 +114,13 @@ export interface ProductDetail extends Omit<ProductBase, 'categoryId' | 'categor
 export interface ProductSearchFilters {
     query?: string;
     category?: number;
-    minPrice?: number;
-    maxPrice?: number;
+    min_price?: number;
+    max_price?: number;
     condition?: ProductCondition;
-    sortBy?: ProductSortOption;
+    sort_by?: ProductSortOption;
     inStock?: boolean;
     page?: number;
-    pageSize?: number;
+    page_size?: number;
 }
 
 /**
@@ -190,14 +185,20 @@ export interface ProductVariant {
  * Detailed product information with related data
  */
 export interface ProductDetails extends Product {
-    reviews: ProductReview[];
     relatedProducts: Product[];
-    sellerInfo: {
-        id: string;
-        name: string;
-        rating: number;
-        totalSales: number;
-    };
+    sellerInfo: ProductSeller;
+}
+
+/**
+ * Student/seller information for products
+ */
+export interface ProductSeller {
+    id: number;
+    username: string;
+    rating: number;
+    products_count: number;
+    joined_date: string;
+    totalSales?: number;
 }
 
 /**

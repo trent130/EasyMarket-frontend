@@ -1,14 +1,10 @@
-import { fetchWrapper } from '../../utils/fetchWrapper';
-import { GroupChat, GroupMessage } from '../../types/common';
+// import { fetchWrapper } from '../../utils/fetchWrapper';
+import { GroupChat, GroupMessage } from '@/types/common';
 import { WebSocketService, WebSocketMessageType } from '../../../lib/websocket';
-
-
 
 // interface GroupChatParams {
-import apiClient from '../api-client';
-import { GroupChat, GroupMessage } from '../../types/common';
-import { WebSocketService, WebSocketMessageType } from '../../../lib/websocket';
-import { AxiosResponse } from 'axios';
+import apiClient from '@/services/api-client';
+// import { AxiosResponse } from 'axios';
 
 export const groupChatApi = {
     // Group Management
