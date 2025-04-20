@@ -306,3 +306,6 @@ export class WebSocketService {
         this.batchedMessages = [];
     }
 }
+
+
+// TODO: install the pako dependency with -- npm i --save-dev @types/pako

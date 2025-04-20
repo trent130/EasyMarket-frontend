@@ -1,6 +1,5 @@
 "use client";
 
-// import './globals.css'
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,15 +15,15 @@ import {
   Backpack,
   ChevronRight,
 } from "lucide-react";
-import { Button } from "./components/ui/button";
-import { productService } from "./services/api/products";
-import type { Product } from "./types/product";
-import Footer from "./components/Footer";
+import { Button } from "@/components/ui/button";
+import { productService } from "@/services/api/products";
+import type { Product } from "@/types/product";
+import Footer from "@/components/Footer";
 import { Suspense } from "react";
-import { ErrorBoundary } from "./components/ErrorBoundary";
-import { LoadingState } from "./components/LoadingState";
-import { FeaturedProducts } from './components/FeaturedProducts';
-import { TrendingProducts } from './components/TrendingProducts';
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { LoadingState } from "@/components/LoadingState";
+import { FeaturedProducts } from '@/components/FeaturedProducts';
+import { TrendingProducts } from '@/components/TrendingProducts';
 
 
 const ProductsSection = () => {
