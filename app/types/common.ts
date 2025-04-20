@@ -1,7 +1,7 @@
 import { partialUtil } from "node_modules/zod/lib/helpers/partialUtil";
 import { PaginatedResponse, User } from "./api";
 import { MarketplaceListing } from "./marketplace";
-import { Product } from "./product";
+import { Product, ProductSeller } from "./product";
 
 export type SortOption = 'price_asc' | 'price_desc' | 'newest' | 'rating' | 'popularity';
 
@@ -254,4 +254,10 @@ export interface UpdatePreferencesData {
   marketing: boolean;
   security: boolean;
   updates: boolean;
+}
+
+export interface ChatUIProps {
+  productId: number | string | undefined;
+  sellerId: ProductSeller;
+  productName: string;
 }

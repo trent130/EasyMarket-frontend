@@ -1,5 +1,5 @@
-// In showAndHidePassword.tsx
 "use client";
+
 import { Input } from "@/components/ui/input";
 import { Eye, EyeOff } from "lucide-react";
 import { useId, useState } from "react";

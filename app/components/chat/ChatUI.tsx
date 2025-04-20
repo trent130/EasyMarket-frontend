@@ -2,13 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { Box, TextField, Typography, Paper } from '@mui/material'; //Button,
-import { ProductSeller } from '@/types';
+import { ChatUIProps } from '@/types/common';
 
-interface ChatUIProps {
-  productId: number | string | undefined;
-  sellerId: ProductSeller;
-  productName: string;
-}
 
 export default function ChatUI({
   productId,

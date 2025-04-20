@@ -17,13 +17,9 @@ import {
 } from '@mui/material';
 import { toast } from "@/hooks/use-toast"
 import { marketplaceApi } from '@/services/api/marketplace';
+import { CartItem } from '@/types/marketplace';
 
-interface CartItem {
-    id: number;
-    name: string;
-    price: number;
-    quantity: number;
-}
+
 
 export default function CartPage() {
     const [cart, setCart] = useState<CartItem[]>([]);
@@ -96,7 +92,7 @@ export default function CartPage() {
                                         <React.Fragment key={item.id}>
                                             <ListItem>
                                                 <ListItemText
-                                                    primary={item.name}
+                                                    primary={item.product.name}
                                                     secondary={`Quantity: ${item.quantity} - ${(item.price * item.quantity).toFixed(2)}`}
                                                 />
                                                 <Button onClick={() => handleRemoveFromCart(item.id)} color="secondary">

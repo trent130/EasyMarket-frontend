@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { productService } from "./services/api/products";
-import ProductCard from "./components/Product/ProductCard";
 import type { Product } from "./types/product";
 import Footer from "./components/Footer";
 import { Suspense } from "react";
@@ -27,22 +26,6 @@ import { LoadingState } from "./components/LoadingState";
 import { FeaturedProducts } from './components/FeaturedProducts';
 import { TrendingProducts } from './components/TrendingProducts';
 
-// Separate components for better code splitting
-const FeaturedProducts = ({ products }: { products: Product[] }) => (
-  <div className="grid md:grid-cols-4 gap-6">
-    {products.map((product) => (
-      <ProductCard key={product.id} product={product} />
-    ))}
-  </div>
-);
-
-const TrendingProducts = ({ products }: { products: Product[] }) => (
-  <div className="grid md:grid-cols-4 gap-6">
-    {products.map((product) => (
-      <ProductCard key={product.id} product={product} />
-    ))}
-  </div>
-);
 
 const ProductsSection = () => {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
