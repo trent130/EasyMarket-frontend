@@ -15,13 +15,17 @@ export const marketplaceApi = {
     parent_id?: number;
     include_children?: boolean;
   }): Promise<Category[]> => {
-    const cacheKey = generateCacheKey('categories', params);
-    const cachedData = categoryCache.get<Category[]>(cacheKey);
-    if (cachedData) return cachedData;
-
-    const response = await apiClient.get<Category[]>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORIES, { params });
-    categoryCache.set(cacheKey, response.data);
-    return response.data;
+    try {
+      const cacheKey = generateCacheKey('categories', params);
+      const cachedData = categoryCache.get<Category[]>(cacheKey);
+      if (cachedData) return cachedData;
+  
+      const response = await apiClient.get<Category[]>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORIES, { params });
+      categoryCache.set(cacheKey, response.data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Products
@@ -40,40 +44,48 @@ export const marketplaceApi = {
     page: number;
     total_pages: number;
   }> => {
-    const cacheKey = generateCacheKey('products', params);
-    const cachedData = productCache.get<{
-      results: Product[];
-      total: number;
-      page: number;
-      total_pages: number;
-    }>(cacheKey);
-    if (cachedData) return cachedData;
-
-    const response = await apiClient.get<{
-      results: Product[];
-      total: number;
-      page: number;
-      total_pages: number;
-    }>(API_CONFIG.ENDPOINTS.PRODUCTS.LIST, { params });
-
-    productCache.set(cacheKey, response.data);
-    return response.data;
+    try {
+      const cacheKey = generateCacheKey('products', params);
+      const cachedData = productCache.get<{
+        results: Product[];
+        total: number;
+        page: number;
+        total_pages: number;
+      }>(cacheKey);
+      if (cachedData) return cachedData;
+  
+      const response = await apiClient.get<{
+        results: Product[];
+        total: number;
+        page: number;
+        total_pages: number;
+      }>(API_CONFIG.ENDPOINTS.PRODUCTS.LIST, { params });
+  
+      productCache.set(cacheKey, response.data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   getCategoryDetails: async (slug: string): Promise<Category & {
     subcategories: Category[];
     featured_products: Product[];
   }> => {
-    const cacheKey = generateCacheKey(`category:${slug}`);
-    const cachedData = categoryCache.get<Category & { subcategories: Category[]; featured_products: Product[] }>(cacheKey);
-    if (cachedData) return cachedData;
-
-    const response = await apiClient.get<Category & {
-      subcategories: Category[];
-      featured_products: Product[];
-    }>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORY_DETAILS(slug));
-    categoryCache.set(cacheKey, response.data);
-    return response.data;
+    try {
+      const cacheKey = generateCacheKey(`category:${slug}`);
+      const cachedData = categoryCache.get<Category & { subcategories: Category[]; featured_products: Product[] }>(cacheKey);
+      if (cachedData) return cachedData;
+  
+      const response = await apiClient.get<Category & {
+        subcategories: Category[];
+        featured_products: Product[];
+      }>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORY_DETAILS(slug));
+      categoryCache.set(cacheKey, response.data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Wishlist
@@ -180,11 +192,15 @@ export const marketplaceApi = {
   },
 
   updateCartItem: async (itemId: number, quantity: number): Promise<CartItem> => {
-    const response = await apiClient.patch<CartItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}items/${itemId}/`, {
-      quantity
-    });
-    cartCache.delete('cart'); // Invalidate cart cache
-    return response.data;
+    try {
+      const response = await apiClient.patch<CartItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}items/${itemId}/`, {
+        quantity
+      });
+      cartCache.delete('cart'); // Invalidate cart cache
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   clearCart: async (): Promise<void> => {
@@ -207,33 +223,49 @@ export const marketplaceApi = {
     average_rating: number;
     rating_distribution: Record<number, number>;
   }> => {
-    const response = await apiClient.get<{
-      results: Review[];
-      total: number;
-      average_rating: number;
-      rating_distribution: Record<number, number>;
-    }>(API_CONFIG.ENDPOINTS.PRODUCTS.REVIEWS(productId), { params });
-    return response.data;
+    try {
+      const response = await apiClient.get<{
+        results: Review[];
+        total: number;
+        average_rating: number;
+        rating_distribution: Record<number, number>;
+      }>(API_CONFIG.ENDPOINTS.PRODUCTS.REVIEWS(productId), { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   addReview: async (productId: number, data: {
     rating: number;
     comment: string;
   }): Promise<Review> => {
-    const response = await apiClient.post<Review>(API_CONFIG.ENDPOINTS.PRODUCTS.REVIEWS(productId), data);
-    return response.data;
+    try {
+      const response = await apiClient.post<Review>(API_CONFIG.ENDPOINTS.PRODUCTS.REVIEWS(productId), data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   updateReview: async (reviewId: number, data: {
     rating?: number;
     comment?: string;
   }): Promise<Review> => {
-    const response = await apiClient.patch<Review>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.REVIEWS}/${reviewId}/`, data);
-    return response.data;
+    try {
+      const response = await apiClient.patch<Review>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.REVIEWS}/${reviewId}/`, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   deleteReview: async (reviewId: number): Promise<void> => {
+    try {
     await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.REVIEWS}/${reviewId}/`);
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Search
@@ -251,14 +283,18 @@ export const marketplaceApi = {
     categories: Category[];
     price_range: { min: number; max: number };
   }> => {
-    const response = await apiClient.get<{
-      results: Product[];
-      total: number;
-      page: number;
-      categories: Category[];
-      price_range: { min: number; max: number };
-    }>(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, { params });
-    return response.data;
+    try {
+      const response = await apiClient.get<{
+        results: Product[];
+        total: number;
+        page: number;
+        categories: Category[];
+        price_range: { min: number; max: number };
+      }>(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Recommendations
@@ -267,8 +303,12 @@ export const marketplaceApi = {
     limit?: number;
     exclude_ids?: number[];
   }): Promise<Product[]> => {
-    const response = await apiClient.get<Product[]>(API_CONFIG.ENDPOINTS.MARKETPLACE.RECOMMENDATIONS, { params });
-    return response.data;
+    try {
+      const response = await apiClient.get<Product[]>(API_CONFIG.ENDPOINTS.MARKETPLACE.RECOMMENDATIONS, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Orders
@@ -281,12 +321,16 @@ export const marketplaceApi = {
     total: number;
     page: number;
   }> => {
-    const response = await apiClient.get<{
-      results: Orders[];
-      total: number;
-      page: number;
-    }>(API_CONFIG.ENDPOINTS.MARKETPLACE.ORDERS, { params });
-    return response.data;
+    try {
+      const response = await apiClient.get<{
+        results: Orders[];
+        total: number;
+        page: number;
+      }>(API_CONFIG.ENDPOINTS.MARKETPLACE.ORDERS, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error)
+    }
   },
 
   // Messaging

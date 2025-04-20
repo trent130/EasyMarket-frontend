@@ -4,25 +4,13 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { WebSocketService, WebSocketMessageType } from '../lib/websocket';
 import { marketplaceApi } from './services/api/marketplace';
 import { useAuth } from '@/contexts/AuthContext';
-import { Product } from './types/product';
-
-
-
+import { AppContextType, Product } from './types/product';
 
 
 interface CartItem extends Product {
   quantity: number;
 }
 
-interface AppContextType {
-  cart: CartItem[];
-  wishlist: Product[];
-  addToWishlist: (product: Product) => Promise<void>;
-  removeFromWishlist: (productId: number) => Promise<void>;
-  addToCart: (product: Product) => void;
-  removeFromCart: (productId: number) => void;
-  checkout: () => Promise<void>;
-}
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
@@ -107,14 +95,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
    * Removes a product from the cart by its ID
    * @param {number} productId The ID of the product to remove
    */
-  const removeFromCart = (productId: number) => {
-    setCart(prevCart => prevCart.filter(item => item.id !== productId));
+  const removeFromCart = (productId: string) => {
+    setCart(prevCart => prevCart.filter(item => item.slug !== productId));
   };
 
   // Wishlist functions
   const addToWishlist = async (product: Product) => {
     try {
-      if (wishlist.some(item => item.id === product.id)) return;
+      if (wishlist.some(item => item.slug === product.slug)) return;
       await marketplaceApi.addToWishlist(product.slug);
       setWishlist(prev => [...prev, product]);
     } catch (error) {
@@ -123,10 +111,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const removeFromWishlist = async (productId: number) => {
+  const removeFromWishlist = async (productId: string) => {
     try {
       await marketplaceApi.removeFromWishlist(productId);
-      setWishlist(prev => prev.filter(item => item.id !== productId));
+      setWishlist(prev => prev.filter(item => item.slug !== productId));
     } catch (error) {
       console.error('Failed to remove from wishlist:', error);
       throw error;

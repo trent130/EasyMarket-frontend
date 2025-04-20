@@ -3,7 +3,7 @@ import apiClient, { STORAGE_KEYS, clearAuthData, setAuthToken } from '@/services
 import { API_CONFIG } from './config';
 import { AuthResponse, AuthTokens, LoginCredentials, RegisterData, Session, TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse, User } from '@/types/api';
 import { handleApiError } from '@/utils/errorHandling';
-import { UserSettings } from '@/types/common';
+import { UpdatePreferencesData, UpdateSettingsData, UserSettings } from '@/types/common';
 
 
 export const twoFactorApi = {
@@ -385,9 +385,6 @@ export const authApi = {
   },
 };
 
-const isApiError = (error: unknown): error is { response?: { data?: { message?: string }; status?: number } } => {
-  return typeof error === 'object' && error !== null && 'response' in error;
-};
 
 //TODO: implement the following
 /*
