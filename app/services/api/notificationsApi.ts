@@ -1,6 +1,5 @@
 import apiClient from '../api-client';
 
-
 export const notificationsApi = {
     getNotifications: (params?: Record<string, string | number>): Promise<Notification[]> =>
         apiClient.get<Notification[]>('/api/notifications', { params }).then(response => response.data),

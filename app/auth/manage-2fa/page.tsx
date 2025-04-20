@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-// import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { twoFactorApi } from '@/services/api/auth';
 
@@ -9,7 +8,6 @@ export default function Manage2FA() {
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);
   const [message, setMessage] = useState('');
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
-  // const { data: session, status } = useSession();
   const router = useRouter();
 
   useEffect(() => {

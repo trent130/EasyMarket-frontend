@@ -1,5 +1,5 @@
 import { PaginatedResponse } from "@/types/api";
-import apiClient from "../api-client";
+import apiClient from "@/services/api-client";
 import { Student } from "@/types/common";
 
 // Merged content from students.ts and studentsApi.ts

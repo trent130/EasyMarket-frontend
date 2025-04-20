@@ -1,3 +1,4 @@
+import { partialUtil } from "node_modules/zod/lib/helpers/partialUtil";
 import { PaginatedResponse, User } from "./api";
 import { MarketplaceListing } from "./marketplace";
 import { Product } from "./product";
@@ -235,4 +236,22 @@ export interface UserSettings {
   language: string;
   currency: string;
   timezone: string;
+  avatar: File;
+}
+
+
+export interface UpdateSettingsData extends Partial<UserSettings> {
+  email_notifications?: boolean;
+  push_notifications?: boolean;
+  dark_mode?: boolean;
+  language?: string;
+  avatar?: File;
+}
+
+export interface UpdatePreferencesData {
+  email: boolean;
+  push: boolean;
+  marketing: boolean;
+  security: boolean;
+  updates: boolean;
 }
