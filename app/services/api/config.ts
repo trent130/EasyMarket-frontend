@@ -32,7 +32,7 @@ export const API_CONFIG = {
     MARKETPLACE: {
       CATEGORIES: '/marketplace/categories/',
       CATEGORY_DETAILS: (slug: string) => `/marketplace/categories/${slug}/`,
-      WISHLIST: '/marketplace/api/wishlist/',
+      WISHLIST: '/marketplaces/wishlist/',
       CART: '/marketplace/cart/',
       SEARCH: '/marketplace/search/',
       RECOMMENDATIONS: '/marketplace/recommendations/',

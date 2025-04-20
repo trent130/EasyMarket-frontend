@@ -73,7 +73,7 @@ export const authApi = {
       let response;
       try {
         // First try the endpoint from the Django URLs
-        response = await apiClient.post<AuthTokens>('/users/signin/', credentials);
+        response = await apiClient.post<AuthTokens>('/users/auth/signin/', credentials);
       } catch (err: any) {
         if (err.response?.status === 404) {
           // Try alternative endpoint
