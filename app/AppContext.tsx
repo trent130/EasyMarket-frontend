@@ -2,9 +2,9 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { WebSocketService, WebSocketMessageType } from '../lib/websocket';
-import { marketplaceApi } from './services/api/marketplace';
+import { marketplaceApi } from '@/services/api/marketplace';
 import { useAuth } from '@/contexts/AuthContext';
-import { AppContextType, Product } from './types/product';
+import { AppContextType, Product } from '@/types/product';
 
 
 interface CartItem extends Product {
