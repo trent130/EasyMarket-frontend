@@ -2,7 +2,7 @@ export const API_CONFIG = {
   BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api',
   ENDPOINTS: {
     AUTH: {
-      // BASE: 'users/auth/', TODO: look into this and how i would intergrate into the remaining so that i avoid repetitions
+     
       TOKEN: '/users/auth/token/',
       REFRESH: '/users/auth/token/refresh/',
       LOGOUT: '/users/auth/logout/',
@@ -60,3 +60,6 @@ export const API_CONFIG = {
 } as const;
 
 export type ApiEndpoint = typeof API_CONFIG.ENDPOINTS; 
+
+
+ // BASE: 'users/auth/', TODO: look into this and how i would intergrate into the remaining so that i avoid repetitions
