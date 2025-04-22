@@ -1,5 +1,5 @@
 import { AnalyticsData } from '@/types/common';
-import apiClient from '../api-client';
+import apiClient from '@/services/api-client';
 // import { AxiosResponse } from 'axios';
 
 export const analyticsApi = {
