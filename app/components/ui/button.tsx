@@ -52,3 +52,5 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = 'Button';
 
 export { Button, buttonVariants };
+
+// TODO: <button> cannot contain a nested <button> see this nest for the ancestor stack trace 44:2

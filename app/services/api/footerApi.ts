@@ -5,7 +5,7 @@ import { handleApiError } from '@/utils/errorHandling';
 export const footerApi = {
   getFooterData: async (): Promise<FooterData> => {
     try {
-          const response = await apiClient.get<FooterData>('/pages/footer');
+      const response = await apiClient.get<FooterData>('/pages/footer');
       return response.data;
     } catch (error) {
       throw handleApiError(error)

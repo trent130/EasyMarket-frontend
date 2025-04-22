@@ -1,5 +1,3 @@
-// import axios from 'axios';
-// import { ApiError } from '@/types/api';
 
 export class ApplicationError extends Error {
     constructor(
@@ -124,3 +122,5 @@ export function createErrorHandler(context?: string) {
         return errorMessage;
     };
 }
+
+// TODO: add more error handling to this module
