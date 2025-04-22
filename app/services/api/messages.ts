@@ -1,5 +1,5 @@
 import { Conversation, Message } from '@/types/message';
-import apiClient from '../api-client';
+import apiClient from '@/services/api-client';
 import { API_CONFIG } from './config';
 import { handleApiError } from '@/utils/errorHandling';
 

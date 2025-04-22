@@ -1,4 +1,4 @@
-import apiClient from "../api-client";
+import apiClient from "@/services/api-client";
 import { Product } from "../../types/product";
 import { AdminDashboardData, UserManagementFilters } from '@/types/admin';  // UserManagementData,
 import { AxiosResponse } from "axios";

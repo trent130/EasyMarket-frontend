@@ -1,5 +1,5 @@
 import { Category } from '@/types/product';
-import apiClient from "../api-client";
+import apiClient from "@/services/api-client";
 import { handleApiError } from '@/utils/errorHandling';
 
 

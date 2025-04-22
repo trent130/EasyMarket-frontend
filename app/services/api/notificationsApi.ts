@@ -1,4 +1,4 @@
-import apiClient from '../api-client';
+import apiClient from '@/services/api-client';
 
 export const notificationsApi = {
     getNotifications: (params?: Record<string, string | number>): Promise<Notification[]> =>

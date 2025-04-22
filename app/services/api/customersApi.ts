@@ -1,5 +1,5 @@
 import { Customer, CustomerFilters, CustomersResponse } from '@/types/common';
-import { apiClient } from '../api-client';
+import { apiClient } from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
 import { HdrEnhancedSelect } from '@mui/icons-material';
 

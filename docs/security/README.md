@@ -33,7 +33,7 @@ This document outlines the security measures implemented in our Next.js frontend
 ### API Communication
 ```typescript
 // All API calls are centralized through the apiClient
-import { apiClient } from '../api-client';
+import { apiClient } from '@/services/api-client';
 
 // Automatic token inclusion in requests
 apiClient.interceptors.request.use(config => {

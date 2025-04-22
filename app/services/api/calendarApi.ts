@@ -1,5 +1,5 @@
 import { CalendarEvent } from '@/types/calendar';
-import apiClient from '../api-client';
+import apiClient from '@/services/api-client';
 
 
 export const calendarApi = {

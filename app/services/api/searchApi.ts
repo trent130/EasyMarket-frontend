@@ -1,5 +1,5 @@
 import { SearchResults } from '@/types/common';
-import apiClient from '../api-client';
+import apiClient from '@/services/api-client';
 import { SearchParams } from '@/types/index';
 import { handleApiError } from '@/utils/errorHandling';
 import { API_CONFIG } from './config';

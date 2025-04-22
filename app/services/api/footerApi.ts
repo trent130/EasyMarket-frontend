@@ -1,5 +1,5 @@
 import { FooterData } from '@/types/common';
-import apiClient from '../api-client';
+import apiClient from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
 
 export const footerApi = {
