@@ -389,5 +389,8 @@ export const authApi = {
 //TODO: implement the following
 /*
   * Verify token endpoint in the backend
+  * look at the login and see what is not happening
+  * intergrate the fetch wrapper to all the url endpoints
+  * also the rate limiter but from the backend
   * 
 */
