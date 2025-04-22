@@ -34,7 +34,6 @@ export interface Category {
  */
 export interface ProductBase {
     id: number;
-    name: string;
     slug: string;
     price: number;
     categoryId: number;
@@ -42,7 +41,6 @@ export interface ProductBase {
     imageUrl: string;
     isActive: boolean;
     student: ProductSeller;
-    averageRating: number;
     isWishlisted: boolean;
     availableStock: number;
     condition: ProductCondition;
@@ -52,25 +50,26 @@ export interface ProductBase {
 /**
  * Complete product information with normalized types
  */
-export interface Product {
+export interface Product extends ProductBase {
     title: string | undefined;
-    id: number;
-    name: string;
-    slug: string;
     description: string;
-    price: number;
-    imageUrl: string;
-    categoryId: number;
-    categoryName: string;
-    student: ProductSeller;
-    condition: ProductCondition;
-    availableStock: number;
     averageRating?: number;
-    createdAt: string;
     updatedAt: string;
     variants: ProductVariant;
     statistics: ProductStatistics;
     reviews: ProductReview;
+}
+
+export interface Textbook extends Product{
+    author: string;
+    isbn: string;
+    exchangeOption: 'Sell' | 'Exchange' | 'Both';
+    course: string;
+    subject: string;
+    edition: string;
+    image: string;
+    owner: ProductSeller;
+    postedDate: Date;
 }
 
 /**
@@ -202,6 +201,7 @@ export interface ProductStatistics {
     averageRating: number;
     reviewCount: number;
     viewsCount: number;
+    avatar: File;
 }
 
 /**

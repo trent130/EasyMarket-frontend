@@ -1,5 +1,4 @@
 import type {
-    ProductBase,
     ProductDetail,
     ProductSearchFilters,
     ProductSearchResponse,
@@ -62,9 +61,9 @@ export const productService = {
     },
 
     // Get featured products
-    getFeaturedProducts: async (): Promise<ProductBase[]> => {
+    getFeaturedProducts: async (): Promise<Product[]> => {
         try {
-            const response = await apiClient.get<ProductBase[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}featured/`);
+            const response = await apiClient.get<Product[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}featured/`);
             return response.data;
         } catch (error) {
             throw handleApiError(error);
@@ -72,9 +71,9 @@ export const productService = {
     },
 
     // Get trending products
-    getTrendingProducts: async (): Promise<ProductBase[]> => {
+    getTrendingProducts: async (): Promise<Product[]> => {
         try {
-            const response = await apiClient.get<ProductBase[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}trending/`);
+            const response = await apiClient.get<Product[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}trending/`);
             return response.data;
         } catch (error) {
             throw handleApiError(error);

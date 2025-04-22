@@ -14,6 +14,7 @@ import {
   Transaction
 } from '@/types/payment';
 import { handleApiError } from '@/utils/errorHandling';
+import { PaymentResponse } from '@/types/payment';
 
 // Constants for configuration
 const POLL_MAX_ATTEMPTS = 24; // 2 minutes total with exponential backoff
@@ -354,3 +355,9 @@ export type PaymentApi = typeof paymentApi;
 // Add any additional functions or logic as needed
 
 // TODO: implement a try catch for the methods that do not explicitly return a response
+/*
+* 1. look at the paymentresponse bahaviour as not a type
+*    because if i do not import the PaymentResponse from the types there is no error 
+*    but the values i have specified customly have been highlighted
+*    but when i import there is no such errors
+*/

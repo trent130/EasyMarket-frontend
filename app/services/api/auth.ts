@@ -1,9 +1,27 @@
 import { SecurityQuestion } from '@/types/security';
-import apiClient, { STORAGE_KEYS, clearAuthData, setAuthToken } from '@/services/api-client';
+import apiClient, { 
+  STORAGE_KEYS, 
+  clearAuthData, 
+  setAuthToken 
+} from '@/services/api-client';
 import { API_CONFIG } from './config';
-import { AuthResponse, AuthTokens, LoginCredentials, RegisterData, Session, TwoFactorAuthResponse, TwoFactorStatusResponse, TwoFactorVerifyResponse, User } from '@/types/api';
+import { 
+  AuthResponse,
+  AuthTokens, 
+  LoginCredentials, 
+  RegisterData, 
+  Session, 
+  TwoFactorAuthResponse, 
+  TwoFactorStatusResponse, 
+  TwoFactorVerifyResponse, 
+  User 
+} from '@/types/api';
 import { handleApiError } from '@/utils/errorHandling';
-import { UpdatePreferencesData, UpdateSettingsData, UserSettings } from '@/types/common';
+import { 
+  UpdatePreferencesData, 
+  UpdateSettingsData, 
+  UserSettings 
+} from '@/types/common';
 
 
 export const twoFactorApi = {

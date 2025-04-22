@@ -2,29 +2,17 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Search, SwapHoriz, BookmarkBorder, Share, Message, Add } from '@mui/icons-material'; //FilterList, Sort, School, LocalOffer, Book, 
+import { 
+  Search, 
+  SwapHoriz, 
+  BookmarkBorder, 
+  Share, 
+  Message, 
+  Add 
+} from '@mui/icons-material'; //FilterList, Sort, School, LocalOffer, Book, 
 import { textbookExchangeApi } from '@/services/api/textbook-exchange';
-import { Product } from '@/types/product';
+import { Product, Textbook } from '@/types/product';
 
-interface Textbook {
-  id: string;
-  title: string;
-  author: string;
-  isbn: string;
-  condition: 'New' | 'Like New' | 'Very Good' | 'Good' | 'Fair';
-  price: number;
-  exchangeOption: 'Sell' | 'Exchange' | 'Both';
-  course: string;
-  subject: string;
-  edition: string;
-  image: string;
-  owner: {
-    name: string;
-    avatar: string;
-    rating: number;
-  };
-  postedDate: Date;
-}
 
 export default function TextbookExchange() {
   const { user } = useAuth();
@@ -47,12 +35,15 @@ export default function TextbookExchange() {
           exchangeOption: exchangeFilter === 'all' ? undefined : exchangeFilter,
           sortBy,
         };
-
+/**
+ * TODO: look at this fetched textbook functionality and how the product type and textbook type should intercept each other
+ * to  make sure the typescript error highlight is solved.
+ */
         const response = await textbookExchangeApi.searchTextbooks(params);
-        const fetchedTextbooks: Textbook[] = response.results.map((product: Product) => ({
+        const fetchedTextbooks: Textbook[] = response.results.map((product: Product extends Textbook?) => ({
           id: product.id,
           title: product.title,
-          author: product.student_name,
+          author: product.student.username,
           isbn: product.isbn,
           condition: product.condition === 'new' ? 'New' : product.condition === 'likeNew' ? 'Like New' : 'Good', // Adjust as needed
           price: product.price,
@@ -217,12 +208,12 @@ export default function TextbookExchange() {
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center">
                     <img
-                      src={textbook.owner.avatar}
-                      alt={textbook.owner.name}
+                      src={textbook.owner.username}
+                      alt={textbook.owner.username}
                       className="w-8 h-8 rounded-full mr-2"
                     />
                     <div>
-                      <p className="text-sm font-medium text-gray-900">{textbook.owner.name}</p>
+                      <p className="text-sm font-medium text-gray-900">{textbook.owner.username}</p>
                       <div className="flex items-center">
                         {[...Array(5)].map((_, i) => (
                           <span

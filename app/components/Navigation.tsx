@@ -273,6 +273,3 @@ const Navigation = () => {
 }
 
 export default Navigation
-
-
-// fix the notification display on mobile devices to stop being and icon and just be a word notifications

@@ -1,7 +1,11 @@
 import { handleApiError } from '@/utils/errorHandling';
 import apiClient from '@/services/api-client';
 import { API_CONFIG } from './config';
-import { CreateProductData, Product, UpdateProductData } from '@/types/product';
+import { 
+  CreateProductData, 
+  Product, 
+  UpdateProductData 
+} from '@/types/product';
 
 export const myProductsApi = {
   getMyProducts: async (params?: {
