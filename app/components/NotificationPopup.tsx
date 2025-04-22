@@ -188,5 +188,13 @@ export default function NotificationPopup() {
 }
 
 
-// TODO: In HTML, <button> cannot be a descendant of <button>.
-// This will cause a hydration error.92:7
+// TODO: 
+/*
+* 1. In HTML, <button> cannot be a descendant of <button>.
+*    This will cause a hydration error.92:7
+* 2. Not all code paths return a value. 48:31
+* 3. Argument of type 'Notification[]' is not assignable to parameter of type 'SetStateAction<Notification[]>'.
+*    Type 'Notification[]' is not assignable to type 'import("/home/trent/Documents/EasyMarket-frontend/app/types/common").
+*    Notification[]'.Type 'Notification' is missing the following properties from 
+*    type 'Notification': id, userId, type, message, and 2 more.
+*/

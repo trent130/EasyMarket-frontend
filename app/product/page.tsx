@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import ProductList from '../components/Product/ProductList';
+import ProductList from '@/components/Product/ProductList';
 // import { AddProductButton } from '@/components/Product/addProductButton';
 
 export default function ProductsPage() {

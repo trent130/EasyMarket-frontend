@@ -1,6 +1,5 @@
 import { AnalyticsData } from '@/types/common';
 import apiClient from '@/services/api-client';
-// import { AxiosResponse } from 'axios';
 
 export const analyticsApi = {
     getDashboardMetrics: (params: Record<string, string | number>): Promise<AnalyticsData> =>

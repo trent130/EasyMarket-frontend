@@ -1,4 +1,7 @@
-import { SecurityLog, SecuritySettings } from '@/types/security';
+import { 
+    SecurityLog, 
+    SecuritySettings 
+} from '@/types/security';
 import apiClient from '@/services/api-client';
 
 export const securityApi = {

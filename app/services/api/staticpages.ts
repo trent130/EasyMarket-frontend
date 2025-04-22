@@ -1,4 +1,12 @@
-import { StaticPage, MetaTags, FAQ, FAQCategory, ContactMessage, Testimonial, SiteSettings } from '@/types/staticpages';
+import { 
+  StaticPage, 
+  MetaTags, 
+  FAQ, 
+  FAQCategory, 
+  ContactMessage, 
+  Testimonial, 
+  SiteSettings 
+} from '@/types/staticpages';
 import apiClient from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
 

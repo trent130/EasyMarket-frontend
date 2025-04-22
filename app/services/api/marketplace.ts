@@ -1,7 +1,7 @@
 import apiClient from '@/services/api-client';
-import { Product } from '../../types/product';
-import {  WishlistItem } from '../../types/api';
-import { Review, CartItem } from '../../types/marketplace';
+import { Product } from '@/types/product';
+import {  WishlistItem } from '@/types/api';
+import { Review, CartItem } from '@/types/marketplace';
 import { API_CONFIG } from './config';
 import { Orders } from '@/types/orders';
 import { Category } from '@/types/product';

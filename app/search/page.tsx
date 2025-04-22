@@ -2,15 +2,37 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Typography, Grid, Card, CardContent, CardMedia, Button, Box, TextField, Select, MenuItem, FormControl, InputLabel, Slider } from '@mui/material';
-import { ShoppingCart, Favorite, Search, FilterList } from '@mui/icons-material';
+import { 
+    Typography, 
+    Grid, 
+    Card, 
+    CardContent, 
+    CardMedia, 
+    Button, 
+    Box, 
+    TextField, 
+    Select, 
+    MenuItem, 
+    FormControl, 
+    InputLabel, 
+    Slider 
+} from '@mui/material';
+import { 
+    ShoppingCart, 
+    Favorite, 
+    Search, 
+    FilterList 
+} from '@mui/icons-material';
 import Layout from '../components/Layout';
 import Link from 'next/link';
 import { useToast } from "@/hooks/use-toast"
 import { marketplaceApi } from '@/services/api/marketplace';
 import { productService } from '@/services/api/products';
-import { Category, Product, ProductSearchFilters } from '@/types/product';
-// import { ProductSortOption } from '@/types/product';
+import { 
+    Category, 
+    Product, 
+    ProductSearchFilters 
+} from '@/types/product';
 
 export default function SearchPage() {
     const searchParams = useSearchParams();
@@ -94,7 +116,7 @@ export default function SearchPage() {
 
     const handleAddToCart = async (product: Product) => {
         try {
-            await marketplaceApi.addToCart(product.id);
+            await marketplaceApi.addToCart(product.slug);
             toast({
                 description: 'Product added to cart successfully.'
             })
@@ -109,7 +131,7 @@ export default function SearchPage() {
 
     const handleAddToWishlist = async (product: Product) => {
         try {
-            await marketplaceApi.addToWishlist(product.id);
+            await marketplaceApi.addToWishlist(product.slug);
             toast({
                 description: 'Product added to wishlist successfully.'
             })
@@ -264,3 +286,8 @@ export default function SearchPage() {
         </Layout>
     );
 }
+
+/**
+ * 1. look at the Onchange error :
+ * 
+ */

@@ -1,7 +1,11 @@
 import { handleApiError } from '@/utils/errorHandling';
 import apiClient from '@/services/api-client';
 import { API_CONFIG } from './config';
-import { Product, ProductDraft, ProductValidationResult } from '@/types/product';
+import { 
+  Product, 
+  ProductDraft, 
+  ProductValidationResult 
+} from '@/types/product';
 
 export const addProductApi = {
   validateProduct: async (data: Partial<ProductDraft>): Promise<ProductValidationResult> => {
