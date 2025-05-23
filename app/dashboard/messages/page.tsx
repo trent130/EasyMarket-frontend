@@ -3,10 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { MessageCircle } from "lucide-react";
 import type { Message } from "@/types/message";
-//import { /* fetchMessages, */ sendMessage } from "./actions"; // Import server actions
-// import { authApi } from '@/services/api/auth';
-// import { messagesApi } from '@/services/api/messages';
-// import { myProductsApi } from '@/services/api/my-products';
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast"
 import { handleApiError } from "@/utils/errorHandling";
@@ -59,3 +55,7 @@ export default function MessageList() {
         </div>
     );
 }
+
+/**
+ * TODO: investigate Not all code paths return a value. and properly add the message property from the api points.
+ */

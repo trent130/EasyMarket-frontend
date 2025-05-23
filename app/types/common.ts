@@ -236,7 +236,7 @@ export interface UserSettings {
   language: string;
   currency: string;
   timezone: string;
-  avatar: File;
+  user: ProductSeller;  
 }
 
 

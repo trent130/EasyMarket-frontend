@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-// import ProtectedRoute from '@/components/ProtectedRoute';
 import {
   BarChart,
   Bar,
@@ -265,3 +264,7 @@ export default function Analytics() {
     </div>
   );
 }
+
+/**
+ * Properly intergrate the apis
+ */

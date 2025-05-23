@@ -21,10 +21,8 @@ import {
     FormControl
 } from '@mui/material';
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from 'next/navigation';
 import { authApi } from '@/services/api/auth';
 import { UserSettings } from '@/types/common';
-// import { marketplaceApi } from '@/services/api/marketplace';
 
 
 export default function SettingsPage() {
@@ -37,10 +35,10 @@ export default function SettingsPage() {
         dark_mode: false,
         language: 'en',
         currency: 'USD',
-        timezone: 'UTC'
+        timezone: 'UTC',
+        user: '',
     });
     const { toast } = useToast();
-    const router = useRouter();
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -129,7 +127,7 @@ export default function SettingsPage() {
                                     <TextField
                                         fullWidth
                                         label="Username"
-                                        value={settings.username}
+                                        value={settings.user.username}
                                         disabled
                                     />
                                 </Grid>
