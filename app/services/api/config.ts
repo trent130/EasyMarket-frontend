@@ -6,7 +6,7 @@ export const API_CONFIG = {
       TOKEN: '/users/auth/token/',
       REFRESH: '/users/auth/token/refresh/',
       LOGOUT: '/users/auth/logout/',
-      REGISTER: 'users/auth/signup/',
+      REGISTER: '/users/auth/signup/',
       ME: '/users/auth/me/'
     },
     PRODUCTS: {

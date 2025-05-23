@@ -131,6 +131,7 @@ export const authApi = {
   register: async (data: RegisterData): Promise<AuthResponse> => {
     try {
       const response = await apiClient.post<AuthResponse>(API_CONFIG.ENDPOINTS.AUTH.REGISTER, data);
+      console.log("Register payload:", data)
       return {
         ...response.data,
         token: response.data.token,
