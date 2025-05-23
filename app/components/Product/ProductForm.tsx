@@ -12,6 +12,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { addProductApi } from "@/services/api/add-product";
 import { toast } from "sonner";
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -38,14 +39,27 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
     },
   });
   const onSubmit = async (data: FormValues) => {
-    console.log("Form submitted:", data);
-
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    toast.success("Product added successfully");
-    form.reset();
-    onSuccess?.();
+    try {
+      console.log("Form submitted:", data);
+      
+      // Convert string values to appropriate types
+      const productData = {
+        name: data.name,
+        description: data.description,
+        price: parseFloat(data.price),
+        quantity: parseInt(data.quantity, 10),
+      };
+      
+      // Use the actual API service instead of simulation
+      const response = await addProductApi.saveDraft(productData as any);
+      
+      toast.success("Product added successfully");
+      form.reset();
+      onSuccess?.();
+    } catch (error: any) {
+      toast.error(error.message || "Failed to add product");
+      console.error("Error adding product:", error);
+    }
   };
   return (
     <Form {...form}>

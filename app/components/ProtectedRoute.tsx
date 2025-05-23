@@ -11,7 +11,7 @@ export default function ProtectedRoute({
   children: React.ReactNode,
   redirectTo?: string
 }) {
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, refreshUserData } = useAuth();
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(true);
 
@@ -19,17 +19,37 @@ export default function ProtectedRoute({
     // Function to check auth state
     const checkAuthState = async () => {
       setIsChecking(true);
+      console.log('ProtectedRoute: Checking auth state', { isAuthenticated, loading });
 
+      // If we're still loading, wait for it to complete
+      if (loading) {
+        return;
+      }
+
+      // If not authenticated, try to refresh user data once
+      if (!isAuthenticated) {
+        try {
+          // Try to refresh user data from token in localStorage
+          await refreshUserData();
+        } catch (error) {
+          console.error('Failed to refresh user data:', error);
+          // Redirect to login if refresh fails
+          router.replace(redirectTo);
+          return;
+        }
+      }
+
+      // After refresh attempt, check authentication again
       if (!isAuthenticated && !loading) {
-        // Redirect to login if not authenticated
-        router.push(redirectTo);
+        console.log('ProtectedRoute: Not authenticated, redirecting to', redirectTo);
+        router.replace(redirectTo);
       }
 
       setIsChecking(false);
     };
 
     checkAuthState();
-  }, [isAuthenticated, loading, router, redirectTo]);
+  }, [isAuthenticated, loading, refreshUserData, router, redirectTo]);
 
   // Listen for auth changes
   useEffect(() => {
