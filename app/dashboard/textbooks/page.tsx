@@ -40,7 +40,7 @@ export default function TextbookExchange() {
  * to  make sure the typescript error highlight is solved.
  */
         const response = await textbookExchangeApi.searchTextbooks(params);
-        const fetchedTextbooks: Textbook[] = response.results.map((product: Product extends textbooks) => ({
+        const fetchedTextbooks: Textbook[] = response.results.map((product: Product) => ({
           id: product.id,
           title: product.title,
           author: product.student.username,

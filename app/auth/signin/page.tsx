@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
-import { signIn } from 'next-auth/react';
 import { Button } from "@/components/ui/button";
 
 export default function SignIn() {
@@ -45,19 +44,6 @@ export default function SignIn() {
     }
   };
 
-  const handleSocialLogin = async (provider: string) => {
-    try {
-      const result = await signIn(provider, { redirect: false });
-      if (result?.error) {
-        setError(result.error);
-      } else if (result?.ok) {
-        router.push('/dashboard');
-      }
-    } catch (err) {
-      setError('Social login failed. Please try again.');
-    }
-  };
-
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8 border-red-500">
       <div className="w-full max-w-md space-y-8 rounded-xl bg-white p-10 shadow-md">
@@ -84,7 +70,7 @@ export default function SignIn() {
                 name="username_or_email"
                 type="text"
                 required
-                className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm bg-white"
                 placeholder="Email or Username"
                 value={username_or_email}
                 onChange={(e) => setUsernameOrEmail(e.target.value)}
@@ -100,7 +86,7 @@ export default function SignIn() {
                 name="password"
                 type="password"
                 required
-                className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm bg-white"
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -132,20 +118,12 @@ export default function SignIn() {
             </div>
           </div>
         </form>
-
-        <div className="flex items-center justify-between">
-          <div className="text-sm">
-            <Link href="/auth/forgot-password" className="font-medium text-blue-600 hover:text-blue-500">
-              Forgot your password?
-            </Link>
-          </div>
-          <div className="text-sm">
-            <Link href="/auth/signup" className="font-medium text-blue-600 hover:text-blue-500">
-              Don't have an account?
-            </Link>
-          </div>
-        </div>
       </div>
     </div>
   );
 }
+
+/**TODO
+ * Handle the social signin properly functionalities in the backend and interction point in the frontend
+ * optimize the ui
+ */
