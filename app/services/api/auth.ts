@@ -5,7 +5,7 @@ import apiClient, {
   setAuthToken 
 } from '@/services/api-client';
 import { API_CONFIG } from './config';
-import { 
+import type { 
   AuthResponse,
   AuthTokens, 
   LoginCredentials, 
@@ -14,7 +14,9 @@ import {
   TwoFactorAuthResponse, 
   TwoFactorStatusResponse, 
   TwoFactorVerifyResponse, 
-  User 
+  User,
+  AdminUser, 
+  UserImage
 } from '@/types/api';
 import { handleApiError } from '@/utils/errorHandling';
 import { 
@@ -87,55 +89,74 @@ export const twoFactorApi = {
 export const authApi = {
   login: async (credentials: LoginCredentials): Promise<AuthTokens> => {
     try {
-      // Try different possible login endpoints
-      let response;
-      try {
-        // First try the endpoint from the Django URLs
-        response = await apiClient.post<AuthTokens>('/users/auth/signin/', credentials);
-      } catch (err: any) {
-        if (err.response?.status === 404) {
-          // Try alternative endpoint
-          response = await apiClient.post<AuthResponse>(API_CONFIG.ENDPOINTS.AUTH.TOKEN, credentials);
-        } else {
-          throw err;
+      console.log('Making login request with:', {
+        url: API_CONFIG.ENDPOINTS.AUTH.TOKEN,
+        credentials: { ...credentials, password: '[REDACTED]' }
+      });
+
+      const response = await apiClient.post<AuthTokens>(
+        API_CONFIG.ENDPOINTS.AUTH.TOKEN,
+        credentials,
+        {
+          headers: {
+            'Content-Type': 'application/json'
+          }
         }
+      );
+
+      console.log('Login response status:', response.status);
+      const { data } = response;
+
+      if (!data) {
+        console.error('No data received from login response');
+        throw new Error('Invalid response from server');
       }
 
-      const data = response.data;
+      console.log('Login response data:', {
+        ...data,
+        access: data.access ? '[TOKEN]' : undefined,
+        token: data.token ? '[TOKEN]' : undefined,
+        refresh: data.refresh ? '[TOKEN]' : undefined
+      });
 
-      // Validate response
-      if (!data?.token && !data?.access) {
-        throw new Error('Invalid authentication response from server');
-      }
-
-      // Store tokens securely
-      const token = data.token || data.access;
-      const refreshToken = data.refreshToken || data.refresh;
-
+      const token = data.access || data.token;
       if (token) {
         setAuthToken(token);
-      }
-
-      if (refreshToken) {
-        localStorage.setItem(STORAGE_KEYS.TOKEN, refreshToken);
+        localStorage.setItem(STORAGE_KEYS.TOKEN, token);
+        if (data.refresh) {
+          // Store refresh token in memory only for security
+          apiClient.defaults.headers.common['X-Refresh-Token'] = data.refresh;
+        }
+      } else {
+        console.error('No access token in response');
+        throw new Error('No access token received');
       }
 
       return data;
-    } catch (error) {
-      console.error('Login API error:', error);
-      return handleApiError(error);
+    } catch (error: any) {
+      console.error('Login error:', {
+        status: error.response?.status,
+        data: error.response?.data,
+        message: error.message
+      });
+
+      // Handle specific backend error messages
+      if (error.response?.data?.non_field_errors) {
+        throw new Error(error.response.data.non_field_errors[0]);
+      }
+
+      throw handleApiError(error);
     }
   },
 
 
   register: async (data: RegisterData): Promise<AuthResponse> => {
     try {
-      const response = await apiClient.post<AuthResponse>(API_CONFIG.ENDPOINTS.AUTH.REGISTER, data);
-      console.log("Register payload:", data)
-      return {
-        ...response.data,
-        token: response.data.token,
-      };
+      const response = await apiClient.post<AuthResponse>(
+        API_CONFIG.ENDPOINTS.AUTH.REGISTER, 
+        data
+      );
+      return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
@@ -143,23 +164,34 @@ export const authApi = {
 
   refreshToken: async (refreshToken: string): Promise<AuthTokens> => {
     try {
-      const response = await apiClient.post<AuthTokens>(API_CONFIG.ENDPOINTS.AUTH.REFRESH, {
-        refresh: refreshToken
-      });
+      const response = await apiClient.post<AuthTokens>(
+        API_CONFIG.ENDPOINTS.AUTH.REFRESH, 
+        { refresh: refreshToken}
+      );
       return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
   },
 
-  verifyToken: async (token: string): Promise<{ valid: boolean }> => {
+  verifyToken: async (refreshToken: string): Promise<AuthTokens> => {
     try {
-      // There's no explicit token verify endpoint in the URLs, so we'll use a profile endpoint
-      // to check if the token is valid
-      await apiClient.get('/users/profile/');
-      return { valid: true };
+      const response =  await apiClient.post<AuthTokens>(
+        API_CONFIG.ENDPOINTS.AUTH.REFRESH,
+        { refresh: refreshToken }
+      );
+  
+      return response.data;
     } catch (error) {
-      return { valid: false };
+      throw handleApiError(error)
+    }
+  },
+
+  verifyEmail: async (token: string): Promise<void> => {
+    try {
+      await apiClient.post('/users/auth/verify-email/', { token });
+    } catch (error) {
+      throw handleApiError(error);
     }
   },
 
@@ -194,32 +226,10 @@ export const authApi = {
 
   getProfile: async (): Promise<User> => {
     try {
-      // Try the correct profile endpoint from the Django URLs
-      try {
-        const response = await apiClient.get('/users/profile/');
-        return response.data;
-      } catch (err: any) {
-        if (err.response?.status === 404) {
-          // Try alternative endpoint
-          const altResponse = await apiClient.get('/users/profile/me/');
-          return altResponse.data;
-        }
-        throw err;
-      }
+      const response = await apiClient.get<User>(API_CONFIG.ENDPOINTS.AUTH.ME);
+      return response.data;
     } catch (error) {
-      console.error('Error fetching user profile:', error);
-      // Return a minimal user object based on stored data
-      if (typeof window !== 'undefined') {
-        const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
-        if (storedUser) {
-          try {
-            return JSON.parse(storedUser);
-          } catch (e) {
-            console.error('Failed to parse stored user data:', e);
-          }
-        }
-      }
-      return handleApiError(error);
+      throw handleApiError(error);
     }
   },
 
@@ -266,27 +276,24 @@ export const authApi = {
     }
   },
 
-  updateProfile: async (userData: Partial<User>): Promise<AuthResponse['user']> => {
+  updateProfile: async (data: Partial<User>): Promise<User> => {
     try {
       const formData = new FormData();
-
+      
       // Handle file upload for avatar
-      if (userData.image) {
-        formData.append('avatar', userData.image);
+      const image = data.image as UserImage;
+      if (image?.file) {
+        formData.append('avatar', image.file);
       }
 
-      // Handle other profile data
-      Object.entries(userData).forEach(([key, value]) => {
-        if (key !== 'avatar' && value !== undefined) {
-          if (typeof value === 'object') {
-            formData.append(key, JSON.stringify(value));
-          } else {
-            formData.append(key, value.toString());
-          }
+      // Add other fields
+      Object.entries(data).forEach(([key, value]) => {
+        if (key !== 'image' && value !== undefined) {
+          formData.append(key, String(value));
         }
       });
 
-      const response = await apiClient.patch<AuthResponse['user']>(
+      const response = await apiClient.patch<User>(
         API_CONFIG.ENDPOINTS.AUTH.ME,
         formData,
         {
@@ -313,11 +320,14 @@ export const authApi = {
     }
   },
 
-  changePassword: async (data: { current_password: string; new_password: string }): Promise<void> => {
+  changePassword: async (currentPassword: string, newPassword: string): Promise<void> => {
     try {
-      await apiClient.post('/users/auth/change-password/', data);
+      await apiClient.post('/users/auth/change-password/', {
+        current_password: currentPassword,
+        new_password: newPassword
+      });
     } catch (error) {
-      return handleApiError(error);
+      throw handleApiError(error);
     }
   },
 
@@ -359,6 +369,14 @@ export const authApi = {
     }
   },
 
+  resendVerification: async (): Promise<void> => {
+    try {
+      await apiClient.post('/users/auth/resend-verification/');
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
   getSettings: async (): Promise<UserSettings> => {
     try {
       const response = await apiClient.get<UserSettings>(`${API_CONFIG.ENDPOINTS.AUTH.ME}settings/`);
@@ -367,6 +385,15 @@ export const authApi = {
       throw handleApiError(error);
     }
   },
+
+  getUsers: async (): Promise<{ data: AdminUser[] }> => {
+    try {
+      const response = await apiClient.get<{ data: AdminUser[] }>('/admin/users/');
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }, 
 
   updateSettings: async (data: UpdateSettingsData): Promise<UserSettings> => {
     try {

@@ -1,8 +1,8 @@
-import axios, { 
-  AxiosRequestConfig, 
-  AxiosResponse, 
-  AxiosError, 
-  InternalAxiosRequestConfig 
+import axios, {
+  AxiosRequestConfig,
+  AxiosResponse,
+  AxiosError,
+  InternalAxiosRequestConfig
 } from 'axios';
 import { Cache } from '@/utils/cache';
 
@@ -34,10 +34,13 @@ const getCacheKey = (config: AxiosRequestConfig): string => {
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
 
+console.log('API Client baseURL:', baseURL);
+
 export const apiClient = axios.create({
   baseURL,
   headers: {
     'Content-Type': 'application/json',
+    'Accept': 'application/json'
   },
 });
 
@@ -82,7 +85,8 @@ apiClient.interceptors.request.use(async (config) => {
   if (typeof window !== 'undefined') {
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`;
+      // Ensure Bearer prefix is used consistently
+      config.headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
     }
   }
 
