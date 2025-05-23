@@ -1,4 +1,3 @@
-
 export class ApplicationError extends Error {
     constructor(
         message: string,
@@ -40,11 +39,15 @@ export class NotFoundError extends ApplicationError {
 }
 
 export function handleApiError(error: unknown): never {
+    console.log('handleApiError called with:', error);
+    
     if (error instanceof ApplicationError) {
+        console.log('Error is ApplicationError:', error);
         throw error;
     }
 
     if (isAxiosError(error)) {
+        console.log('Error is AxiosError. Status:', error.response?.status, 'Data:', error.response?.data);
         const status = error.response?.status || 500;
         const message = error.response?.data?.message || error.message;
         const details = error.response?.data;
@@ -72,6 +75,7 @@ export function handleApiError(error: unknown): never {
     }
 
     if (error instanceof Error) {
+        console.log('Error is standard Error:', error);
         throw new ApplicationError(
             error.message,
             'UNKNOWN_ERROR',
@@ -80,6 +84,7 @@ export function handleApiError(error: unknown): never {
         );
     }
 
+    console.log('Error is unknown type:', error);
     throw new ApplicationError(
         'An unknown error occurred',
         'UNKNOWN_ERROR',

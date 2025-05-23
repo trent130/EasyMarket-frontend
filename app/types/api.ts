@@ -14,8 +14,7 @@ export interface Wishlist {
 }
 
 export interface LoginCredentials {
-  email?: string;
-  username?: string;
+  username_or_email: string;
   password: string;
 }
 
@@ -25,6 +24,11 @@ export interface RegisterData {
   password: string;
 }
 
+export interface UserImage {
+  file?: File;
+  url?: string;
+}
+
 export interface User {
   address: string;
   id: number;
@@ -32,9 +36,10 @@ export interface User {
   email: string;
   role: 'user' | 'moderator' | 'admin';
   token: string;
-  image?: string;
+  image?: UserImage;
   firstName: string;
   phone: number;
+  requires2FA?: boolean;
 }
 
 export interface Session {
@@ -48,6 +53,7 @@ export interface Session {
 export interface AuthResponse {
   user: User;
   token: string;
+  message: string;
 }
 
 export interface AuthTokens {
@@ -70,6 +76,24 @@ export interface AuthContextType {
   requires2FA: boolean;
   verify2FA: (token: string) => Promise<void>;
   updateUser: (userData: Partial<User>) => Promise<User>;
+}
+
+export interface AuthApi {
+  login: (credentials: LoginCredentials) => Promise<AuthTokens>;
+  register: (data: RegisterData) => Promise<AuthResponse>;
+  logout: () => Promise<void>;
+  refreshToken: () => Promise<AuthTokens>;
+  getCurrentUser: () => Promise<User>;
+  updateProfile: (data: UpdateProfileData) => Promise<User>;
+  changePassword: (data: ChangePasswordData) => Promise<void>;
+  enable2FA: () => Promise<{ secret: string; qrCode: string }>;
+  verify2FA: (code: string) => Promise<void>;
+  disable2FA: (code: string) => Promise<void>;
+  verifyEmail: (token: string) => Promise<void>;
+  resendVerification: () => Promise<void>;
+  getUsers: () => Promise<{ data: AdminUser[] }>;
+  updateUser: (userId: number, data: Partial<AdminUser>) => Promise<AdminUser>;
+  deleteUser: (userId: number) => Promise<void>;
 }
 
 export interface ApiResponse<T> {
@@ -143,4 +167,23 @@ export interface StudentQueryParams {
   course?: string;
   year?: number;
   status?: Student['status'];
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  is_verified: boolean;
+  requires2FA: boolean;
+  role: 'user' | 'moderator' | 'admin';
+}
+
+
+export interface UpdateProfileData extends Partial<User> {
+  avatar?: File;
+}
+
+export interface ChangePasswordData {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
 }
