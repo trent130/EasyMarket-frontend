@@ -1,13 +1,15 @@
 export const API_CONFIG = {
-  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000/api',
+  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api',
+  WS_URL: process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/ws',
   ENDPOINTS: {
     AUTH: {
-     
-      TOKEN: '/users/auth/token/',
+      TOKEN: '/users/auth/signin/', // Changed from token to signin to match backend
       REFRESH: '/users/auth/token/refresh/',
       LOGOUT: '/users/auth/logout/',
       REGISTER: '/users/auth/signup/',
-      ME: '/users/auth/me/'
+      ME: '/users/auth/me/',
+      SESSION: '/api/auth/session',
+      WEBSOCKET: '/ws/notifications/'
     },
     PRODUCTS: {
       LIST: '/products/products/',
@@ -32,7 +34,7 @@ export const API_CONFIG = {
     MARKETPLACE: {
       CATEGORIES: '/marketplace/categories/',
       CATEGORY_DETAILS: (slug: string) => `/marketplace/categories/${slug}/`,
-      WISHLIST: '/marketplaces/wishlist/',
+      WISHLIST: '/marketplace/wishlist/',
       CART: '/marketplace/cart/',
       SEARCH: '/marketplace/search/',
       RECOMMENDATIONS: '/marketplace/recommendations/',
@@ -49,10 +51,14 @@ export const API_CONFIG = {
       IMAGES: (isbn: string) => `/marketplace/textbooks/${isbn}/images/`,
       COURSE_CODES: '/marketplace/textbooks/course-codes/',
       ISBN_LOOKUP: (isbn: string) => `/marketplace/textbooks/lookup/${isbn}/`
+    },
+    PAGES: {
+      FOOTER: '/pages/footer/'
     }
   },
   HEADERS: {
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
   },
   TIMEOUT: 10000, // 10 seconds
   RETRY_ATTEMPTS: 3,
