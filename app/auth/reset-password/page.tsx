@@ -34,7 +34,7 @@ export default function ResetPassword() {
     }
 
     try {
-      const response = await fetch('/marketplace/reset-password', {
+      const response = await fetch('/users/reset-password', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, newPassword }),

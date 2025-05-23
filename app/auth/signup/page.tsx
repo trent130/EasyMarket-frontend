@@ -3,19 +3,19 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import ReCAPTCHA from "react-google-recaptcha";
-import { checkPasswordStrength, PasswordStrengthResult } from '@/utils/passwordStrength';
-// import { apiService } from "@/services/api/api";
+import { checkPasswordStrength } from '@/utils/passwordStrength';
 import { useAuth } from '@/contexts/AuthContext';
+import { PasswordStrengthResult } from '@/types/security';
+import { Button } from '@/components/ui/button';
 
 /**
  * Handles the sign up form submission.
  *
- * Validates the input fields, checks if the user has completed the CAPTCHA,
- * and sends a signup request to the server with the user's name, email, password, and CAPTCHA token.
+ * Validates the input fields and sends a signup request to the server 
+ * with the user's name, email, and password.
  *
- * Displays an appropriate success message and redirects to the signin page on successful signup, or shows an error message
- * if the signup fails. Resets the CAPTCHA regardless of the outcome.
+ * Displays an appropriate success message and redirects to the signin page on successful signup, 
+ * or shows an error message if the signup fails.
  *
  * @returns {JSX.Element} The signup form.
  */
@@ -26,9 +26,9 @@ export default function SignUp() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
   const [passwordStrength, setPasswordStrength] = useState<PasswordStrengthResult | null>(null);
   const router = useRouter();
-  const recaptchaRef = React.useRef<ReCAPTCHA>(null);
   const { register } = useAuth();
 
   /**
@@ -51,12 +51,11 @@ export default function SignUp() {
    *
    * Prevents default form submission behavior, clears any existing error or success messages,
    * and performs input validation. Validates that all fields are filled, passwords match,
-   * password strength is sufficient, and CAPTCHA is completed. If validation passes, sends
-   * a signup request to the server with the user's name, email, password, and CAPTCHA token.
+   * and password strength is sufficient. If validation passes, sends
+   * a signup request to the server with the user's name, email, and password.
    *
    * Displays an appropriate success message and redirects to the signin page on successful
-   * signup, or shows an error message if the signup fails. Resets the CAPTCHA regardless of
-   * the outcome.
+   * signup, or shows an error message if the signup fails.
    *
    * @param e - The form event triggered by the submission.
    */
@@ -64,45 +63,63 @@ export default function SignUp() {
     e.preventDefault();
     setError('');
     setSuccess('');
+    setIsLoading(true);
 
     // Input validation
     if (!username || !email || !password || !confirmPassword) {
       setError('Please fill in all fields');
+      setIsLoading(false);
       return;
     }
 
     if (password !== confirmPassword) {
       setError('Passwords do not match');
+      setIsLoading(false);
       return;
     }
 
     if (!passwordStrength || passwordStrength.score < 3) {
       setError('Please choose a stronger password');
+      setIsLoading(false);
       return;
     }
 
-    // const captchaToken = recaptchaRef.current?.getValue();
-    //if (!captchaToken) {
-    //  setError('Please complete the CAPTCHA');
-    //return;
-    //}
-
     try {
+      console.log('Submitting registration with:', { username, email });
+      
+      // Only include the fields expected by the backend
+      const userData = {
+        username, 
+        email,
+        password
+      };
+      
+      console.log('Formatted user data for registration:', userData);
+      
       // Use the authcontext register
-      const response = await register(username, email, password);
+      const response = await register(userData);
+      console.log('Registration response:', response);
 
-      setSuccess(response.message);
+      setSuccess("Account created successfully!");
       setTimeout(() => router.push('/auth/signin'), 3000);
 
     } catch (error: any) {
+      console.error('Registration error:', error);
+      if (error.details) {
+        console.error('Error details:', error.details);
+      }
       setError(error.message || 'An error occurred during signup');
     } finally {
-      recaptchaRef.current?.reset();
+      setIsLoading(false);
     }
   };
 
+  function handleSocialSignup(arg0: string): void {
+    throw new Error('Function not implemented.');
+  }
+
   return (
-    <div className="flex  justify-center items-center">
+    <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8 border-red-500">
       <div className="w-full max-w-md space-y-8 rounded-xl bg-white p-10 shadow-md">
         <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">Create your account</h2>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
@@ -114,7 +131,8 @@ export default function SignUp() {
               name="username"
               type="text"
               required
-              className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+              disabled={isLoading}
+              className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm bg-white"
               placeholder="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -129,7 +147,8 @@ export default function SignUp() {
               name="email"
               type="email"
               required
-              className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+              disabled={isLoading}
+              className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-black focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm bg-white"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -145,7 +164,8 @@ export default function SignUp() {
               type="password"
               autoComplete="new-password"
               required
-              className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+              disabled={isLoading}
+              className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm bg-white"
               placeholder="Password"
               value={password}
               onChange={handlePasswordChange}
@@ -174,7 +194,8 @@ export default function SignUp() {
               name="confirmPassword"
               type="password"
               required
-              className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+              disabled={isLoading}
+              className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm bg-white"
               placeholder="Confirm Password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -185,21 +206,35 @@ export default function SignUp() {
           {error && <p className="text-red-500">{error}</p>}
           {success && <p className="text-green-500">{success}</p>}
 
-          {/* ReCAPTCHA */}
-          <ReCAPTCHA
-            ref={recaptchaRef}
-            sitekey="recapture_site_key"
-            size="invisible"
-          />
-
           {/* Submit Button */}
           <div>
             <button
               type="submit"
-              className="group relative flex w-full justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+              disabled={isLoading}
+              className="group relative flex w-full justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
             >
-              Sign Up
+              {isLoading ? 'Creating Account...' : 'Sign Up'}
             </button>
+          </div>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-gray-200" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-gray-100 px-2 text-gray-500">
+                Or continue with
+              </span>
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => handleSocialSignup("google")}>
+              Continue with Google
+            </Button>
+            <Button variant="outline" onClick={() => handleSocialSignup("github")}>
+              Continue with GitHub
+            </Button>
           </div>
         </form>
         <div className="text-center text-sm text-indigo-600 hover:text-indigo-500">
@@ -212,3 +247,9 @@ export default function SignUp() {
     </div>
   );
 }
+
+
+/**TODO
+ * Handle the social signup functionalities properly in the backend and interction point in the frontend
+ * optimize the ui
+ */

@@ -19,8 +19,10 @@ export interface LoginCredentials {
   password: string;
 }
 
-export interface RegisterData extends LoginCredentials {
-  name: string;
+export interface RegisterData {
+  username: string;
+  email: string;
+  password: string;
 }
 
 export interface User {
@@ -61,12 +63,13 @@ export interface AuthTokens {
 export interface AuthContextType {
   isAuthenticated: boolean;
   loading: boolean;
-  user: User;
-  login: (identifier: string, password: string) => Promise<LoginCredentials>;
+  user: User | null;
+  login: (identifier: string, password: string) => Promise<AuthTokens>;
   logout: () => void;
-  register: (identifier: string, password: string, email: string) => Promise<RegisterData>;
+  register: (userData: RegisterData) => Promise<AuthResponse>;
   requires2FA: boolean;
   verify2FA: (token: string) => Promise<void>;
+  updateUser: (userData: Partial<User>) => Promise<User>;
 }
 
 export interface ApiResponse<T> {
