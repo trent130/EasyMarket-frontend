@@ -24,7 +24,7 @@ const Navigation = () => {
   // Listen for auth changes from other components
   useEffect(() => {
     const handleAuthChange = () => {
-      console.log("Auth state changed event received")
+      console.log("Navigation: Auth state changed event received")
       // Force a re-render when auth state changes
       setMounted(false)
       setTimeout(() => setMounted(true), 0)
@@ -33,6 +33,11 @@ const Navigation = () => {
     window.addEventListener("authChange", handleAuthChange)
     return () => window.removeEventListener("authChange", handleAuthChange)
   }, [])
+
+  // Force re-render when auth state changes directly
+  useEffect(() => {
+    console.log("Navigation: Auth state changed directly", { isAuthenticated })
+  }, [isAuthenticated])
 
   const toggleMenu = () => {
     setMenuOpen(!menuOpen)
