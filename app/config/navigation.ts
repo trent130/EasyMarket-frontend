@@ -110,6 +110,20 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
       title: 'System',
       items: [
         {
+          path: '/dashboard/user/admin/profile',
+          label: 'Admin Profile',
+          icon: <AdminPanelSettings />,
+          roles: ['admin'],
+          description: 'Manage admin profile'
+        },
+        {
+          path: '/dashboard/user/admin/activity',
+          label: 'Admin Activity',
+          icon: <TrendingUp />,
+          roles: ['admin'],
+          description: 'View admin activity logs'
+        },
+        {
           path: '/dashboard/settings',
           label: 'System Settings',
           icon: <AdminPanelSettings />,
@@ -198,11 +212,18 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
       title: 'Account',
       items: [
         {
-          path: '/dashboard/profile',
+          path: '/dashboard/user/customer/profile',
           label: 'Profile',
           icon: <User className="w-5 h-5" />,
           roles: ['customer'],
           description: 'Manage your profile'
+        },
+        {
+          path: '/dashboard/user/customer/activity',
+          label: 'Activity Log',
+          icon: <TrendingUp />,
+          roles: ['customer'],
+          description: 'View your account activity'
         },
         {
           path: '/dashboard/payments',
@@ -307,11 +328,18 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
           description: 'View your grades'
         },
         {
-          path: '/dashboard/profile',
+          path: '/dashboard/user/student/profile',
           label: 'Student Profile',
           icon: <School />,
           roles: ['student'],
           description: 'Manage your student info'
+        },
+        {
+          path: '/dashboard/user/student/activity',
+          label: 'Activity Log',
+          icon: <TrendingUp />,
+          roles: ['student'],
+          description: 'View your account activity'
         },
         {
           path: '/dashboard/settings',
