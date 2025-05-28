@@ -130,7 +130,7 @@ export default function StudentProfilePage() {
                     description: 'Two-factor authentication disabled.'
                 });
             } else {
-                await twoFactorApi.enable('');
+                await twoFactorApi.enable();
                 toast({
                     description: 'Two-factor authentication enabled.'
                 });
@@ -168,42 +168,74 @@ export default function StudentProfilePage() {
         );
     }
 
-    if (!profile) {
-    return (
+    if (!user) {
+        return (
             <Box p={3}>
-                <Typography>Profile not found.</Typography>
+                <Typography>Please log in to view your profile.</Typography>
             </Box>
-    );
-  }
+        );
+    }
 
-  return (
-        <Box p={3}>
-            <Typography variant="h4" gutterBottom>
-                Profile Settings
-            </Typography>
+    return (
+        <RoleBasedAccess allowedRoles={['student']}>
+            <Box p={3}>
+                {/* Student Header */}
+                <div className="flex items-center mb-6">
+                    <Avatar className="w-16 h-16 mr-4 bg-blue-100 text-blue-700">
+                        <School />
+                    </Avatar>
+                    <div>
+                        <Typography variant="h4" gutterBottom>
+                            Student Profile
+                        </Typography>
+                        <div className="flex items-center space-x-2">
+                            <Chip
+                                icon={<School />}
+                                label="Student"
+                                color="primary"
+                                size="small"
+                            />
+                            {formData.studentId && (
+                                <Chip
+                                    label={`ID: ${formData.studentId}`}
+                                    variant="outlined"
+                                    size="small"
+                                />
+                            )}
+                        </div>
+                    </div>
+                </div>
 
-            <Card>
-                <CardContent>
-                    <form onSubmit={handleSubmit}>
-                        <Grid container spacing={3}>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label="Username"
-                                    value={profile.username}
-                                    disabled
-                                />
-                            </Grid>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label="Name"
-                                    name="name"
-                                    value={formData.name}
-                                    onChange={handleInputChange}
-                                    disabled={!isEditing}
-                                />
-                            </Grid>
+                <Card>
+                    <CardContent>
+                        <form onSubmit={handleSubmit}>
+                            <Grid container spacing={3}>
+                                {/* Basic Information */}
+                                <Grid item xs={12}>
+                                    <Typography variant="h6" className="flex items-center mb-4">
+                                        <Person className="mr-2" />
+                                        Basic Information
+                                    </Typography>
+                                </Grid>
+
+                                <Grid item xs={12} md={6}>
+                                    <TextField
+                                        fullWidth
+                                        label="Username"
+                                        value={formData.username}
+                                        disabled
+                                    />
+                                </Grid>
+                                <Grid item xs={12} md={6}>
+                                    <TextField
+                                        fullWidth
+                                        label="First Name"
+                                        name="firstName"
+                                        value={formData.firstName}
+                                        onChange={handleInputChange}
+                                        disabled={!isEditing}
+                                    />
+                                </Grid>
                             <Grid item xs={12} md={6}>
                                 <TextField
                                     fullWidth
@@ -237,49 +269,100 @@ export default function StudentProfilePage() {
                                     disabled={!isEditing}
                                 />
                             </Grid>
+
+                            {/* Student Academic Information */}
                             <Grid item xs={12}>
-                                <FormControlLabel
-                                    control={
-                                        <Switch
-                                            checked={profile.is2faEnabled}
-                                            onChange={handleTwoFactorToggle}
-                                        />
-                                    }
-                                    label="Two-Factor Authentication"
-                                />
-                            </Grid>
-                            <Grid item xs={12}>
-                                <Divider sx={{ my: 2 }} />
-                                {isEditing ? (
-                                    <Box sx={{ display: 'flex', gap: 2 }}>
+                                    <Typography variant="h6" className="flex items-center mb-4 mt-4">
+                                        <School className="mr-2" />
+                                        Academic Information
+                                    </Typography>
+                                </Grid>
+
+                                <Grid item xs={12} md={6}>
+                                    <TextField
+                                        fullWidth
+                                        label="Student ID"
+                                        name="studentId"
+                                        value={formData.studentId}
+                                        onChange={handleInputChange}
+                                        disabled={!isEditing}
+                                    />
+                                </Grid>
+                                <Grid item xs={12} md={6}>
+                                    <TextField
+                                        fullWidth
+                                        label="Course/Major"
+                                        name="course"
+                                        value={formData.course}
+                                        onChange={handleInputChange}
+                                        disabled={!isEditing}
+                                    />
+                                </Grid>
+                                <Grid item xs={12} md={6}>
+                                    <TextField
+                                        fullWidth
+                                        label="Year"
+                                        name="year"
+                                        type="number"
+                                        value={formData.year}
+                                        onChange={handleInputChange}
+                                        disabled={!isEditing}
+                                        inputProps={{ min: 1, max: 6 }}
+                                    />
+                                </Grid>
+
+                                {/* Security Settings */}
+                                <Grid item xs={12}>
+                                    <Typography variant="h6" className="flex items-center mb-4 mt-4">
+                                        Security Settings
+                                    </Typography>
+                                </Grid>
+
+                                <Grid item xs={12}>
+                                    <FormControlLabel
+                                        control={
+                                            <Switch
+                                                checked={user?.requires2FA || false}
+                                                onChange={handleTwoFactorToggle}
+                                            />
+                                        }
+                                        label="Two-Factor Authentication"
+                                    />
+                                </Grid>
+
+                                <Grid item xs={12}>
+                                    <Divider sx={{ my: 2 }} />
+                                    {isEditing ? (
+                                        <Box sx={{ display: 'flex', gap: 2 }}>
+                                            <Button
+                                                type="submit"
+                                                variant="contained"
+                                                color="primary"
+                                            >
+                                                Save Changes
+                                            </Button>
+                                            <Button
+                                                variant="outlined"
+                                                onClick={() => setIsEditing(false)}
+                                            >
+                                                Cancel
+                                            </Button>
+                                        </Box>
+                                    ) : (
                                         <Button
-                                            type="submit"
                                             variant="contained"
                                             color="primary"
+                                            onClick={() => setIsEditing(true)}
                                         >
-                                            Save Changes
+                                            Edit Profile
                                         </Button>
-                                        <Button
-                                            variant="outlined"
-                                            onClick={() => setIsEditing(false)}
-                                        >
-                                            Cancel
-                                        </Button>
-                                    </Box>
-                                ) : (
-                                    <Button
-                                        variant="contained"
-                                        color="primary"
-                                        onClick={() => setIsEditing(true)}
-          >
-            Edit Profile
-                                    </Button>
-                                )}
+                                    )}
+                                </Grid>
                             </Grid>
-                        </Grid>
-                    </form>
-                </CardContent>
-            </Card>
-        </Box>
+                        </form>
+                    </CardContent>
+                </Card>
+            </Box>
+        </RoleBasedAccess>
     );
 }
