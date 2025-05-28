@@ -23,7 +23,7 @@ interface DashboardLayoutProps {
 }
 
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
 
@@ -213,6 +213,32 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
             onClick={() => setSidebarOpen(false)}
           />
         )}
+
+        {/* Header */}
+        <header className="bg-white shadow-sm border-b border-gray-200 px-4 py-3 flex items-center justify-between md:ml-64">
+          <div className="flex items-center">
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="p-2 rounded-md text-gray-600 hover:bg-gray-100 md:hidden"
+            >
+              {sidebarOpen ? <Close /> : <Menu />}
+            </button>
+            <h1 className="text-xl font-semibold text-gray-900 ml-2 md:ml-0">
+              EasyMarket Dashboard
+            </h1>
+          </div>
+          <div className="flex items-center space-x-4">
+            {/* Role Switcher for Development */}
+            <RoleSwitcher variant="chip" />
+
+            <button
+              onClick={logout}
+              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+            >
+              Logout
+            </button>
+          </div>
+        </header>
 
         {/* Main Content */}
         <main className="flex-1 p-4 md:p-6 md:ml-64 pt-6 overflow-y-auto">

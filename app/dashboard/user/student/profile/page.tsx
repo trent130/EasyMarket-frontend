@@ -12,51 +12,75 @@ import {
     CircularProgress,
     Switch,
     FormControlLabel,
-    Divider
+    Divider,
+    Chip,
+    Avatar
 } from '@mui/material';
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from 'next/navigation';
 import { authApi, twoFactorApi } from '@/services/api/auth';
-import { UserProfile } from '@/types/api';
-import { apiService } from '@/services/api/api';
-// import { marketplaceApi } from '@/services/api/marketplace';
+import { User } from '@/types/api';
+import { RoleBasedAccess } from '@/components/RoleBasedAccess';
+import { School, Grade, Class, Person } from '@mui/icons-material';
+import { useAuth } from '@/contexts/AuthContext';
 
+interface StudentFormData {
+    username: string;
+    email: string;
+    firstName: string;
+    phone: string;
+    address: string;
+    studentId: string;
+    course: string;
+    year: number;
+}
 
-export default function UserProfilePage() {
-    const [profile, setProfile] = useState<UserProfile | null>(null);
+export default function StudentProfilePage() {
+    const { user, updateUser } = useAuth();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [isEditing, setIsEditing] = useState(false);
-    const [formData, setFormData] = useState();
+    const [formData, setFormData] = useState<StudentFormData>({
+        username: '',
+        email: '',
+        firstName: '',
+        phone: '',
+        address: '',
+        studentId: '',
+        course: '',
+        year: 1
+    });
     const { toast } = useToast();
-    const router = useRouter();
 
     useEffect(() => {
-        const fetchProfile = async () => {
+        const initializeProfile = async () => {
             try {
                 setLoading(true);
-                const userProfile = await apiService.user.getProfile();
-                setProfile(userProfile);
-                setFormData({
-                    name: userProfile.name || '',
-                    email: userProfile.email || '',
-                    phone: userProfile.phone || '',
-                    address: userProfile.address || ''
-                });
+                if (user) {
+                    setFormData({
+                        username: user.username || '',
+                        email: user.email || '',
+                        firstName: user.firstName || '',
+                        phone: user.phone?.toString() || '',
+                        address: user.address || '',
+                        studentId: user.studentId || '',
+                        course: user.course || '',
+                        year: user.year || 1
+                    });
+                }
             } catch (e: any) {
-                setError(e.message || 'Failed to fetch profile');
+                setError(e.message || 'Failed to load profile');
                 toast({
                     variant: "destructive",
                     title: "Error",
-                    description: e.message || 'Failed to fetch profile',
+                    description: e.message || 'Failed to load profile',
                 });
             } finally {
                 setLoading(false);
             }
         };
 
-        fetchProfile();
-    }, [toast]);
+        initializeProfile();
+    }, [user, toast]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -69,8 +93,22 @@ export default function UserProfilePage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            await authApi.updateProfile(formData);
-            setProfile(prev => prev ? { ...prev, ...formData } : null);
+            // Convert phone to number for API compatibility
+            const updateData = {
+                ...formData,
+                phone: parseInt(formData.phone) || 0
+            };
+
+            await authApi.updateProfile(updateData);
+
+            // Update user context with new data
+            if (user && updateUser) {
+                updateUser({
+                    ...user,
+                    ...updateData
+                });
+            }
+
             setIsEditing(false);
             toast({
                 description: 'Profile updated successfully.'
@@ -86,21 +124,25 @@ export default function UserProfilePage() {
 
     const handleTwoFactorToggle = async () => {
         try {
-            if (profile?.is2faEnabled) {
-                await twoFactorApi.disable();
+            if (user?.requires2FA) {
+                await twoFactorApi.disable('');
                 toast({
                     description: 'Two-factor authentication disabled.'
                 });
             } else {
-                await twoFactorApi.enable();
+                await twoFactorApi.enable('');
                 toast({
                     description: 'Two-factor authentication enabled.'
                 });
             }
-            setProfile(prev => prev ? {
-                ...prev,
-                two_factor_enabled: !prev.is2faEnabled
-            } : null);
+
+            // Update user context
+            if (user && updateUser) {
+                updateUser({
+                    ...user,
+                    requires2FA: !user.requires2FA
+                });
+            }
         } catch (e: any) {
             toast({
                 variant: "destructive",
