@@ -25,12 +25,12 @@ export function useAppContext() {
 /**
  * Provides application-level context including cart and wishlist management.
  * Initializes and maintains WebSocket connection for real-time product updates.
- * 
+ *
  * @param {Object} props - The component props.
  * @param {ReactNode} props.children - The child components to render.
- * 
+ *
  * @returns {JSX.Element} The AppProvider component.
- * 
+ *
  * @description
  * Initializes the cart and wishlist states. Subscribes to WebSocket
  * for real-time product updates and updates cart items accordingly.
@@ -69,8 +69,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const initializeWishlist = async () => {
       try {
         const wishlistItems = await marketplaceApi.getWishlist();
-        const products = wishlistItems.map(item => item.product);
-        setWishlist(products);
+        // Ensure wishlistItems is an array before mapping
+        if (Array.isArray(wishlistItems)) {
+          const products = wishlistItems.map(item => item.product);
+          setWishlist(products);
+        } else {
+          // If API returns non-array, set empty array
+          console.warn('Wishlist API returned non-array data:', wishlistItems);
+          setWishlist([]);
+        }
       } catch (error) {
         console.error('Failed to fetch wishlist:', error);
         setWishlist([]);

@@ -145,13 +145,9 @@ const Navigation = () => {
             Wishlist
           </Link>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100`}
-          >
+          <div className="flex items-center">
             <NotificationPopup />
-          </Button>
+          </div>
 
           {isAuthenticated ? (
             <div className="flex items-center ml-2">

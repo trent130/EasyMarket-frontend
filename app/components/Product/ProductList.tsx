@@ -32,7 +32,6 @@ export default function ProductList({ initialProducts = [], initialCategories = 
     const [products, setProducts] = useState<Product[]>(initialProducts);
     const [categories, setCategories] = useState<Category[]>(initialCategories);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
     const [filters, setFilters] = useState<ProductSearchFilters>({
         query: searchParams.get('q') || '',
         category: searchParams.get('category') || undefined,
@@ -51,9 +50,16 @@ export default function ProductList({ initialProducts = [], initialCategories = 
             if (categories.length === 0) {
                 try {
                     const categoriesData = await productService.getCategories();
-                    setCategories(categoriesData);
+                    // Ensure categoriesData is an array before setting
+                    if (Array.isArray(categoriesData)) {
+                        setCategories(categoriesData);
+                    } else {
+                        console.warn('Categories API returned non-array data:', categoriesData);
+                        setCategories([]);
+                    }
                 } catch (error) {
                     console.error('Failed to fetch categories:', error);
+                    setCategories([]);
                 }
             }
         };
@@ -64,12 +70,12 @@ export default function ProductList({ initialProducts = [], initialCategories = 
     const debouncedSearch = useCallback(
         debounce(async (searchFilters: ProductSearchFilters) => {
             setLoading(true);
-            setError(null);
             try {
                 const searchResults = await marketplaceApi.search(searchFilters);
                 setProducts(searchResults.results);
             } catch (e: any) {
-                setError(e.message || 'Failed to fetch products');
+                // Log error for debugging but don't show to user
+                console.error('Failed to fetch products:', e);
                 setProducts([]);
             } finally {
                 setLoading(false);
@@ -124,8 +130,6 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                         <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
                             <CircularProgress />
                         </Box>
-                    ) : error ? (
-                        <Typography color="error">{error}</Typography>
                     ) : products.length === 0 ? (
                         <Typography>No products found matching your criteria.</Typography>
                     ) : (

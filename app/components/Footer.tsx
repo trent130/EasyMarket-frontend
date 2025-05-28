@@ -82,7 +82,7 @@ const Footer = () => {
           <div className="space-y-8">
             <h4 className="text-xl font-semibold text-gray-900 dark:text-white">Categories</h4>
             <ul className="space-y-4">
-              {footerData?.categories.map((category) => (
+              {Array.isArray(footerData?.categories) ? footerData.categories.map((category) => (
                 <li key={category.id}>
                   <a
                     href={category.url}
@@ -91,7 +91,7 @@ const Footer = () => {
                     {category.title}
                   </a>
                 </li>
-              ))}
+              )) : null}
             </ul>
           </div>
 
