@@ -23,61 +23,52 @@ import {
   FilterList,
   Download
 } from '@mui/icons-material';
-// import DashboardLayout from '@/components/DashboardLayout';
+import { analyticsApi } from '@/services/api/analyticsApi';
+import { AnalyticsData } from '@/types/common';
 
 export default function Analytics() {
-  // const { user } = useAuth();
   const [timeframe, setTimeframe] = useState('month');
   const [loading, setLoading] = useState(true);
-  const [salesData, setSalesData] = useState([]);
-  const [categoryData, setCategoryData] = useState([]);
-  const [customerData, setCustomerData] = useState([]);
+  const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null);
+  const [salesData, setSalesData] = useState<any[]>([]);
+  const [categoryData, setCategoryData] = useState<any[]>([]);
+  const [customerData, setCustomerData] = useState<any[]>([]);
 
   useEffect(() => {
-    // Simulate fetching analytics data
     const fetchAnalyticsData = async () => {
       setLoading(true);
       try {
-        setTimeout(() => {
-          // Sample sales data
-          const sales = [
-            { name: 'Jan', sales: 4000, orders: 240, profit: 2400 },
-            { name: 'Feb', sales: 3000, orders: 198, profit: 1800 },
-            { name: 'Mar', sales: 5000, orders: 300, profit: 3100 },
-            { name: 'Apr', sales: 2780, orders: 190, profit: 1500 },
-            { name: 'May', sales: 1890, orders: 130, profit: 1000 },
-            { name: 'Jun', sales: 2390, orders: 150, profit: 1300 },
-            { name: 'Jul', sales: 3490, orders: 210, profit: 2100 },
-            { name: 'Aug', sales: 4000, orders: 240, profit: 2400 },
-            { name: 'Sep', sales: 3000, orders: 180, profit: 1800 },
-            { name: 'Oct', sales: 2000, orders: 120, profit: 1200 },
-            { name: 'Nov', sales: 2780, orders: 170, profit: 1500 },
-            { name: 'Dec', sales: 3890, orders: 230, profit: 2300 }
-          ];
+        // Fetch analytics data from API
+        const params = {
+          timeframe,
+          period: timeframe === 'week' ? 'day' : timeframe === 'month' ? 'week' : 'month'
+        };
 
-          // Sample category data
-          const categories = [
-            { name: 'Electronics', value: 35 },
-            { name: 'Clothing', value: 25 },
-            { name: 'Home & Kitchen', value: 15 },
-            { name: 'Books', value: 10 },
-            { name: 'Sports', value: 8 },
-            { name: 'Other', value: 7 }
-          ];
+        const data = await analyticsApi.getDashboardMetrics(params);
+        setAnalyticsData(data);
 
-          // Sample customer data
-          const customers = [
-            { name: 'New', value: 65 },
-            { name: 'Returning', value: 35 }
-          ];
+        // Transform API data for charts
+        if (data.sales_data && Array.isArray(data.sales_data)) {
+          setSalesData(data.sales_data);
+        }
 
-          setSalesData(sales);
-          setCategoryData(categories);
-          setCustomerData(customers);
-          setLoading(false);
-        }, 1000);
+        if (data.category_data && Array.isArray(data.category_data)) {
+          setCategoryData(data.category_data);
+        }
+
+        if (data.customer_data && Array.isArray(data.customer_data)) {
+          setCustomerData(data.customer_data);
+        }
+
       } catch (error) {
-        console.error('Error fetching analytics data:', error);
+        // Log error for debugging but don't show to user
+        console.error('Failed to fetch analytics data:', error);
+        // Keep empty data - component will render empty state
+        setAnalyticsData(null);
+        setSalesData([]);
+        setCategoryData([]);
+        setCustomerData([]);
+      } finally {
         setLoading(false);
       }
     };
@@ -86,6 +77,29 @@ export default function Analytics() {
   }, [timeframe]);
 
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
+
+  const handleExport = async () => {
+    try {
+      const params = {
+        timeframe,
+        format: 'pdf' // or 'csv', 'xlsx'
+      };
+
+      const blob = await analyticsApi.exportReport(params);
+
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `analytics-report-${timeframe}-${new Date().toISOString().split('T')[0]}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Failed to export report:', error);
+    }
+  };
 
   return (
     <div className="container mx-auto">
@@ -127,7 +141,10 @@ export default function Analytics() {
             Filter
           </button>
 
-          <button className="flex items-center px-3 py-2 bg-white rounded-md shadow-sm text-sm font-medium text-gray-700">
+          <button
+            onClick={handleExport}
+            className="flex items-center px-3 py-2 bg-white rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
             <Download fontSize="small" className="mr-1" />
             Export
           </button>
@@ -224,37 +241,53 @@ export default function Analytics() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="border rounded-lg p-4">
                 <p className="text-sm text-gray-500">Average Order Value</p>
-                <p className="text-2xl font-bold">$85.20</p>
+                <p className="text-2xl font-bold">
+                  ${analyticsData?.metrics?.average_order_value?.toFixed(2) || '0.00'}
+                </p>
                 <div className="flex items-center mt-2">
-                  <TrendingUp className="h-4 w-4 text-green-500" />
-                  <span className="text-xs text-green-500 ml-1">+5.3% vs last period</span>
+                  <TrendingUp className={`h-4 w-4 ${(analyticsData?.metrics?.aov_change || 0) >= 0 ? 'text-green-500' : 'text-red-500 transform rotate-180'}`} />
+                  <span className={`text-xs ml-1 ${(analyticsData?.metrics?.aov_change || 0) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                    {(analyticsData?.metrics?.aov_change || 0) >= 0 ? '+' : ''}{analyticsData?.metrics?.aov_change?.toFixed(1) || '0.0'}% vs last period
+                  </span>
                 </div>
               </div>
 
               <div className="border rounded-lg p-4">
                 <p className="text-sm text-gray-500">Conversion Rate</p>
-                <p className="text-2xl font-bold">3.2%</p>
+                <p className="text-2xl font-bold">
+                  {analyticsData?.metrics?.conversion_rate?.toFixed(1) || '0.0'}%
+                </p>
                 <div className="flex items-center mt-2">
-                  <TrendingUp className="h-4 w-4 text-green-500" />
-                  <span className="text-xs text-green-500 ml-1">+0.8% vs last period</span>
+                  <TrendingUp className={`h-4 w-4 ${(analyticsData?.metrics?.conversion_change || 0) >= 0 ? 'text-green-500' : 'text-red-500 transform rotate-180'}`} />
+                  <span className={`text-xs ml-1 ${(analyticsData?.metrics?.conversion_change || 0) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                    {(analyticsData?.metrics?.conversion_change || 0) >= 0 ? '+' : ''}{analyticsData?.metrics?.conversion_change?.toFixed(1) || '0.0'}% vs last period
+                  </span>
                 </div>
               </div>
 
               <div className="border rounded-lg p-4">
                 <p className="text-sm text-gray-500">Customer Acquisition Cost</p>
-                <p className="text-2xl font-bold">$22.50</p>
+                <p className="text-2xl font-bold">
+                  ${analyticsData?.metrics?.customer_acquisition_cost?.toFixed(2) || '0.00'}
+                </p>
                 <div className="flex items-center mt-2">
-                  <TrendingUp className="h-4 w-4 text-red-500 transform rotate-180" />
-                  <span className="text-xs text-red-500 ml-1">+2.1% vs last period</span>
+                  <TrendingUp className={`h-4 w-4 ${(analyticsData?.metrics?.cac_change || 0) <= 0 ? 'text-green-500' : 'text-red-500 transform rotate-180'}`} />
+                  <span className={`text-xs ml-1 ${(analyticsData?.metrics?.cac_change || 0) <= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                    {(analyticsData?.metrics?.cac_change || 0) >= 0 ? '+' : ''}{analyticsData?.metrics?.cac_change?.toFixed(1) || '0.0'}% vs last period
+                  </span>
                 </div>
               </div>
 
               <div className="border rounded-lg p-4">
                 <p className="text-sm text-gray-500">Customer Lifetime Value</p>
-                <p className="text-2xl font-bold">$450.80</p>
+                <p className="text-2xl font-bold">
+                  ${analyticsData?.metrics?.customer_lifetime_value?.toFixed(2) || '0.00'}
+                </p>
                 <div className="flex items-center mt-2">
-                  <TrendingUp className="h-4 w-4 text-green-500" />
-                  <span className="text-xs text-green-500 ml-1">+12.3% vs last period</span>
+                  <TrendingUp className={`h-4 w-4 ${(analyticsData?.metrics?.clv_change || 0) >= 0 ? 'text-green-500' : 'text-red-500 transform rotate-180'}`} />
+                  <span className={`text-xs ml-1 ${(analyticsData?.metrics?.clv_change || 0) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                    {(analyticsData?.metrics?.clv_change || 0) >= 0 ? '+' : ''}{analyticsData?.metrics?.clv_change?.toFixed(1) || '0.0'}% vs last period
+                  </span>
                 </div>
               </div>
             </div>

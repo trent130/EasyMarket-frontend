@@ -19,7 +19,7 @@ export default function PaymentPage({ params }: { params: { orderId: string } })
     // Fetch order details
     const fetchOrder = async () => {
       try {
-        const response = await fetch(`/api/orders/${params.orderId}`);
+        const response = await fetch(`/orders/${params.orderId}`);
         if (!response.ok) {
           throw new Error('Failed to fetch order details');
         }

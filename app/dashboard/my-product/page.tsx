@@ -14,19 +14,9 @@ import {
   CheckCircle,
   Warning
 } from '@mui/icons-material';
-
-interface Product {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  category: string;
-  status: 'active' | 'draft' | 'out_of_stock';
-  image: string;
-  stock: number;
-  createdAt: Date;
-  lastUpdated: Date;
-}
+import { Product } from '@/types/product';
+import { myProductsApi } from '@/services/api/my-products';
+import { LoadingState } from '@/components/LoadingState';
 
 export default function MyProducts() {
   const { user } = useAuth();
@@ -34,69 +24,76 @@ export default function MyProducts() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'sold' | 'draft'>('all');
   const [sortBy, setSortBy] = useState('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    total: 0,
+    limit: 12
+  });
 
   useEffect(() => {
-    // Simulate fetching products
     const fetchProducts = async () => {
       setLoading(true);
       try {
-        // Mock data
-        setTimeout(() => {
-          const mockProducts: Product[] = [
-            {
-              id: 'P001',
-              name: 'Introduction to Computer Science',
-              description: 'A comprehensive guide to CS fundamentals',
-              price: 79.99,
-              category: 'Computer Science',
-              status: 'active',
-              image: 'https://images.unsplash.com/photo-1532012197267-da84d127e765',
-              stock: 15,
-              createdAt: new Date(2023, 1, 15),
-              lastUpdated: new Date(2023, 2, 20)
-            },
-            {
-              id: 'P002',
-              name: 'Calculus I Textbook',
-              description: 'Essential calculus concepts for beginners',
-              price: 89.99,
-              category: 'Mathematics',
-              status: 'active',
-              image: 'https://images.unsplash.com/photo-1576872381149-7847515ce5d8',
-              stock: 8,
-              createdAt: new Date(2023, 1, 10),
-              lastUpdated: new Date(2023, 2, 15)
-            },
-            {
-              id: 'P003',
-              name: 'Physics for Engineers',
-              description: 'Applied physics for engineering students',
-              price: 94.99,
-              category: 'Physics',
-              status: 'out_of_stock',
-              image: 'https://images.unsplash.com/photo-1516979187457-637abb4f9353',
-              stock: 0,
-              createdAt: new Date(2023, 0, 20),
-              lastUpdated: new Date(2023, 2, 1)
-            },
-            // Add more mock products as needed
-          ];
-          setProducts(mockProducts);
-          setLoading(false);
-        }, 1000);
+        const params = {
+          status: statusFilter !== 'all' ? statusFilter : undefined,
+          page: pagination.page,
+          limit: pagination.limit
+        };
+
+        const response = await myProductsApi.getMyProducts(params);
+
+        // Ensure response.results is an array before setting
+        if (Array.isArray(response.results)) {
+          setProducts(response.results);
+          setPagination(prev => ({
+            ...prev,
+            total: response.total
+          }));
+        } else {
+          console.warn('My Products API returned non-array results:', response);
+          setProducts([]);
+        }
       } catch (error) {
-        console.error('Error fetching products:', error);
+        // Log error for debugging but don't show to user
+        console.error('Failed to fetch my products:', error);
+        // Keep empty products - component will render empty state
+        setProducts([]);
+      } finally {
         setLoading(false);
       }
     };
 
     fetchProducts();
-  }, []);
+  }, [statusFilter, pagination.page, pagination.limit]);
+
+  const handleDeleteProduct = async (productId: number) => {
+    try {
+      await myProductsApi.deleteProduct(productId);
+      // Remove from local state
+      setProducts(prev => prev.filter(product => product.id !== productId));
+    } catch (error) {
+      console.error('Failed to delete product:', error);
+    }
+  };
+
+  const handleStatusChange = async (productId: number, newStatus: 'active' | 'sold' | 'draft') => {
+    try {
+      await myProductsApi.updateProductStatus(newStatus);
+      // Update local state
+      setProducts(prev => prev.map(product =>
+        product.id === productId
+          ? { ...product, status: newStatus }
+          : product
+      ));
+    } catch (error) {
+      console.error('Failed to update product status:', error);
+    }
+  };
 
   const getStatusInfo = (status: string) => {
     switch (status) {
@@ -107,12 +104,12 @@ export default function MyProducts() {
           bgColor: 'bg-green-100',
           textColor: 'text-green-800'
         };
-      case 'out_of_stock':
+      case 'sold':
         return {
-          icon: <Warning className="text-orange-500" fontSize="small" />,
-          text: 'Out of Stock',
-          bgColor: 'bg-orange-100',
-          textColor: 'text-orange-800'
+          icon: <CheckCircle className="text-blue-500" fontSize="small" />,
+          text: 'Sold',
+          bgColor: 'bg-blue-100',
+          textColor: 'text-blue-800'
         };
       case 'draft':
         return {
@@ -186,11 +183,11 @@ export default function MyProducts() {
           <select
             className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'sold' | 'draft')}
           >
             <option value="all">All Status</option>
             <option value="active">Active</option>
-            <option value="out_of_stock">Out of Stock</option>
+            <option value="sold">Sold</option>
             <option value="draft">Draft</option>
           </select>
 
