@@ -3,13 +3,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Grid, Box, Typography, Pagination, CircularProgress } from '@mui/material';
-import { Product, ProductSearchFilters, Category } from '@/types/product';
+import { Product, ProductSearchFilters, Category, ProductCondition } from '@/types/product';
 import { marketplaceApi } from '@/services/api/marketplace';
 import { productService } from '@/services/api/products';
 import ProductCard from './ProductCard';
 import ProductFilter from './ProductFilter';
 import debounce from 'lodash/debounce';
-// import { mt } from 'date-fns/locale';
 
 interface ProductListProps {
     initialProducts?: Product[];
@@ -34,12 +33,12 @@ export default function ProductList({ initialProducts = [], initialCategories = 
     const [loading, setLoading] = useState(false);
     const [filters, setFilters] = useState<ProductSearchFilters>({
         query: searchParams.get('q') || '',
-        category: searchParams.get('category') || undefined,
+        category: searchParams.get('category') ? Number(searchParams.get('category')) : undefined,
         min_price: Number(searchParams.get('min_price')) || 0,
         max_price: Number(searchParams.get('max_price')) || 1000,
-        condition: searchParams.get('condition') as Product['condition'] || undefined,
-        in_stock: searchParams.get('in_stock') === 'true',
-        sort_by: searchParams.get('sort_by') || 'relevance',
+        condition: searchParams.get('condition') as ProductCondition || undefined,
+        inStock: searchParams.get('in_stock') === 'true',
+        sort_by: (searchParams.get('sort_by') as any) || 'relevance',
         page: Number(searchParams.get('page')) || 1,
         page_size: 12
     });
@@ -157,16 +156,16 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                     ) : (
                         <>
                             <Grid container spacing={3}>
-                                {products.map((product: Product) => (
-                                    <Grid item key={product.id} xs={12} sm={6} md={4}>
+                                {Array.isArray(products) ? products.map((product: Product) => (
+                                    <Grid item key={product.id || product.slug} xs={12} sm={6} md={4}>
                                         <ProductCard product={product} />
                                     </Grid>
-                                ))}
+                                )) : null}
                             </Grid>
                             <Box display="flex" justifyContent="center" mt={4}>
                                 <Pagination
-                                    count={Math.ceil(products.length / filters.page_size)}
-                                    page={filters.page}
+                                    count={Math.ceil(products.length / (filters.page_size || 12))}
+                                    page={filters.page || 1}
                                     onChange={handlePageChange}
                                     color="primary"
                                     size="large"
