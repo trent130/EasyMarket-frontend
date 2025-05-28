@@ -60,19 +60,29 @@ export const CustomerDashboard: React.FC = () => {
           cartApi.getCart()
         ]);
 
-        const totalSpent = orders.results?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
+        const totalSpent = orders.data?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
 
         setStats({
-          totalOrders: orders.total || 0,
+          totalOrders: orders.meta?.total || 0,
           totalSpent,
           activeListings: products.total || 0,
           wishlistItems: Array.isArray(wishlist.items) ? wishlist.items.length : 0,
           cartItems: Array.isArray(cart.items) ? cart.items.length : 0,
-          recentOrders: orders.results?.slice(0, 3) || [],
+          recentOrders: orders.data?.slice(0, 3) || [],
           recentListings: products.results?.slice(0, 3) || []
         });
       } catch (error) {
         console.error('Failed to fetch customer dashboard data:', error);
+        // Set default empty stats to prevent crashes
+        setStats({
+          totalOrders: 0,
+          totalSpent: 0,
+          activeListings: 0,
+          wishlistItems: 0,
+          cartItems: 0,
+          recentOrders: [],
+          recentListings: []
+        });
       } finally {
         setLoading(false);
       }

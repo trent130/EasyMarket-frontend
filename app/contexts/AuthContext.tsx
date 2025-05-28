@@ -54,12 +54,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 setIsAuthenticated(true);
                 console.log('AuthContext: Using stored user data');
               } else {
-                // If no stored user, try to verify token
-                const isValid = await authApi.verifyToken(token);
-                if (isValid.valid) {
+                // If no stored user, try to fetch profile with token
+                try {
+                  const userData = await authApi.getProfile();
+                  setUser(userData);
                   setIsAuthenticated(true);
-                  console.log('AuthContext: Token is valid, but no user data available');
-                } else {
+                  localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
+                  console.log('AuthContext: Fetched user profile with existing token');
+                } catch (profileError) {
+                  console.log('AuthContext: Failed to fetch profile, token may be invalid');
                   throw new Error('Invalid token');
                 }
               }
@@ -129,7 +132,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // If login successful, get user profile
       try {
         const userData = await authApi.getProfile();
-        console.log('AuthContext: User profile fetched');
+        console.log('AuthContext: User profile fetched:', userData);
         setUser(userData);
         setIsAuthenticated(true);
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
@@ -137,8 +140,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return response;
       } catch (profileError: any) {
         console.error('AuthContext: Failed to fetch profile:', profileError);
-        // If we can't get the profile but have a token, still consider auth successful
+        // If we can't get the profile but have a token, create a minimal user object
+        const minimalUser = {
+          id: response.user_id || 0,
+          username: response.email || 'user',
+          email: response.email || '',
+          role: 'customer' as const,
+          token: response.access || response.token || '',
+          firstName: '',
+          phone: 0,
+          address: ''
+        };
+        setUser(minimalUser);
         setIsAuthenticated(true);
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(minimalUser));
         return response;
       }
     } catch (err: any) {
