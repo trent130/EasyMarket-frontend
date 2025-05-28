@@ -24,7 +24,6 @@ import { Orders } from '@/types/orders';
 
 export default function DashboardPage() {
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const [stats, setStats] = useState({
         totalSales: 0,
         totalOrders: 0,
@@ -32,7 +31,6 @@ export default function DashboardPage() {
         recentOrders: [] as Orders[],
         topProducts: [] as Product[]
     });
-    const { toast } = useToast();
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -53,32 +51,21 @@ export default function DashboardPage() {
                     topProducts: products.slice(0, 5)
                 });
             } catch (e: any) {
-                setError(e.message || 'Failed to fetch dashboard data');
-                toast({
-                    variant: "destructive",
-                    title: "Error",
-                    description: e.message || 'Failed to fetch dashboard data',
-                });
+                // Log error for debugging but don't show to user
+                console.error('Failed to fetch dashboard data:', e);
+                // Keep empty stats - component will render empty state
             } finally {
                 setLoading(false);
             }
         };
 
         fetchDashboardData();
-    }, [toast]);
+    }, []);
 
     if (loading) {
         return (
             <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
                 <CircularProgress />
-            </Box>
-        );
-    }
-
-    if (error) {
-        return (
-            <Box p={3}>
-                <Typography color="error">{error}</Typography>
             </Box>
         );
     }
