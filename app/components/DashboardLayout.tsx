@@ -5,19 +5,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  Dashboard,
-  ShoppingCart,
-  Inventory,
-  People,
-  Settings,
-  Analytics,
   Menu,
   Close,
   Person,
-  Message
+  AdminPanelSettings,
+  School,
+  Store
 } from '@mui/icons-material';
-import { Calendar } from 'lucide-react';
 import ProtectedRoute from './ProtectedRoute';
+import { getNavigationForRole, hasAccessToPath } from '@/config/navigation';
+import { UserRole } from '@/types/common';
+import { Badge } from '@/components/ui/badge';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -64,17 +62,45 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
     return pathname === path || pathname.startsWith(`${path}/`);
   };
 
-  const navItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: <Dashboard /> },
-    { path: '/dashboard/my-product', label: 'Products', icon: <Inventory /> },
-    { path: '/dashboard/orders', label: 'Orders', icon: <ShoppingCart /> },
-    { path: '/dashboard/customers', label: 'Customers', icon: <People /> },
-    { path: '/dashboard/textbooks', label: 'Textbooks', icon: <Inventory /> },
-    { path: '/dashboard/analytics', label: 'Analytics', icon: <Analytics /> },
-    { path: '/dashboard/calendar', label: 'Calendar', icon: <Calendar className="w-5 h-5" /> },
-    { path: '/dashboard/messages', label: 'Messages', icon: <Message /> },
-    { path: '/dashboard/settings', label: 'Settings', icon: <Settings /> },
-  ];
+  // Get navigation items based on user role
+  const userRole = (user?.role as UserRole) || 'customer';
+  const navigationSections = getNavigationForRole(userRole);
+
+  // Helper function to get role-specific styling
+  const getRoleStyles = (role: UserRole) => {
+    switch (role) {
+      case 'admin':
+        return {
+          bgColor: 'bg-red-100',
+          textColor: 'text-red-700',
+          icon: <AdminPanelSettings className="w-4 h-4" />,
+          label: 'Administrator'
+        };
+      case 'student':
+        return {
+          bgColor: 'bg-blue-100',
+          textColor: 'text-blue-700',
+          icon: <School className="w-4 h-4" />,
+          label: 'Student'
+        };
+      case 'customer':
+        return {
+          bgColor: 'bg-green-100',
+          textColor: 'text-green-700',
+          icon: <Store className="w-4 h-4" />,
+          label: 'Customer'
+        };
+      default:
+        return {
+          bgColor: 'bg-gray-100',
+          textColor: 'text-gray-700',
+          icon: <Person className="w-4 h-4" />,
+          label: 'User'
+        };
+    }
+  };
+
+  const roleStyles = getRoleStyles(userRole);
 
   return (
     <ProtectedRoute>
@@ -98,31 +124,71 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
           {/* User Profile Section */}
           <div className="p-4 border-b border-gray-200 mt-4">
             <div className="flex items-center">
-              <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-semibold">
+              <div className={`w-10 h-10 rounded-full ${roleStyles.bgColor} flex items-center justify-center ${roleStyles.textColor} font-semibold`}>
                 {user?.firstName?.charAt(0) || user?.username?.charAt(0) || 'U'}
               </div>
-              <div className="ml-3">
+              <div className="ml-3 flex-1">
                 <p className="text-sm font-medium text-gray-900">{user?.firstName || user?.username || 'User'}</p>
                 <p className="text-xs text-gray-500 truncate">{user?.email || ''}</p>
+                <div className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${roleStyles.bgColor} ${roleStyles.textColor} mt-1`}>
+                  {roleStyles.icon}
+                  <span className="ml-1">{roleStyles.label}</span>
+                </div>
               </div>
             </div>
+            {/* Additional role-specific info */}
+            {userRole === 'student' && user?.studentId && (
+              <div className="mt-2 text-xs text-gray-500">
+                Student ID: {user.studentId}
+                {user.course && <span className="block">Course: {user.course}</span>}
+                {user.year && <span className="block">Year: {user.year}</span>}
+              </div>
+            )}
+            {userRole === 'admin' && user?.department && (
+              <div className="mt-2 text-xs text-gray-500">
+                Department: {user.department}
+              </div>
+            )}
           </div>
 
           {/* Navigation Links - Using flex-grow to push footer down */}
           <nav className="flex-grow overflow-y-auto px-2 py-4">
-            <div className="space-y-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.path}
-                  href={item.path}
-                  className={`flex items-center px-4 py-3 text-sm font-medium rounded-md transition-colors ${isActive(item.path)
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-700 hover:bg-gray-100'
-                    }`}
-                >
-                  <span className="flex-shrink-0 min-w-[24px] mr-3 flex items-center justify-center">{item.icon}</span>
-                  <span className="whitespace-nowrap overflow-hidden text-ellipsis">{item.label}</span>
-                </Link>
+            <div className="space-y-6">
+              {navigationSections.map((section, sectionIndex) => (
+                <div key={sectionIndex}>
+                  {/* Section Title */}
+                  <h3 className="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                    {section.title}
+                  </h3>
+
+                  {/* Section Items */}
+                  <div className="space-y-1">
+                    {section.items.map((item) => (
+                      <Link
+                        key={item.path}
+                        href={item.path}
+                        className={`flex items-center px-4 py-3 text-sm font-medium rounded-md transition-colors group ${
+                          isActive(item.path)
+                            ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
+                            : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                        }`}
+                        title={item.description}
+                      >
+                        <span className="flex-shrink-0 min-w-[24px] mr-3 flex items-center justify-center">
+                          {item.icon}
+                        </span>
+                        <span className="whitespace-nowrap overflow-hidden text-ellipsis flex-1">
+                          {item.label}
+                        </span>
+                        {item.badge && (
+                          <Badge variant="secondary" className="ml-2 text-xs">
+                            {item.badge}
+                          </Badge>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </nav>
