@@ -6,27 +6,29 @@ import { LoadingState } from './LoadingState';
 import { ProductCard } from './ProductCard';
 import { productService } from '@/services/api/products';
 
-export const FeaturedProducts = () => {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
+export const FeaturedProducts = ({ products: initialProducts }: { products?: Product[] }) => {
+  const [products, setProducts] = useState<Product[]>(initialProducts || []);
+  const [isLoading, setIsLoading] = useState(!initialProducts);
 
   useEffect(() => {
-    const fetchFeaturedProducts = async () => {
-      try {
-        setIsLoading(true);
-        const data = await productService.getFeaturedProducts();
-        setProducts(data);
-        setError(null);
-      } catch (err) {
-        setError(err as Error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+    if (!initialProducts) {
+      const fetchFeaturedProducts = async () => {
+        try {
+          setIsLoading(true);
+          const data = await productService.getFeaturedProducts();
+          setProducts(data);
+        } catch (err) {
+          // Log error for debugging but don't show to user
+          console.error('Failed to fetch featured products:', err);
+          // Keep empty products - component will render empty state
+        } finally {
+          setIsLoading(false);
+        }
+      };
 
-    fetchFeaturedProducts();
-  }, []);
+      fetchFeaturedProducts();
+    }
+  }, [initialProducts]);
 
   if (isLoading) {
     return (
@@ -34,20 +36,6 @@ export const FeaturedProducts = () => {
         {[...Array(6)].map((_, index) => (
           <LoadingState key={index} variant="skeleton" className="h-[300px] rounded-lg" />
         ))}
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="text-center py-8">
-        <p className="text-red-500 mb-4">{error.message}</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-colors"
-        >
-          Retry
-        </button>
       </div>
     );
   }
@@ -62,4 +50,4 @@ export const FeaturedProducts = () => {
       </div>
     </div>
   );
-}; 
+};
