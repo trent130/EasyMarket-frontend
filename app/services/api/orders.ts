@@ -1,4 +1,5 @@
 import apiClient from "@/services/api-client";
+import { API_CONFIG } from './config';
 import {
   OrderFilters,
   Orders,
@@ -16,16 +17,22 @@ export const ordersApi = {
    */
   getOrders: async (filters: OrderFilters = {}): Promise<OrdersResponse> => {
     try {
-      const response = await apiClient.get<OrdersResponse>('/orders', {
+      const response = await apiClient.get<OrdersResponse>(API_CONFIG.ENDPOINTS.MARKETPLACE.ORDERS, {
         params: filters
       });
       return response.data;
     } catch (error) {
-      if (error) {
-        throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
+      console.error('Orders API Error:', error);
+      // Return empty response instead of throwing error to prevent dashboard crashes
+      return {
+        data: [],
+        meta: {
+          current_page: 1,
+          last_page: 1,
+          per_page: 10,
+          total: 0
+        }
+      };
     }
   },
 

@@ -12,51 +12,48 @@ import {
     CircularProgress,
     Switch,
     FormControlLabel,
-    Divider
+    Divider,
+    Avatar,
+    Chip
 } from '@mui/material';
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from 'next/navigation';
 import { authApi, twoFactorApi } from '@/services/api/auth';
-import { UserProfile } from '@/types/api';
-import { apiService } from '@/services/api/api';
-// import { marketplaceApi } from '@/services/api/marketplace';
+import { useAuth } from '@/contexts/AuthContext';
+import { RoleBasedAccess } from '@/components/RoleBasedAccess';
+import { Person, Store } from '@mui/icons-material';
 
+interface CustomerFormData {
+    username: string;
+    email: string;
+    firstName: string;
+    phone: string;
+    address: string;
+}
 
 export default function UserProfilePage() {
-    const [profile, setProfile] = useState<UserProfile | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const { user, loading: authLoading, updateUser } = useAuth();
+    const [saving, setSaving] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
-    const [formData, setFormData] = useState();
+    const [formData, setFormData] = useState<CustomerFormData>({
+        username: '',
+        email: '',
+        firstName: '',
+        phone: '',
+        address: ''
+    });
     const { toast } = useToast();
-    const router = useRouter();
 
     useEffect(() => {
-        const fetchProfile = async () => {
-            try {
-                setLoading(true);
-                const userProfile = await apiService.user.getProfile();
-                setProfile(userProfile);
-                setFormData({
-                    name: userProfile.name || '',
-                    email: userProfile.email || '',
-                    phone: userProfile.phone || '',
-                    address: userProfile.address || ''
-                });
-            } catch (e: any) {
-                setError(e.message || 'Failed to fetch profile');
-                toast({
-                    variant: "destructive",
-                    title: "Error",
-                    description: e.message || 'Failed to fetch profile',
-                });
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchProfile();
-    }, [toast]);
+        if (user) {
+            setFormData({
+                username: user.username || '',
+                email: user.email || '',
+                firstName: user.firstName || '',
+                phone: user.phone?.toString() || '',
+                address: user.address || ''
+            });
+        }
+    }, [user]);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -69,8 +66,12 @@ export default function UserProfilePage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            await authApi.updateProfile(formData);
-            setProfile(prev => prev ? { ...prev, ...formData } : null);
+            setSaving(true);
+            const updateData = {
+                ...formData,
+                phone: formData.phone ? parseInt(formData.phone) : undefined
+            };
+            await updateUser(updateData);
             setIsEditing(false);
             toast({
                 description: 'Profile updated successfully.'
@@ -81,13 +82,15 @@ export default function UserProfilePage() {
                 title: "Error",
                 description: e.message || 'Failed to update profile',
             });
+        } finally {
+            setSaving(false);
         }
     };
 
     const handleTwoFactorToggle = async () => {
         try {
-            if (profile?.is2faEnabled) {
-                await twoFactorApi.disable();
+            if (user?.requires2FA) {
+                await twoFactorApi.disable('');
                 toast({
                     description: 'Two-factor authentication disabled.'
                 });
@@ -97,42 +100,30 @@ export default function UserProfilePage() {
                     description: 'Two-factor authentication enabled.'
                 });
             }
-            setProfile(prev => prev ? {
-                ...prev,
-                two_factor_enabled: !prev.is2faEnabled
-            } : null);
         } catch (e: any) {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: e.message || 'Failed to update two-factor authentication',
+                description: e.message || 'Failed to toggle two-factor authentication',
             });
         }
     };
 
-    if (loading) {
-    return (
+    if (authLoading) {
+        return (
             <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
                 <CircularProgress />
-            </Box>
-    );
-    }
-
-    if (error) {
-    return (
-            <Box p={3}>
-                <Typography color="error">{error}</Typography>
             </Box>
         );
     }
 
-    if (!profile) {
-    return (
+    if (!user) {
+        return (
             <Box p={3}>
-                <Typography>Profile not found.</Typography>
+                <Typography>Please log in to view your profile.</Typography>
             </Box>
-    );
-  }
+        );
+    }
 
   return (
         <Box p={3}>
@@ -148,16 +139,16 @@ export default function UserProfilePage() {
                                 <TextField
                                     fullWidth
                                     label="Username"
-                                    value={profile.username}
+                                    value={user.username}
                                     disabled
                                 />
                             </Grid>
                             <Grid item xs={12} md={6}>
                                 <TextField
                                     fullWidth
-                                    label="Name"
-                                    name="name"
-                                    value={formData.name}
+                                    label="First Name"
+                                    name="firstName"
+                                    value={formData.firstName}
                                     onChange={handleInputChange}
                                     disabled={!isEditing}
                                 />
@@ -199,7 +190,7 @@ export default function UserProfilePage() {
                                 <FormControlLabel
                                     control={
                                         <Switch
-                                            checked={profile.is2faEnabled}
+                                            checked={user?.requires2FA || false}
                                             onChange={handleTwoFactorToggle}
                                         />
                                     }
