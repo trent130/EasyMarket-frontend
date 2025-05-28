@@ -2,36 +2,36 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { 
-    Typography, 
-    Grid, 
-    Card, 
-    CardContent, 
-    CardMedia, 
-    Button, 
-    Box, 
-    TextField, 
-    Select, 
-    MenuItem, 
-    FormControl, 
-    InputLabel, 
-    Slider 
+import {
+    Typography,
+    Grid,
+    Card,
+    CardContent,
+    CardMedia,
+    Button,
+    Box,
+    TextField,
+    Select,
+    MenuItem,
+    FormControl,
+    InputLabel,
+    Slider
 } from '@mui/material';
-import { 
-    ShoppingCart, 
-    Favorite, 
-    Search, 
-    FilterList 
+import {
+    ShoppingCart,
+    Favorite,
+    Search,
+    FilterList
 } from '@mui/icons-material';
 import Layout from '../components/Layout';
 import Link from 'next/link';
 import { useToast } from "@/hooks/use-toast"
 import { marketplaceApi } from '@/services/api/marketplace';
 import { productService } from '@/services/api/products';
-import { 
-    Category, 
-    Product, 
-    ProductSearchFilters 
+import {
+    Category,
+    Product,
+    ProductSearchFilters
 } from '@/types/product';
 
 export default function SearchPage() {
@@ -39,7 +39,6 @@ export default function SearchPage() {
     const query = searchParams.get('q');
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const [categories, setCategories] = useState<Category[]>([]);
     const [filters, setFilters] = useState<ProductSearchFilters>({
         query: query || '',
@@ -59,9 +58,16 @@ export default function SearchPage() {
         const fetchCategories = async () => {
             try {
                 const categoriesData = await productService.getCategories();
-                setCategories(categoriesData);
+                // Ensure categoriesData is an array before setting
+                if (Array.isArray(categoriesData)) {
+                    setCategories(categoriesData);
+                } else {
+                    console.warn('Categories API returned non-array data:', categoriesData);
+                    setCategories([]);
+                }
             } catch (error) {
                 console.error('Failed to fetch categories:', error);
+                setCategories([]);
             }
         };
         fetchCategories();
@@ -76,7 +82,6 @@ export default function SearchPage() {
             }
 
             setLoading(true);
-            setError(null);
 
             try {
                 const searchResults = await marketplaceApi.search({
@@ -89,7 +94,8 @@ export default function SearchPage() {
                 });
                 setProducts(searchResults.results);
             } catch (e: any) {
-                setError(e.message || "Failed to fetch search results");
+                // Log error for debugging but don't show to user
+                console.error('Failed to fetch search results:', e);
                 setProducts([]);
             } finally {
                 setLoading(false);
@@ -184,11 +190,11 @@ export default function SearchPage() {
                                         onChange={(e: React.ChangeEvent<{ value: unknown }>) => handleFilterChange('category', e.target.value)}
                                     >
                                         <MenuItem value="">All Categories</MenuItem>
-                                        {categories.map((category: Category) => (
+                                        {Array.isArray(categories) ? categories.map((category: Category) => (
                                             <MenuItem key={category.id} value={category.id}>
                                                 {category.name}
                                             </MenuItem>
-                                        ))}
+                                        )) : null}
                                     </Select>
                                 </FormControl>
                             </Grid>
@@ -230,8 +236,7 @@ export default function SearchPage() {
                 )}
 
                 {loading && <Typography>Loading products...</Typography>}
-                {error && <Typography color="error">{error}</Typography>}
-                {products.length === 0 && !loading && !error ? (
+                {products.length === 0 && !loading ? (
                     <Typography>No products found matching your search.</Typography>
                 ) : (
                     <Grid container spacing={4}>
@@ -289,5 +294,5 @@ export default function SearchPage() {
 
 /**
  * 1. look at the Onchange error :
- * 
+ *
  */

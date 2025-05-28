@@ -78,7 +78,7 @@ const ProductsSection = () => {
         </div>
 
         {loading ? (
-          <LoadingState variant="skeleton" skeletonCount={4} />
+          <LoadingState variant="skeleton" count={4} />
         ) : (
           <FeaturedProducts products={featuredProducts.slice(0, 4)} />
         )}
@@ -96,7 +96,7 @@ const ProductsSection = () => {
         </div>
 
         {loading ? (
-          <LoadingState variant="skeleton" skeletonCount={4} />
+          <LoadingState variant="skeleton" count={4} />
         ) : (
           <TrendingProducts products={trendingProducts.slice(0, 4)} />
         )}
@@ -247,7 +247,7 @@ export default function HomePage() {
 
       {/* Products Sections with Error Boundary and Suspense */}
       <ErrorBoundary fallback={<div>Something went wrong loading products.</div>}>
-        <Suspense fallback={<LoadingState variant="skeleton" skeletonCount={8} />}>
+        <Suspense fallback={<LoadingState variant="skeleton" count={8} />}>
           <ProductsSection />
         </Suspense>
       </ErrorBoundary>

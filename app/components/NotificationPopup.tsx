@@ -8,7 +8,6 @@ export default function NotificationPopup() {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const popupRef = useRef<HTMLDivElement>(null);
 
@@ -32,12 +31,28 @@ export default function NotificationPopup() {
   const fetchNotifications = async () => {
     try {
       setIsLoading(true);
-      setError(null);
       const data = await notificationsApi.getNotifications();
-      setNotifications(data);
+      // Ensure data is an array and has the correct structure
+      if (Array.isArray(data)) {
+        // Transform API response to match our Notification type if needed
+        const transformedNotifications = data.map((item: any) => ({
+          id: item.id || 0,
+          userId: item.userId || item.user_id || 0,
+          type: item.type || 'system',
+          title: item.title || 'Notification',
+          message: item.message || item.content || '',
+          read: item.read || false,
+          createdAt: item.createdAt || item.created_at || new Date().toISOString()
+        }));
+        setNotifications(transformedNotifications);
+      } else {
+        console.warn('Notifications API returned non-array data:', data);
+        setNotifications([]);
+      }
     } catch (err) {
-      setError('Failed to load notifications');
+      // Log error for debugging but don't show to user
       console.error('Error fetching notifications:', err);
+      setNotifications([]);
     } finally {
       setIsLoading(false);
     }
@@ -55,6 +70,11 @@ export default function NotificationPopup() {
         return <AlertTriangle className="h-5 w-5 text-yellow-500" />;
       case 'success':
         return <CheckCircle className="h-5 w-5 text-green-500" />;
+      case 'message':
+        return <Bell className="h-5 w-5 text-blue-500" />;
+      case 'system':
+      default:
+        return <Bell className="h-5 w-5 text-gray-500" />;
     }
   };
 
@@ -122,10 +142,6 @@ export default function NotificationPopup() {
               <div className="p-4 text-center text-gray-500">
                 Loading notifications...
               </div>
-            ) : error ? (
-              <div className="p-4 text-center text-red-500">
-                {error}
-              </div>
             ) : notifications.length === 0 ? (
               <div className="p-4 text-center text-gray-500">
                 No notifications
@@ -135,7 +151,7 @@ export default function NotificationPopup() {
                 {notifications.map((notification) => (
                   <div
                     key={notification.id}
-                    className={`p-4 hover:bg-gray-50 transition-colors ${!notification.read ? 'bg-indigo-50' : ''
+                    className={`p-4 hover:bg-gray-50 transition-colors cursor-pointer ${!notification.read ? 'bg-indigo-50' : ''
                       }`}
                     onClick={() => !notification.read && markAsRead(notification.id)}
                   >
@@ -186,15 +202,3 @@ export default function NotificationPopup() {
     </div>
   );
 }
-
-
-// TODO: 
-/*
-* 1. In HTML, <button> cannot be a descendant of <button>.
-*    This will cause a hydration error.92:7
-* 2. Not all code paths return a value. 48:31
-* 3. Argument of type 'Notification[]' is not assignable to parameter of type 'SetStateAction<Notification[]>'.
-*    Type 'Notification[]' is not assignable to type 'import("/home/trent/Documents/EasyMarket-frontend/app/types/common").
-*    Notification[]'.Type 'Notification' is missing the following properties from 
-*    type 'Notification': id, userId, type, message, and 2 more.
-*/

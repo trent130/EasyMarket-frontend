@@ -101,11 +101,11 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                     onChange={handleCategoryChange}
                 >
                     <MenuItem value="">All Categories</MenuItem>
-                    {categories.map((category: Category) => (
+                    {Array.isArray(categories) ? categories.map((category: Category) => (
                         <MenuItem key={category.id} value={category.id}>
                             {category.name}
                         </MenuItem>
-                    ))}
+                    )) : null}
                 </Select>
             </FormControl>
 
