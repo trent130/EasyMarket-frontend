@@ -71,8 +71,30 @@ export default function ProductList({ initialProducts = [], initialCategories = 
         debounce(async (searchFilters: ProductSearchFilters) => {
             setLoading(true);
             try {
-                const searchResults = await marketplaceApi.search(searchFilters);
-                setProducts(searchResults.results);
+                // Ensure query is not undefined and convert types as needed
+                const sortByMapping: Record<string, string> = {
+                    'priceAsc': 'price_asc',
+                    'priceDesc': 'price_desc',
+                    'newest': 'newest',
+                    'relevance': 'relevance'
+                };
+
+                const safeFilters = {
+                    query: searchFilters.query || '',
+                    category: searchFilters.category?.toString(),
+                    min_price: searchFilters.min_price,
+                    max_price: searchFilters.max_price,
+                    sort_by: sortByMapping[searchFilters.sort_by || 'relevance'] || 'relevance' as 'newest' | 'relevance' | 'price_asc' | 'price_desc',
+                    page: searchFilters.page
+                };
+                const searchResults = await marketplaceApi.search(safeFilters);
+                // Ensure results is an array before setting
+                if (Array.isArray(searchResults.results)) {
+                    setProducts(searchResults.results);
+                } else {
+                    console.warn('Search API returned non-array results:', searchResults);
+                    setProducts([]);
+                }
             } catch (e: any) {
                 // Log error for debugging but don't show to user
                 console.error('Failed to fetch products:', e);

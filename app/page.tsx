@@ -30,7 +30,6 @@ const ProductsSection = () => {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [trendingProducts, setTrendingProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -43,8 +42,9 @@ const ProductsSection = () => {
         setFeaturedProducts(featured);
         setTrendingProducts(trending);
       } catch (error) {
+        // Log error for debugging but don't show to user
         console.error("Failed to load products", error);
-        setError("Failed to load products. Please try again later.");
+        // Keep empty arrays - component will render empty state
       } finally {
         setLoading(false);
       }
@@ -52,17 +52,6 @@ const ProductsSection = () => {
 
     loadProducts();
   }, []);
-
-  if (error) {
-    return (
-      <div className="text-center py-8">
-        <p className="text-red-500">{error}</p>
-        <Button onClick={() => window.location.reload()} className="mt-4">
-          Retry
-        </Button>
-      </div>
-    );
-  }
 
   return (
     <>

@@ -56,7 +56,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       const isInWishlist = wishlist.some((item) => item.id === productId);
 
       if (isInWishlist) {
-        await removeFromWishlist(productId);
+        await removeFromWishlist(product.slug || productId.toString());
         toast({
           description: 'Product removed from wishlist.'
         });
@@ -68,6 +68,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       }
       setIsWishlisted(!isInWishlist);
     } catch (error) {
+      // Log error for debugging but don't show to user
       console.error("Wishlist toggle failed:", error);
     }
   };
@@ -75,46 +76,55 @@ export default function ProductCard({ product }: ProductCardProps) {
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     try {
-      const productId = typeof product.id === 'string' ? parseInt(product.id, 10) : product.id;
-      await marketplaceApi.addToCart(productId);
+      const productSlug = product.slug || product.id?.toString();
+      if (!productSlug) {
+        throw new Error('Product identifier not available');
+      }
+      await marketplaceApi.addToCart(productSlug);
       toast({
         description: 'Product added to cart.'
       });
     } catch (e: any) {
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: e.message,
-      });
+      // Log error for debugging but don't show to user
+      console.error('Failed to add to cart:', e);
     }
   };
 
   const handleSendMessage = async () => {
     try {
-      const productId = typeof product.id === 'string' ? parseInt(product.id, 10) : product.id;
-      await marketplaceApi.sendMessage(productId, message);
+      const productSlug = product.slug || product.id?.toString();
+      if (!productSlug) {
+        throw new Error('Product identifier not available');
+      }
+      await marketplaceApi.sendMessage(productSlug, message);
       toast({
         description: 'Message sent successfully.'
       });
       setShowChat(false);
       setMessage('');
     } catch (e: any) {
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: e.message,
-      });
+      // Log error for debugging but don't show to user
+      console.error('Failed to send message:', e);
     }
   };
 
-  const info = conditionInfo[product.condition];
-  const stock = product.availableStock ?? 0; //product.stock
+  // Safely access product properties with fallbacks
+  const condition = product.condition || 'good';
+  const info = conditionInfo[condition] || conditionInfo.good;
+  const stock = product.availableStock ?? 0;
+  const productSlug = product.slug || product.id?.toString() || '';
+
+  // Don't render if essential data is missing
+  if (!product.id && !product.slug) {
+    console.warn('Product missing essential identifiers:', product);
+    return null;
+  }
 
   return (
-    <Link href={`/product/${product.slug}`} className="group relative bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-transform hover:scale-[1.02]">
+    <Link href={`/product/${productSlug}`} className="group relative bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-transform hover:scale-[1.02]">
       <div className="aspect-w-1 aspect-h-1 w-full overflow-hidden">
         <Image
-          src={ product.imageUrl || "/placeholder.jpg"} //product.imageUrl ||
+          src={product.imageUrl || "/placeholder.jpg"}
           alt={product.title || product.name || 'Product image'}
           width={400}
           height={400}
@@ -126,9 +136,9 @@ export default function ProductCard({ product }: ProductCardProps) {
           <span className={`text-xs px-2 py-1 rounded-full bg-${info.color}-100 text-${info.color}-800`}>
             {info.label}
           </span>
-          {(product.averageRating) && ( // || product.rating
+          {product.averageRating && (
             <div className="flex items-center text-sm text-yellow-500">
-              ★ {((product.averageRating ) || 0).toFixed(1)}
+              ★ {(product.averageRating || 0).toFixed(1)}
             </div>
           )}
         </div>
@@ -136,11 +146,11 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.title || product.name || 'Untitled Product'}
         </h3>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          by {product.student.username} in {product.categoryName}
+          by {product.student?.username || 'Unknown'} in {product.categoryName || 'Uncategorized'}
         </p>
         <div className="mt-2 flex items-center justify-between">
           <p className="text-lg font-semibold text-primary">
-            ${typeof product.price === 'string' ? product.price : product.price.toFixed(2)}
+            ${typeof product.price === 'string' ? product.price : (product.price || 0).toFixed(2)}
           </p>
           {!stock ? (
             <span className="text-sm text-red-600 dark:text-red-400">Out of Stock</span>
@@ -185,7 +195,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           variant="secondary"
           onClick={(e) => {
             e.preventDefault();
-            window.location.href = `/product/${product.slug}`;
+            window.location.href = `/product/${productSlug}`;
           }}
         >
           View Details
