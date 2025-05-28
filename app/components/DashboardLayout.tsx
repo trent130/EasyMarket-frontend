@@ -130,7 +130,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
           {/* Footer Links - Now using border-t instead of absolute positioning */}
           <div className="flex-shrink-0 p-4 border-t border-gray-200">
             <Link
-              href="/user/profile"
+              href="/dashboard/user/profile"
               className="flex items-center px-4 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100"
             >
               <Person className="flex-shrink-0 min-w-[24px] mr-3" />

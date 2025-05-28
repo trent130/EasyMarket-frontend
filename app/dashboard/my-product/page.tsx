@@ -209,14 +209,25 @@ export default function MyProducts() {
 
       {/* Products Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[...Array(6)].map((_, index) => (
-            <div key={index} className="bg-white rounded-lg shadow-md p-4 animate-pulse">
-              <div className="w-full h-48 bg-gray-200 rounded-md mb-4"></div>
-              <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-              <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-            </div>
-          ))}
+        <LoadingState variant="skeleton" count={6} />
+      ) : products.length === 0 ? (
+        <div className="text-center py-12">
+          <div className="text-gray-400 mb-4">
+            <Add className="mx-auto h-12 w-12" />
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">No products found</h3>
+          <p className="text-gray-500 mb-4">
+            {statusFilter !== 'all'
+              ? `No ${statusFilter} products found. Try changing your filters.`
+              : 'Get started by adding your first product.'
+            }
+          </p>
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          >
+            Add Your First Product
+          </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -224,8 +235,8 @@ export default function MyProducts() {
             <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden">
               <div className="relative h-48">
                 <img
-                  src={product.image}
-                  alt={product.name}
+                  src={product.imageUrl || '/placeholder-image.jpg'}
+                  alt={product.title || 'Product'}
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute top-2 right-2">
@@ -237,29 +248,41 @@ export default function MyProducts() {
 
               <div className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-medium text-gray-900">{product.name}</h3>
+                  <h3 className="text-lg font-medium text-gray-900">{product.title}</h3>
                   <span className="text-lg font-bold text-blue-600">${product.price}</span>
                 </div>
 
                 <p className="text-sm text-gray-500 mb-4">{product.description}</p>
 
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm text-gray-600">Stock: {product.stock}</span>
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusInfo(product.status).bgColor
-                    } ${getStatusInfo(product.status).textColor}`}>
-                    {getStatusInfo(product.status).icon}
-                    <span className="ml-1">{getStatusInfo(product.status).text}</span>
+                  <span className="text-sm text-gray-600">Stock: {product.availableStock || 0}</span>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusInfo(product.condition || 'active').bgColor
+                    } ${getStatusInfo(product.condition || 'active').textColor}`}>
+                    {getStatusInfo(product.condition || 'active').icon}
+                    <span className="ml-1">{getStatusInfo(product.condition || 'active').text}</span>
                   </span>
                 </div>
 
                 <div className="flex justify-end space-x-2">
-                  <button className="p-2 text-gray-600 hover:text-blue-600">
+                  <button
+                    className="p-2 text-gray-600 hover:text-blue-600"
+                    onClick={() => window.open(`/product/${product.slug}`, '_blank')}
+                    title="View Product"
+                  >
                     <Visibility fontSize="small" />
                   </button>
-                  <button className="p-2 text-gray-600 hover:text-green-600">
+                  <button
+                    className="p-2 text-gray-600 hover:text-green-600"
+                    onClick={() => window.location.href = `/dashboard/my-product/edit/${product.id}`}
+                    title="Edit Product"
+                  >
                     <Edit fontSize="small" />
                   </button>
-                  <button className="p-2 text-gray-600 hover:text-red-600">
+                  <button
+                    className="p-2 text-gray-600 hover:text-red-600"
+                    onClick={() => handleDeleteProduct(product.id)}
+                    title="Delete Product"
+                  >
                     <Delete fontSize="small" />
                   </button>
                 </div>
