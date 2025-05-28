@@ -31,27 +31,35 @@ export default function CartPage() {
         setLoading(true);
         try {
             const cartData = await marketplaceApi.getCart();
-            setCart(cartData.items);
+            // Ensure cartData.items is an array before setting
+            if (cartData && Array.isArray(cartData.items)) {
+                setCart(cartData.items);
+            } else {
+                console.warn('Cart API returned non-array items:', cartData);
+                setCart([]);
+            }
         } catch (e: any) {
             // Log error for debugging but don't show to user
             console.error('Failed to load cart:', e);
             // Keep empty cart - component will render empty state
+            setCart([]);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleRemoveFromCart = async (productId: number) => {
+    const handleRemoveFromCart = async (productId: number | string) => {
         try {
-            await marketplaceApi.removeFromCart(productId);
-            setCart(prevCart => prevCart.filter(item => item.id !== productId));
+            const id = typeof productId === 'string' ? parseInt(productId, 10) : productId;
+            await marketplaceApi.removeFromCart(id);
+            setCart(prevCart => Array.isArray(prevCart) ? prevCart.filter(item => item.id !== productId) : []);
         } catch (e: any) {
             // Log error for debugging but don't show to user
             console.error('Failed to remove item from cart:', e);
         }
     };
 
-    const handleUpdateQuantity = async (productId: number, newQuantity: number) => {
+    const handleUpdateQuantity = async (productId: number | string, newQuantity: number) => {
         if (newQuantity <= 0) {
             handleRemoveFromCart(productId);
             return;
@@ -60,9 +68,9 @@ export default function CartPage() {
         try {
             // For now, just update locally - replace with actual API call when available
             setCart(prevCart =>
-                prevCart.map(item =>
+                Array.isArray(prevCart) ? prevCart.map(item =>
                     item.id === productId ? { ...item, quantity: newQuantity } : item
-                )
+                ) : []
             );
         } catch (e: any) {
             // Log error for debugging but don't show to user
@@ -70,7 +78,12 @@ export default function CartPage() {
         }
     };
 
-    const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    // Safely calculate totals with array validation
+    const subtotal = Array.isArray(cart) ? cart.reduce((sum, item) => {
+        const price = item.price || 0;
+        const quantity = item.quantity || 0;
+        return sum + (price * quantity);
+    }, 0) : 0;
     const tax = subtotal * 0.08;
     const total = subtotal + tax;
 
@@ -88,7 +101,7 @@ export default function CartPage() {
     }
 
     // Empty cart state
-    if (cart.length === 0) {
+    if (!Array.isArray(cart) || cart.length === 0) {
         return (
             <div className="min-h-screen bg-gray-50 pt-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -118,7 +131,7 @@ export default function CartPage() {
                         Continue Shopping
                     </Link>
                     <h1 className="text-3xl font-bold text-gray-900">Shopping Cart</h1>
-                    <p className="text-gray-600 mt-1">{cart.length} {cart.length === 1 ? 'item' : 'items'} in your cart</p>
+                    <p className="text-gray-600 mt-1">{Array.isArray(cart) ? cart.length : 0} {Array.isArray(cart) && cart.length === 1 ? 'item' : 'items'} in your cart</p>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -127,79 +140,87 @@ export default function CartPage() {
                         <Card>
                             <CardContent className="p-6">
                                 <div className="space-y-6">
-                                    {cart.map((item, index) => (
-                                        <div key={item.id}>
-                                            <div className="flex items-center space-x-4">
-                                                {/* Product Image */}
-                                                <div className="flex-shrink-0">
-                                                    <img
-                                                        src={item.product.imageUrl || '/placeholder-image.jpg'}
-                                                        alt={item.product.title || 'Product'}
-                                                        className="h-20 w-20 rounded-lg object-cover"
-                                                    />
-                                                </div>
+                                    {Array.isArray(cart) ? cart.map((item, index) => {
+                                        // Safely access item properties with fallbacks
+                                        const product = item.product || {};
+                                        const itemId = item.id || index;
+                                        const quantity = item.quantity || 1;
+                                        const price = item.price || 0;
 
-                                                {/* Product Details */}
-                                                <div className="flex-1 min-w-0">
-                                                    <h3 className="text-lg font-medium text-gray-900 truncate">
-                                                        {item.product.title || 'Product'}
-                                                    </h3>
-                                                    <p className="text-sm text-gray-500 mt-1">
-                                                        {item.product.description || 'No description available'}
-                                                    </p>
-                                                    <div className="flex items-center mt-2">
-                                                        <Badge variant="secondary" className="text-xs">
-                                                            {item.product.condition || 'New'}
-                                                        </Badge>
+                                        return (
+                                            <div key={itemId}>
+                                                <div className="flex items-center space-x-4">
+                                                    {/* Product Image */}
+                                                    <div className="flex-shrink-0">
+                                                        <img
+                                                            src={product.imageUrl || '/placeholder-image.jpg'}
+                                                            alt={product.title || 'Product'}
+                                                            className="h-20 w-20 rounded-lg object-cover"
+                                                        />
                                                     </div>
-                                                </div>
 
-                                                {/* Quantity Controls */}
-                                                <div className="flex items-center space-x-2">
+                                                    {/* Product Details */}
+                                                    <div className="flex-1 min-w-0">
+                                                        <h3 className="text-lg font-medium text-gray-900 truncate">
+                                                            {product.title || 'Product'}
+                                                        </h3>
+                                                        <p className="text-sm text-gray-500 mt-1">
+                                                            {product.description || 'No description available'}
+                                                        </p>
+                                                        <div className="flex items-center mt-2">
+                                                            <Badge variant="secondary" className="text-xs">
+                                                                {product.condition || 'New'}
+                                                            </Badge>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Quantity Controls */}
+                                                    <div className="flex items-center space-x-2">
+                                                        <Button
+                                                            variant="outline"
+                                                            size="icon"
+                                                            onClick={() => handleUpdateQuantity(itemId, quantity - 1)}
+                                                            className="h-8 w-8"
+                                                        >
+                                                            <Minus className="h-3 w-3" />
+                                                        </Button>
+                                                        <span className="w-8 text-center text-sm font-medium">
+                                                            {quantity}
+                                                        </span>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="icon"
+                                                            onClick={() => handleUpdateQuantity(itemId, quantity + 1)}
+                                                            className="h-8 w-8"
+                                                        >
+                                                            <Plus className="h-3 w-3" />
+                                                        </Button>
+                                                    </div>
+
+                                                    {/* Price */}
+                                                    <div className="text-right">
+                                                        <p className="text-lg font-semibold text-gray-900">
+                                                            ${(price * quantity).toFixed(2)}
+                                                        </p>
+                                                        <p className="text-sm text-gray-500">
+                                                            ${price.toFixed(2)} each
+                                                        </p>
+                                                    </div>
+
+                                                    {/* Remove Button */}
                                                     <Button
-                                                        variant="outline"
+                                                        variant="ghost"
                                                         size="icon"
-                                                        onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
-                                                        className="h-8 w-8"
+                                                        onClick={() => handleRemoveFromCart(itemId)}
+                                                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
                                                     >
-                                                        <Minus className="h-3 w-3" />
-                                                    </Button>
-                                                    <span className="w-8 text-center text-sm font-medium">
-                                                        {item.quantity}
-                                                    </span>
-                                                    <Button
-                                                        variant="outline"
-                                                        size="icon"
-                                                        onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
-                                                        className="h-8 w-8"
-                                                    >
-                                                        <Plus className="h-3 w-3" />
+                                                        <Trash2 className="h-4 w-4" />
                                                     </Button>
                                                 </div>
-
-                                                {/* Price */}
-                                                <div className="text-right">
-                                                    <p className="text-lg font-semibold text-gray-900">
-                                                        ${(item.price * item.quantity).toFixed(2)}
-                                                    </p>
-                                                    <p className="text-sm text-gray-500">
-                                                        ${item.price.toFixed(2)} each
-                                                    </p>
-                                                </div>
-
-                                                {/* Remove Button */}
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    onClick={() => handleRemoveFromCart(item.id)}
-                                                    className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </Button>
+                                                {index < cart.length - 1 && <Separator className="mt-6" />}
                                             </div>
-                                            {index < cart.length - 1 && <Separator className="mt-6" />}
-                                        </div>
-                                    ))}
+                                        );
+                                    }) : null}
                                 </div>
                             </CardContent>
                         </Card>
