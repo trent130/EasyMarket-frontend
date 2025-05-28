@@ -20,7 +20,7 @@ import {
   Grade,
   ShoppingCart,
   Store,
-  Calendar,
+  CalendarToday,
   TrendingUp
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
@@ -66,7 +66,7 @@ export const StudentDashboard: React.FC = () => {
         ]);
 
         const totalSpent = orders.results?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
-        const textbookOrders = orders.results?.filter(order => 
+        const textbookOrders = orders.results?.filter(order =>
           order.items?.some(item => item.product?.categoryName?.toLowerCase().includes('textbook'))
         ) || [];
 
@@ -128,7 +128,7 @@ export const StudentDashboard: React.FC = () => {
     {
       title: 'Academic Calendar',
       description: 'Important dates',
-      icon: <Calendar />,
+      icon: <CalendarToday />,
       action: () => router.push('/dashboard/calendar'),
       color: 'bg-orange-50 text-orange-600'
     }
@@ -311,8 +311,8 @@ export const StudentDashboard: React.FC = () => {
                         {new Date(event.date).toLocaleDateString()}
                       </Typography>
                     </div>
-                    <Chip 
-                      label={event.type} 
+                    <Chip
+                      label={event.type}
                       size="small"
                       color={event.type === 'exam' ? 'error' : 'default'}
                     />
@@ -329,8 +329,8 @@ export const StudentDashboard: React.FC = () => {
             <CardContent>
               <div className="flex justify-between items-center mb-4">
                 <Typography variant="h6">Recent Orders</Typography>
-                <Button 
-                  size="small" 
+                <Button
+                  size="small"
                   onClick={() => router.push('/dashboard/orders')}
                 >
                   View All
@@ -353,8 +353,8 @@ export const StudentDashboard: React.FC = () => {
                         </Typography>
                       </div>
                       <div className="text-right">
-                        <Chip 
-                          label={order.status} 
+                        <Chip
+                          label={order.status}
                           size="small"
                           color={order.status === 'delivered' ? 'success' : 'default'}
                         />

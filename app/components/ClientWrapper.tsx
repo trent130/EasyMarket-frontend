@@ -20,12 +20,19 @@ export default function ClientWrapper({
     <AuthProvider>
       <SessionProvider>
         <Providers>
-          <div className="mb-15">
-            <Navigation />
-          </div>
-          <main className={`mx-auto mt-2 ${isDashboard ? 'bg-gray-100' : ''}`}>
+          {!isDashboard && (
+            <div className="mb-15">
+              <Navigation />
+            </div>
+          )}
+          <main className={`${isDashboard ? '' : 'mx-auto mt-2'}`}>
             {isDashboard ? (
-              <DashboardLayout>{children}</DashboardLayout>
+              <>
+                <div className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
+                  <Navigation />
+                </div>
+                <DashboardLayout>{children}</DashboardLayout>
+              </>
             ) : (
               <Layout>{children}</Layout>
             )}
@@ -34,4 +41,4 @@ export default function ClientWrapper({
       </SessionProvider>
     </AuthProvider>
   );
-} 
+}
