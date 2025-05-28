@@ -20,7 +20,6 @@ import { Product } from '@/types/product';
 export default function WishlistPage() {
     const [wishlistItems, setWishlistItems] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const { toast } = useToast();
 
     useEffect(() => {
@@ -28,21 +27,20 @@ export default function WishlistPage() {
             try {
                 setLoading(true);
                 const items = await marketplaceApi.getWishlist();
-                setWishlistItems(items);
+                // Extract products from wishlist items
+                const products = items.map(item => item.product);
+                setWishlistItems(products);
             } catch (e: any) {
-                setError(e.message || 'Failed to fetch wishlist');
-                toast({
-                    variant: "destructive",
-                    title: "Error",
-                    description: e.message || 'Failed to fetch wishlist',
-                });
+                // Log error for debugging but don't show to user
+                console.error('Failed to fetch wishlist:', e);
+                // Keep empty wishlist - component will render empty state
             } finally {
                 setLoading(false);
             }
         };
 
         fetchWishlist();
-    }, [toast]);
+    }, []);
 
     const handleRemoveFromWishlist = async (productId: string) => {
         try {
@@ -79,14 +77,6 @@ export default function WishlistPage() {
         return (
             <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
                 <CircularProgress />
-            </Box>
-        );
-    }
-
-    if (error) {
-        return (
-            <Box p={3}>
-                <Typography color="error">{error}</Typography>
             </Box>
         );
     }

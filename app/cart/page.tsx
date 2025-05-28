@@ -7,11 +7,10 @@ import {
     Plus,
     Minus,
     CreditCard,
-    ArrowLeft,
-    Package
+    ArrowLeft
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { marketplaceApi } from '@/services/api/marketplace';
@@ -23,9 +22,6 @@ import Link from 'next/link';
 export default function CartPage() {
     const [cart, setCart] = useState<CartItem[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [openSnackbar, setOpenSnackbar] = React.useState(false);
-    const [snackbarMessage, setSnackbarMessage] = React.useState('');
 
     useEffect(() => {
         loadCart();
@@ -33,12 +29,13 @@ export default function CartPage() {
 
     const loadCart = async () => {
         setLoading(true);
-        setError(null);
         try {
             const cartData = await marketplaceApi.getCart();
             setCart(cartData.items);
         } catch (e: any) {
-            setError(e.message || "Failed to load cart");
+            // Log error for debugging but don't show to user
+            console.error('Failed to load cart:', e);
+            // Keep empty cart - component will render empty state
         } finally {
             setLoading(false);
         }
@@ -48,110 +45,207 @@ export default function CartPage() {
         try {
             await marketplaceApi.removeFromCart(productId);
             setCart(prevCart => prevCart.filter(item => item.id !== productId));
-            setSnackbarMessage('Item removed from cart');
-            setOpenSnackbar(true);
         } catch (e: any) {
-            toast({
-                variant: "destructive",
-                title: "Uh oh! Something went wrong.",
-                description: e.message,
-            })
+            // Log error for debugging but don't show to user
+            console.error('Failed to remove item from cart:', e);
         }
-
     };
 
-    const handleCloseSnackbar = (event: React.SyntheticEvent | Event, reason?: string) => {
-        if (reason === 'clickaway') {
+    const handleUpdateQuantity = async (productId: number, newQuantity: number) => {
+        if (newQuantity <= 0) {
+            handleRemoveFromCart(productId);
             return;
         }
-        setOpenSnackbar(false);
+
+        try {
+            // For now, just update locally - replace with actual API call when available
+            setCart(prevCart =>
+                prevCart.map(item =>
+                    item.id === productId ? { ...item, quantity: newQuantity } : item
+                )
+            );
+        } catch (e: any) {
+            // Log error for debugging but don't show to user
+            console.error('Failed to update cart quantity:', e);
+        }
     };
 
-    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const tax = subtotal * 0.08;
+    const total = subtotal + tax;
+
+    // Loading state
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-gray-50 pt-20">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div className="flex items-center justify-center h-64">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    // Empty cart state
+    if (cart.length === 0) {
+        return (
+            <div className="min-h-screen bg-gray-50 pt-20">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div className="text-center">
+                        <ShoppingCart className="mx-auto h-24 w-24 text-gray-400 mb-4" />
+                        <h1 className="text-3xl font-bold text-gray-900 mb-2">Your cart is empty</h1>
+                        <p className="text-gray-600 mb-8">Looks like you haven't added anything to your cart yet.</p>
+                        <Link href="/product">
+                            <Button className="inline-flex items-center">
+                                <ArrowLeft className="mr-2 h-4 w-4" />
+                                Continue Shopping
+                            </Button>
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 
     return (
-        <div className="cart-page lg:mt-20">
-            <Typography variant="h4" gutterBottom>
-                Your Shopping Cart
-            </Typography>
-            {loading && <Typography>Loading cart...</Typography>}
-            {error && <Typography color="error">{error}</Typography>}
+        <div className="min-h-screen bg-gray-50 pt-20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {/* Header */}
+                <div className="mb-8">
+                    <Link href="/product" className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-4">
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Continue Shopping
+                    </Link>
+                    <h1 className="text-3xl font-bold text-gray-900">Shopping Cart</h1>
+                    <p className="text-gray-600 mt-1">{cart.length} {cart.length === 1 ? 'item' : 'items'} in your cart</p>
+                </div>
 
-            {cart.length === 0 && !loading && !error ? (
-                <Typography variant="h6" sx={{ mt: 2 }}>
-                    Your cart is empty
-                </Typography>
-            ) : (
-                <Grid container spacing={2}>
-                    <Grid item xs={12} md={8}>
-                        <Card sx={{ mt: 2 }}>
-                            <CardContent>
-                                <List>
-                                    {cart.map((item) => (
-                                        <React.Fragment key={item.id}>
-                                            <ListItem>
-                                                <ListItemText
-                                                    primary={item.product.name}
-                                                    secondary={`Quantity: ${item.quantity} - ${(item.price * item.quantity).toFixed(2)}`}
-                                                />
-                                                <Button onClick={() => handleRemoveFromCart(item.id)} color="secondary">
-                                                    Remove
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    {/* Cart Items */}
+                    <div className="lg:col-span-2">
+                        <Card>
+                            <CardContent className="p-6">
+                                <div className="space-y-6">
+                                    {cart.map((item, index) => (
+                                        <div key={item.id}>
+                                            <div className="flex items-center space-x-4">
+                                                {/* Product Image */}
+                                                <div className="flex-shrink-0">
+                                                    <img
+                                                        src={item.product.imageUrl || '/placeholder-image.jpg'}
+                                                        alt={item.product.title || 'Product'}
+                                                        className="h-20 w-20 rounded-lg object-cover"
+                                                    />
+                                                </div>
+
+                                                {/* Product Details */}
+                                                <div className="flex-1 min-w-0">
+                                                    <h3 className="text-lg font-medium text-gray-900 truncate">
+                                                        {item.product.title || 'Product'}
+                                                    </h3>
+                                                    <p className="text-sm text-gray-500 mt-1">
+                                                        {item.product.description || 'No description available'}
+                                                    </p>
+                                                    <div className="flex items-center mt-2">
+                                                        <Badge variant="secondary" className="text-xs">
+                                                            {item.product.condition || 'New'}
+                                                        </Badge>
+                                                    </div>
+                                                </div>
+
+                                                {/* Quantity Controls */}
+                                                <div className="flex items-center space-x-2">
+                                                    <Button
+                                                        variant="outline"
+                                                        size="icon"
+                                                        onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
+                                                        className="h-8 w-8"
+                                                    >
+                                                        <Minus className="h-3 w-3" />
+                                                    </Button>
+                                                    <span className="w-8 text-center text-sm font-medium">
+                                                        {item.quantity}
+                                                    </span>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="icon"
+                                                        onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
+                                                        className="h-8 w-8"
+                                                    >
+                                                        <Plus className="h-3 w-3" />
+                                                    </Button>
+                                                </div>
+
+                                                {/* Price */}
+                                                <div className="text-right">
+                                                    <p className="text-lg font-semibold text-gray-900">
+                                                        ${(item.price * item.quantity).toFixed(2)}
+                                                    </p>
+                                                    <p className="text-sm text-gray-500">
+                                                        ${item.price.toFixed(2)} each
+                                                    </p>
+                                                </div>
+
+                                                {/* Remove Button */}
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() => handleRemoveFromCart(item.id)}
+                                                    className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
                                                 </Button>
-                                            </ListItem>
-                                            <Divider />
-                                        </React.Fragment>
+                                            </div>
+                                            {index < cart.length - 1 && <Separator className="mt-6" />}
+                                        </div>
                                     ))}
-                                </List>
-                            </CardContent>
-                            <CardActions>
-                                <Box sx={{ mt: 2, textAlign: 'right' }}>
-                                    <Typography variant="h6">
-                                        Total: ${totalPrice.toFixed(2)}
-                                    </Typography>
-                                    <Button variant="contained" color="primary" sx={{ mt: 2 }}>
-                                        Proceed to Checkout
-                                    </Button>
-                                </Box>
-                            </CardActions>
-                        </Card>
-                    </Grid>
-                    <Grid item xs={12} md={4}>
-                        <Card sx={{ mt: 2 }}>
-                            <CardContent>
-                                <Typography variant="h6" sx={{ mb: 2 }}>
-                                    Order Summary
-                                </Typography>
-                                <List>
-                                    <ListItem>
-                                        <ListItemText primary="Subtotal" secondary={`${totalPrice.toFixed(2)}`} />
-                                    </ListItem>
-                                    <ListItem>
-                                        <ListItemText primary="Tax (8%)" secondary={`${(totalPrice * 0.08).toFixed(2)}`} />
-                                    </ListItem>
-                                    <ListItem>
-                                        <ListItemText primary="Total" secondary={`${(totalPrice * 1.08).toFixed(2)}`} />
-                                    </ListItem>
-                                </List>
+                                </div>
                             </CardContent>
                         </Card>
-                    </Grid>
-                </Grid>
-            )}
-            <Snackbar
-                open={openSnackbar}
-                autoHideDuration={6000}
-                onClose={handleCloseSnackbar}
-                message={snackbarMessage}
-                action={
-                    <Button
-                        color="secondary"
-                        size="small"
-                        onClick={(event) => handleCloseSnackbar(event, 'someReason')}
-                    >
-                        Close
-                    </Button>
-                }
-            />
+                    </div>
+
+                    {/* Order Summary */}
+                    <div className="lg:col-span-1">
+                        <Card className="sticky top-24">
+                            <CardContent className="p-6">
+                                <h2 className="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
+
+                                <div className="space-y-3">
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-gray-600">Subtotal</span>
+                                        <span className="font-medium">${subtotal.toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-gray-600">Tax (8%)</span>
+                                        <span className="font-medium">${tax.toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-gray-600">Shipping</span>
+                                        <span className="font-medium text-green-600">Free</span>
+                                    </div>
+                                    <Separator />
+                                    <div className="flex justify-between text-lg font-semibold">
+                                        <span>Total</span>
+                                        <span>${total.toFixed(2)}</span>
+                                    </div>
+                                </div>
+
+                                <Button className="w-full mt-6" size="lg">
+                                    <CreditCard className="mr-2 h-4 w-4" />
+                                    Proceed to Checkout
+                                </Button>
+
+                                <div className="mt-4 text-center">
+                                    <p className="text-xs text-gray-500">
+                                        Secure checkout powered by Stripe
+                                    </p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+            </div>
         </div>
     );
 }
