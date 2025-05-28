@@ -17,6 +17,7 @@ import { getNavigationForRole, hasAccessToPath } from '@/config/navigation';
 import { UserRole } from '@/types/common';
 import { Badge } from '@/components/ui/badge';
 import { RoleSwitcher } from '@/components/RoleSwitcher';
+import { IconMapper } from '@/components/IconMapper';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -176,7 +177,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                         title={item.description}
                       >
                         <span className="flex-shrink-0 min-w-[24px] mr-3 flex items-center justify-center">
-                          {item.icon}
+                          <IconMapper iconName={item.icon} />
                         </span>
                         <span className="whitespace-nowrap overflow-hidden text-ellipsis flex-1">
                           {item.label}
