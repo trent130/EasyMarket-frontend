@@ -13,7 +13,7 @@ export interface Address {
   country: string;
 }
 
-export type UserRole = 'admin' | 'seller' | 'buyer';
+export type UserRole = 'admin' | 'customer' | 'student';
 export type UserStatus = 'active' | 'inactive' | 'suspended';
 
 export interface SingleResponse<T> {
@@ -236,7 +236,7 @@ export interface UserSettings {
   language: string;
   currency: string;
   timezone: string;
-  user: ProductSeller;  
+  user: ProductSeller;
 }
 
 

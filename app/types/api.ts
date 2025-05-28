@@ -34,12 +34,18 @@ export interface User {
   id: number;
   username: string;
   email: string;
-  role: 'user' | 'moderator' | 'admin';
+  role: 'admin' | 'customer' | 'student';
   token: string;
   image?: UserImage;
   firstName: string;
   phone: number;
   requires2FA?: boolean;
+  // Additional role-specific fields
+  studentId?: string; // For student role
+  course?: string; // For student role
+  year?: number; // For student role
+  department?: string; // For admin role
+  permissions?: string[]; // For admin role
 }
 
 export interface Session {
@@ -174,7 +180,7 @@ export interface AdminUser {
   email: string;
   is_verified: boolean;
   requires2FA: boolean;
-  role: 'user' | 'moderator' | 'admin';
+  role: 'admin' | 'customer' | 'student';
 }
 
 

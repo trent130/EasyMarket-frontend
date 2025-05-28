@@ -1,0 +1,375 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import {
+  Box,
+  Grid,
+  Card,
+  CardContent,
+  Typography,
+  CircularProgress,
+  Button,
+  Chip,
+  Avatar,
+  LinearProgress
+} from '@mui/material';
+import {
+  School,
+  BookOnline,
+  Assignment,
+  Grade,
+  ShoppingCart,
+  Store,
+  Calendar,
+  TrendingUp
+} from '@mui/icons-material';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/AuthContext';
+import { ordersApi } from '@/services/api/orders';
+import { myProductsApi } from '@/services/api/my-products';
+
+interface StudentStats {
+  totalTextbooks: number;
+  totalSpent: number;
+  activeListings: number;
+  completedAssignments: number;
+  upcomingDeadlines: number;
+  currentGPA: number;
+  recentOrders: any[];
+  recentListings: any[];
+  upcomingEvents: any[];
+}
+
+export const StudentDashboard: React.FC = () => {
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<StudentStats>({
+    totalTextbooks: 0,
+    totalSpent: 0,
+    activeListings: 0,
+    completedAssignments: 0,
+    upcomingDeadlines: 0,
+    currentGPA: 0,
+    recentOrders: [],
+    recentListings: [],
+    upcomingEvents: []
+  });
+  const router = useRouter();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    const fetchStudentData = async () => {
+      try {
+        setLoading(true);
+        const [orders, products] = await Promise.all([
+          ordersApi.getOrders({ limit: 5 }),
+          myProductsApi.getMyProducts({ limit: 5 })
+        ]);
+
+        const totalSpent = orders.results?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
+        const textbookOrders = orders.results?.filter(order => 
+          order.items?.some(item => item.product?.categoryName?.toLowerCase().includes('textbook'))
+        ) || [];
+
+        setStats({
+          totalTextbooks: textbookOrders.length,
+          totalSpent,
+          activeListings: products.total || 0,
+          completedAssignments: 12, // This would come from academic API
+          upcomingDeadlines: 3, // This would come from academic API
+          currentGPA: 3.7, // This would come from academic API
+          recentOrders: orders.results?.slice(0, 3) || [],
+          recentListings: products.results?.slice(0, 3) || [],
+          upcomingEvents: [
+            { title: 'Midterm Exam - CS101', date: '2024-02-15', type: 'exam' },
+            { title: 'Assignment Due - Math201', date: '2024-02-18', type: 'assignment' },
+            { title: 'Project Presentation', date: '2024-02-22', type: 'presentation' }
+          ]
+        });
+      } catch (error) {
+        console.error('Failed to fetch student dashboard data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStudentData();
+  }, []);
+
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  const quickActions = [
+    {
+      title: 'Find Textbooks',
+      description: 'Browse course materials',
+      icon: <BookOnline />,
+      action: () => router.push('/dashboard/textbooks'),
+      color: 'bg-blue-50 text-blue-600'
+    },
+    {
+      title: 'Sell Textbooks',
+      description: 'List your used books',
+      icon: <Store />,
+      action: () => router.push('/dashboard/my-product'),
+      color: 'bg-green-50 text-green-600'
+    },
+    {
+      title: 'View Assignments',
+      description: 'Check due dates',
+      icon: <Assignment />,
+      action: () => router.push('/dashboard/assignments'),
+      color: 'bg-purple-50 text-purple-600'
+    },
+    {
+      title: 'Academic Calendar',
+      description: 'Important dates',
+      icon: <Calendar />,
+      action: () => router.push('/dashboard/calendar'),
+      color: 'bg-orange-50 text-orange-600'
+    }
+  ];
+
+  return (
+    <Box p={3}>
+      <Typography variant="h4" gutterBottom className="flex items-center">
+        <School className="mr-2" />
+        Student Dashboard
+      </Typography>
+      <Typography variant="body1" color="textSecondary" gutterBottom>
+        Welcome back, {user?.firstName || user?.username}! Here's your academic overview
+      </Typography>
+
+      {/* Student Info Card */}
+      <Grid container spacing={3}>
+        <Grid item xs={12}>
+          <Card className="mb-4">
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <Avatar className="mr-4 bg-blue-100 text-blue-700">
+                    {user?.firstName?.charAt(0) || user?.username?.charAt(0) || 'S'}
+                  </Avatar>
+                  <div>
+                    <Typography variant="h6">
+                      {user?.firstName || user?.username}
+                    </Typography>
+                    <Typography variant="body2" color="textSecondary">
+                      Student ID: {user?.studentId || 'N/A'} | Course: {user?.course || 'N/A'}
+                    </Typography>
+                    {user?.year && (
+                      <Typography variant="body2" color="textSecondary">
+                        Year: {user.year}
+                      </Typography>
+                    )}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <Typography variant="h4" className="font-bold text-blue-600">
+                    {stats.currentGPA.toFixed(1)}
+                  </Typography>
+                  <Typography variant="body2" color="textSecondary">
+                    Current GPA
+                  </Typography>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Statistics Cards */}
+        <Grid item xs={12} sm={6} md={3}>
+          <Card className="h-full">
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div>
+                  <Typography color="textSecondary" variant="body2">
+                    Textbooks Owned
+                  </Typography>
+                  <Typography variant="h5" className="font-bold">
+                    {stats.totalTextbooks}
+                  </Typography>
+                </div>
+                <div className="p-3 rounded-full bg-blue-50">
+                  <BookOnline className="text-blue-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} sm={6} md={3}>
+          <Card className="h-full">
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div>
+                  <Typography color="textSecondary" variant="body2">
+                    Assignments Done
+                  </Typography>
+                  <Typography variant="h5" className="font-bold">
+                    {stats.completedAssignments}
+                  </Typography>
+                </div>
+                <div className="p-3 rounded-full bg-green-50">
+                  <Assignment className="text-green-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} sm={6} md={3}>
+          <Card className="h-full">
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div>
+                  <Typography color="textSecondary" variant="body2">
+                    Active Listings
+                  </Typography>
+                  <Typography variant="h5" className="font-bold">
+                    {stats.activeListings}
+                  </Typography>
+                </div>
+                <div className="p-3 rounded-full bg-purple-50">
+                  <Store className="text-purple-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid item xs={12} sm={6} md={3}>
+          <Card className="h-full">
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div>
+                  <Typography color="textSecondary" variant="body2">
+                    Upcoming Deadlines
+                  </Typography>
+                  <Typography variant="h5" className="font-bold">
+                    {stats.upcomingDeadlines}
+                  </Typography>
+                </div>
+                <div className="p-3 rounded-full bg-red-50">
+                  <Grade className="text-red-600" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Quick Actions */}
+        <Grid item xs={12}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" gutterBottom>
+                Quick Actions
+              </Typography>
+              <Grid container spacing={2}>
+                {quickActions.map((action, index) => (
+                  <Grid item xs={12} sm={6} md={3} key={index}>
+                    <button
+                      onClick={action.action}
+                      className="w-full p-4 text-left border rounded-lg hover:shadow-md transition-all"
+                    >
+                      <div className={`inline-flex p-2 rounded-lg ${action.color} mb-2`}>
+                        {action.icon}
+                      </div>
+                      <Typography variant="body1" className="font-medium">
+                        {action.title}
+                      </Typography>
+                      <Typography variant="body2" color="textSecondary">
+                        {action.description}
+                      </Typography>
+                    </button>
+                  </Grid>
+                ))}
+              </Grid>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Upcoming Events */}
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <Typography variant="h6" gutterBottom>
+                Upcoming Events
+              </Typography>
+              <div className="space-y-3">
+                {stats.upcomingEvents.map((event, index) => (
+                  <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
+                    <div>
+                      <Typography variant="body2" className="font-medium">
+                        {event.title}
+                      </Typography>
+                      <Typography variant="caption" color="textSecondary">
+                        {new Date(event.date).toLocaleDateString()}
+                      </Typography>
+                    </div>
+                    <Chip 
+                      label={event.type} 
+                      size="small"
+                      color={event.type === 'exam' ? 'error' : 'default'}
+                    />
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        {/* Recent Textbook Orders */}
+        <Grid item xs={12} md={6}>
+          <Card>
+            <CardContent>
+              <div className="flex justify-between items-center mb-4">
+                <Typography variant="h6">Recent Orders</Typography>
+                <Button 
+                  size="small" 
+                  onClick={() => router.push('/dashboard/orders')}
+                >
+                  View All
+                </Button>
+              </div>
+              {stats.recentOrders.length === 0 ? (
+                <Typography variant="body2" color="textSecondary" className="text-center py-4">
+                  No orders yet. Start shopping for textbooks!
+                </Typography>
+              ) : (
+                <div className="space-y-3">
+                  {stats.recentOrders.map((order, index) => (
+                    <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
+                      <div>
+                        <Typography variant="body2" className="font-medium">
+                          Order #{order.id}
+                        </Typography>
+                        <Typography variant="caption" color="textSecondary">
+                          {new Date(order.created_at).toLocaleDateString()}
+                        </Typography>
+                      </div>
+                      <div className="text-right">
+                        <Chip 
+                          label={order.status} 
+                          size="small"
+                          color={order.status === 'delivered' ? 'success' : 'default'}
+                        />
+                        <Typography variant="body2" className="font-medium mt-1">
+                          ${order.total_amount?.toFixed(2)}
+                        </Typography>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </Grid>
+      </Grid>
+    </Box>
+  );
+};
