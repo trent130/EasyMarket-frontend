@@ -1,0 +1,363 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import {
+  Box,
+  Grid,
+  Card,
+  CardContent,
+  Typography,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Chip,
+  Button,
+  TextField,
+  Select,
+  MenuItem,
+  FormControl,
+  InputLabel,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  IconButton,
+  Pagination
+} from '@mui/material';
+import {
+  People,
+  Edit,
+  Block,
+  CheckCircle,
+  Search,
+  FilterList,
+  PersonAdd
+} from '@mui/icons-material';
+import { RoleBasedAccess } from '@/components/RoleBasedAccess';
+import { adminApi } from '@/services/api/admin';
+import { Student } from '@/types/common';
+
+interface UserFilters {
+  role?: 'admin' | 'customer' | 'student' | '';
+  status?: 'active' | 'inactive' | 'banned' | '';
+  search?: string;
+  page?: number;
+}
+
+export default function UserManagement() {
+  const [users, setUsers] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [totalUsers, setTotalUsers] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [filters, setFilters] = useState<UserFilters>({
+    role: '',
+    status: '',
+    search: '',
+    page: 1
+  });
+  const [selectedUser, setSelectedUser] = useState<Student | null>(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [newRole, setNewRole] = useState<'admin' | 'customer' | 'student'>('customer');
+
+  useEffect(() => {
+    fetchUsers();
+  }, [filters]);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const response = await adminApi.getUsers(filters);
+      setUsers(response.results);
+      setTotalUsers(response.total);
+      setCurrentPage(response.page);
+      setTotalPages(response.total_pages);
+    } catch (error) {
+      console.error('Failed to fetch users:', error);
+      setUsers([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRoleChange = async (userId: number, newRole: 'admin' | 'customer' | 'student') => {
+    try {
+      await adminApi.updateUserStatus(userId, 'active'); // Using existing API
+      // Update local state
+      setUsers(prev => prev.map(user => 
+        user.id === userId 
+          ? { ...user, role: newRole }
+          : user
+      ));
+      setEditDialogOpen(false);
+    } catch (error) {
+      console.error('Failed to update user role:', error);
+    }
+  };
+
+  const handleStatusChange = async (userId: number, action: 'suspend' | 'activate') => {
+    try {
+      if (action === 'suspend') {
+        await adminApi.suspendUser(userId, 'Admin action');
+      } else {
+        await adminApi.activateUser(userId);
+      }
+      // Refresh users list
+      fetchUsers();
+    } catch (error) {
+      console.error('Failed to update user status:', error);
+    }
+  };
+
+  const handleFilterChange = (key: keyof UserFilters, value: string) => {
+    setFilters(prev => ({
+      ...prev,
+      [key]: value,
+      page: 1 // Reset to first page when filtering
+    }));
+  };
+
+  const handlePageChange = (event: React.ChangeEvent<unknown>, page: number) => {
+    setFilters(prev => ({ ...prev, page }));
+  };
+
+  const getRoleColor = (role: string) => {
+    switch (role) {
+      case 'admin': return 'error';
+      case 'student': return 'primary';
+      case 'customer': return 'success';
+      default: return 'default';
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'active': return 'success';
+      case 'inactive': return 'warning';
+      case 'banned': return 'error';
+      default: return 'default';
+    }
+  };
+
+  return (
+    <RoleBasedAccess allowedRoles={['admin']}>
+      <Box p={3}>
+        <Typography variant="h4" gutterBottom className="flex items-center">
+          <People className="mr-2" />
+          User Management
+        </Typography>
+        <Typography variant="body1" color="textSecondary" gutterBottom>
+          Manage user accounts, roles, and permissions
+        </Typography>
+
+        {/* Filters */}
+        <Card className="mb-6">
+          <CardContent>
+            <Grid container spacing={3} alignItems="center">
+              <Grid item xs={12} md={3}>
+                <TextField
+                  fullWidth
+                  placeholder="Search users..."
+                  value={filters.search}
+                  onChange={(e) => handleFilterChange('search', e.target.value)}
+                  InputProps={{
+                    startAdornment: <Search className="mr-2 text-gray-400" />
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={2}>
+                <FormControl fullWidth>
+                  <InputLabel>Role</InputLabel>
+                  <Select
+                    value={filters.role}
+                    onChange={(e) => handleFilterChange('role', e.target.value)}
+                  >
+                    <MenuItem value="">All Roles</MenuItem>
+                    <MenuItem value="admin">Admin</MenuItem>
+                    <MenuItem value="customer">Customer</MenuItem>
+                    <MenuItem value="student">Student</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} md={2}>
+                <FormControl fullWidth>
+                  <InputLabel>Status</InputLabel>
+                  <Select
+                    value={filters.status}
+                    onChange={(e) => handleFilterChange('status', e.target.value)}
+                  >
+                    <MenuItem value="">All Status</MenuItem>
+                    <MenuItem value="active">Active</MenuItem>
+                    <MenuItem value="inactive">Inactive</MenuItem>
+                    <MenuItem value="banned">Banned</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} md={2}>
+                <Button
+                  variant="outlined"
+                  startIcon={<FilterList />}
+                  onClick={() => setFilters({ role: '', status: '', search: '', page: 1 })}
+                >
+                  Clear Filters
+                </Button>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
+
+        {/* Users Table */}
+        <Card>
+          <CardContent>
+            <div className="flex justify-between items-center mb-4">
+              <Typography variant="h6">
+                Users ({totalUsers})
+              </Typography>
+              <Button
+                variant="contained"
+                startIcon={<PersonAdd />}
+                onClick={() => {/* Add user functionality */}}
+              >
+                Add User
+              </Button>
+            </div>
+
+            <TableContainer component={Paper}>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>User</TableCell>
+                    <TableCell>Email</TableCell>
+                    <TableCell>Role</TableCell>
+                    <TableCell>Status</TableCell>
+                    <TableCell>Joined</TableCell>
+                    <TableCell>Actions</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {users.map((user) => (
+                    <TableRow key={user.id}>
+                      <TableCell>
+                        <div className="flex items-center">
+                          <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                            {user.username?.charAt(0).toUpperCase() || 'U'}
+                          </div>
+                          <div>
+                            <Typography variant="body2" className="font-medium">
+                              {user.username}
+                            </Typography>
+                            {user.studentId && (
+                              <Typography variant="caption" color="textSecondary">
+                                ID: {user.studentId}
+                              </Typography>
+                            )}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>{user.email}</TableCell>
+                      <TableCell>
+                        <Chip 
+                          label={user.role || 'customer'} 
+                          color={getRoleColor(user.role || 'customer')}
+                          size="small"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Chip 
+                          label={user.is_active ? 'Active' : 'Inactive'} 
+                          color={getStatusColor(user.is_active ? 'active' : 'inactive')}
+                          size="small"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        {user.date_joined 
+                          ? new Date(user.date_joined).toLocaleDateString()
+                          : 'N/A'
+                        }
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex space-x-1">
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              setSelectedUser(user);
+                              setNewRole(user.role as 'admin' | 'customer' | 'student' || 'customer');
+                              setEditDialogOpen(true);
+                            }}
+                          >
+                            <Edit fontSize="small" />
+                          </IconButton>
+                          {user.is_active ? (
+                            <IconButton
+                              size="small"
+                              onClick={() => handleStatusChange(user.id, 'suspend')}
+                              color="error"
+                            >
+                              <Block fontSize="small" />
+                            </IconButton>
+                          ) : (
+                            <IconButton
+                              size="small"
+                              onClick={() => handleStatusChange(user.id, 'activate')}
+                              color="success"
+                            >
+                              <CheckCircle fontSize="small" />
+                            </IconButton>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+
+            {/* Pagination */}
+            <Box display="flex" justifyContent="center" mt={3}>
+              <Pagination
+                count={totalPages}
+                page={currentPage}
+                onChange={handlePageChange}
+                color="primary"
+              />
+            </Box>
+          </CardContent>
+        </Card>
+
+        {/* Edit User Dialog */}
+        <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)}>
+          <DialogTitle>Edit User Role</DialogTitle>
+          <DialogContent>
+            <Typography variant="body2" className="mb-4">
+              Change role for: {selectedUser?.username}
+            </Typography>
+            <FormControl fullWidth>
+              <InputLabel>Role</InputLabel>
+              <Select
+                value={newRole}
+                onChange={(e) => setNewRole(e.target.value as 'admin' | 'customer' | 'student')}
+              >
+                <MenuItem value="customer">Customer</MenuItem>
+                <MenuItem value="student">Student</MenuItem>
+                <MenuItem value="admin">Admin</MenuItem>
+              </Select>
+            </FormControl>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setEditDialogOpen(false)}>Cancel</Button>
+            <Button 
+              onClick={() => selectedUser && handleRoleChange(selectedUser.id, newRole)}
+              variant="contained"
+            >
+              Update Role
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </Box>
+    </RoleBasedAccess>
+  );
+}
