@@ -16,6 +16,7 @@ import ProtectedRoute from './ProtectedRoute';
 import { getNavigationForRole, hasAccessToPath } from '@/config/navigation';
 import { UserRole } from '@/types/common';
 import { Badge } from '@/components/ui/badge';
+import { RoleSwitcher } from '@/components/RoleSwitcher';
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
