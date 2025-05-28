@@ -114,31 +114,33 @@ export const CustomerDashboard: React.FC = () => {
   ];
 
   return (
-    <Box p={3}>
-      <Typography variant="h4" gutterBottom className="flex items-center">
-        <Store className="mr-2" />
-        My Dashboard
-      </Typography>
-      <Typography variant="body1" color="textSecondary" gutterBottom>
-        Welcome back! Here's your marketplace overview
-      </Typography>
+    <Box className="p-6 bg-gray-50 min-h-full">
+      <div className="mb-6">
+        <Typography variant="h4" gutterBottom className="flex items-center text-gray-900 font-bold">
+          <Store className="mr-3 text-blue-600" />
+          My Dashboard
+        </Typography>
+        <Typography variant="body1" color="textSecondary" className="text-gray-600">
+          Welcome back! Here's your marketplace overview
+        </Typography>
+      </div>
 
       <Grid container spacing={3}>
         {/* Statistics Cards */}
         <Grid item xs={12} sm={6} md={3}>
-          <Card className="h-full">
-            <CardContent>
+          <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <Typography color="textSecondary" variant="body2">
+                  <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
                     Total Orders
                   </Typography>
-                  <Typography variant="h5" className="font-bold">
+                  <Typography variant="h4" className="font-bold text-gray-900 mt-1">
                     {stats.totalOrders}
                   </Typography>
                 </div>
                 <div className="p-3 rounded-full bg-blue-50">
-                  <ShoppingCart className="text-blue-600" />
+                  <ShoppingCart className="text-blue-600 w-6 h-6" />
                 </div>
               </div>
             </CardContent>
@@ -146,19 +148,19 @@ export const CustomerDashboard: React.FC = () => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={3}>
-          <Card className="h-full">
-            <CardContent>
+          <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <Typography color="textSecondary" variant="body2">
+                  <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
                     Total Spent
                   </Typography>
-                  <Typography variant="h5" className="font-bold">
+                  <Typography variant="h4" className="font-bold text-gray-900 mt-1">
                     ${stats.totalSpent.toFixed(2)}
                   </Typography>
                 </div>
                 <div className="p-3 rounded-full bg-green-50">
-                  <TrendingUp className="text-green-600" />
+                  <TrendingUp className="text-green-600 w-6 h-6" />
                 </div>
               </div>
             </CardContent>
@@ -166,19 +168,19 @@ export const CustomerDashboard: React.FC = () => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={3}>
-          <Card className="h-full">
-            <CardContent>
+          <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <Typography color="textSecondary" variant="body2">
+                  <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
                     Active Listings
                   </Typography>
-                  <Typography variant="h5" className="font-bold">
+                  <Typography variant="h4" className="font-bold text-gray-900 mt-1">
                     {stats.activeListings}
                   </Typography>
                 </div>
                 <div className="p-3 rounded-full bg-purple-50">
-                  <Store className="text-purple-600" />
+                  <Store className="text-purple-600 w-6 h-6" />
                 </div>
               </div>
             </CardContent>
@@ -186,19 +188,19 @@ export const CustomerDashboard: React.FC = () => {
         </Grid>
 
         <Grid item xs={12} sm={6} md={3}>
-          <Card className="h-full">
-            <CardContent>
+          <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
+            <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <Typography color="textSecondary" variant="body2">
+                  <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
                     Wishlist Items
                   </Typography>
-                  <Typography variant="h5" className="font-bold">
+                  <Typography variant="h4" className="font-bold text-gray-900 mt-1">
                     {stats.wishlistItems}
                   </Typography>
                 </div>
                 <div className="p-3 rounded-full bg-pink-50">
-                  <Favorite className="text-pink-600" />
+                  <Favorite className="text-pink-600 w-6 h-6" />
                 </div>
               </div>
             </CardContent>
@@ -207,25 +209,25 @@ export const CustomerDashboard: React.FC = () => {
 
         {/* Quick Actions */}
         <Grid item xs={12}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
+          <Card className="shadow-sm">
+            <CardContent className="p-6">
+              <Typography variant="h6" gutterBottom className="text-gray-900 font-semibold mb-4">
                 Quick Actions
               </Typography>
-              <Grid container spacing={2}>
+              <Grid container spacing={3}>
                 {quickActions.map((action, index) => (
                   <Grid item xs={12} sm={4} key={index}>
                     <button
                       onClick={action.action}
-                      className="w-full p-4 text-left border rounded-lg hover:shadow-md transition-all"
+                      className="w-full p-6 text-left border rounded-lg hover:shadow-md transition-all duration-200 hover:border-blue-300 bg-white"
                     >
-                      <div className={`inline-flex p-2 rounded-lg ${action.color} mb-2`}>
+                      <div className={`inline-flex p-3 rounded-lg ${action.color} mb-3`}>
                         {action.icon}
                       </div>
-                      <Typography variant="body1" className="font-medium">
+                      <Typography variant="body1" className="font-semibold text-gray-900 mb-1">
                         {action.title}
                       </Typography>
-                      <Typography variant="body2" color="textSecondary">
+                      <Typography variant="body2" color="textSecondary" className="text-gray-600">
                         {action.description}
                       </Typography>
                     </button>
@@ -238,13 +240,14 @@ export const CustomerDashboard: React.FC = () => {
 
         {/* Recent Orders */}
         <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <div className="flex justify-between items-center mb-4">
-                <Typography variant="h6">Recent Orders</Typography>
-                <Button 
-                  size="small" 
+          <Card className="shadow-sm h-full">
+            <CardContent className="p-6">
+              <div className="flex justify-between items-center mb-6">
+                <Typography variant="h6" className="text-gray-900 font-semibold">Recent Orders</Typography>
+                <Button
+                  size="small"
                   onClick={() => router.push('/dashboard/orders')}
+                  className="text-blue-600 hover:bg-blue-50"
                 >
                   View All
                 </Button>
@@ -266,8 +269,8 @@ export const CustomerDashboard: React.FC = () => {
                         </Typography>
                       </div>
                       <div className="text-right">
-                        <Chip 
-                          label={order.status} 
+                        <Chip
+                          label={order.status}
                           size="small"
                           color={order.status === 'delivered' ? 'success' : 'default'}
                         />
@@ -285,13 +288,14 @@ export const CustomerDashboard: React.FC = () => {
 
         {/* Recent Listings */}
         <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <div className="flex justify-between items-center mb-4">
-                <Typography variant="h6">My Recent Listings</Typography>
-                <Button 
-                  size="small" 
+          <Card className="shadow-sm h-full">
+            <CardContent className="p-6">
+              <div className="flex justify-between items-center mb-6">
+                <Typography variant="h6" className="text-gray-900 font-semibold">My Recent Listings</Typography>
+                <Button
+                  size="small"
                   onClick={() => router.push('/dashboard/my-product')}
+                  className="text-blue-600 hover:bg-blue-50"
                 >
                   View All
                 </Button>
@@ -304,8 +308,8 @@ export const CustomerDashboard: React.FC = () => {
                 <div className="space-y-3">
                   {stats.recentListings.map((product, index) => (
                     <div key={index} className="flex items-center p-3 border rounded-lg">
-                      <Avatar 
-                        src={product.imageUrl} 
+                      <Avatar
+                        src={product.imageUrl}
                         alt={product.title}
                         className="mr-3"
                       />
@@ -317,8 +321,8 @@ export const CustomerDashboard: React.FC = () => {
                           ${product.price}
                         </Typography>
                       </div>
-                      <Chip 
-                        label={product.condition || 'active'} 
+                      <Chip
+                        label={product.condition || 'active'}
                         size="small"
                         color="primary"
                       />
