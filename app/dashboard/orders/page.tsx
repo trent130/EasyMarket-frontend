@@ -65,11 +65,9 @@ export default function OrdersPage() {
       setOrders(response.data);
       setMeta(response.meta);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error fetching orders",
-        description: error.message,
-      });
+      // Log error for debugging but don't show to user
+      console.error('Failed to fetch orders:', error);
+      // Keep empty orders - component will render empty state
     } finally {
       setLoading(false);
     }

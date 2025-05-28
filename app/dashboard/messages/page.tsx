@@ -9,32 +9,27 @@ import { handleApiError } from "@/utils/errorHandling";
 
 export default function MessageList() {
     const [messages, setMessages] = useState<Message[]>([]);
-    const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
-    const { toast } = useToast()
     const router = useRouter()
-
 
     useEffect(() => {
         const loadMessages = async () => {
             try {
                 setLoading(true);
-                setError(null);
                 setMessages([])
                 try {
                     return true;
                 } catch (e: any) {
-                    setError(e.message || "message was error on loading")
-                    toast({
-                        variant: "destructive",
-                        title: "Uh oh! Something went wrong.",
-                        description: "loadMessages",
-                    })
+                    // Log error for debugging but don't show to user
+                    console.error('Failed to load messages:', e);
+                    // Keep empty messages - component will render empty state
                 } finally {
                     setLoading(false);
                 }
             } catch (error) {
-                throw handleApiError(error)
+                // Log error for debugging but don't show to user
+                console.error('Failed to load messages:', error);
+                setLoading(false);
             }
         };
 
