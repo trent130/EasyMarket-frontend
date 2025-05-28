@@ -4,8 +4,6 @@ import React, { useState, useEffect } from "react";
 import { MessageCircle } from "lucide-react";
 import type { Message } from "@/types/message";
 import { useRouter } from "next/navigation";
-import { useToast } from "@/hooks/use-toast"
-import { handleApiError } from "@/utils/errorHandling";
 
 export default function MessageList() {
     const [messages, setMessages] = useState<Message[]>([]);
@@ -17,18 +15,14 @@ export default function MessageList() {
             try {
                 setLoading(true);
                 setMessages([])
-                try {
-                    return true;
-                } catch (e: any) {
-                    // Log error for debugging but don't show to user
-                    console.error('Failed to load messages:', e);
-                    // Keep empty messages - component will render empty state
-                } finally {
-                    setLoading(false);
-                }
-            } catch (error) {
+                // Simulate API call - replace with actual API call
+                // const messages = await messagesApi.getMessages();
+                // setMessages(messages);
+            } catch (e: any) {
                 // Log error for debugging but don't show to user
-                console.error('Failed to load messages:', error);
+                console.error('Failed to load messages:', e);
+                // Keep empty messages - component will render empty state
+            } finally {
                 setLoading(false);
             }
         };
@@ -44,8 +38,7 @@ export default function MessageList() {
             </div>
 
             <div className="space-y-8">
-                {!messages.length && !loading && !error && <p>There are no messages</p>}
-                {error && <p className="text-red-500">{error}</p>}
+                {!messages.length && !loading && <p>There are no messages</p>}
             </div>
         </div>
     );

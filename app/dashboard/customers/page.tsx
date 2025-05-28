@@ -15,7 +15,6 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { customersApi, type Customer, type CustomerFilters } from '@/services/api/customersApi';
 import { LoadingState as LoadingSpinner } from '@/components/LoadingState';
-import { useToast } from '@/hooks/use-toast';
 
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -32,7 +31,6 @@ export default function CustomersPage() {
     per_page: 10,
     total: 0,
   });
-  const { toast } = useToast();
 
   useEffect(() => {
     fetchCustomers();
@@ -45,11 +43,9 @@ export default function CustomersPage() {
       setCustomers(response.data);
       setMeta(response.meta);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error fetching customers",
-        description: error.message,
-      });
+      // Log error for debugging but don't show to user
+      console.error('Failed to fetch customers:', error);
+      // Keep empty customers - component will render empty state
     } finally {
       setLoading(false);
     }

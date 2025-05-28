@@ -2,22 +2,21 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-    Typography,
-    List,
-    ListItem,
-    ListItemText,
-    Button,
-    Box,
-    Divider,
-    Grid,
-    Card,
-    CardContent,
-    CardActions,
-    Snackbar,
-} from '@mui/material';
-import { toast } from "@/hooks/use-toast"
+    ShoppingCart,
+    Trash2,
+    Plus,
+    Minus,
+    CreditCard,
+    ArrowLeft,
+    Package
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
 import { marketplaceApi } from '@/services/api/marketplace';
 import { CartItem } from '@/types/marketplace';
+import Link from 'next/link';
 
 
 
