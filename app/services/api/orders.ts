@@ -16,7 +16,7 @@ export const ordersApi = {
    */
   getOrders: async (filters: OrderFilters = {}): Promise<OrdersResponse> => {
     try {
-      const response = await apiClient.get<OrdersResponse>('/api/orders', {
+      const response = await apiClient.get<OrdersResponse>('/orders', {
         params: filters
       });
       return response.data;
@@ -51,7 +51,7 @@ export const ordersApi = {
    */
   getById: async (id: number): Promise<Orders> => {
     try {
-      const response = await apiClient.get<Orders>(`/api/orders/${id}`);
+      const response = await apiClient.get<Orders>(`/orders/${id}`);
       return response.data;
     } catch (error) {
       if (error) {
@@ -83,7 +83,7 @@ export const ordersApi = {
    */
   cancel: async (id: number): Promise<Orders> => {
     try {
-      const response = await apiClient.post<Orders>(`/api/orders/${id}/cancel`);
+      const response = await apiClient.post<Orders>(`/orders/${id}/cancel`);
       return response.data;
     } catch (error) {
       if (error) {
@@ -105,7 +105,7 @@ export const ordersApi = {
     country: string;
   }): Promise<Orders> => {
     try {
-      const response = await apiClient.patch<Orders>(`/api/orders/${id}`, {
+      const response = await apiClient.patch<Orders>(`/orders/${id}`, {
         shipping_address: address,
       });
       return response.data;
@@ -123,7 +123,7 @@ export const ordersApi = {
    */
   updateOrderStatus: async (id: number, status: OrderStatus): Promise<Orders> => {
     try {
-      const response = await apiClient.patch<Orders>(`/api/orders/${id}/status`, { status });
+      const response = await apiClient.patch<Orders>(`/orders/${id}/status`, { status });
       return response.data;
     } catch (error) {
       if (error) {
@@ -139,7 +139,7 @@ export const ordersApi = {
    */
   updatePaymentStatus: async (id: number, status: PaymentStatus): Promise<Orders> => {
     try {
-      const response = await apiClient.patch<Orders>(`/api/orders/${id}/payment`, { status });
+      const response = await apiClient.patch<Orders>(`/orders/${id}/payment`, { status });
       return response.data;
     } catch (error) {
       if (error) {
@@ -171,7 +171,7 @@ export const ordersApi = {
         total: number;
         page: number;
         total_pages: number;
-      }>("/api/orders/history", { params });
+      }>("/orders/history", { params });
       return response.data;
     } catch (error) {
       if (error) {
@@ -207,7 +207,7 @@ export const ordersApi = {
           location: string;
           timestamp: string;
         }[];
-      }>(`/api/orders/${id}/track`);
+      }>(`/orders/${id}/track`);
       return response.data;
     } catch (error) {
       if (error) {
@@ -239,7 +239,7 @@ export const ordersApi = {
         average_order_value: number;
         orders_by_status: Record<OrderStatus, number>;
         orders_by_payment: Record<PaymentStatus, number>;
-      }>("/api/orders/stats", { params });
+      }>("/orders/stats", { params });
       return response.data;
     } catch (error) {
       if (error) {
@@ -255,7 +255,7 @@ export const ordersApi = {
    */
   generateInvoice: async (id: number): Promise<Blob> => {
     try {
-      const response = await apiClient.get(`/api/orders/${id}/invoice`, {
+      const response = await apiClient.get(`/orders/${id}/invoice`, {
         responseType: "blob",
       });
       return response.data;
@@ -279,7 +279,7 @@ export const ordersApi = {
       const response = await apiClient.post<{
         verified: boolean;
         order: Orders;
-      }>(`/api/orders/${id}/verify-payment`, {
+      }>(`/orders/${id}/verify-payment`, {
         payment_id: paymentId,
       });
       return response.data;
