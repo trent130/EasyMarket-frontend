@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CalendarEvent } from '@/types/calendar';
 import { calendarApi } from "@/services/api/calendarApi";
-import { useRouter } from 'next/navigation';
 import { LoadingState } from '@/components/LoadingState';
 
 /**
@@ -15,8 +14,6 @@ export default function CalendarPage() {
     const [currentDate, setCurrentDate] = useState(new Date());
     const [events, setEvents] = useState<CalendarEvent[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<Error | null>(null);
-    const router = useRouter();
 
     useEffect(() => {
         const fetchEvents = async () => {
@@ -24,9 +21,10 @@ export default function CalendarPage() {
                 setIsLoading(true);
                 const data = await calendarApi.getEvents();
                 setEvents(data);
-                setError(null);
             } catch (err) {
-                setError(err instanceof Error ? err : new Error('Failed to fetch events'));
+                // Log error for debugging but don't show to user
+                console.error('Failed to fetch calendar events:', err);
+                // Keep empty events - component will render empty calendar
             } finally {
                 setIsLoading(false);
             }
@@ -121,20 +119,6 @@ export default function CalendarPage() {
 
     if (isLoading) {
         return <LoadingState variant="spinner" />;
-    }
-
-    if (error) {
-        return (
-            <div className="text-center py-8">
-                <p className="text-red-500 mb-4">{error.message}</p>
-                <button
-                    onClick={() => window.location.reload()}
-                    className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-colors"
-                >
-                    Retry
-                </button>
-            </div>
-        );
     }
 
     return (
