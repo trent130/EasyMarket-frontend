@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import {
     Box,
-    Grid,
+    Grid2,
     Typography,
     CircularProgress,
     Button,
@@ -15,10 +15,10 @@ import {
 import { Delete, ShoppingCart } from '@mui/icons-material';
 import { useToast } from "@/hooks/use-toast";
 import { marketplaceApi } from '@/services/api/marketplace';
-import { Product } from '@/types/product';
+import { wishlistApi, WishlistItem } from '@/services/api/wishlist';
 
 export default function WishlistPage() {
-    const [wishlistItems, setWishlistItems] = useState<Product[]>([]);
+    const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
 
@@ -26,10 +26,8 @@ export default function WishlistPage() {
         const fetchWishlist = async () => {
             try {
                 setLoading(true);
-                const items = await marketplaceApi.getWishlist();
-                // Extract products from wishlist items
-                const products = items.map(item => item.product);
-                setWishlistItems(products);
+                const wishlist = await wishlistApi.getWishlist();
+                setWishlistItems(wishlist.items);
             } catch (e: any) {
                 // Log error for debugging but don't show to user
                 console.error('Failed to fetch wishlist:', e);
@@ -42,10 +40,10 @@ export default function WishlistPage() {
         fetchWishlist();
     }, []);
 
-    const handleRemoveFromWishlist = async (productId: string) => {
+    const handleRemoveFromWishlist = async (itemId: number) => {
         try {
-            await marketplaceApi.removeFromWishlist(productId);
-            setWishlistItems(prevItems => prevItems.filter(item => item.slug !== productId));
+            await wishlistApi.removeFromWishlist(itemId);
+            setWishlistItems(prevItems => prevItems.filter(item => item.id !== itemId));
             toast({
                 description: 'Product removed from wishlist.'
             });
@@ -58,9 +56,9 @@ export default function WishlistPage() {
         }
     };
 
-    const handleAddToCart = async (productId: string) => {
+    const handleAddToCart = async (productId: number) => {
         try {
-            await marketplaceApi.addToCart(productId);
+            await marketplaceApi.addToCart(productId.toString());
             toast({
                 description: 'Product added to cart.'
             });
@@ -82,7 +80,7 @@ export default function WishlistPage() {
     }
 
     return (
-        <Box p={3} sx={{ mt: 20 }}>
+        <Box p={3} sx={{ mt: 5 }}>
             <Typography variant="h4" gutterBottom>
                 My Wishlist
             </Typography>
@@ -90,49 +88,57 @@ export default function WishlistPage() {
             {wishlistItems.length === 0 ? (
                 <Typography>Your wishlist is empty.</Typography>
             ) : (
-                <Grid container spacing={3}>
-                    {wishlistItems.map((product: Product) => (
-                        <Grid item key={product.id} xs={12} sm={6} md={4}>
+                <Grid2 container spacing={3}>
+                    {wishlistItems.map((item: WishlistItem) => (
+                        <Grid2 key={item.id} size={{ xs: 12, sm: 6, md: 4 }}>
                             <Card>
                                 <CardMedia
                                     component="img"
                                     height="200"
-                                    image={product.imageUrl}
-                                    alt={product.title}
+                                    image={item.product.image || '/placeholder-image.jpg'}
+                                    alt={item.product.title}
                                     sx={{ objectFit: 'cover' }}
                                 />
                                 <CardContent>
                                     <Typography gutterBottom variant="h6" component="div">
-                                        {product.title}
+                                        {item.product.title}
                                     </Typography>
-                                    <Typography variant="body2" color="text.secondary" paragraph>
-                                        {product.description}
+                                    <Typography
+                                        variant="body2"
+                                        color="text.secondary"
+                                        sx={{ mb: 2 }}
+                                    >
+                                        {item.product.condition && `Condition: ${item.product.condition}`}
+                                        {item.product.category && ` • ${item.product.category.name}`}
                                     </Typography>
                                     <Typography variant="h6" color="primary" gutterBottom>
-                                        ${product.price.toFixed(2)}
+                                        ${item.product.price.toFixed(2)}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                                        Seller: {item.product.seller.username}
                                     </Typography>
                                     <Box sx={{ display: 'flex', gap: 1 }}>
                                         <Button
                                             variant="contained"
                                             color="primary"
                                             startIcon={<ShoppingCart />}
-                                            onClick={() => handleAddToCart(product.slug)}
+                                            onClick={() => handleAddToCart(item.product.id)}
                                             fullWidth
                                         >
                                             Add to Cart
                                         </Button>
                                         <IconButton
                                             color="error"
-                                            onClick={() => handleRemoveFromWishlist(product.slug)}
+                                            onClick={() => handleRemoveFromWishlist(item.id)}
                                         >
                                             <Delete />
                                         </IconButton>
                                     </Box>
                                 </CardContent>
                             </Card>
-                        </Grid>
+                        </Grid2>
                     ))}
-                </Grid>
+                </Grid2>
             )}
         </Box>
     );
