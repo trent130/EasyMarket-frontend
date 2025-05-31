@@ -16,7 +16,7 @@ import ProtectedRoute from './ProtectedRoute';
 import { getNavigationForRole, hasAccessToPath } from '@/config/navigation';
 import { UserRole } from '@/types/common';
 import { Badge } from '@/components/ui/badge';
-import { RoleSwitcher } from '@/components/RoleSwitcher';
+// import { RoleSwitcher } from '@/components/RoleSwitcher';
 import { IconMapper } from '@/components/IconMapper';
 
 interface DashboardLayoutProps {

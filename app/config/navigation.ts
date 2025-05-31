@@ -162,20 +162,20 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
     {
       title: 'Selling',
       items: [
-        {
-          path: '/dashboard/my-product',
-          label: 'My Products',
-          icon: 'Store',
-          roles: ['customer'],
-          description: 'Manage your listings'
-        },
-        {
-          path: '/dashboard/sales',
-          label: 'Sales Analytics',
-          icon: 'TrendingUp',
-          roles: ['customer'],
-          description: 'Track your sales'
-        },
+        // {
+        //   path: '/dashboard/my-product',
+        //   label: 'My Products',
+        //   icon: 'Store',
+        //   roles: ['customer'],
+        //   description: 'Manage your listings'
+        // },
+        // {
+        //   path: '/dashboard/sales',
+        //   label: 'Sales Analytics',
+        //   icon: 'TrendingUp',
+        //   roles: ['customer'],
+        //   description: 'Track your sales'
+        // },
         {
           path: '/dashboard/messages',
           label: 'Messages',
