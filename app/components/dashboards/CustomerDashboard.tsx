@@ -54,7 +54,7 @@ export const CustomerDashboard: React.FC = () => {
       try {
         setLoading(true);
         const [orders, products, wishlist, cart] = await Promise.all([
-          ordersApi.getOrders({ limit: 5 }),
+          ordersApi.getOrders({ per_page: 5 }),
           myProductsApi.getMyProducts({ limit: 5 }),
           wishlistApi.getWishlist(),
           cartApi.getCart()

@@ -59,14 +59,14 @@ export const AdminDashboard: React.FC = () => {
         setLoading(true);
         const [adminData, analytics] = await Promise.all([
           adminApi.getDashboardData(),
-          analyticsApi.getDashboardMetrics()
+          analyticsApi.getDashboardMetrics({})
         ]);
 
         setStats({
           totalUsers: adminData.totalUsers || 0,
           totalOrders: adminData.totalOrders || 0,
           totalRevenue: adminData.totalRevenue || 0,
-          totalProducts: analytics.total_products || 0,
+          totalProducts: analytics.topProducts?.length || 0,
           activeUsers: adminData.userStats?.activeUsers || 0,
           pendingOrders: adminData.recentOrders?.filter(order => order.status === 'pending').length || 0,
           systemHealth: 95, // This would come from system monitoring

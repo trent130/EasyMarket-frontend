@@ -72,8 +72,9 @@ export default function SecurityQuestions() {
 
         try {
             const securityQuestions: SecurityQuestion[] = questions.map((question, index) => ({
+                id: `question_${index}`,
                 question,
-                answer: answers[index],
+                answer: answers[index] || '',
             }));
             const result = await submitSecurityQuestions(securityQuestions);
             if ("message" in result) {

@@ -6,7 +6,6 @@ import { Grid, Box, Typography, Pagination, CircularProgress } from '@mui/materi
 import { Product, ProductSearchFilters, Category, ProductCondition } from '@/types/product';
 import { marketplaceApi } from '@/services/api/marketplace';
 import { productService } from '@/services/api/products';
-import ProductCard from './ProductCard';
 import UnifiedProductCard from './UnifiedProductCard';
 import ResponsiveProductGrid from './ResponsiveProductGrid';
 import ProductFilter from './ProductFilter';
@@ -92,7 +91,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                         category: searchFilters.category?.toString(),
                         min_price: searchFilters.min_price,
                         max_price: searchFilters.max_price,
-                        sort_by: sortByMapping[searchFilters.sort_by || 'relevance'] || 'relevance' as 'newest' | 'relevance' | 'price_asc' | 'price_desc',
+                        sort_by: (sortByMapping[searchFilters.sort_by || 'relevance'] || 'relevance') as 'newest' | 'relevance' | 'price_asc' | 'price_desc',
                         page: searchFilters.page
                     };
                     const searchResults = await marketplaceApi.search(safeFilters);
@@ -115,7 +114,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                         max_price: searchFilters.max_price,
                         condition: searchFilters.condition,
                         in_stock: searchFilters.inStock,
-                        sort_by: sortByMapping[searchFilters.sort_by || 'relevance'] || 'relevance' as 'newest' | 'relevance' | 'price_asc' | 'price_desc',
+                        sort_by: (sortByMapping[searchFilters.sort_by || 'relevance'] || 'relevance') as 'newest' | 'relevance' | 'price_asc' | 'price_desc',
                         page: searchFilters.page,
                         limit: searchFilters.page_size
                     };

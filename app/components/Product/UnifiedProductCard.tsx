@@ -34,7 +34,7 @@ type ConditionInfo = {
 
 const conditionInfo: ConditionInfo = {
   new: { label: 'New', color: 'success' },
-  'like-new': { label: 'Like New', color: 'info' },
+  likeNew: { label: 'Like New', color: 'info' },
   good: { label: 'Good', color: 'primary' },
   fair: { label: 'Fair', color: 'warning' },
   poor: { label: 'Poor', color: 'error' },
@@ -70,14 +70,14 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
     
     try {
       if (isWishlisted) {
-        await marketplaceApi.removeFromWishlist(product.id);
+        await marketplaceApi.removeFromWishlist(product.slug);
         setIsWishlisted(false);
         toast({
           title: "Removed from wishlist",
           description: `${product.title} has been removed from your wishlist.`,
         });
       } else {
-        await marketplaceApi.addToWishlist(product.id);
+        await marketplaceApi.addToWishlist(product.slug);
         setIsWishlisted(true);
         toast({
           title: "Added to wishlist",
@@ -137,7 +137,7 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
         <Box sx={{ position: 'relative', aspectRatio: '1 / 1', overflow: 'hidden' }}>
           <Image
             src={product.imageUrl || "/placeholder.jpg"}
-            alt={product.title || product.name || 'Product image'}
+            alt={product.title || 'Product image'}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
             style={{
@@ -225,7 +225,7 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
               lineHeight: 1.5,
             }}
           >
-            {product.title || product.name || 'Untitled Product'}
+            {product.title || product.title || 'Untitled Product'}
           </Typography>
 
           {/* Seller and Category */}

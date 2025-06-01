@@ -129,10 +129,10 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({
     return (
       <>
         <Chip
-          icon={currentRoleInfo.icon}
-          label={`${currentRoleInfo.label} (Dev)`}
+          icon={currentRoleInfo?.icon as React.ReactElement}
+          label={`${currentRoleInfo?.label} (Dev)`}
           onClick={handleMenuOpen}
-          className={`${currentRoleInfo.color} cursor-pointer ${className}`}
+          className={`${currentRoleInfo?.color} cursor-pointer ${className}`}
           size="small"
         />
         
@@ -170,7 +170,7 @@ export const RoleSwitcher: React.FC<RoleSwitcherProps> = ({
         onClick={handleMenuOpen}
         className={`${className} border-orange-300 text-orange-700 hover:bg-orange-50`}
       >
-        Switch Role ({currentRoleInfo.label})
+        Switch Role ({currentRoleInfo?.label})
       </Button>
 
       <Menu
