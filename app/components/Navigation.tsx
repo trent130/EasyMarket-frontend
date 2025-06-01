@@ -8,6 +8,7 @@ import { ShoppingCart, Heart, Bell, User, LayoutDashboard, Menu, X, Home, Packag
 import { Button } from "@/components/ui/button"
 import NotificationPopup from "./NotificationPopup"
 import { useAuth } from "@/contexts/AuthContext"
+import ThemeToggle from "./theme/ThemeToggle"
 
 
 const Navigation = () => {
@@ -129,7 +130,7 @@ const Navigation = () => {
 
           <Link
             href="/cart"
-            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${isActive("/cart") ? "bg-blue-100 text-blue-700" : ""
+            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground ${isActive("/cart") ? "bg-primary text-primary-foreground" : ""
               }`}
           >
             <ShoppingCart className="mr-1 h-4 w-4" />
@@ -138,31 +139,32 @@ const Navigation = () => {
 
           <Link
             href="/wishlist"
-            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-gray-100 ${isActive("/wishlist") ? "bg-blue-100 text-blue-700" : ""
+            className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground ${isActive("/wishlist") ? "bg-primary text-primary-foreground" : ""
               }`}
           >
             <Heart className="mr-1 h-4 w-4" />
             Wishlist
           </Link>
 
-          <div className="flex items-center">
+          <div className="flex items-center space-x-2">
+            <ThemeToggle />
             <NotificationPopup />
           </div>
 
           {isAuthenticated ? (
             <div className="flex items-center ml-2">
               <Link href="/user/profile" className="flex items-center">
-                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-semibold mr-2 border border-blue-200">
+                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold mr-2 border border-primary/20">
                   {user?.firstName?.charAt(0) || user?.username?.charAt(0) || "U"}
                 </div>
-                <span className="hidden lg:inline text-sm font-medium mr-2">
+                <span className="hidden lg:inline text-sm font-medium mr-2 text-foreground">
                   {user?.firstName || user?.username || "User"}
                 </span>
               </Link>
               <Button
                 variant="ghost"
                 size="sm"
-                className="ml-1 px-3 py-2 rounded-md text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+                className="ml-1 px-3 py-2 rounded-md text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors"
                 onClick={handleLogout}
               >
                 Logout
@@ -171,7 +173,7 @@ const Navigation = () => {
           ) : (
             <Link
               href="/auth/signin"
-              className="ml-2 px-4 py-2 rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+              className="ml-2 px-4 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               Sign In
             </Link>
@@ -181,7 +183,7 @@ const Navigation = () => {
 
       {/* Mobile Navigation Menu */}
       {menuOpen && (
-        <div className="md:hidden bg-white text-black py-2 mt-2 rounded-md shadow-lg border border-gray-100">
+        <div className="md:hidden bg-background text-foreground py-2 mt-2 rounded-md shadow-lg border border-border">
           {/* Mobile Search */}
           <div className="">
             <SearchBar />
@@ -190,7 +192,7 @@ const Navigation = () => {
           <div className="px-2 pt-2 pb-3 space-y-1">
             <Link
               href="/"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
                 }`}
             >
               <Home className="mr-2 h-5 w-5" />
@@ -199,7 +201,7 @@ const Navigation = () => {
 
             <Link
               href="/product"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/product") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/product") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
                 }`}
             >
               <Package className="mr-2 h-5 w-5" />
@@ -209,7 +211,7 @@ const Navigation = () => {
             {isAuthenticated && (
               <Link
                 href="/dashboard"
-                className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/dashboard") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+                className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/dashboard") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
                   }`}
               >
                 <LayoutDashboard className="mr-2 h-5 w-5" />
@@ -219,7 +221,7 @@ const Navigation = () => {
 
             <Link
               href="/cart"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/cart") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/cart") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
                 }`}
             >
               <ShoppingCart className="mr-2 h-5 w-5" />
@@ -228,14 +230,14 @@ const Navigation = () => {
 
             <Link
               href="/wishlist"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/wishlist") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/wishlist") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
                 }`}
             >
               <Heart className="mr-2 h-5 w-5" />
               Wishlist
             </Link>
 
-            <div className={`flex items-center px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100`}>
+            <div className={`flex items-center px-3 py-2 rounded-md text-base font-medium hover:bg-accent hover:text-accent-foreground`}>
               <Bell className="mr-2 h-5 w-5" />
               Notifications
             </div>
@@ -244,7 +246,7 @@ const Navigation = () => {
               <>
                 <Link
                   href="/user/profile"
-                  className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/user/profile") ? "bg-blue-100 text-blue-700" : "hover:bg-gray-100"
+                  className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/user/profile") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
                     }`}
                 >
                   <User className="mr-2 h-5 w-5" />
@@ -252,7 +254,7 @@ const Navigation = () => {
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+                  className="px-4 py-2 text-sm font-medium text-destructive bg-background border border-border rounded-md hover:bg-destructive/10"
                 >
                   Logout
                 </button>
@@ -260,7 +262,7 @@ const Navigation = () => {
             ) : (
               <Link
                 href="/auth/signin"
-                className="block px-3 py-2 rounded-md text-base font-medium bg-blue-600 text-white hover:bg-blue-700 mx-2 text-center"
+                className="block px-3 py-2 rounded-md text-base font-medium bg-primary text-primary-foreground hover:bg-primary/90 mx-2 text-center"
               >
                 Sign In
               </Link>

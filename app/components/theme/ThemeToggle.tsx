@@ -10,14 +10,39 @@ interface ThemeToggleProps {
 }
 
 export default function ThemeToggle({ className }: ThemeToggleProps) {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
+  // Don't render until mounted to prevent hydration mismatch
+  if (!mounted) {
+    return (
+      <IconButton
+        className={className}
+        color="inherit"
+        size="medium"
+        disabled
+        sx={{
+          transition: 'all 0.2s ease-in-out',
+          opacity: 0.5,
+        }}
+      >
+        <Brightness4 sx={{ fontSize: '1.2rem' }} />
+      </IconButton>
+    );
+  }
+
+  const currentTheme = resolvedTheme || theme;
+
   return (
-    <Tooltip title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+    <Tooltip title={`Switch to ${currentTheme === 'dark' ? 'light' : 'dark'} mode`}>
       <IconButton
         onClick={toggleTheme}
         className={className}
@@ -30,7 +55,7 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
           },
         }}
       >
-        {theme === 'dark' ? (
+        {currentTheme === 'dark' ? (
           <Brightness7 sx={{ fontSize: '1.2rem' }} />
         ) : (
           <Brightness4 sx={{ fontSize: '1.2rem' }} />
