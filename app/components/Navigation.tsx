@@ -63,8 +63,8 @@ const Navigation = () => {
   // Don't render auth-dependent parts until mounted
   if (!mounted) {
     return (
-      <nav className="fixed top-0 left-0 w-full text-foreground bg-background shadow-lg border-border p-4 z-[60] px-4 mb-4">
-        <HydrationSafeDiv className="container mx-auto flex justify-between items-center">
+      <nav className="fixed top-0 left-0 w-full text-foreground bg-background shadow-lg border-b border-border h-20 z-[60] px-4">
+        <HydrationSafeDiv className="container mx-auto flex justify-between items-center h-full">
           <Link href="/" className="text-lg font-bold hover:text-muted-foreground">
             EasyMarket
           </Link>
@@ -75,8 +75,8 @@ const Navigation = () => {
   }
 
   return (
-    <nav className="fixed top-0 left-0 w-full text-foreground bg-background/80 backdrop-blur-md shadow-lg border-b border-border p-4 z-[60] px-4 mb-4">
-      <HydrationSafeDiv className="container mx-auto flex justify-between items-center">
+    <nav className="fixed top-0 left-0 w-full text-foreground bg-background/80 backdrop-blur-md shadow-lg border-b border-border h-20 z-[60] px-4">
+      <HydrationSafeDiv className="container mx-auto flex justify-between items-center h-full">
         {/* Logo */}
         <Link href="/" className="text-lg font-bold hover:text-muted-foreground flex items-center">
           <span className="text-primary mr-2">
@@ -192,7 +192,7 @@ const Navigation = () => {
           />
 
           {/* Mobile Menu */}
-          <div className="absolute top-full left-0 right-0 md:hidden bg-background/95 backdrop-blur-md text-foreground shadow-xl border-b border-border z-[65] max-h-[calc(100vh-80px)] overflow-y-auto">
+          <div className="absolute top-full left-0 right-0 md:hidden bg-background/98 backdrop-blur-md text-foreground shadow-xl border-b border-border z-[65] max-h-[calc(100vh-80px)] overflow-y-auto">
             {/* Mobile Search */}
             <div className="p-4 border-b border-border">
               <SearchBar />

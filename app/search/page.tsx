@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
     Typography,
@@ -34,7 +34,7 @@ import {
     ProductSearchFilters
 } from '@/types/product';
 
-export default function SearchPage() {
+function SearchPageContent() {
     const searchParams = useSearchParams();
     const query = searchParams.get('q');
     const [products, setProducts] = useState<Product[]>([]);
@@ -292,7 +292,29 @@ export default function SearchPage() {
     );
 }
 
-/**
- * 1. look at the Onchange error :
- *
- */
+function SearchPageFallback() {
+    return (
+        <Layout>
+            <Box sx={{ mb: 4 }}>
+                <div className="animate-pulse space-y-4">
+                    <div className="h-8 bg-gray-300 rounded w-1/3"></div>
+                    <div className="h-12 bg-gray-300 rounded"></div>
+                    <div className="h-8 bg-gray-300 rounded w-1/4"></div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {[...Array(6)].map((_, i) => (
+                            <div key={i} className="bg-gray-300 rounded-lg h-64"></div>
+                        ))}
+                    </div>
+                </div>
+            </Box>
+        </Layout>
+    );
+}
+
+export default function SearchPage() {
+    return (
+        <Suspense fallback={<SearchPageFallback />}>
+            <SearchPageContent />
+        </Suspense>
+    );
+}
