@@ -31,6 +31,8 @@ export default function ProductList({ initialProducts = [], initialCategories = 
     const [products, setProducts] = useState<Product[]>(initialProducts);
     const [categories, setCategories] = useState<Category[]>(initialCategories);
     const [loading, setLoading] = useState(false);
+    const [totalProducts, setTotalProducts] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
     const [filters, setFilters] = useState<ProductSearchFilters>({
         query: searchParams.get('q') || '',
         category: searchParams.get('category') ? Number(searchParams.get('category')) : undefined,
@@ -78,26 +80,60 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                     'relevance': 'relevance'
                 };
 
-                const safeFilters = {
-                    query: searchFilters.query || '',
-                    category: searchFilters.category?.toString(),
-                    min_price: searchFilters.min_price,
-                    max_price: searchFilters.max_price,
-                    sort_by: sortByMapping[searchFilters.sort_by || 'relevance'] || 'relevance' as 'newest' | 'relevance' | 'price_asc' | 'price_desc',
-                    page: searchFilters.page
-                };
-                const searchResults = await marketplaceApi.search(safeFilters);
-                // Ensure results is an array before setting
-                if (Array.isArray(searchResults.results)) {
-                    setProducts(searchResults.results);
+                // Use search API only if there's an actual search query, otherwise use getProducts
+                if (searchFilters.query && searchFilters.query.trim() !== '') {
+                    // Use search API for actual searches
+                    const safeFilters = {
+                        query: searchFilters.query,
+                        category: searchFilters.category?.toString(),
+                        min_price: searchFilters.min_price,
+                        max_price: searchFilters.max_price,
+                        sort_by: sortByMapping[searchFilters.sort_by || 'relevance'] || 'relevance' as 'newest' | 'relevance' | 'price_asc' | 'price_desc',
+                        page: searchFilters.page
+                    };
+                    const searchResults = await marketplaceApi.search(safeFilters);
+                    // Ensure results is an array before setting
+                    if (Array.isArray(searchResults.results)) {
+                        setProducts(searchResults.results);
+                        setTotalProducts(searchResults.total || 0);
+                        setTotalPages(Math.ceil((searchResults.total || 0) / (searchFilters.page_size || 12)));
+                    } else {
+                        console.warn('Search API returned non-array results:', searchResults);
+                        setProducts([]);
+                        setTotalProducts(0);
+                        setTotalPages(0);
+                    }
                 } else {
-                    console.warn('Search API returned non-array results:', searchResults);
-                    setProducts([]);
+                    // Use getProducts API for general product listing
+                    const safeFilters = {
+                        category: searchFilters.category?.toString(),
+                        min_price: searchFilters.min_price,
+                        max_price: searchFilters.max_price,
+                        condition: searchFilters.condition,
+                        in_stock: searchFilters.inStock,
+                        sort_by: sortByMapping[searchFilters.sort_by || 'relevance'] || 'relevance' as 'newest' | 'relevance' | 'price_asc' | 'price_desc',
+                        page: searchFilters.page,
+                        limit: searchFilters.page_size
+                    };
+                    const productsResults = await marketplaceApi.getProducts(safeFilters);
+                    // Ensure results is an array before setting
+                    if (Array.isArray(productsResults.results)) {
+                        setProducts(productsResults.results);
+                        setTotalProducts(productsResults.total || 0);
+                        setTotalPages(productsResults.total_pages || Math.ceil((productsResults.total || 0) / (searchFilters.page_size || 12)));
+                    } else {
+                        console.warn('Products API returned non-array results:', productsResults);
+                        setProducts([]);
+                        setTotalProducts(0);
+                        setTotalPages(0);
+                    }
                 }
             } catch (e: any) {
                 // Log error for debugging but don't show to user
                 console.error('Failed to fetch products:', e);
                 setProducts([]);
+                setTotalProducts(0);
+                setTotalPages(0);
             } finally {
                 setLoading(false);
             }
@@ -164,7 +200,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                             </Grid>
                             <Box display="flex" justifyContent="center" mt={4}>
                                 <Pagination
-                                    count={Math.ceil(products.length / (filters.page_size || 12))}
+                                    count={totalPages}
                                     page={filters.page || 1}
                                     onChange={handlePageChange}
                                     color="primary"

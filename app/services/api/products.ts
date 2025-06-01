@@ -64,9 +64,10 @@ export const productService = {
     getFeaturedProducts: async (): Promise<Product[]> => {
         try {
             const response = await apiClient.get<Product[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}featured/`);
-            return response.data;
+            return ensureArray(response.data);
         } catch (error) {
-            throw handleApiError(error);
+            console.error('Failed to fetch featured products:', error);
+            return []; // Return empty array instead of throwing
         }
     },
 
@@ -74,9 +75,10 @@ export const productService = {
     getTrendingProducts: async (): Promise<Product[]> => {
         try {
             const response = await apiClient.get<Product[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}trending/`);
-            return response.data;
+            return ensureArray(response.data);
         } catch (error) {
-            throw handleApiError(error);
+            console.error('Failed to fetch trending products:', error);
+            return []; // Return empty array instead of throwing
         }
     },
 
