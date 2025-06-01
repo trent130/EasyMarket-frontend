@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
     Box,
     Typography,
@@ -15,11 +15,13 @@ import {
     IconButton,
     Drawer,
     useMediaQuery,
-    useTheme
+    useTheme,
+    CircularProgress
 } from '@mui/material';
 import { X } from 'lucide-react';
 import { FiFilter as FilterList } from 'react-icons/fi';
 import { ProductSearchFilters, Category, ProductCondition } from '@/types/product';
+import { useHydration } from '@/hooks/useHydration';
 
 interface ProductFilterProps {
     categories: Category[];
@@ -39,6 +41,16 @@ export default function ProductFilter({ categories, filters, onChange }: Product
     const [showFilterMenu, setShowFilterMenu] = useState(false);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+    const isHydrated = useHydration();
+
+    // Ensure consistent default values for hydration
+    const safeFilters = useMemo(() => ({
+        min_price: filters.min_price ?? 0,
+        max_price: filters.max_price ?? 1000,
+        category: filters.category ?? '',
+        condition: filters.condition ?? '',
+        inStock: filters.inStock ?? false
+    }), [filters]);
 
     const handlePriceChange = (_: Event, newValue: number | number[]) => {
         if (Array.isArray(newValue)) {
@@ -49,12 +61,12 @@ export default function ProductFilter({ categories, filters, onChange }: Product
         }
     };
 
-    const handleCategoryChange = (event: React.ChangeEvent<{ value: unknown }>) => {
-        onChange({ category: event.target.value as number }); // this was originally string will definately look into this why the as number type is functioning though
+    const handleCategoryChange = (event: any) => {
+        onChange({ category: event.target.value === '' ? undefined : Number(event.target.value) });
     };
 
-    const handleConditionChange = (event: React.ChangeEvent<{ value: unknown }>) => {
-        onChange({ condition: event.target.value as ProductCondition });
+    const handleConditionChange = (event: any) => {
+        onChange({ condition: event.target.value === '' ? undefined : event.target.value as ProductCondition });
     };
 
     const handleInStockChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -71,81 +83,101 @@ export default function ProductFilter({ categories, filters, onChange }: Product
         });
     };
 
-    const FilterContent = () => (
-        <Box sx={{ p: 2 }}>
-            <Typography variant="h6" gutterBottom>
-                Filters
-            </Typography>
-
-            <Box sx={{ mb: 3 }}>
-                <Typography gutterBottom>Price Range</Typography>
-                <Slider
-                    value={[filters.min_price || 0, filters.max_price || 1000]}
-                    onChange={handlePriceChange}
-                    valueLabelDisplay="auto"
-                    min={0}
-                    max={1000}
-                    step={10}
-                />
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <Typography>${filters.min_price || 0}</Typography>
-                    <Typography>${filters.max_price || 1000}</Typography>
+    const FilterContent = () => {
+        // Show loading state until hydration is complete
+        if (!isHydrated) {
+            return (
+                <Box sx={{ p: 2, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}>
+                    <CircularProgress size={24} />
                 </Box>
-            </Box>
+            );
+        }
 
-            <FormControl fullWidth sx={{ mb: 2 }}>
-                <InputLabel>Category</InputLabel>
-                <Select
-                    value={filters.category || ''}
-                    label="Category"
-                    onChange={handleCategoryChange}
-                >
-                    <MenuItem value="">All Categories</MenuItem>
-                    {Array.isArray(categories) ? categories.map((category: Category) => (
-                        <MenuItem key={category.id} value={category.id}>
-                            {category.name}
-                        </MenuItem>
-                    )) : null}
-                </Select>
-            </FormControl>
+        return (
+            <Box sx={{ p: 2 }}>
+                <Typography variant="h6" gutterBottom>
+                    Filters
+                </Typography>
 
-            <FormControl fullWidth sx={{ mb: 2 }}>
-                <InputLabel>Condition</InputLabel>
-                <Select
-                    value={filters.condition || ''}
-                    label="Condition"
-                    onChange={handleConditionChange}
-                >
-                    <MenuItem value="">All Conditions</MenuItem>
-                    {conditions.map((condition) => (
-                        <MenuItem key={condition.value} value={condition.value}>
-                            {condition.label}
-                        </MenuItem>
-                    ))}
-                </Select>
-            </FormControl>
-
-            <FormControlLabel
-                control={
-                    <Switch
-                        checked={filters.inStock || false}
-                        onChange={handleInStockChange}
+                <Box sx={{ mb: 3 }}>
+                    <Typography gutterBottom>Price Range</Typography>
+                    <Slider
+                        value={[safeFilters.min_price, safeFilters.max_price]}
+                        onChange={handlePriceChange}
+                        valueLabelDisplay="auto"
+                        min={0}
+                        max={1000}
+                        step={10}
                     />
-                }
-                label="In Stock Only"
-                sx={{ mb: 2 }}
-            />
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <Typography>${safeFilters.min_price}</Typography>
+                        <Typography>${safeFilters.max_price}</Typography>
+                    </Box>
+                </Box>
 
-            <Button
-                variant="outlined"
-                color="secondary"
-                onClick={clearFilters}
-                fullWidth
-            >
-                Clear Filters
-            </Button>
-        </Box>
-    );
+                <FormControl fullWidth sx={{ mb: 2 }}>
+                    <InputLabel>Category</InputLabel>
+                    <Select
+                        value={safeFilters.category}
+                        label="Category"
+                        onChange={handleCategoryChange}
+                    >
+                        <MenuItem value="">All Categories</MenuItem>
+                        {Array.isArray(categories) ? categories.map((category: Category) => (
+                            <MenuItem key={category.id} value={category.id}>
+                                {category.name}
+                            </MenuItem>
+                        )) : null}
+                    </Select>
+                </FormControl>
+
+                <FormControl fullWidth sx={{ mb: 2 }}>
+                    <InputLabel>Condition</InputLabel>
+                    <Select
+                        value={safeFilters.condition}
+                        label="Condition"
+                        onChange={handleConditionChange}
+                    >
+                        <MenuItem value="">All Conditions</MenuItem>
+                        {conditions.map((condition) => (
+                            <MenuItem key={condition.value} value={condition.value}>
+                                {condition.label}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+
+                <FormControlLabel
+                    control={
+                        <Switch
+                            checked={safeFilters.inStock}
+                            onChange={handleInStockChange}
+                        />
+                    }
+                    label="In Stock Only"
+                    sx={{ mb: 2 }}
+                />
+
+                <Button
+                    variant="outlined"
+                    color="secondary"
+                    onClick={clearFilters}
+                    fullWidth
+                >
+                    Clear Filters
+                </Button>
+            </Box>
+        );
+    };
+
+    // Wait for hydration before determining mobile layout
+    if (!isHydrated) {
+        return (
+            <Box sx={{ p: 2, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}>
+                <CircularProgress size={24} />
+            </Box>
+        );
+    }
 
     if (isMobile) {
         return (
