@@ -45,7 +45,7 @@ export default function UserActivity() {
             <h1 className="text-2xl font-bold mb-4">Your Account Activity</h1>
             {error && <p className="text-red-500 mb-4">{error}</p>}
             <ul className="space-y-4">
-                {activityLogs.map((log, index) => (
+                {activityLogs.map((log, _index) => (
                     <li key={log.id} className="border p-4 rounded-lg">
                         <p><strong>Action:</strong> {log.action}</p>
                         <p><strong>Details:</strong> {typeof log.details === 'object' ? JSON.stringify(log.details) : log.details}</p>
