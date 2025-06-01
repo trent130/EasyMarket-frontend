@@ -82,6 +82,7 @@ export interface AuthContextType {
   requires2FA: boolean;
   verify2FA: (token: string) => Promise<void>;
   updateUser: (userData: Partial<User>) => Promise<User>;
+  refreshUserData: () => Promise<User | undefined>;
 }
 
 export interface AuthApi {

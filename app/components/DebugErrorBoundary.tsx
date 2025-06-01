@@ -26,7 +26,7 @@ export class DebugErrorBoundary extends React.Component<
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('DebugErrorBoundary caught an error:', error, errorInfo);
     this.setState({
       error,
@@ -34,7 +34,7 @@ export class DebugErrorBoundary extends React.Component<
     });
   }
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       const { error, errorInfo } = this.state;
       

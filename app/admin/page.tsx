@@ -17,14 +17,7 @@ import {
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useRouter } from 'next/navigation';
-
-interface AdminUser {
-  id: number;
-  email: string;
-  is_verified: boolean;
-  requires2FA: boolean;
-  role: 'user' | 'moderator' | 'admin';
-}
+import { AdminUser } from '@/types/api';
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -67,7 +60,7 @@ export default function AdminDashboard() {
         {/* Admin Header */}
         <div className="flex items-center gap-4 mb-8">
           <Avatar className="w-16 h-16">
-            <AvatarImage src={user?.image} />
+            <AvatarImage src={user?.image?.url} />
             <AvatarFallback>
               <UserCog className="w-8 h-8" />
             </AvatarFallback>
