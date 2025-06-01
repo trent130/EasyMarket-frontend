@@ -31,7 +31,7 @@ interface CustomerFormData {
 
 export default function UserProfilePage() {
     const { user, loading: authLoading, updateUser } = useAuth();
-    const [saving, setSaving] = useState(false);
+    const [_saving, setSaving] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [formData, setFormData] = useState<CustomerFormData>({
         username: '',

@@ -58,7 +58,7 @@ interface UserFilters {
 
 export default function UserManagement() {
   const [users, setUsers] = useState<UserManagementUser[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [_loading, setLoading] = useState(true);
   const [totalUsers, setTotalUsers] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
