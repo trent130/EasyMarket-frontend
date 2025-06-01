@@ -15,12 +15,12 @@ import { Product, Textbook } from '@/types/product';
 
 
 export default function TextbookExchange() {
-  const { user } = useAuth();
+
   const [textbooks, setTextbooks] = useState<Textbook[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('all');
-  const [conditionFilter, setConditionFilter] = useState('all');
+  const [conditionFilter] = useState('all');
   const [exchangeFilter, setExchangeFilter] = useState('all');
   const [sortBy, setSortBy] = useState('date');
 

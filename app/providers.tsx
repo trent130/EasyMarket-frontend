@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useTheme } from 'next-themes';
+
 import { AppProvider } from './AppContext'
 import { ThemeProvider } from 'next-themes'
 import { AuthProvider } from './contexts/AuthContext';

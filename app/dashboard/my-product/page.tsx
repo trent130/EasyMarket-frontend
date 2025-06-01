@@ -126,7 +126,7 @@ export default function MyProducts() {
         </div>
         <div className="mt-4 md:mt-0 flex flex-col sm:flex-row gap-2">
           <button
-            onClick={() => setShowAddModal(true)}
+            onClick={() => console.log('Add product modal not implemented')}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center justify-center"
           >
             <Add className="mr-2" fontSize="small" />
@@ -210,7 +210,7 @@ export default function MyProducts() {
             }
           </p>
           <button
-            onClick={() => setShowAddModal(true)}
+            onClick={() => console.log('Add product modal not implemented')}
             className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
           >
             Add Your First Product
