@@ -50,7 +50,7 @@ export default function SettingsPage() {
                 setLoading(true);
                 const userSettings = await authApi.getSettings();
                 setSettings(userSettings);
-            } catch (e: any) {
+            } catch (e: unknown) {
                 // Log error for debugging but don't show to user
                 console.error('Failed to fetch settings:', e);
                 // Keep default settings - component will render with defaults
@@ -66,7 +66,7 @@ export default function SettingsPage() {
         setActiveTab(newValue);
     };
 
-    const handleSettingChange = (setting: keyof UserSettings, value: any) => {
+    const handleSettingChange = (setting: keyof UserSettings, value: boolean | string) => {
         setSettings(prev => ({
             ...prev,
             [setting]: value

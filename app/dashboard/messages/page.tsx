@@ -27,7 +27,7 @@ export default function MessageList() {
                     console.warn('Conversations API returned non-array data:', conversationsData);
                     setConversations([]);
                 }
-            } catch (e: any) {
+            } catch (e: unknown) {
                 // Log error for debugging but don't show to user
                 console.error('Failed to load conversations:', e);
                 // Keep empty conversations - component will render empty state

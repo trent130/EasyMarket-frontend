@@ -38,7 +38,7 @@ export default function CustomersPage() {
       const response = await customersApi.getCustomers(filters);
       setCustomers(response.data);
       setMeta(response.meta);
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Log error for debugging but don't show to user
       console.error('Failed to fetch customers:', error);
       // Keep empty customers - component will render empty state

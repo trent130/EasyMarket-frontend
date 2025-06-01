@@ -60,7 +60,7 @@ export default function OrdersPage() {
       const response = await ordersApi.ordersApi.getOrders(filters);
       setOrders(response.data);
       setMeta(response.meta);
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Log error for debugging but don't show to user
       console.error('Failed to fetch orders:', error);
       // Keep empty orders - component will render empty state
@@ -80,11 +80,12 @@ export default function OrdersPage() {
       toast({
         description: 'Order status updated successfully',
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to update order status';
       toast({
         variant: "destructive",
         title: "Error updating order status",
-        description: error.message,
+        description: errorMessage,
       });
     }
   };
@@ -96,11 +97,12 @@ export default function OrdersPage() {
       toast({
         description: 'Payment status updated successfully',
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to update payment status';
       toast({
         variant: "destructive",
         title: "Error updating payment status",
-        description: error.message,
+        description: errorMessage,
       });
     }
   };
