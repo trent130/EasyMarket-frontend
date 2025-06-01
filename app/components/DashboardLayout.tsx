@@ -61,6 +61,11 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
   };
 
   const isActive = (path: string) => {
+    // Exact match for the dashboard root
+    if (path === '/dashboard') {
+      return pathname === '/dashboard';
+    }
+    // For other paths, check exact match or if it's a sub-path
     return pathname === path || pathname.startsWith(`${path}/`);
   };
 
@@ -106,7 +111,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
 
   return (
     <ProtectedRoute>
-      <div className="flex min-h-screen bg-background pt-16">
+      <div className="flex min-h-screen bg-background">
         {/* Sidebar Toggle Button (Mobile) */}
         <button
           id="sidebar-toggle"
@@ -120,7 +125,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
         {/* Sidebar */}
         <aside
           id="sidebar"
-          className={`fixed inset-y-0 left-0 z-30 w-64 transform bg-sidebar-background shadow-lg top-16 transition-transform duration-300 ease-in-out md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          className={`fixed left-0 top-16 bottom-0 z-30 w-64 transform bg-sidebar-background shadow-lg transition-transform duration-300 ease-in-out md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
             } flex flex-col border-r border-sidebar-border`}
         >
           {/* User Profile Section */}
@@ -131,7 +136,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
               </div>
               <div className="ml-3 flex-1">
                 <p className="text-sm font-medium text-sidebar-foreground">{user?.firstName || user?.username || 'User'}</p>
-                <p className="text-xs text-sidebar-foreground/70 truncate">{user?.email || ''}</p>
+                {/* <p className="text-xs text-sidebar-foreground/70 truncate">{user?.email || ''}</p> */}
                 <div className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${roleStyles.bgColor} ${roleStyles.textColor} mt-1`}>
                   {roleStyles.icon}
                   <span className="ml-1">{roleStyles.label}</span>
@@ -169,17 +174,17 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                       <Link
                         key={item.path}
                         href={item.path}
-                        className={`flex items-center px-4 py-3 text-sm font-medium rounded-md transition-colors group ${
+                        className={`flex items-center justify-start px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 group ${
                           isActive(item.path)
-                            ? 'bg-sidebar-accent text-sidebar-primary border-r-2 border-sidebar-primary'
-                            : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+                            ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-md'
+                            : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-sm'
                         }`}
                         title={item.description}
                       >
-                        <span className="flex-shrink-0 min-w-[24px] mr-3 flex items-center justify-center">
+                        <span className="flex-shrink-0 w-5 h-5 mr-3 flex items-center justify-start">
                           <IconMapper iconName={item.icon} />
                         </span>
-                        <span className="whitespace-nowrap overflow-hidden text-ellipsis flex-1">
+                        <span className="flex-1 text-left">
                           {item.label}
                         </span>
                         {item.badge && (
@@ -199,10 +204,10 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
           <div className="flex-shrink-0 p-4 border-t border-sidebar-border">
             <Link
               href="/dashboard/user/profile"
-              className="flex items-center px-4 py-2 text-sm font-medium text-sidebar-foreground rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
+              className="flex items-center justify-start px-4 py-3 text-sm font-medium text-sidebar-foreground rounded-lg hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all duration-200 hover:shadow-sm"
             >
-              <Person className="flex-shrink-0 min-w-[24px] mr-3" />
-              Profile
+              <Person className="flex-shrink-0 w-5 h-5 mr-3" />
+              <span className="flex-1 text-left">Profile</span>
             </Link>
           </div>
         </aside>
@@ -216,28 +221,9 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
         )}
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col md:ml-64">
-          {/* Dashboard Header */}
-          {/* <header className="bg-white shadow-sm border-b border-gray-200 px-4 py-3 flex items-center justify-between">
-            <div className="flex items-center">
-              <button
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="p-2 rounded-md text-gray-600 hover:bg-gray-100 md:hidden"
-              >
-                {sidebarOpen ? <Close /> : <Menu />}
-              </button>
-              <h1 className="text-xl font-semibold text-gray-900 ml-2 md:ml-0">
-                EasyMarket Dashboard
-              </h1>
-            </div>
-            <div className="flex items-center space-x-4">
-              {/* Role Switcher for Development 
-              <RoleSwitcher variant="chip" />
-            </div>
-          </header> */}
-
+        <div className="flex-1 flex flex-col md:ml-64 pt-16">
           {/* Main Content */}
-          <main className="flex-1 overflow-y-auto bg-background">
+          <main className="flex-1 overflow-y-auto bg-background p-6">
             {children}
           </main>
         </div>

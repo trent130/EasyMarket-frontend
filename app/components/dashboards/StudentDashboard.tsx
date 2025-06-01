@@ -109,7 +109,7 @@ export const StudentDashboard: React.FC = () => {
       description: 'Browse course materials',
       icon: <BookOnline />,
       action: () => router.push('/dashboard/textbooks'),
-      color: 'bg-blue-50 text-blue-600'
+      color: 'bg-primary/10 text-primary'
     },
     {
       title: 'Sell Textbooks',
@@ -135,14 +135,16 @@ export const StudentDashboard: React.FC = () => {
   ];
 
   return (
-    <Box p={3}>
-      <Typography variant="h4" gutterBottom className="flex items-center">
-        <School className="mr-2" />
-        Student Dashboard
-      </Typography>
-      <Typography variant="body1" color="textSecondary" gutterBottom>
-        Welcome back, {user?.firstName || user?.username}! Here's your academic overview
-      </Typography>
+    <Box>
+      <div className="mb-6">
+        <Typography variant="h4" gutterBottom className="flex items-center text-foreground font-bold">
+          <School className="mr-3 text-primary" />
+          Student Dashboard
+        </Typography>
+        <Typography variant="body1" className="text-muted-foreground">
+          Welcome back, {user?.firstName || user?.username}! Here's your academic overview
+        </Typography>
+      </div>
 
       {/* Student Info Card */}
       <Grid container spacing={3}>
@@ -169,7 +171,7 @@ export const StudentDashboard: React.FC = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <Typography variant="h4" className="font-bold text-blue-600">
+                  <Typography variant="h4" className="font-bold text-primary">
                     {stats.currentGPA.toFixed(1)}
                   </Typography>
                   <Typography variant="body2" color="textSecondary">
@@ -194,8 +196,8 @@ export const StudentDashboard: React.FC = () => {
                     {stats.totalTextbooks}
                   </Typography>
                 </div>
-                <div className="p-3 rounded-full bg-blue-50">
-                  <BookOnline className="text-blue-600" />
+                <div className="p-3 rounded-full bg-primary/10">
+                  <BookOnline className="text-primary" />
                 </div>
               </div>
             </CardContent>

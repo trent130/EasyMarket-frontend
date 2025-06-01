@@ -94,7 +94,7 @@ export const AdminDashboard: React.FC = () => {
     {
       title: 'Total Users',
       value: stats.totalUsers,
-      icon: <People className="text-blue-600" />,
+      icon: <People className="text-primary" />,
       color: 'bg-blue-50',
       change: '+12%'
     },
@@ -122,14 +122,16 @@ export const AdminDashboard: React.FC = () => {
   ];
 
   return (
-    <Box p={3}>
-      <Typography variant="h4" gutterBottom className="flex items-center">
-        <People className="mr-2" />
-        Admin Dashboard
-      </Typography>
-      <Typography variant="body1" color="textSecondary" gutterBottom>
-        System overview and management tools
-      </Typography>
+    <Box>
+      <div className="mb-6">
+        <Typography variant="h4" gutterBottom className="flex items-center text-foreground font-bold">
+          <People className="mr-3 text-primary" />
+          Admin Dashboard
+        </Typography>
+        <Typography variant="body1" className="text-muted-foreground">
+          System overview and management tools
+        </Typography>
+      </div>
 
       <Grid container spacing={3}>
         {/* Statistics Cards */}

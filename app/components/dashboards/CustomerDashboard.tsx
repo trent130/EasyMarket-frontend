@@ -124,11 +124,14 @@ export const CustomerDashboard: React.FC = () => {
   ];
 
   return (
-    <Box className="p-6 bg-gray-50 min-h-full">
+    <Box>
       <div className="mb-6">
         <Typography variant="h4" gutterBottom className="flex items-center text-gray-900 font-bold">
-          <Store className="mr-3 text-blue-600" />
-          My Dashboard
+          <Store className="mr-3 text-blue dark:text-white" />
+          <div className="dash dark:text-white">
+            My Dashboard
+          </div>
+
         </Typography>
         <Typography variant="body1" color="textSecondary" className="text-gray-600">
           Welcome back! Here's your marketplace overview
@@ -145,7 +148,7 @@ export const CustomerDashboard: React.FC = () => {
                   <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
                     Total Orders
                   </Typography>
-                  <Typography variant="h4" className="font-bold text-gray-900 mt-1">
+                  <Typography variant="h4" className="font-bold text-gray-900 dark:text-white mt-1">
                     {stats.totalOrders}
                   </Typography>
                 </div>
@@ -165,7 +168,7 @@ export const CustomerDashboard: React.FC = () => {
                   <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
                     Total Spent
                   </Typography>
-                  <Typography variant="h4" className="font-bold text-gray-900 mt-1">
+                  <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
                     ${stats.totalSpent.toFixed(2)}
                   </Typography>
                 </div>
@@ -185,7 +188,7 @@ export const CustomerDashboard: React.FC = () => {
                   <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
                     Active Listings
                   </Typography>
-                  <Typography variant="h4" className="font-bold text-gray-900 mt-1">
+                  <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
                     {stats.activeListings}
                   </Typography>
                 </div>
@@ -205,7 +208,7 @@ export const CustomerDashboard: React.FC = () => {
                   <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
                     Wishlist Items
                   </Typography>
-                  <Typography variant="h4" className="font-bold text-gray-900 mt-1">
+                  <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
                     {stats.wishlistItems}
                   </Typography>
                 </div>
@@ -221,7 +224,7 @@ export const CustomerDashboard: React.FC = () => {
         <Grid item xs={12}>
           <Card className="shadow-sm">
             <CardContent className="p-6">
-              <Typography variant="h6" gutterBottom className="text-gray-900 font-semibold mb-4">
+              <Typography variant="h6" gutterBottom className="text-foreground font-semibold mb-4">
                 Quick Actions
               </Typography>
               <Grid container spacing={3}>
@@ -229,15 +232,15 @@ export const CustomerDashboard: React.FC = () => {
                   <Grid item xs={12} sm={4} key={index}>
                     <button
                       onClick={action.action}
-                      className="w-full p-6 text-left border rounded-lg hover:shadow-md transition-all duration-200 hover:border-blue-300 bg-white"
+                      className="w-full p-6 text-left border border-border rounded-lg hover:shadow-md transition-all duration-200 hover:border-primary/50 bg-card hover:bg-accent"
                     >
                       <div className={`inline-flex p-3 rounded-lg ${action.color} mb-3`}>
                         {action.icon}
                       </div>
-                      <Typography variant="body1" className="font-semibold text-gray-900 mb-1">
+                      <Typography variant="body1" className="font-semibold text-foreground mb-1">
                         {action.title}
                       </Typography>
-                      <Typography variant="body2" color="textSecondary" className="text-gray-600">
+                      <Typography variant="body2" className="text-muted-foreground">
                         {action.description}
                       </Typography>
                     </button>
@@ -253,11 +256,11 @@ export const CustomerDashboard: React.FC = () => {
           <Card className="shadow-sm h-full">
             <CardContent className="p-6">
               <div className="flex justify-between items-center mb-6">
-                <Typography variant="h6" className="text-gray-900 font-semibold">Recent Orders</Typography>
+                <Typography variant="h6" className="text-foreground font-semibold">Recent Orders</Typography>
                 <Button
                   size="small"
                   onClick={() => router.push('/dashboard/orders')}
-                  className="text-blue-600 hover:bg-blue-50"
+                  className="text-primary hover:bg-accent"
                 >
                   View All
                 </Button>
@@ -269,12 +272,12 @@ export const CustomerDashboard: React.FC = () => {
               ) : (
                 <div className="space-y-3">
                   {stats.recentOrders.map((order, index) => (
-                    <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
+                    <div key={index} className="flex justify-between items-center p-3 border border-border rounded-lg bg-card">
                       <div>
-                        <Typography variant="body2" className="font-medium">
+                        <Typography variant="body2" className="font-medium text-foreground">
                           Order #{order.id}
                         </Typography>
-                        <Typography variant="caption" color="textSecondary">
+                        <Typography variant="caption" className="text-muted-foreground">
                           {new Date(order.created_at).toLocaleDateString()}
                         </Typography>
                       </div>
@@ -284,7 +287,7 @@ export const CustomerDashboard: React.FC = () => {
                           size="small"
                           color={order.status === 'delivered' ? 'success' : 'default'}
                         />
-                        <Typography variant="body2" className="font-medium mt-1">
+                        <Typography variant="body2" className="font-medium mt-1 text-foreground">
                           ${order.total_amount?.toFixed(2)}
                         </Typography>
                       </div>
@@ -301,11 +304,11 @@ export const CustomerDashboard: React.FC = () => {
           <Card className="shadow-sm h-full">
             <CardContent className="p-6">
               <div className="flex justify-between items-center mb-6">
-                <Typography variant="h6" className="text-gray-900 font-semibold">My Recent Listings</Typography>
+                <Typography variant="h6" className="text-foreground font-semibold">My Recent Listings</Typography>
                 <Button
                   size="small"
                   onClick={() => router.push('/dashboard/my-product')}
-                  className="text-blue-600 hover:bg-blue-50"
+                  className="text-primary hover:bg-accent"
                 >
                   View All
                 </Button>
@@ -317,17 +320,17 @@ export const CustomerDashboard: React.FC = () => {
               ) : (
                 <div className="space-y-3">
                   {stats.recentListings.map((product, index) => (
-                    <div key={index} className="flex items-center p-3 border rounded-lg">
+                    <div key={index} className="flex items-center p-3 border border-border rounded-lg bg-card">
                       <Avatar
                         src={product.imageUrl}
                         alt={product.title}
                         className="mr-3"
                       />
                       <div className="flex-1">
-                        <Typography variant="body2" className="font-medium">
+                        <Typography variant="body2" className="font-medium text-foreground">
                           {product.title}
                         </Typography>
-                        <Typography variant="caption" color="textSecondary">
+                        <Typography variant="caption" className="text-muted-foreground">
                           ${product.price}
                         </Typography>
                       </div>
