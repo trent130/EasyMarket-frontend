@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/form";
 import { addProductApi } from "@/services/api/add-product";
 import { toast } from "sonner";
+import { ProductDraft } from "@/types/product";
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   description: z.string().min(10, "Description must be at least 10 characters"),
@@ -42,22 +43,27 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
     try {
       console.log("Form submitted:", data);
       
-      // Convert string values to appropriate types
-      const productData = {
-        name: data.name,
+      // Convert string values to appropriate types and match ProductDraft interface
+      const productData: ProductDraft = {
+        title: data.name,
         description: data.description,
         price: parseFloat(data.price),
-        quantity: parseInt(data.quantity, 10),
+        category: 1, // Default category - should be selected by user in a real form
+        condition: 'good', // Default condition - should be selected by user
+        images: [], // No images for now
+        in_stock: parseInt(data.quantity, 10) > 0,
+        draft: true
       };
-      
+
       // Use the actual API service instead of simulation
-      await addProductApi.saveDraft(productData as any);
+      await addProductApi.saveDraft(productData);
       
       toast.success("Product added successfully");
       form.reset();
       onSuccess?.();
-    } catch (error: any) {
-      toast.error(error.message || "Failed to add product");
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Failed to add product";
+      toast.error(errorMessage);
       console.error("Error adding product:", error);
     }
   };
