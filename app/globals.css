@@ -187,10 +187,147 @@ body {
 .MuiGrid-container {
   display: flex !important;
   flex-wrap: wrap !important;
+  align-items: stretch !important;
 }
 
 .MuiGrid-item {
   box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Product card specific fixes */
+.MuiCard-root {
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Fix for aspect ratio in older browsers */
+.product-image-container {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: 100%; /* 1:1 Aspect Ratio */
+  overflow: hidden;
+}
+
+.product-image-container img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Ensure consistent text truncation */
+.text-truncate-2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.5em;
+  max-height: 3em;
+}
+
+/* Firefox specific fixes */
+@-moz-document url-prefix() {
+  .MuiGrid-item {
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .text-truncate-2 {
+    max-height: 3em;
+    overflow: hidden;
+  }
+
+  /* Fix Firefox grid calculation issues */
+  .MuiGrid-container {
+    width: 100% !important;
+  }
+}
+
+/* Cross-browser grid consistency */
+.product-grid-container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.product-grid-item {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Ensure consistent breakpoint behavior */
+@media (min-width: 600px) {
+  .product-grid-sm-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+@media (min-width: 900px) {
+  .product-grid-md-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+@media (min-width: 1200px) {
+  .product-grid-lg-4 {
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+  }
+}
+
+@media (min-width: 1536px) {
+  .product-grid-xl-3 {
+    flex: 0 0 25%;
+    max-width: 25%;
+  }
+}
+
+/* CSS Grid fallbacks and enhancements */
+.responsive-product-grid {
+  display: grid;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Ensure CSS Grid works in all browsers */
+@supports (display: grid) {
+  .responsive-product-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 1), 1fr);
+    gap: 24px;
+  }
+}
+
+/* Fallback for browsers without CSS Grid support */
+@supports not (display: grid) {
+  .responsive-product-grid {
+    display: flex;
+    flex-wrap: wrap;
+    margin: -12px;
+  }
+
+  .responsive-product-grid > * {
+    flex: 0 0 calc(100% / var(--columns, 1) - 24px);
+    margin: 12px;
+  }
+}
+
+/* Firefox specific grid fixes */
+@-moz-document url-prefix() {
+  .responsive-product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(var(--columns, 1), 1fr) !important;
+    gap: 24px !important;
+  }
 }
 
 /* Custom scrollbar for dark theme */

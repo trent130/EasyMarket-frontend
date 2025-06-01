@@ -13,7 +13,7 @@ import {
   Store
 } from '@mui/icons-material';
 import ProtectedRoute from './ProtectedRoute';
-import { getNavigationForRole, hasAccessToPath } from '@/config/navigation';
+import { getNavigationForRole } from '@/config/navigation';
 import { UserRole } from '@/types/common';
 import { Badge } from '@/components/ui/badge';
 // import { RoleSwitcher } from '@/components/RoleSwitcher';
@@ -24,7 +24,7 @@ interface DashboardLayoutProps {
 }
 
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
 

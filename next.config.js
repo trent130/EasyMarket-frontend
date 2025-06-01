@@ -25,7 +25,9 @@ const nextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
   experimental: {
-    serverActions: true,
+    serverActions: {
+      allowedOrigins: ['localhost:3000', '127.0.0.1:3000'],
+    },
     // Enable optimized package imports
     optimizePackageImports: ['@mui/material', '@mui/icons-material'],
   },

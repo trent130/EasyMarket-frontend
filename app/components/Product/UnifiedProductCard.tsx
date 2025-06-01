@@ -1,0 +1,321 @@
+"use client";
+
+import React, { useState } from "react";
+import Image from 'next/image';
+import Link from "next/link";
+import { ShoppingCart } from "lucide-react";
+import { Button } from "../ui/button";
+import { useAppContext } from "../../AppContext";
+import {
+    IconButton,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    TextField,
+    Card,
+    CardContent,
+    CardMedia,
+    Typography,
+    Box,
+    Chip
+} from '@mui/material';
+import { Favorite, Chat } from '@mui/icons-material';
+import { useToast } from "@/hooks/use-toast";
+import { marketplaceApi } from '@/services/api/marketplace';
+import { Product } from "@/types/product";
+
+type ConditionInfo = {
+  [K in Product['condition']]: {
+    label: string;
+    color: 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning';
+  };
+};
+
+const conditionInfo: ConditionInfo = {
+  new: { label: 'New', color: 'success' },
+  'like-new': { label: 'Like New', color: 'info' },
+  good: { label: 'Good', color: 'primary' },
+  fair: { label: 'Fair', color: 'warning' },
+  poor: { label: 'Poor', color: 'error' },
+};
+
+interface ProductCardProps {
+  product: Product;
+}
+
+export default function UnifiedProductCard({ product }: ProductCardProps) {
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [showChat, setShowChat] = useState(false);
+  const [message, setMessage] = useState('');
+  const { addToCart } = useAppContext();
+  const { toast } = useToast();
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (product.availableStock && product.availableStock > 0) {
+      addToCart(product);
+      toast({
+        title: "Added to cart",
+        description: `${product.title} has been added to your cart.`,
+      });
+    }
+  };
+
+  const handleWishlistToggle = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    try {
+      if (isWishlisted) {
+        await marketplaceApi.removeFromWishlist(product.id);
+        setIsWishlisted(false);
+        toast({
+          title: "Removed from wishlist",
+          description: `${product.title} has been removed from your wishlist.`,
+        });
+      } else {
+        await marketplaceApi.addToWishlist(product.id);
+        setIsWishlisted(true);
+        toast({
+          title: "Added to wishlist",
+          description: `${product.title} has been added to your wishlist.`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to update wishlist. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSendMessage = () => {
+    console.log('Sending message:', message);
+    setShowChat(false);
+    setMessage('');
+    toast({
+      title: "Message sent",
+      description: "Your message has been sent to the seller.",
+    });
+  };
+
+  // Safely access product properties with fallbacks
+  const condition = product.condition || 'good';
+  const info = conditionInfo[condition] || conditionInfo.good;
+  const stock = product.availableStock ?? 0;
+  const productSlug = product.slug || product.id?.toString() || '';
+
+  // Don't render if essential data is missing
+  if (!product.id && !product.slug) {
+    console.warn('Product missing essential identifiers:', product);
+    return null;
+  }
+
+  return (
+    <>
+      <Card 
+        component={Link}
+        href={`/product/${productSlug}`}
+        sx={{
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          textDecoration: 'none',
+          transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
+          '&:hover': {
+            transform: 'translateY(-4px)',
+            boxShadow: 4,
+          },
+          position: 'relative',
+        }}
+      >
+        {/* Product Image */}
+        <Box sx={{ position: 'relative', aspectRatio: '1 / 1', overflow: 'hidden' }}>
+          <Image
+            src={product.imageUrl || "/placeholder.jpg"}
+            alt={product.title || product.name || 'Product image'}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+            style={{
+              objectFit: 'cover',
+              objectPosition: 'center',
+            }}
+          />
+          
+          {/* Action buttons overlay */}
+          <Box
+            sx={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              display: 'flex',
+              gap: 1,
+              zIndex: 2,
+            }}
+          >
+            <IconButton
+              size="small"
+              color={isWishlisted ? 'error' : 'default'}
+              onClick={handleWishlistToggle}
+              sx={{
+                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                '&:hover': {
+                  backgroundColor: 'rgba(255, 255, 255, 1)',
+                },
+              }}
+            >
+              <Favorite fontSize="small" />
+            </IconButton>
+            <IconButton
+              size="small"
+              color="primary"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setShowChat(true);
+              }}
+              sx={{
+                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                '&:hover': {
+                  backgroundColor: 'rgba(255, 255, 255, 1)',
+                },
+              }}
+            >
+              <Chat fontSize="small" />
+            </IconButton>
+          </Box>
+        </Box>
+
+        {/* Card Content */}
+        <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', p: 2 }}>
+          {/* Condition and Rating */}
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+            <Chip
+              label={info.label}
+              color={info.color}
+              size="small"
+              variant="outlined"
+            />
+            {product.averageRating && (
+              <Box sx={{ display: 'flex', alignItems: 'center', color: 'warning.main' }}>
+                <Typography variant="caption" sx={{ ml: 0.5 }}>
+                  ★ {(product.averageRating || 0).toFixed(1)}
+                </Typography>
+              </Box>
+            )}
+          </Box>
+
+          {/* Product Title */}
+          <Typography
+            variant="h6"
+            component="h3"
+            sx={{
+              fontWeight: 600,
+              mb: 1,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              minHeight: '3rem',
+              lineHeight: 1.5,
+            }}
+          >
+            {product.title || product.name || 'Untitled Product'}
+          </Typography>
+
+          {/* Seller and Category */}
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{
+              mb: 2,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              display: '-webkit-box',
+              WebkitLineClamp: 1,
+              WebkitBoxOrient: 'vertical',
+            }}
+          >
+            by {product.student?.username || 'Unknown'} in {product.categoryName || 'Uncategorized'}
+          </Typography>
+
+          {/* Price and Stock - Push to bottom */}
+          <Box sx={{ mt: 'auto' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+              <Typography variant="h6" color="primary" sx={{ fontWeight: 600 }}>
+                ${typeof product.price === 'string' ? product.price : (product.price || 0).toFixed(2)}
+              </Typography>
+              <Typography
+                variant="caption"
+                sx={{
+                  color: stock > 0 ? 'success.main' : 'error.main',
+                  fontWeight: 500,
+                }}
+              >
+                {stock > 0 ? `${stock} left` : 'Out of Stock'}
+              </Typography>
+            </Box>
+
+            {/* Action Buttons */}
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <Button
+                size="sm"
+                variant={stock > 0 ? "default" : "outline"}
+                disabled={!stock}
+                onClick={handleAddToCart}
+                className="flex-1"
+              >
+                <ShoppingCart className="mr-1 h-3 w-3" />
+                {stock > 0 ? "Add to Cart" : "Out of Stock"}
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  window.location.href = `/product/${productSlug}`;
+                }}
+                className="flex-1"
+              >
+                View
+              </Button>
+            </Box>
+          </Box>
+        </CardContent>
+      </Card>
+
+      {/* Chat Dialog */}
+      <Dialog open={showChat} onClose={() => setShowChat(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Contact Seller</DialogTitle>
+        <DialogContent>
+          <TextField
+            autoFocus
+            margin="dense"
+            label="Your message"
+            fullWidth
+            multiline
+            rows={4}
+            variant="outlined"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder={`Hi, I'm interested in your ${product.title}...`}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setShowChat(false)} variant="outline">
+            Cancel
+          </Button>
+          <Button onClick={handleSendMessage} disabled={!message.trim()}>
+            Send Message
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}

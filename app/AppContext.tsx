@@ -79,6 +79,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.warn('WebSocket connection failed:', error);
       // Continue without WebSocket functionality
+      return () => {}; // Return empty cleanup function
     }
   }, []);
 
