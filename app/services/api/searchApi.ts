@@ -48,7 +48,7 @@ export const searchApi = {
             const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.RECOMMENDATIONS);
             return ensureArray(response.data?.results || response.data);
         } catch (error) {
-            return handleApiError(error);
+            throw handleApiError(error);
         }
     },
 

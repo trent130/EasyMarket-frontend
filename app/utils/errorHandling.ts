@@ -114,17 +114,24 @@ function isAxiosError(error: unknown): error is {
 
 // Utility function for logging errors
 export function logError(error: unknown, context?: string) {
-    const errorMessage = handleApiError(error);
-    console.error(`${context ? `[${context}] ` : ''}${errorMessage}`, error);
+    try {
+        handleApiError(error);
+    } catch (appError) {
+        const errorMessage = appError instanceof Error ? appError.message : 'Unknown error';
+        console.error(`${context ? `[${context}] ` : ''}${errorMessage}`, error);
+    }
 }
 
 // Custom error handler for React components
 export function createErrorHandler(context?: string) {
     return (error: unknown) => {
-        const errorMessage = handleApiError(error);
-        // for additional configurations
-        logError(error, context);
-        return errorMessage;
+        try {
+            handleApiError(error);
+        } catch (appError) {
+            const errorMessage = appError instanceof Error ? appError.message : 'Unknown error';
+            logError(error, context);
+            return errorMessage;
+        }
     };
 }
 
