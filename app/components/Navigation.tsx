@@ -94,7 +94,7 @@ const Navigation = () => {
           aria-label="Menu"
           variant="ghost"
           size="icon"
-          className="md:hidden text-black hover:bg-gray-100 hover:rounded p-2 focus:outline-none transition-colors"
+          className="md:hidden text-foreground hover:bg-accent hover:text-accent-foreground hover:rounded p-2 focus:outline-none transition-colors"
           onClick={toggleMenu}
         >
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

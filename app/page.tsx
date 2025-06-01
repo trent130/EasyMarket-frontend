@@ -56,10 +56,10 @@ const ProductsSection = () => {
   return (
     <>
       {/* Featured Products */}
-      <section className="container mx-auto px-4 py-16 bg-gray-100">
+      <section className="container mx-auto px-4 py-16 bg-muted/30">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl font-bold flex items-center">
-            <TrendingUp className="mr-3 text-blue-600" /> Featured Products
+          <h2 className="text-3xl font-bold flex items-center text-foreground">
+            <TrendingUp className="mr-3 text-primary" /> Featured Products
           </h2>
           <Link href="/product">
             <Button variant="outline">View All</Button>
@@ -76,8 +76,8 @@ const ProductsSection = () => {
       {/* Trending Products */}
       <section className="container mx-auto px-4 py-16">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl font-bold flex items-center">
-            <Star className="mr-3 text-yellow-600" /> Trending Now
+          <h2 className="text-3xl font-bold flex items-center text-foreground">
+            <Star className="mr-3 text-yellow-500" /> Trending Now
           </h2>
           <Link href="/product">
             <Button variant="outline">Explore More</Button>
@@ -96,27 +96,26 @@ const ProductsSection = () => {
 
 export default function HomePage() {
   return (
-    <main className="w-full bg-gray-50">
+    <main className="w-full bg-background">
       {/* Hero Section */}
-      <section className="h-[100vh] relative bg-white text-gray-900 flex items-center justify-center">
+      <section className="h-[100vh] relative bg-background text-foreground flex items-center justify-center">
         <div className="mx-auto px-6 md:px-12 lg:px-16 py-16 grid md:grid-cols-2 items-center gap-8">
           <div className="animate-fadeIn">
-            <div className="text-sm text-blue-500 uppercase font-semibold mb-2">
+            <div className="text-sm text-primary uppercase font-semibold mb-2">
               Your Trusted Marketplace
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
               Campus Marketplace, Reimagined
             </h1>
-            <p className="text-lg md:text-xl mb-6 text-gray-700 tracking-wide leading-relaxed">
+            <p className="text-lg md:text-xl mb-6 text-muted-foreground tracking-wide leading-relaxed">
               Buy, sell, and exchange textbooks and academic resources with
               students across your campus.
             </p>
             <div className="flex space-x-4">
               <Link href="/product">
                 <Button
-                  variant="destructive"
                   size="lg"
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground"
                 >
                   <ShoppingCart className="mr-2" /> Browse Products
                 </Button>
@@ -125,7 +124,7 @@ export default function HomePage() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="border-gray-300 hover:bg-gray-100"
+                  className="border-border hover:bg-accent hover:text-accent-foreground"
                 >
                   <Book className="mr-2" /> Textbook Exchange
                 </Button>
@@ -138,7 +137,7 @@ export default function HomePage() {
               alt="Campus Marketplace"
               width={800}
               height={400}
-              className="mx-auto rounded-lg shadow-lg border border-gray-200"
+              className="mx-auto rounded-lg shadow-lg border border-border"
             />
           </div>
         </div>
@@ -146,13 +145,13 @@ export default function HomePage() {
 
       {/* Features Section */}
       <section className="container mx-auto px-4 py-16">
-        <h2 className="text-3xl font-bold text-center mb-12">
+        <h2 className="text-3xl font-bold text-center mb-12 text-foreground">
           Why Choose EasyMarket?
         </h2>
         <div className="grid md:grid-cols-3 gap-8">
           {[
             {
-              icon: <Users className="w-12 h-12 text-blue-500" />,
+              icon: <Users className="w-12 h-12 text-primary" />,
               title: "Campus Community",
               description:
                 "Connect with fellow students and trade resources seamlessly.",
@@ -172,13 +171,13 @@ export default function HomePage() {
           ].map((feature, index) => (
             <div
               key={index}
-              className="bg-white p-6 rounded-lg shadow-md text-center hover:shadow-xl transition-all"
+              className="bg-card p-6 rounded-lg shadow-md text-center hover:shadow-xl transition-all border border-border"
             >
               {feature.icon}
-              <h3 className="text-xl font-semibold mt-4 mb-2">
+              <h3 className="text-xl font-semibold mt-4 mb-2 text-foreground">
                 {feature.title}
               </h3>
-              <p className="text-gray-600">{feature.description}</p>
+              <p className="text-muted-foreground">{feature.description}</p>
             </div>
           ))}
         </div>
@@ -186,7 +185,7 @@ export default function HomePage() {
 
       {/* Categories */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-8">
+        <h3 className="text-2xl font-bold text-foreground mb-8">
           Popular Categories
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -214,18 +213,18 @@ export default function HomePage() {
           ].map(({ icon: Icon, name, description }) => (
             <div
               key={name}
-              className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+              className="bg-card p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow border border-border"
             >
-              <Icon className="h-8 w-8 text-blue-600 dark:text-blue-400 mb-4" />
-              <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              <Icon className="h-8 w-8 text-primary mb-4" />
+              <h4 className="text-lg font-semibold text-foreground mb-2">
                 {name}
               </h4>
-              <p className="text-gray-600 dark:text-gray-400 mb-4">
+              <p className="text-muted-foreground mb-4">
                 {description}
               </p>
               <a
                 href="#"
-                className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline"
+                className="inline-flex items-center text-primary hover:underline"
               >
                 Browse <ChevronRight className="h-4 w-4 ml-1" />
               </a>
@@ -242,26 +241,30 @@ export default function HomePage() {
       </ErrorBoundary>
 
       {/* Call to Action */}
-      <section className=" text-black py-16">
+      <section className="bg-primary text-primary-foreground py-16">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-4xl font-bold mb-4">
             Start Buying and Selling Today
           </h2>
-          <p className="text-xl mb-8">
+          <p className="text-xl mb-8 text-primary-foreground/90">
             Join thousands of students who have found their perfect academic
             resources.
           </p>
           <div className="flex justify-center space-x-4">
-            {/* <Link href="/auth/signup">
-              <Button size="lg" variant="secondary">
+            <Link href="/auth/signup">
+              <Button
+                size="lg"
+                variant="secondary"
+                className="bg-background text-foreground hover:bg-accent hover:text-accent-foreground"
+              >
                 Create Account
               </Button>
-            </Link> */}
+            </Link>
             <Link href="/product">
               <Button
                 size="lg"
                 variant="outline"
-                className="text-black border-black"
+                className="text-primary-foreground border-primary-foreground hover:bg-primary-foreground hover:text-primary"
               >
                 Browse Marketplace
               </Button>

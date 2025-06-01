@@ -34,8 +34,31 @@ export default function RootLayout({
             `,
           }}
         />
+        <Script
+          id="hydration-fix"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              // Suppress hydration warnings for browser extension attributes
+              (function() {
+                const originalConsoleError = console.error;
+                console.error = function(...args) {
+                  const message = args[0];
+                  if (typeof message === 'string' &&
+                      (message.includes('bis_skin_checked') ||
+                       message.includes('bis_register') ||
+                       message.includes('__processed_') ||
+                       message.includes('hydration'))) {
+                    return; // Suppress these specific warnings
+                  }
+                  originalConsoleError.apply(console, args);
+                };
+              })();
+            `,
+          }}
+        />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <ClientWrapper>{children}</ClientWrapper>
       </body>
     </html>
