@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -16,8 +16,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { productService } from "@/services/api/products";
-import type { Product } from "@/types/product";
 import Footer from "@/components/Footer";
 import { Suspense } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -27,35 +25,6 @@ import { TrendingProducts } from '@/components/TrendingProducts';
 
 
 const ProductsSection = () => {
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  const [trendingProducts, setTrendingProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const loadProducts = async () => {
-      try {
-        const [featured, trending] = await Promise.all([
-          productService.getFeaturedProducts(),
-          productService.getTrendingProducts(),
-        ]);
-
-        // Ensure arrays are always set, even if API returns unexpected data
-        setFeaturedProducts(Array.isArray(featured) ? featured : []);
-        setTrendingProducts(Array.isArray(trending) ? trending : []);
-      } catch (error) {
-        // Log error for debugging but don't show to user
-        console.error("Failed to load products", error);
-        // Keep empty arrays - component will render empty state
-        setFeaturedProducts([]);
-        setTrendingProducts([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProducts();
-  }, []);
-
   return (
     <>
       {/* Featured Products */}
@@ -68,12 +37,7 @@ const ProductsSection = () => {
             <Button variant="outline">View All</Button>
           </Link>
         </div>
-
-        {loading ? (
-          <LoadingState variant="skeleton" count={4} />
-        ) : (
-          <FeaturedProducts products={featuredProducts.slice(0, 4)} />
-        )}
+        <FeaturedProducts />
       </section>
 
       {/* Trending Products */}
@@ -86,12 +50,7 @@ const ProductsSection = () => {
             <Button variant="outline">Explore More</Button>
           </Link>
         </div>
-
-        {loading ? (
-          <LoadingState variant="skeleton" count={4} />
-        ) : (
-          <TrendingProducts products={trendingProducts.slice(0, 4)} />
-        )}
+        <TrendingProducts />
       </section>
     </>
   );

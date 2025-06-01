@@ -145,11 +145,14 @@ export default function ProductDetail() {
         setProduct(data);
       } catch (error) {
         // Log the full error for debugging
-        logError(error, 'ProductDetail');
+        console.error('Failed to fetch product details:', error);
 
         // Set user-friendly error message
-        const errorMessage = handleApiError(error);
-        setError(errorMessage);
+        if (error instanceof Error) {
+          setError(error.message);
+        } else {
+          setError('Failed to load product details');
+        }
       } finally {
         setLoading(false);
       }
