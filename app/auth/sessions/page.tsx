@@ -48,8 +48,9 @@ export default function ManageSessions() {
       } else {
         setError(result.error);
       }
-    } catch (error: any) {
-      setError(error.message || 'Failed to terminate session.');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to terminate session.';
+      setError(errorMessage);
     }
   };
 

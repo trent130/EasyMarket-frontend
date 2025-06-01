@@ -38,7 +38,7 @@ export default function AdminDashboard() {
     try {
       const response = await authApi.getUsers();
       setUsers(response.data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error fetching users:', err);
       setError('Failed to load users. Please try again.');
     } finally {

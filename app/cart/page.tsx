@@ -38,7 +38,7 @@ export default function CartPage() {
                 console.warn('Cart API returned non-array items:', cartData);
                 setCart([]);
             }
-        } catch (e: any) {
+        } catch (e: unknown) {
             // Log error for debugging but don't show to user
             console.error('Failed to load cart:', e);
             // Keep empty cart - component will render empty state
@@ -53,7 +53,7 @@ export default function CartPage() {
             const id = typeof productId === 'string' ? parseInt(productId, 10) : productId;
             await marketplaceApi.removeFromCart(id);
             setCart(prevCart => Array.isArray(prevCart) ? prevCart.filter(item => item.id !== productId) : []);
-        } catch (e: any) {
+        } catch (e: unknown) {
             // Log error for debugging but don't show to user
             console.error('Failed to remove item from cart:', e);
         }
@@ -72,7 +72,7 @@ export default function CartPage() {
                     item.id === productId ? { ...item, quantity: newQuantity } : item
                 ) : []
             );
-        } catch (e: any) {
+        } catch (e: unknown) {
             // Log error for debugging but don't show to user
             console.error('Failed to update cart quantity:', e);
         }

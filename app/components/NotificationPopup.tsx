@@ -4,6 +4,20 @@ import { notificationsApi } from '@/services/api/notificationsApi';
 import { formatDistanceToNow } from 'date-fns';
 import { Notification } from '@/types/common';
 
+// Interface for raw notification data from API
+interface ApiNotificationResponse {
+  id?: number;
+  userId?: number;
+  user_id?: number;
+  type?: string;
+  title?: string;
+  message?: string;
+  content?: string;
+  read?: boolean;
+  createdAt?: string;
+  created_at?: string;
+}
+
 export default function NotificationPopup() {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
@@ -35,7 +49,7 @@ export default function NotificationPopup() {
       // Ensure data is an array and has the correct structure
       if (Array.isArray(data)) {
         // Transform API response to match our Notification type if needed
-        const transformedNotifications = data.map((item: any) => ({
+        const transformedNotifications = data.map((item: ApiNotificationResponse) => ({
           id: item.id || 0,
           userId: item.userId || item.user_id || 0,
           type: item.type || 'system',
