@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 import type { Config } from 'tailwindcss';
 import animate from 'tailwindcss-animate';
-import lineClamp from '@tailwindcss/line-clamp';
+// Note: @tailwindcss/line-clamp is now included by default in Tailwind CSS v3.3+
 
 const config: Config = {
   darkMode: ["class"],
@@ -103,7 +103,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [animate, lineClamp],
+  plugins: [animate],
 };
 
 export default config;
