@@ -58,7 +58,10 @@ export function rateLimit(key: string, isIp: boolean = false): { allowed: boolea
 export function getClientIp(req: Request): string {
   const forwardedFor = req.headers.get('x-forwarded-for');
   if (forwardedFor) {
-    return forwardedFor.split(',')[0].trim();
+    const firstIp = forwardedFor.split(',')[0];
+    if (firstIp) {
+      return firstIp.trim();
+    }
   }
   return 'unknown';
 }
