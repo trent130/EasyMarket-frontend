@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { marketplaceApi } from '@/services/api/marketplace';
 import { CartItem } from '@/types/marketplace';
 import Link from 'next/link';
+import Image from 'next/image';
 
 
 
@@ -152,9 +153,11 @@ export default function CartPage() {
                                                 <div className="flex items-center space-x-4">
                                                     {/* Product Image */}
                                                     <div className="flex-shrink-0">
-                                                        <img
+                                                        <Image
                                                             src={product.imageUrl || '/placeholder-image.jpg'}
                                                             alt={product.title || 'Product'}
+                                                            width={80}
+                                                            height={80}
                                                             className="h-20 w-20 rounded-lg object-cover"
                                                         />
                                                     </div>

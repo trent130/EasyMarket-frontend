@@ -171,7 +171,7 @@ export class WebSocketService {
         });
     }
 
-    private handleError(type: WebSocketErrorType, error: any) {
+    private handleError(type: WebSocketErrorType, error: unknown) {
         console.error(`WebSocket ${type}:`, error);
         // Here you could add error reporting to a monitoring service
     }
