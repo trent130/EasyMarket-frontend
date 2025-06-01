@@ -67,12 +67,13 @@ export default function StudentProfilePage() {
                         year: user.year || 1
                     });
                 }
-            } catch (e: any) {
-                setError(e.message || 'Failed to load profile');
+            } catch (e: unknown) {
+                const errorMessage = e instanceof Error ? e.message : 'Failed to load profile';
+                setError(errorMessage);
                 toast({
                     variant: "destructive",
                     title: "Error",
-                    description: e.message || 'Failed to load profile',
+                    description: errorMessage,
                 });
             } finally {
                 setLoading(false);
@@ -113,11 +114,12 @@ export default function StudentProfilePage() {
             toast({
                 description: 'Profile updated successfully.'
             });
-        } catch (e: any) {
+        } catch (e: unknown) {
+            const errorMessage = e instanceof Error ? e.message : 'Failed to update profile';
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: e.message || 'Failed to update profile',
+                description: errorMessage,
             });
         }
     };
@@ -143,11 +145,12 @@ export default function StudentProfilePage() {
                     requires2FA: !user.requires2FA
                 });
             }
-        } catch (e: any) {
+        } catch (e: unknown) {
+            const errorMessage = e instanceof Error ? e.message : 'Failed to update two-factor authentication';
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: e.message || 'Failed to update two-factor authentication',
+                description: errorMessage,
             });
         }
     };
