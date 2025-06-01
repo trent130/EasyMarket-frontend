@@ -30,9 +30,20 @@ export default function Analytics() {
   const [timeframe, setTimeframe] = useState('month');
   const [loading, setLoading] = useState(true);
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null);
-  const [salesData, setSalesData] = useState<any[]>([]);
-  const [categoryData, setCategoryData] = useState<any[]>([]);
-  const [customerData, setCustomerData] = useState<any[]>([]);
+  const [salesData, setSalesData] = useState<Array<{
+    name: string;
+    sales: number;
+    profit: number;
+    orders: number;
+  }>>([]);
+  const [categoryData, setCategoryData] = useState<Array<{
+    name: string;
+    value: number;
+  }>>([]);
+  const [customerData, setCustomerData] = useState<Array<{
+    name: string;
+    value: number;
+  }>>([]);
 
   useEffect(() => {
     const fetchAnalyticsData = async () => {

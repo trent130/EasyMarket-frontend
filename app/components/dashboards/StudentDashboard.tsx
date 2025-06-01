@@ -28,6 +28,36 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ordersApi } from '@/services/api/orders';
 import { myProductsApi } from '@/services/api/my-products';
 
+interface StudentOrder {
+  id?: number;
+  total_amount?: number;
+  status?: string;
+  created_at?: string;
+  items?: Array<{
+    product?: {
+      title?: string;
+    };
+  }>;
+}
+
+interface StudentListing {
+  id?: number;
+  title?: string;
+  price?: number;
+  status?: string;
+  created_at?: string;
+  imageUrl?: string;
+  condition?: string;
+}
+
+interface UpcomingEvent {
+  id?: number;
+  title?: string;
+  date?: string;
+  type?: string;
+  description?: string;
+}
+
 interface StudentStats {
   totalTextbooks: number;
   totalSpent: number;
@@ -35,9 +65,9 @@ interface StudentStats {
   completedAssignments: number;
   upcomingDeadlines: number;
   currentGPA: number;
-  recentOrders: any[];
-  recentListings: any[];
-  upcomingEvents: any[];
+  recentOrders: StudentOrder[];
+  recentListings: StudentListing[];
+  upcomingEvents: UpcomingEvent[];
 }
 
 export const StudentDashboard: React.FC = () => {
@@ -310,7 +340,7 @@ export const StudentDashboard: React.FC = () => {
                         {event.title}
                       </Typography>
                       <Typography variant="caption" color="textSecondary">
-                        {new Date(event.date).toLocaleDateString()}
+                        {event.date ? new Date(event.date).toLocaleDateString() : 'N/A'}
                       </Typography>
                     </div>
                     <Chip
@@ -351,7 +381,7 @@ export const StudentDashboard: React.FC = () => {
                           Order #{order.id}
                         </Typography>
                         <Typography variant="caption" color="textSecondary">
-                          {new Date(order.created_at).toLocaleDateString()}
+                          {order.created_at ? new Date(order.created_at).toLocaleDateString() : 'N/A'}
                         </Typography>
                       </div>
                       <div className="text-right">
