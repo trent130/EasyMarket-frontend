@@ -22,8 +22,9 @@ export default function ForgotPassword() {
       // Use the authApi to trigger forgotPassword
       await authApi.forgotPassword(email);
       setMessage('Password reset email sent successfully. Please check your inbox.');
-    } catch (error: any) {
-      setError(error.message || 'An error occurred');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'An error occurred';
+      setError(errorMessage);
     }
   };
 

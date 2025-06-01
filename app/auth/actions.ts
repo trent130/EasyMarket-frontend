@@ -88,8 +88,9 @@ export async function fetchSessions(): Promise<Session[] | { error: string }> {
         }
 
         return await response.json();
-    } catch (error: any) {
-        return { error: error.message || 'Failed to fetch sessions.' };
+    } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Failed to fetch sessions.';
+        return { error: errorMessage };
     }
 }
 
@@ -114,7 +115,8 @@ export async function terminateSession(sessionId: string): Promise<{ message: st
         }
         revalidatePath('/auth/sessions');
         return { message: 'Session terminated successfully.' };
-    } catch (error: any) {
-        return { error: error.message || 'Failed to terminate session.' };
+    } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Failed to terminate session.';
+        return { error: errorMessage };
     }
 }
