@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+
 import {
   Search,
   Add,
@@ -12,22 +12,21 @@ import {
   Sort,
   MoreVert,
   CheckCircle,
-  Warning
+
 } from '@mui/icons-material';
 import { Product } from '@/types/product';
 import { myProductsApi } from '@/services/api/my-products';
 import { LoadingState } from '@/components/LoadingState';
 
 export default function MyProducts() {
-  const { user } = useAuth();
+
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'sold' | 'draft'>('all');
-  const [sortBy, setSortBy] = useState('name');
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
+  const [sortBy] = useState('name');
+  const [sortOrder] = useState<'asc' | 'desc'>('asc');
   const [showAddModal, setShowAddModal] = useState(false);
   const [pagination, setPagination] = useState({
     page: 1,
@@ -81,19 +80,7 @@ export default function MyProducts() {
     }
   };
 
-  const handleStatusChange = async (productId: number, newStatus: 'active' | 'sold' | 'draft') => {
-    try {
-      await myProductsApi.updateProductStatus(newStatus);
-      // Update local state
-      setProducts(prev => prev.map(product =>
-        product.id === productId
-          ? { ...product, status: newStatus }
-          : product
-      ));
-    } catch (error) {
-      console.error('Failed to update product status:', error);
-    }
-  };
+
 
   const getStatusInfo = (status: string) => {
     switch (status) {

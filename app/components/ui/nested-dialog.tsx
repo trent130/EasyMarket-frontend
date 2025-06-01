@@ -87,7 +87,7 @@ function InnerDialog({ children }: { children: React.ReactNode }) {
     return () => {
       document.removeEventListener("keydown", handleEscapeKeyDown);
     };
-  }, [context.innerOpen, context.setInnerOpen]);
+  }, [context]);
   return (
     <DialogPrimitive.Root
       open={context.innerOpen}

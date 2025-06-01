@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { MessageCircle, User, Clock } from "lucide-react";
-import type { Message, Conversation } from "@/types/message";
+import type { Conversation } from "@/types/message";
 import { useRouter } from "next/navigation";
 import { messagesApi } from "@/services/api/messages";
 import { LoadingState } from "@/components/LoadingState";
