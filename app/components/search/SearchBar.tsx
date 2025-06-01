@@ -1,17 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import { InputBase, IconButton, Paper, useMediaQuery, useTheme } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
+import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 export default function SearchBar() {
   const [searchTerm, setSearchTerm] = useState('');
   const router = useRouter();
-  const theme = useTheme();
-  const isMediumScreen = useMediaQuery(theme.breakpoints.down('md')); // Check if the screen size is medium or smaller
 
-  const handleSearch = (e) => {
+  const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchTerm.trim()) {
       router.push(`/search?q=${encodeURIComponent(searchTerm.trim())}`);
@@ -19,39 +18,24 @@ export default function SearchBar() {
   };
 
   return (
-    <Paper
-      component="form"
-      sx={{
-        p: '2px 4px',
-        display: 'flex',
-        alignItems: 'center',
-        width: isMediumScreen ? '40px' : 220,
-        justifyContent: 'space-between',
-      }}
-      onSubmit={handleSearch}
-    >
-      {!isMediumScreen ? ( // Show input on larger screens
-        <InputBase
-          sx={{ ml: 1, flex: 1 }}
+    <form onSubmit={handleSearch} className="relative w-full max-w-md">
+      <div className="relative">
+        <Input
+          type="text"
           placeholder="Search for products..."
-          inputProps={{ 'aria-label': 'search products' }}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-full pr-10 bg-background border-border focus:border-primary focus:ring-primary"
         />
-      ) : (
-        <IconButton
+        <Button
           type="submit"
-          sx={{ p: '5px' }}
-          aria-label="search"
+          size="sm"
+          variant="ghost"
+          className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
         >
-          <SearchIcon />
-        </IconButton>
-      )}
-      {!isMediumScreen && (
-        <IconButton type="submit" sx={{ p: '5px' }} aria-label="search">
-          <SearchIcon />
-        </IconButton>
-      )}
-    </Paper>
+          <Search className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+        </Button>
+      </div>
+    </form>
   );
 }

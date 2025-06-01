@@ -101,24 +101,24 @@ export default function HomePage() {
   return (
     <main className="w-full bg-background">
       {/* Hero Section */}
-      <section className="h-[100vh] relative bg-background text-foreground flex items-center justify-center">
-        <div className="mx-auto px-6 md:px-12 lg:px-16 py-16 grid md:grid-cols-2 items-center gap-8">
+      <section className="min-h-[calc(100vh-5rem)] relative bg-background text-foreground flex items-center justify-center py-16">
+        <div className="container mx-auto px-4 sm:px-6 md:px-12 lg:px-16 grid md:grid-cols-2 items-center gap-8 lg:gap-12">
           <div className="animate-fadeIn">
             <div className="text-sm text-primary uppercase font-semibold mb-2">
               Your Trusted Marketplace
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-foreground">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 text-foreground leading-tight">
               Campus Marketplace, Reimagined
             </h1>
-            <p className="text-lg md:text-xl mb-6 text-muted-foreground tracking-wide leading-relaxed">
+            <p className="text-base sm:text-lg md:text-xl mb-6 text-muted-foreground tracking-wide leading-relaxed max-w-lg">
               Buy, sell, and exchange textbooks and academic resources with
               students across your campus.
             </p>
-            <div className="flex space-x-4">
+            <div className="flex flex-col sm:flex-row gap-4">
               <Link href="/product">
                 <Button
                   size="lg"
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground w-full sm:w-auto"
                 >
                   <ShoppingCart className="mr-2" /> Browse Products
                 </Button>
@@ -127,7 +127,7 @@ export default function HomePage() {
                 <Button
                   variant="outline"
                   size="lg"
-                  className="border-border hover:bg-accent hover:text-accent-foreground"
+                  className="border-border hover:bg-accent hover:text-accent-foreground w-full sm:w-auto"
                 >
                   <Book className="mr-2" /> Textbook Exchange
                 </Button>
@@ -147,11 +147,11 @@ export default function HomePage() {
       </section>
 
       {/* Features Section */}
-      <section className="container mx-auto px-4 py-16">
-        <h2 className="text-3xl font-bold text-center mb-12 text-foreground">
+      <section className="container mx-auto px-4 sm:px-6 py-12 md:py-16">
+        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-8 md:mb-12 text-foreground">
           Why Choose EasyMarket?
         </h2>
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
           {[
             {
               icon: <Users className="w-12 h-12 text-primary" />,
@@ -187,8 +187,8 @@ export default function HomePage() {
       </section>
 
       {/* Categories */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h3 className="text-2xl font-bold text-foreground mb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+        <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-6 md:mb-8">
           Popular Categories
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -244,21 +244,21 @@ export default function HomePage() {
       </ErrorBoundary>
 
       {/* Call to Action */}
-      <section className="bg-primary text-primary-foreground py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl font-bold mb-4">
+      <section className="bg-primary text-primary-foreground py-12 md:py-16">
+        <div className="container mx-auto px-4 sm:px-6 text-center">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">
             Start Buying and Selling Today
           </h2>
-          <p className="text-xl mb-8 text-primary-foreground/90">
+          <p className="text-lg sm:text-xl mb-8 text-primary-foreground/90 max-w-2xl mx-auto">
             Join thousands of students who have found their perfect academic
             resources.
           </p>
-          <div className="flex justify-center space-x-4">
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link href="/auth/signup">
               <Button
                 size="lg"
                 variant="secondary"
-                className="bg-background text-foreground hover:bg-accent hover:text-accent-foreground"
+                className="bg-background text-foreground hover:bg-accent hover:text-accent-foreground w-full sm:w-auto"
               >
                 Create Account
               </Button>
@@ -267,7 +267,7 @@ export default function HomePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="text-primary-foreground border-primary-foreground hover:bg-primary-foreground hover:text-primary"
+                className="text-primary-foreground border-primary-foreground hover:bg-primary-foreground hover:text-primary w-full sm:w-auto"
               >
                 Browse Marketplace
               </Button>

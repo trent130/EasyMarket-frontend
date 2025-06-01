@@ -25,7 +25,7 @@ export default function ClientWrapper({
             <Navigation />
           </HydrationSafeDiv>
         )}
-        <main className={`${isDashboard ? '' : 'mx-auto pt-20'}`}>
+        <main className={`${isDashboard ? '' : 'mx-auto pt-24'}`}>
           {isDashboard ? (
             <>
               <HydrationSafeDiv className="fixed top-0 left-0 right-0 z-[60] bg-background border-b border-border shadow-sm">
