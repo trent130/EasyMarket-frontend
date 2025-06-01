@@ -16,11 +16,13 @@ export const TrendingProducts = ({ products: initialProducts }: { products?: Pro
         try {
           setIsLoading(true);
           const data = await productService.getTrendingProducts();
-          setProducts(data);
+          // Ensure data is always an array
+          setProducts(Array.isArray(data) ? data : []);
         } catch (err) {
           // Log error for debugging but don't show to user
           console.error('Failed to fetch trending products:', err);
           // Keep empty products - component will render empty state
+          setProducts([]);
         } finally {
           setIsLoading(false);
         }
@@ -44,9 +46,15 @@ export const TrendingProducts = ({ products: initialProducts }: { products?: Pro
     <div className="space-y-6">
       <h2 className="text-2xl font-semibold">Trending Now</h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
+        {Array.isArray(products) && products.length > 0 ? (
+          products.map((product) => (
+            <ProductCard key={product.id || product.slug} product={product} />
+          ))
+        ) : (
+          <div className="col-span-full text-center py-8 text-gray-500">
+            No trending products available at the moment.
+          </div>
+        )}
       </div>
     </div>
   );

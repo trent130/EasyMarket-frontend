@@ -39,12 +39,15 @@ const ProductsSection = () => {
           productService.getTrendingProducts(),
         ]);
 
-        setFeaturedProducts(featured);
-        setTrendingProducts(trending);
+        // Ensure arrays are always set, even if API returns unexpected data
+        setFeaturedProducts(Array.isArray(featured) ? featured : []);
+        setTrendingProducts(Array.isArray(trending) ? trending : []);
       } catch (error) {
         // Log error for debugging but don't show to user
         console.error("Failed to load products", error);
         // Keep empty arrays - component will render empty state
+        setFeaturedProducts([]);
+        setTrendingProducts([]);
       } finally {
         setLoading(false);
       }
