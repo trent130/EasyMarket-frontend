@@ -138,7 +138,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
         window.dispatchEvent(new Event('authChange'));
         return response;
-      } catch (profileError: any) {
+      } catch (profileError: unknown) {
         console.error('AuthContext: Failed to fetch profile:', profileError);
         // If we can't get the profile but have a token, create a minimal user object
         const minimalUser = {
@@ -156,9 +156,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(minimalUser));
         return response;
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('AuthContext: Login failed:', err);
-      const errorMessage = err.message || 'Login failed';
+      const errorMessage = err instanceof Error ? err.message : 'Login failed';
       setError(errorMessage);
       throw new Error(errorMessage);
     } finally {
@@ -195,9 +195,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const response = await authApi.register(userData);
       console.log('AuthContext register - received response:', response);
       return response;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('AuthContext register - error:', err);
-      setError(err.message || 'Registration failed');
+      const errorMessage = err instanceof Error ? err.message : 'Registration failed';
+      setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
@@ -231,7 +232,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Broadcast auth state change
       window.dispatchEvent(new Event('authChange'));
       return userData;
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('AuthContext: Failed to refresh user data:', err);
 
       // Try to use stored user data if available
@@ -249,7 +250,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
 
       // If we get here, authentication has failed
-      if (err.status === 401) {
+      if (err && typeof err === 'object' && 'status' in err && err.status === 401) {
         // Token is invalid, clear auth data
         clearAuthData();
         setUser(null);
@@ -267,8 +268,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const updatedUser = await authApi.updateProfile(userData);
       setUser(updatedUser);
       return updatedUser;
-    } catch (err: any) {
-      setError(err.message || 'Failed to update user');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to update user';
+      setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);

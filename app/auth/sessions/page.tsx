@@ -30,8 +30,9 @@ export default function ManageSessions() {
       } else {
         setSessions(result);
       }
-    } catch (error: any) {
-      setError(error.message || 'Failed to load sessions.');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to load sessions.';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }

@@ -25,8 +25,9 @@ export default function Manage2FA() {
         try {
           const response = await twoFactorApi.getStatus();
           setIs2FAEnabled(response.isEnabled);
-        } catch (error: any) {
-          setMessage(error.message || 'An error occurred while fetching 2FA status.');
+        } catch (error: unknown) {
+          const errorMessage = error instanceof Error ? error.message : 'An error occurred while fetching 2FA status.';
+          setMessage(errorMessage);
         }
       };
       fetch2FAStatus();
@@ -47,8 +48,9 @@ export default function Manage2FA() {
       } else {
         setMessage(response.message || 'Failed to disable 2FA.');
       }
-    } catch (error: any) {
-      setMessage(error.message || 'An error occurred');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'An error occurred';
+      setMessage(errorMessage);
     }
   };
 
