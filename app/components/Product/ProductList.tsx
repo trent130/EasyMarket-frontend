@@ -6,7 +6,7 @@ import { Grid, Box, Typography, Pagination, CircularProgress } from '@mui/materi
 import { Product, ProductSearchFilters, Category, ProductCondition } from '@/types/product';
 import { marketplaceApi } from '@/services/api/marketplace';
 import { productService } from '@/services/api/products';
-import UnifiedProductCard from './UnifiedProductCard';
+
 import ResponsiveProductGrid from './ResponsiveProductGrid';
 import ProductFilter from './ProductFilter';
 import debounce from 'lodash/debounce';
@@ -33,9 +33,9 @@ export default function ProductList({ initialProducts = [], initialCategories = 
     const [products, setProducts] = useState<Product[]>(initialProducts);
     const [categories, setCategories] = useState<Category[]>(initialCategories);
     const [loading, setLoading] = useState(false);
-    const [totalProducts, setTotalProducts] = useState(0);
+
     const [totalPages, setTotalPages] = useState(0);
-    const { containerRef, getGridBreakpoints } = useContainerWidth(280, 4);
+    const { containerRef } = useContainerWidth(280, 4);
     const [filters, setFilters] = useState<ProductSearchFilters>({
         query: searchParams.get('q') || '',
         category: searchParams.get('category') ? Number(searchParams.get('category')) : undefined,
@@ -98,12 +98,10 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                     // Ensure results is an array before setting
                     if (Array.isArray(searchResults.results)) {
                         setProducts(searchResults.results);
-                        setTotalProducts(searchResults.total || 0);
                         setTotalPages(Math.ceil((searchResults.total || 0) / (searchFilters.page_size || 12)));
                     } else {
                         console.warn('Search API returned non-array results:', searchResults);
                         setProducts([]);
-                        setTotalProducts(0);
                         setTotalPages(0);
                     }
                 } else {
@@ -122,12 +120,10 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                     // Ensure results is an array before setting
                     if (Array.isArray(productsResults.results)) {
                         setProducts(productsResults.results);
-                        setTotalProducts(productsResults.total || 0);
                         setTotalPages(productsResults.total_pages || Math.ceil((productsResults.total || 0) / (searchFilters.page_size || 12)));
                     } else {
                         console.warn('Products API returned non-array results:', productsResults);
                         setProducts([]);
-                        setTotalProducts(0);
                         setTotalPages(0);
                     }
                 }
@@ -135,13 +131,12 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                 // Log error for debugging but don't show to user
                 console.error('Failed to fetch products:', e);
                 setProducts([]);
-                setTotalProducts(0);
                 setTotalPages(0);
             } finally {
                 setLoading(false);
             }
         }, 500),
-        []
+        [setLoading, setProducts, setTotalPages]
     );
 
     // Update URL with current filters

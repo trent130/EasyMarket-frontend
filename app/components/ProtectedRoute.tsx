@@ -2,7 +2,7 @@
 
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 
 export default function ProtectedRoute({
   children,
@@ -52,16 +52,7 @@ export default function ProtectedRoute({
   }, [isAuthenticated, loading, refreshUserData, router, redirectTo]);
 
   // Listen for auth changes
-  useEffect(() => {
-    const handleAuthChange = () => {
-      checkAuthState();
-    };
-
-    window.addEventListener("authChange", handleAuthChange);
-    return () => window.removeEventListener("authChange", handleAuthChange);
-  }, []);
-
-  const checkAuthState = async () => {
+  const checkAuthState = useCallback(async () => {
     setIsChecking(true);
 
     if (!isAuthenticated && !loading) {
@@ -70,7 +61,16 @@ export default function ProtectedRoute({
     }
 
     setIsChecking(false);
-  };
+  }, [isAuthenticated, loading, router, redirectTo]);
+
+  useEffect(() => {
+    const handleAuthChange = () => {
+      checkAuthState();
+    };
+
+    window.addEventListener("authChange", handleAuthChange);
+    return () => window.removeEventListener("authChange", handleAuthChange);
+  }, [checkAuthState]);
 
   if (loading || isChecking) {
     return (

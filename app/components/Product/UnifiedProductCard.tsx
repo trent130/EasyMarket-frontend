@@ -15,7 +15,7 @@ import {
     TextField,
     Card,
     CardContent,
-    CardMedia,
+  
     Typography,
     Box,
     Chip
@@ -84,7 +84,7 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
           description: `${product.title} has been added to your wishlist.`,
         });
       }
-    } catch (error) {
+    } catch {
       toast({
         title: "Error",
         description: "Failed to update wishlist. Please try again.",
