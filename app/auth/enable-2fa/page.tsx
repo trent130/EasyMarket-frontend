@@ -17,8 +17,9 @@ export default function Enable2FA() {
       const response = await twoFactorApi.enable();
       setQrCode(response.qrCodeUrl);
       setSecret(response.secret);
-    } catch (error: any) {
-      setError(error.message || 'An error occurred');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'An error occurred';
+      setError(errorMessage);
     }
   };
 
@@ -36,8 +37,9 @@ export default function Enable2FA() {
       } else {
         setError(response.message || 'Verification failed');
       }
-    } catch (error: any) {
-      setError(error.message || 'An error occurred');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'An error occurred';
+      setError(errorMessage);
     }
   };
 
