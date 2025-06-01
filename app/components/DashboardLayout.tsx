@@ -73,29 +73,29 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
     switch (role) {
       case 'admin':
         return {
-          bgColor: 'bg-red-100',
-          textColor: 'text-red-700',
+          bgColor: 'bg-destructive/10',
+          textColor: 'text-destructive',
           icon: <AdminPanelSettings className="w-4 h-4" />,
           label: 'Administrator'
         };
       case 'student':
         return {
-          bgColor: 'bg-blue-100',
-          textColor: 'text-blue-700',
+          bgColor: 'bg-primary/10',
+          textColor: 'text-primary',
           icon: <School className="w-4 h-4" />,
           label: 'Student'
         };
       case 'customer':
         return {
-          bgColor: 'bg-green-100',
-          textColor: 'text-green-700',
+          bgColor: 'bg-green-500/10',
+          textColor: 'text-green-500',
           icon: <Store className="w-4 h-4" />,
           label: 'Customer'
         };
       default:
         return {
-          bgColor: 'bg-gray-100',
-          textColor: 'text-gray-700',
+          bgColor: 'bg-muted',
+          textColor: 'text-muted-foreground',
           icon: <Person className="w-4 h-4" />,
           label: 'User'
         };
@@ -106,11 +106,11 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
 
   return (
     <ProtectedRoute>
-      <div className="flex min-h-screen bg-gray-100 pt-16">
+      <div className="flex min-h-screen bg-background pt-16">
         {/* Sidebar Toggle Button (Mobile) */}
         <button
           id="sidebar-toggle"
-          className="fixed bottom-4 right-4 z-40 md:hidden bg-blue-600 text-white p-3 rounded-full shadow-lg"
+          className="fixed bottom-4 right-4 z-40 md:hidden bg-primary text-primary-foreground p-3 rounded-full shadow-lg hover:bg-primary/90 transition-colors"
           onClick={toggleSidebar}
           aria-label="Toggle Sidebar"
         >
@@ -120,18 +120,18 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
         {/* Sidebar */}
         <aside
           id="sidebar"
-          className={`fixed inset-y-0 left-0 z-30 w-64 transform bg-white shadow-lg top-16 transition-transform duration-300 ease-in-out md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-            } flex flex-col`}
+          className={`fixed inset-y-0 left-0 z-30 w-64 transform bg-sidebar-background shadow-lg top-16 transition-transform duration-300 ease-in-out md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+            } flex flex-col border-r border-sidebar-border`}
         >
           {/* User Profile Section */}
-          <div className="p-4 border-b border-gray-200">
+          <div className="p-4 border-b border-sidebar-border">
             <div className="flex items-center">
               <div className={`w-10 h-10 rounded-full ${roleStyles.bgColor} flex items-center justify-center ${roleStyles.textColor} font-semibold`}>
                 {user?.firstName?.charAt(0) || user?.username?.charAt(0) || 'U'}
               </div>
               <div className="ml-3 flex-1">
-                <p className="text-sm font-medium text-gray-900">{user?.firstName || user?.username || 'User'}</p>
-                <p className="text-xs text-gray-500 truncate">{user?.email || ''}</p>
+                <p className="text-sm font-medium text-sidebar-foreground">{user?.firstName || user?.username || 'User'}</p>
+                <p className="text-xs text-sidebar-foreground/70 truncate">{user?.email || ''}</p>
                 <div className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${roleStyles.bgColor} ${roleStyles.textColor} mt-1`}>
                   {roleStyles.icon}
                   <span className="ml-1">{roleStyles.label}</span>
@@ -140,14 +140,14 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
             </div>
             {/* Additional role-specific info */}
             {userRole === 'student' && user?.studentId && (
-              <div className="mt-2 text-xs text-gray-500">
+              <div className="mt-2 text-xs text-sidebar-foreground/60">
                 Student ID: {user.studentId}
                 {user.course && <span className="block">Course: {user.course}</span>}
                 {user.year && <span className="block">Year: {user.year}</span>}
               </div>
             )}
             {userRole === 'admin' && user?.department && (
-              <div className="mt-2 text-xs text-gray-500">
+              <div className="mt-2 text-xs text-sidebar-foreground/60">
                 Department: {user.department}
               </div>
             )}
@@ -159,7 +159,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
               {navigationSections.map((section, sectionIndex) => (
                 <div key={sectionIndex}>
                   {/* Section Title */}
-                  <h3 className="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                  <h3 className="px-4 text-xs font-semibold text-sidebar-foreground/60 uppercase tracking-wider mb-2">
                     {section.title}
                   </h3>
 
@@ -171,8 +171,8 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                         href={item.path}
                         className={`flex items-center px-4 py-3 text-sm font-medium rounded-md transition-colors group ${
                           isActive(item.path)
-                            ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
-                            : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                            ? 'bg-sidebar-accent text-sidebar-primary border-r-2 border-sidebar-primary'
+                            : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                         }`}
                         title={item.description}
                       >
@@ -196,10 +196,10 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
           </nav>
 
           {/* Footer Links - Now using border-t instead of absolute positioning */}
-          <div className="flex-shrink-0 p-4 border-t border-gray-200">
+          <div className="flex-shrink-0 p-4 border-t border-sidebar-border">
             <Link
               href="/dashboard/user/profile"
-              className="flex items-center px-4 py-2 text-sm font-medium text-gray-700 rounded-md hover:bg-gray-100"
+              className="flex items-center px-4 py-2 text-sm font-medium text-sidebar-foreground rounded-md hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-colors"
             >
               <Person className="flex-shrink-0 min-w-[24px] mr-3" />
               Profile
@@ -237,7 +237,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
           </header> */}
 
           {/* Main Content */}
-          <main className="flex-1 overflow-y-auto bg-gray-50">
+          <main className="flex-1 overflow-y-auto bg-background">
             {children}
           </main>
         </div>
