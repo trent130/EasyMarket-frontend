@@ -1,7 +1,7 @@
 import { Customer, CustomerFilters, CustomersResponse } from '@/types/common';
 import { apiClient } from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
-import { HdrEnhancedSelect } from '@mui/icons-material';
+
 
 export const customersApi = {
   async getCustomers(filters: CustomerFilters = {}): Promise<CustomersResponse> {

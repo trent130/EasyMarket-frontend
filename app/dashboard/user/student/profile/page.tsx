@@ -18,9 +18,9 @@ import {
 } from '@mui/material';
 import { useToast } from "@/hooks/use-toast";
 import { authApi, twoFactorApi } from '@/services/api/auth';
-import { User } from '@/types/api';
+
 import { RoleBasedAccess } from '@/components/RoleBasedAccess';
-import { School, Grade, Class, Person } from '@mui/icons-material';
+import { School, Person } from '@mui/icons-material';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface StudentFormData {

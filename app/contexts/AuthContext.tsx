@@ -61,7 +61,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                   setIsAuthenticated(true);
                   localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
                   console.log('AuthContext: Fetched user profile with existing token');
-                } catch (profileError) {
+                } catch {
                   console.log('AuthContext: Failed to fetch profile, token may be invalid');
                   throw new Error('Invalid token');
                 }
