@@ -46,7 +46,7 @@ export default function SignIn() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-background">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-80px)] py-12 px-4 sm:px-6 lg:px-8 bg-background">
       <div className="w-full max-w-md space-y-8 rounded-xl bg-card p-10 shadow-md border border-border">
         <div className="text-center">
           <h2 className="mt-6 text-3xl font-extrabold text-foreground">
