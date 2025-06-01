@@ -20,8 +20,8 @@ export default function UserActivity() {
             try {
                 const logs = await securityApi.getActivityLogs();
                 setActivityLogs(logs);
-            } catch (e: any) {
-                const errorMessage = e.message || 'Failed to fetch activity logs';
+            } catch (e: unknown) {
+                const errorMessage = e instanceof Error ? e.message : 'Failed to fetch activity logs';
                 setError(errorMessage);
                 toast({
                     variant: "destructive",

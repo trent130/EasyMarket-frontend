@@ -106,7 +106,7 @@ function SearchPageContent() {
                     page: filters.page
                 });
                 setProducts(searchResults.results);
-            } catch (e: any) {
+            } catch (e: unknown) {
                 // Log error for debugging but don't show to user
                 console.error('Failed to fetch search results:', e);
                 setProducts([]);
@@ -118,7 +118,7 @@ function SearchPageContent() {
         performSearch();
     }, [filters]);
 
-    const handleFilterChange = (field: keyof ProductSearchFilters, value: any) => {
+    const handleFilterChange = (field: keyof ProductSearchFilters, value: string | number | boolean | undefined) => {
         setFilters(prev => ({
             ...prev,
             [field]: value
