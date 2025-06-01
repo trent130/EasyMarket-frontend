@@ -5,6 +5,7 @@ import { useTheme } from 'next-themes';
 import { AppProvider } from './AppContext'
 import { ThemeProvider } from 'next-themes'
 import { AuthProvider } from './contexts/AuthContext';
+import MuiThemeProvider from './components/theme/MuiThemeProvider';
 
 export function Providers({ children }: { children: React.ReactNode }) {
 
@@ -22,13 +23,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
   //</button>
 
   return (
-    <ThemeProvider >
-      <AuthProvider>
-        <AppProvider>
-          {children}
-        </AppProvider>
-      </AuthProvider>
-
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+      <MuiThemeProvider>
+        <AuthProvider>
+          <AppProvider>
+            {children}
+          </AppProvider>
+        </AuthProvider>
+      </MuiThemeProvider>
     </ThemeProvider>
   )
 }
