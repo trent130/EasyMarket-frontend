@@ -26,14 +26,36 @@ import { myProductsApi } from '@/services/api/my-products';
 import { wishlistApi } from '@/services/api/wishlist';
 import { cartApi } from '@/services/api/cart';
 
+interface RecentOrder {
+  id?: number;
+  total_amount?: number;
+  status?: string;
+  created_at?: string;
+  items?: Array<{
+    product?: {
+      title?: string;
+    };
+  }>;
+}
+
+interface RecentListing {
+  id?: number;
+  title?: string;
+  price?: number;
+  status?: string;
+  created_at?: string;
+  imageUrl?: string;
+  condition?: string;
+}
+
 interface CustomerStats {
   totalOrders: number;
   totalSpent: number;
   activeListings: number;
   wishlistItems: number;
   cartItems: number;
-  recentOrders: any[];
-  recentListings: any[];
+  recentOrders: RecentOrder[];
+  recentListings: RecentListing[];
 }
 
 export const CustomerDashboard: React.FC = () => {
@@ -278,7 +300,7 @@ export const CustomerDashboard: React.FC = () => {
                           Order #{order.id}
                         </Typography>
                         <Typography variant="caption" className="text-muted-foreground">
-                          {new Date(order.created_at).toLocaleDateString()}
+                          {order.created_at ? new Date(order.created_at).toLocaleDateString() : 'N/A'}
                         </Typography>
                       </div>
                       <div className="text-right">

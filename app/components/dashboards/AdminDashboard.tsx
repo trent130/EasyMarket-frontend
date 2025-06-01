@@ -29,6 +29,16 @@ import {
 import { adminApi } from '@/services/api/admin';
 import { analyticsApi } from '@/services/api/analyticsApi';
 
+interface RecentActivityItem {
+  id?: number;
+  user?: {
+    username?: string;
+  };
+  created_at?: string;
+  status?: string;
+  total_amount?: number;
+}
+
 interface AdminStats {
   totalUsers: number;
   totalOrders: number;
@@ -37,7 +47,7 @@ interface AdminStats {
   activeUsers: number;
   pendingOrders: number;
   systemHealth: number;
-  recentActivity: any[];
+  recentActivity: RecentActivityItem[];
 }
 
 export const AdminDashboard: React.FC = () => {
