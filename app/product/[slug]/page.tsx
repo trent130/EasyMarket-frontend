@@ -248,12 +248,12 @@ export default function ProductDetail() {
           }}>
             <Chip
               label={conditionLabel}
-              color={conditionColor as any}
+              color={conditionColor as 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'}
               size="small"
             />
             <Chip
               label={stockStatus.message}
-              color={stockStatus.color as any}
+              color={stockStatus.color as 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'}
               size="small"
             />
           </Box>

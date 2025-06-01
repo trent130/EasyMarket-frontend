@@ -26,8 +26,9 @@ export const use2FA = () => {
       const response = await twoFactorApi.getStatus();
       setIs2FAEnabled(response.isEnabled);
       return response;
-    } catch (err: any) {
-      setError(err.message || 'Failed to get 2FA status');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to get 2FA status';
+      setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
@@ -46,8 +47,9 @@ export const use2FA = () => {
       setQrCode(response.qrCodeUrl);
       setSecret(response.secret);
       return response;
-    } catch (err: any) {
-      setError(err.message || 'Failed to enable 2FA');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to enable 2FA';
+      setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
@@ -69,8 +71,9 @@ export const use2FA = () => {
         await refreshUserData();
       }
       return response;
-    } catch (err: any) {
-      setError(err.message || 'Failed to verify 2FA setup');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to verify 2FA setup';
+      setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
@@ -94,8 +97,9 @@ export const use2FA = () => {
         await refreshUserData();
       }
       return response;
-    } catch (err: any) {
-      setError(err.message || 'Failed to disable 2FA');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to disable 2FA';
+      setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
@@ -112,8 +116,9 @@ export const use2FA = () => {
     try {
       const response = await twoFactorApi.validateToken(token);
       return response;
-    } catch (err: any) {
-      setError(err.message || 'Invalid 2FA token');
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Invalid 2FA token';
+      setError(errorMessage);
       throw err;
     } finally {
       setLoading(false);
