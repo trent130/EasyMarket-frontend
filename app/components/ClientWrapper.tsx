@@ -5,9 +5,9 @@ import { Providers } from '../providers';
 import Navigation from './Navigation';
 import Layout from './Layout';
 import DashboardLayout from './DashboardLayout';
-import { AuthProvider } from '@/contexts/AuthContext';
+
 import { SessionProvider } from 'next-auth/react';
-import { useHydration } from '@/hooks/useHydration';
+import { HydrationSafeDiv } from './HydrationSafeDiv';
 
 export default function ClientWrapper({
   children,
@@ -16,40 +16,28 @@ export default function ClientWrapper({
 }) {
   const pathname = usePathname();
   const isDashboard = pathname.startsWith('/dashboard');
-  const isHydrated = useHydration();
-
-  // Show loading state during hydration to prevent mismatches
-  if (!isHydrated) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
 
   return (
-    <AuthProvider>
-      <SessionProvider>
-        <Providers>
-          {!isDashboard && (
-            <div className="mb-15">
-              <Navigation />
-            </div>
+    <SessionProvider>
+      <Providers>
+        {!isDashboard && (
+          <HydrationSafeDiv className="mb-20">
+            <Navigation />
+          </HydrationSafeDiv>
+        )}
+        <main className={`${isDashboard ? '' : 'mx-auto pt-20'}`}>
+          {isDashboard ? (
+            <>
+              <HydrationSafeDiv className="fixed top-0 left-0 right-0 z-[60] bg-background border-b border-border shadow-sm">
+                <Navigation />
+              </HydrationSafeDiv>
+              <DashboardLayout>{children}</DashboardLayout>
+            </>
+          ) : (
+            <Layout>{children}</Layout>
           )}
-          <main className={`${isDashboard ? '' : 'mx-auto mt-2'}`}>
-            {isDashboard ? (
-              <>
-                <div className="fixed top-0 left-0 right-0 z-[60] bg-background border-b border-border shadow-sm">
-                  <Navigation />
-                </div>
-                <DashboardLayout>{children}</DashboardLayout>
-              </>
-            ) : (
-              <Layout>{children}</Layout>
-            )}
-          </main>
-        </Providers>
-      </SessionProvider>
-    </AuthProvider>
+        </main>
+      </Providers>
+    </SessionProvider>
   );
 }

@@ -4,11 +4,12 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import SearchBar from "./search/SearchBar"
-import { ShoppingCart, Heart, Bell, User, LayoutDashboard, Menu, X, Home, Package } from "lucide-react"
+import { ShoppingCart, Heart, User, LayoutDashboard, Menu, X, Home, Package } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import NotificationPopup from "./NotificationPopup"
 import { useAuth } from "@/contexts/AuthContext"
 import ThemeToggle from "./theme/ThemeToggle"
+import { HydrationSafeDiv } from "./HydrationSafeDiv"
 
 
 const Navigation = () => {
@@ -63,19 +64,19 @@ const Navigation = () => {
   if (!mounted) {
     return (
       <nav className="fixed top-0 left-0 w-full text-foreground bg-background shadow-lg border-border p-4 z-[60] px-4 mb-4">
-        <div className="container mx-auto flex justify-between items-center">
+        <HydrationSafeDiv className="container mx-auto flex justify-between items-center">
           <Link href="/" className="text-lg font-bold hover:text-muted-foreground">
             EasyMarket
           </Link>
-          <div className="animate-pulse h-10 w-32 bg-muted rounded"></div>
-        </div>
+          <HydrationSafeDiv className="animate-pulse h-10 w-32 bg-muted rounded"></HydrationSafeDiv>
+        </HydrationSafeDiv>
       </nav>
     )
   }
 
   return (
-    <nav className="fixed top-0 left-0 w-full text-foreground bg-background shadow-lg border-border p-4 z-[60] px-4 mb-4">
-      <div className="container mx-auto flex justify-between items-center">
+    <nav className="fixed top-0 left-0 w-full text-foreground bg-background/80 backdrop-blur-md shadow-lg border-b border-border p-4 z-[60] px-4 mb-4">
+      <HydrationSafeDiv className="container mx-auto flex justify-between items-center">
         {/* Logo */}
         <Link href="/" className="text-lg font-bold hover:text-muted-foreground flex items-center">
           <span className="text-primary mr-2">
@@ -179,96 +180,121 @@ const Navigation = () => {
             </Link>
           )}
         </div>
-      </div>
+      </HydrationSafeDiv>
 
       {/* Mobile Navigation Menu */}
       {menuOpen && (
-        <div className="md:hidden bg-background text-foreground py-2 mt-2 rounded-md shadow-lg border border-border">
-          {/* Mobile Search */}
-          <div className="">
-            <SearchBar />
-          </div>
+        <>
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[55] md:hidden"
+            onClick={() => setMenuOpen(false)}
+          />
 
-          <div className="px-2 pt-2 pb-3 space-y-1">
+          {/* Mobile Menu */}
+          <div className="absolute top-full left-0 right-0 md:hidden bg-background/95 backdrop-blur-md text-foreground shadow-xl border-b border-border z-[65] max-h-[calc(100vh-80px)] overflow-y-auto">
+            {/* Mobile Search */}
+            <div className="p-4 border-b border-border">
+              <SearchBar />
+            </div>
+
+          <div className="px-4 py-4 space-y-2">
             <Link
               href="/"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
+              className={`flex items-center px-4 py-3 rounded-lg text-base font-medium transition-colors ${isActive("/") ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-accent hover:text-accent-foreground"
                 }`}
+              onClick={() => setMenuOpen(false)}
             >
-              <Home className="mr-2 h-5 w-5" />
+              <Home className="mr-3 h-5 w-5" />
               Home
             </Link>
 
             <Link
               href="/product"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/product") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
+              className={`flex items-center px-4 py-3 rounded-lg text-base font-medium transition-colors ${isActive("/product") ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-accent hover:text-accent-foreground"
                 }`}
+              onClick={() => setMenuOpen(false)}
             >
-              <Package className="mr-2 h-5 w-5" />
+              <Package className="mr-3 h-5 w-5" />
               Products
             </Link>
 
             {isAuthenticated && (
               <Link
                 href="/dashboard"
-                className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/dashboard") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
+                className={`flex items-center px-4 py-3 rounded-lg text-base font-medium transition-colors ${isActive("/dashboard") ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-accent hover:text-accent-foreground"
                   }`}
+                onClick={() => setMenuOpen(false)}
               >
-                <LayoutDashboard className="mr-2 h-5 w-5" />
+                <LayoutDashboard className="mr-3 h-5 w-5" />
                 Dashboard
               </Link>
             )}
 
             <Link
               href="/cart"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/cart") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
+              className={`flex items-center px-4 py-3 rounded-lg text-base font-medium transition-colors ${isActive("/cart") ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-accent hover:text-accent-foreground"
                 }`}
+              onClick={() => setMenuOpen(false)}
             >
-              <ShoppingCart className="mr-2 h-5 w-5" />
+              <ShoppingCart className="mr-3 h-5 w-5" />
               Cart
             </Link>
 
             <Link
               href="/wishlist"
-              className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/wishlist") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
+              className={`flex items-center px-4 py-3 rounded-lg text-base font-medium transition-colors ${isActive("/wishlist") ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-accent hover:text-accent-foreground"
                 }`}
+              onClick={() => setMenuOpen(false)}
             >
-              <Heart className="mr-2 h-5 w-5" />
+              <Heart className="mr-3 h-5 w-5" />
               Wishlist
             </Link>
 
-            <div className={`flex items-center px-3 py-2 rounded-md text-base font-medium hover:bg-accent hover:text-accent-foreground`}>
-              <Bell className="mr-2 h-5 w-5" />
-              Notifications
+            {/* Theme Toggle and Notifications Section */}
+            <div className="border-t border-border pt-4 mt-4">
+              <div className="flex items-center justify-between px-4 py-2">
+                <span className="text-sm font-medium text-muted-foreground">Settings</span>
+                <div className="flex items-center space-x-2">
+                  <ThemeToggle />
+                  <NotificationPopup />
+                </div>
+              </div>
             </div>
 
-            {isAuthenticated ? (
-              <>
+            {/* User Section */}
+            <div className="border-t border-border pt-4 mt-4">
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    href="/user/profile"
+                    className={`flex items-center px-4 py-3 rounded-lg text-base font-medium transition-colors ${isActive("/user/profile") ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground hover:bg-accent hover:text-accent-foreground"
+                      }`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <User className="mr-3 h-5 w-5" />
+                    Profile
+                  </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full mt-2 mx-4 px-4 py-3 text-base font-medium text-destructive bg-destructive/10 border border-destructive/20 rounded-lg hover:bg-destructive/20 transition-colors"
+                  >
+                    Logout
+                  </button>
+                </>
+              ) : (
                 <Link
-                  href="/user/profile"
-                  className={`flex items-center px-3 py-2 rounded-md text-base font-medium ${isActive("/user/profile") ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground"
-                    }`}
+                  href="/auth/signin"
+                  className="block mx-4 px-4 py-3 rounded-lg text-base font-medium bg-primary text-primary-foreground hover:bg-primary/90 text-center transition-colors"
+                  onClick={() => setMenuOpen(false)}
                 >
-                  <User className="mr-2 h-5 w-5" />
-                  Profile
+                  Sign In
                 </Link>
-                <button
-                  onClick={handleLogout}
-                  className="px-4 py-2 text-sm font-medium text-destructive bg-background border border-border rounded-md hover:bg-destructive/10"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <Link
-                href="/auth/signin"
-                className="block px-3 py-2 rounded-md text-base font-medium bg-primary text-primary-foreground hover:bg-primary/90 mx-2 text-center"
-              >
-                Sign In
-              </Link>
-            )}
+              )}
+            </div>
           </div>
-        </div>
+          </div>
+        </>
       )}
     </nav>
   )
