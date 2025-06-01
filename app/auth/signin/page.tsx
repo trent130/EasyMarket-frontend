@@ -36,9 +36,10 @@ export default function SignIn() {
         console.log('Login successful, redirecting to dashboard');
         router.replace('/dashboard');
       }, 100);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Login error:', err);
-      setError(err.message || 'Failed to sign in');
+      const errorMessage = err instanceof Error ? err.message : 'Failed to sign in';
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }

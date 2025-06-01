@@ -103,12 +103,13 @@ export default function SignUp() {
       setSuccess("Account created successfully!");
       setTimeout(() => router.push('/auth/signin'), 3000);
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Registration error:', error);
-      if (error.details) {
+      if (error && typeof error === 'object' && 'details' in error) {
         console.error('Error details:', error.details);
       }
-      setError(error.message || 'An error occurred during signup');
+      const errorMessage = error instanceof Error ? error.message : 'An error occurred during signup';
+      setError(errorMessage);
     } finally {
       setIsLoading(false);
     }

@@ -32,9 +32,15 @@ function VerifyEmailContent() {
     try {
       await authApi.verifyEmail(token);
       setSuccess(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error verifying email:', err);
-      setError(err.response?.data?.message || 'Failed to verify email. Please try again.');
+      const errorMessage = (err && typeof err === 'object' && 'response' in err &&
+        err.response && typeof err.response === 'object' && 'data' in err.response &&
+        err.response.data && typeof err.response.data === 'object' && 'message' in err.response.data &&
+        typeof err.response.data.message === 'string')
+        ? err.response.data.message
+        : 'Failed to verify email. Please try again.';
+      setError(errorMessage);
     } finally {
       setVerifying(false);
     }
@@ -45,7 +51,7 @@ function VerifyEmailContent() {
       await authApi.resendVerification();
       setSuccess(true);
       setError(null);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error resending verification:', err);
       setError('Failed to resend verification email. Please try again.');
     }
