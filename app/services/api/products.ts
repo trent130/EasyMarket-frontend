@@ -81,7 +81,7 @@ const transformProduct = (apiProduct: any): Product => {
             averageRating: apiProduct.average_rating || 0,
             reviewCount: 0,
             viewsCount: 0,
-            avatar: new File([], '')
+            avatar: {} as File
         },
         reviews: {
             id: '',

@@ -64,7 +64,7 @@ const transformProduct = (apiProduct: any): Product => {
             averageRating: apiProduct.average_rating || 0,
             reviewCount: 0,
             viewsCount: 0,
-            avatar: new File([], '')
+            avatar: {} as File
         },
         reviews: {
             id: '',
@@ -117,14 +117,15 @@ export const marketplaceApi = {
     total_pages: number;
   }> => {
     try {
-      const cacheKey = generateCacheKey('products', params);
-      const cachedData = productCache.get<{
-        results: Product[];
-        total: number;
-        page: number;
-        total_pages: number;
-      }>(cacheKey);
-      if (cachedData) return cachedData;
+      // Temporarily disable caching to debug the issue
+      // const cacheKey = generateCacheKey('products', params);
+      // const cachedData = productCache.get<{
+      //   results: Product[];
+      //   total: number;
+      //   page: number;
+      //   total_pages: number;
+      // }>(cacheKey);
+      // if (cachedData) return cachedData;
 
       const response = await apiClient.get<{
         results: any[];
@@ -133,14 +134,11 @@ export const marketplaceApi = {
         total_pages: number;
       }>(API_CONFIG.ENDPOINTS.PRODUCTS.LIST, { params });
 
-      // Transform the products to match frontend interface
-      const transformedData = {
-        ...response.data,
-        results: response.data.results.map(transformProduct)
-      };
+      // Temporarily return raw data to debug the issue
+      console.log('Raw API response:', response.data);
 
-      productCache.set(cacheKey, transformedData);
-      return transformedData;
+      // Return raw data without transformation for debugging
+      return response.data;
     } catch (error) {
       throw handleApiError(error)
     }
