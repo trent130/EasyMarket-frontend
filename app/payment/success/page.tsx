@@ -24,7 +24,7 @@ function PaymentSuccessContent() {
       try {
         const receiptData = await paymentApi.getPaymentReceipt(transactionId);
         setReceipt(receiptData);
-      } catch (error) {
+      } catch {
         setError('Failed to load payment receipt');
       }
     };

@@ -37,7 +37,7 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
         }
         const data = await response.json();
         setOrder(data);
-      } catch (_error) {
+      } catch {
         setError('Failed to load order details');
       }
     };
