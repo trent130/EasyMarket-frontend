@@ -6,7 +6,7 @@ import { paymentApi } from '@/services/api/payment';
 import { MpesaPaymentRequest, PaymentFormProps } from '@/types/payment';
 
 
-export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentFormProps) {
+export function PaymentForm({ orderId, amount, onSuccess, onError: _onError }: PaymentFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
