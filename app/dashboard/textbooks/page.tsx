@@ -9,9 +9,10 @@ import {
   Share, 
   Message, 
   Add 
-} from '@mui/icons-material'; //FilterList, Sort, School, LocalOffer, Book, 
+} from '@mui/icons-material'; //FilterList, Sort, School, LocalOffer, Book,
 import { textbookExchangeApi } from '@/services/api/textbook-exchange';
 import { Product, Textbook } from '@/types/product';
+import Image from 'next/image';
 
 // Interface for textbook API response that extends Product with textbook-specific fields
 interface TextbookApiResponse extends Product {
@@ -191,10 +192,11 @@ export default function TextbookExchange() {
           {textbooks.map((textbook) => (
             <div key={textbook.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
               <div className="relative h-48">
-                <img
+                <Image
                   src={textbook.image}
                   alt={textbook.title}
-                  className="w-full h-full object-cover"
+                  fill
+                  className="object-cover"
                 />
                 <div className="absolute top-2 right-2 flex space-x-2">
                   <button className="p-2 bg-white rounded-full shadow-md hover:bg-gray-100">

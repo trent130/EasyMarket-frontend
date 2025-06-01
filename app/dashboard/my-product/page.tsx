@@ -17,6 +17,7 @@ import {
 import { Product } from '@/types/product';
 import { myProductsApi } from '@/services/api/my-products';
 import { LoadingState } from '@/components/LoadingState';
+import Image from 'next/image';
 
 export default function MyProducts() {
 
@@ -221,10 +222,11 @@ export default function MyProducts() {
           {products.map((product) => (
             <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden">
               <div className="relative h-48">
-                <img
+                <Image
                   src={product.imageUrl || '/placeholder-image.jpg'}
                   alt={product.title || 'Product'}
-                  className="w-full h-full object-cover"
+                  fill
+                  className="object-cover"
                 />
                 <div className="absolute top-2 right-2">
                   <button className="p-1 bg-white rounded-full shadow-md hover:bg-gray-100">
