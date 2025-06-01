@@ -231,9 +231,11 @@ export default function TextbookExchange() {
 
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center">
-                    <img
+                    <Image
                       src={textbook.owner.username}
                       alt={textbook.owner.username}
+                      width={32}
+                      height={32}
                       className="w-8 h-8 rounded-full mr-2"
                     />
                     <div>
