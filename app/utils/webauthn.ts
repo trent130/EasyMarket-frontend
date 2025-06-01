@@ -10,7 +10,7 @@ export const generateRegistrationOptionsHelper = async (userId: string, userName
   const opts: GenerateRegistrationOptionsOpts = {
     rpName: 'EasyMarket',
     rpID: 'localhost',
-    userID: userId,
+    userID: new TextEncoder().encode(userId),
     userName,
     userDisplayName,
     timeout: 60000,
@@ -22,10 +22,10 @@ export const generateRegistrationOptionsHelper = async (userId: string, userName
     supportedAlgorithmIDs: [-7, -257],
   };
 
-  const options = generateRegistrationOptions(opts);
-  
+  const options = await generateRegistrationOptions(opts);
+
   // Store the challenge for later verification
-  challengeStore.set(userId, (await options).challenge);
+  challengeStore.set(userId, options.challenge);
 
   return options;
 };
@@ -47,11 +47,15 @@ export const verifyRegistrationResponseHelper = async (userId: string, response:
   const verification = await verifyRegistrationResponse(opts);
 
   if (verification.verified && verification.registrationInfo) {
-    const { credentialPublicKey, credentialID, counter } = verification.registrationInfo;
-    
+    const { credential } = verification.registrationInfo;
+
     // Store the authenticator info
     const existingAuthenticators = authenticatorStore.get(userId) || [];
-    authenticatorStore.set(userId, [...existingAuthenticators, { credentialID, credentialPublicKey, counter }]);
+    authenticatorStore.set(userId, [...existingAuthenticators, {
+      credentialID: credential.id,
+      credentialPublicKey: credential.publicKey,
+      counter: credential.counter
+    }]);
   }
 
   return verification;
@@ -63,7 +67,7 @@ export const verifyRegistrationResponseHelper = async (userId: string, response:
  * @param {string} userId User ID to generate options for
  * @returns {Promise<GenerateAuthenticationOptionsOutput>} WebAuthn authentication options
  */
-export const generateAuthenticationOptionsHelper = (userId: string) => {
+export const generateAuthenticationOptionsHelper = async (userId: string) => {
   const userAuthenticators = authenticatorStore.get(userId) || [];
 
   const opts: GenerateAuthenticationOptionsOpts = {
@@ -77,8 +81,8 @@ export const generateAuthenticationOptionsHelper = (userId: string) => {
     rpID: 'localhost',
   };
 
-  const options = generateAuthenticationOptions(opts);
-  
+  const options = await generateAuthenticationOptions(opts);
+
   // Store the challenge for later verification
   challengeStore.set(userId, options.challenge);
 
@@ -112,7 +116,12 @@ export const verifyAuthenticationResponseHelper = async (userId: string, respons
     expectedChallenge,
     expectedOrigin: 'http://localhost:3000',
     expectedRPID: 'localhost',
-    authenticator,
+    credential: {
+      id: authenticator.credentialID,
+      publicKey: authenticator.credentialPublicKey,
+      counter: authenticator.counter,
+      transports: authenticator.transports,
+    },
     requireUserVerification: true,
   };
 

@@ -200,7 +200,7 @@ export default function ProductDetail() {
         <Grid item xs={12} md={6}>
           <ResponsiveProductImage
             src={product.imageUrl || '/placeholder.jpg'}
-            alt={product.title}
+            alt={product.title || 'Product image'}
             priority={true}
           />
         </Grid>
@@ -282,7 +282,7 @@ export default function ProductDetail() {
         </Grid>
 
         {/* Product Variants */}
-        {product.variants && product.variants.length > 0 && (
+        {product.variants && (
           <Grid item xs={12}>
             <Typography variant="h6" gutterBottom>
               Available Options
@@ -301,47 +301,45 @@ export default function ProductDetail() {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {product.variants.map((variant) => (
-                    <TableRow key={variant.id}>
-                      <TableCell>
-                        <Box>
-                          <Typography variant="body2" fontWeight="medium">
-                            {variant.name}
-                          </Typography>
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ display: { xs: 'block', sm: 'none' } }}
-                          >
-                            SKU: {variant.sku}
-                          </Typography>
-                        </Box>
-                      </TableCell>
-                      <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
-                        {variant.sku}
-                      </TableCell>
-                      <TableCell align="right" sx={{ display: { xs: 'none', md: 'table-cell' } }}>
-                        {formatPrice(variant.price_adjustment)}
-                      </TableCell>
-                      <TableCell align="right">
-                        <Box>
-                          <Typography variant="body2" fontWeight="medium">
-                            {formatPrice(variant.final_price)}
-                          </Typography>
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ display: { xs: 'block', md: 'none' } }}
-                          >
-                            +{formatPrice(variant.price_adjustment)}
-                          </Typography>
-                        </Box>
-                      </TableCell>
-                      <TableCell align="right">
-                        {variant.available_stock}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  <TableRow key={product.variants.id}>
+                    <TableCell>
+                      <Box>
+                        <Typography variant="body2" fontWeight="medium">
+                          {product.variants.name}
+                        </Typography>
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          sx={{ display: { xs: 'block', sm: 'none' } }}
+                        >
+                          SKU: {product.variants.sku}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+                    <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
+                      {product.variants.sku}
+                    </TableCell>
+                    <TableCell align="right" sx={{ display: { xs: 'none', md: 'table-cell' } }}>
+                      {formatPrice(product.variants.priceAdjustment)}
+                    </TableCell>
+                    <TableCell align="right">
+                      <Box>
+                        <Typography variant="body2" fontWeight="medium">
+                          {formatPrice(product.variants.finalPrice)}
+                        </Typography>
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          sx={{ display: { xs: 'block', md: 'none' } }}
+                        >
+                          +{formatPrice(product.variants.priceAdjustment)}
+                        </Typography>
+                      </Box>
+                    </TableCell>
+                    <TableCell align="right">
+                      {product.variants.availableStock}
+                    </TableCell>
+                  </TableRow>
                 </TableBody>
               </Table>
             </Box>

@@ -15,7 +15,8 @@ import {
     MenuItem,
     FormControl,
     InputLabel,
-    Slider
+    Slider,
+    SelectChangeEvent
 } from '@mui/material';
 import {
     ShoppingCart,
@@ -47,7 +48,7 @@ function SearchPageContent() {
         max_price: 1000,
         page: 1,
         page_size: 12,
-        sort_by: 'relevance',
+        sort_by: 'popularity',
     });
     const [showFilters, setShowFilters] = useState(false);
     const { toast } = useToast()
@@ -84,12 +85,24 @@ function SearchPageContent() {
             setLoading(true);
 
             try {
+                // Map sort options to API-compatible values
+                const mapSortOption = (sortBy?: string) => {
+                    switch (sortBy) {
+                        case 'priceAsc': return 'price_asc';
+                        case 'priceDesc': return 'price_desc';
+                        case 'newest': return 'newest';
+                        case 'rating':
+                        case 'popularity':
+                        default: return 'relevance';
+                    }
+                };
+
                 const searchResults = await marketplaceApi.search({
-                    query: filters.query,
-                    category: filters.category,
+                    query: filters.query || '',
+                    category: filters.category ? String(filters.category) : undefined,
                     min_price: filters.min_price,
                     max_price: filters.max_price,
-                    sort_by: filters.sort_by,
+                    sort_by: mapSortOption(filters.sort_by),
                     page: filters.page
                 });
                 setProducts(searchResults.results);
@@ -114,10 +127,8 @@ function SearchPageContent() {
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
-        setFilters(prev => ({
-            ...prev,
-            query: e.currentTarget.value
-        }));
+        // Search is already handled by the TextField's onChange event
+        // This just prevents the form from submitting
     };
 
     const handleAddToCart = async (product: Product) => {
@@ -187,7 +198,7 @@ function SearchPageContent() {
                                     <Select
                                         value={filters.category || ''}
                                         label="Category"
-                                        onChange={(e: React.ChangeEvent<{ value: unknown }>) => handleFilterChange('category', e.target.value)}
+                                        onChange={(e: SelectChangeEvent<number>) => handleFilterChange('category', e.target.value)}
                                     >
                                         <MenuItem value="">All Categories</MenuItem>
                                         {Array.isArray(categories) ? categories.map((category: Category) => (
@@ -202,13 +213,12 @@ function SearchPageContent() {
                                 <FormControl fullWidth>
                                     <InputLabel>Sort By</InputLabel>
                                     <Select
-                                        value={filters.sort_by || 'relevance'}
+                                        value={filters.sort_by || 'popularity'}
                                         label="Sort By"
-                                        onChange={(e: React.ChangeEvent<{ value: unknown }>) => handleFilterChange('sort_by', e.target.value)}
+                                        onChange={(e: SelectChangeEvent<string>) => handleFilterChange('sort_by', e.target.value)}
                                     >
-                                        <MenuItem value="relevance">Relevance</MenuItem>
-                                        <MenuItem value="price_asc">Price: Low to High</MenuItem>
-                                        <MenuItem value="price_desc">Price: High to Low</MenuItem>
+                                        <MenuItem value="priceAsc">Price: Low to High</MenuItem>
+                                        <MenuItem value="priceDesc">Price: High to Low</MenuItem>
                                         <MenuItem value="newest">Newest First</MenuItem>
                                         <MenuItem value="rating">Highest Rated</MenuItem>
                                         <MenuItem value="popularity">Most Popular</MenuItem>

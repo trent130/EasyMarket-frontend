@@ -41,15 +41,23 @@ import { RoleBasedAccess } from '@/components/RoleBasedAccess';
 import { adminApi } from '@/services/api/admin';
 import { Student } from '@/types/common';
 
+// Extended interface for user management display
+interface UserManagementUser extends Student {
+  username?: string;
+  role?: 'admin' | 'customer' | 'student';
+  is_active?: boolean;
+  date_joined?: string;
+}
+
 interface UserFilters {
   role?: 'admin' | 'customer' | 'student' | '';
-  status?: 'active' | 'inactive' | 'banned' | '';
+  status?: 'active' | 'inactive' | 'pending' | 'all' | '';
   search?: string;
   page?: number;
 }
 
 export default function UserManagement() {
-  const [users, setUsers] = useState<Student[]>([]);
+  const [users, setUsers] = useState<UserManagementUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [totalUsers, setTotalUsers] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
@@ -60,7 +68,7 @@ export default function UserManagement() {
     search: '',
     page: 1
   });
-  const [selectedUser, setSelectedUser] = useState<Student | null>(null);
+  const [selectedUser, setSelectedUser] = useState<UserManagementUser | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [newRole, setNewRole] = useState<'admin' | 'customer' | 'student'>('customer');
 
@@ -71,7 +79,12 @@ export default function UserManagement() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const response = await adminApi.getUsers(filters);
+      // Convert filters to match UserManagementFilters
+      const apiFilters = {
+        ...filters,
+        status: filters.status === '' ? undefined : filters.status as 'active' | 'inactive' | 'pending' | 'all'
+      };
+      const response = await adminApi.getUsers(apiFilters);
       setUsers(response.results);
       setTotalUsers(response.total);
       setCurrentPage(response.page);
@@ -191,9 +204,10 @@ export default function UserManagement() {
                     onChange={(e) => handleFilterChange('status', e.target.value)}
                   >
                     <MenuItem value="">All Status</MenuItem>
+                    <MenuItem value="all">All</MenuItem>
                     <MenuItem value="active">Active</MenuItem>
                     <MenuItem value="inactive">Inactive</MenuItem>
-                    <MenuItem value="banned">Banned</MenuItem>
+                    <MenuItem value="pending">Pending</MenuItem>
                   </Select>
                 </FormControl>
               </Grid>

@@ -25,7 +25,10 @@ export class Cache<T> {
     if (this.cache.size >= this.maxSize) {
       const keys = Array.from(this.cache.keys());
       if (keys.length > 0) {
-        this.cache.delete(keys[0]);
+        const firstKey = keys[0];
+        if (firstKey !== undefined) {
+          this.cache.delete(firstKey);
+        }
       }
     }
 
