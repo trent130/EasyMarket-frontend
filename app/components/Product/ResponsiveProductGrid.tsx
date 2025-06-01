@@ -14,6 +14,9 @@ export default function ResponsiveProductGrid({ products }: ResponsiveProductGri
   const [gridRef, setGridRef] = useState<HTMLDivElement | null>(null);
   const [isFirefox, setIsFirefox] = useState(false);
 
+  // Debug logging
+  console.log('ResponsiveProductGrid received products:', products?.length || 0, products);
+
   useEffect(() => {
     if (typeof navigator !== 'undefined') {
       setIsFirefox(navigator.userAgent.includes('Firefox'));

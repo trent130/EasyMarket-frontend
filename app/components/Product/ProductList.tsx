@@ -117,8 +117,21 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                         limit: searchFilters.page_size
                     };
                     const productsResults = await marketplaceApi.getProducts(safeFilters);
+
+                    // Debug logging
+                    console.log('Products API response:', {
+                        hasResults: !!productsResults.results,
+                        resultsType: typeof productsResults.results,
+                        resultsIsArray: Array.isArray(productsResults.results),
+                        resultsLength: productsResults.results?.length,
+                        totalPages: productsResults.total_pages,
+                        total: productsResults.total
+                    });
+
                     // Ensure results is an array before setting
                     if (Array.isArray(productsResults.results)) {
+                        console.log('Setting products:', productsResults.results.length, 'products');
+                        console.log('First product sample:', productsResults.results[0]);
                         setProducts(productsResults.results);
                         setTotalPages(productsResults.total_pages || Math.ceil((productsResults.total || 0) / (searchFilters.page_size || 12)));
                     } else {
@@ -187,9 +200,17 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                                 <CircularProgress />
                             </Box>
                         ) : products.length === 0 ? (
-                            <Typography>No products found matching your criteria.</Typography>
+                            <div>
+                                <Typography>No products found matching your criteria.</Typography>
+                                <Typography variant="body2" sx={{ mt: 2 }}>
+                                    Debug: Products array length: {products.length}
+                                </Typography>
+                            </div>
                         ) : (
                             <>
+                                <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
+                                    Debug: Found {products.length} products
+                                </Typography>
                                 <ResponsiveProductGrid products={products} />
                                 <Box display="flex" justifyContent="center" mt={4}>
                                     <Pagination
