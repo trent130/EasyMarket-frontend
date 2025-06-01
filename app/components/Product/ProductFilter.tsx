@@ -16,7 +16,8 @@ import {
     Drawer,
     useMediaQuery,
     useTheme,
-    CircularProgress
+    CircularProgress,
+    SelectChangeEvent
 } from '@mui/material';
 import { X } from 'lucide-react';
 import { FiFilter as FilterList } from 'react-icons/fi';
@@ -61,11 +62,11 @@ export default function ProductFilter({ categories, filters, onChange }: Product
         }
     };
 
-    const handleCategoryChange = (event: any) => {
+    const handleCategoryChange = (event: SelectChangeEvent<string | number>) => {
         onChange({ category: event.target.value === '' ? undefined : Number(event.target.value) });
     };
 
-    const handleConditionChange = (event: any) => {
+    const handleConditionChange = (event: SelectChangeEvent<string>) => {
         onChange({ condition: event.target.value === '' ? undefined : event.target.value as ProductCondition });
     };
 

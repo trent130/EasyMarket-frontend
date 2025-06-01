@@ -65,13 +65,15 @@ export function PaymentForm({ orderId, amount, onSuccess, onError: _onError }: P
           setIsProcessing(false);
           setError('Payment failed. Please try again.');
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
         setIsProcessing(false);
-        setError(error.message || 'Failed to verify payment status');
+        const errorMessage = error instanceof Error ? error.message : 'Failed to verify payment status';
+        setError(errorMessage);
       }
 
-    } catch (error: any) {
-      setError(error.message || 'Payment initiation failed');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Payment initiation failed';
+      setError(errorMessage);
       setIsLoading(false);
     }
   };
