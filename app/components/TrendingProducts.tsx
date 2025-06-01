@@ -43,19 +43,16 @@ export const TrendingProducts = ({ products: initialProducts }: { products?: Pro
   }
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-semibold">Trending Now</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
-        {Array.isArray(products) && products.length > 0 ? (
-          products.map((product) => (
-            <ProductCard key={product.id || product.slug} product={product} />
-          ))
-        ) : (
-          <div className="col-span-full text-center py-8 text-gray-500">
-            No trending products available at the moment.
-          </div>
-        )}
-      </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
+      {Array.isArray(products) && products.length > 0 ? (
+        products.map((product) => (
+          <ProductCard key={product.id || product.slug} product={product} />
+        ))
+      ) : (
+        <div className="col-span-full text-center py-8 text-gray-500">
+          No trending products available at the moment.
+        </div>
+      )}
     </div>
   );
 };
