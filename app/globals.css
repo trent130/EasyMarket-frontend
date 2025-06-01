@@ -196,6 +196,19 @@ body {
   flex-direction: column !important;
 }
 
+/* Sidebar link alignment fixes */
+.sidebar-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+.sidebar-link svg {
+  display: block !important;
+  margin-right: 0.75rem !important;
+}
+
 /* Product card specific fixes */
 .MuiCard-root {
   height: 100% !important;

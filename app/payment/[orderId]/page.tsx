@@ -10,32 +10,44 @@ interface Order {
   status: string;
 }
 
-export default function PaymentPage({ params }: { params: { orderId: string } }) {
+export default function PaymentPage({ params }: { params: Promise<{ orderId: string }> }) {
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [orderId, setOrderId] = useState<string | null>(null);
 
   useEffect(() => {
+    // Get params first
+    const getParams = async () => {
+      const resolvedParams = await params;
+      setOrderId(resolvedParams.orderId);
+    };
+    getParams();
+  }, [params]);
+
+  useEffect(() => {
+    if (!orderId) return;
+
     // Fetch order details
     const fetchOrder = async () => {
       try {
-        const response = await fetch(`/orders/${params.orderId}`);
+        const response = await fetch(`/orders/${orderId}`);
         if (!response.ok) {
           throw new Error('Failed to fetch order details');
         }
         const data = await response.json();
         setOrder(data);
-      } catch (error) {
+      } catch (_error) {
         setError('Failed to load order details');
       }
     };
 
     fetchOrder();
-  }, [params.orderId]);
+  }, [orderId]);
 
   const handlePaymentSuccess = (transactionId: string) => {
     // Redirect to success page
-    router.push(`/payment/success?transactionId=${transactionId}&orderId=${params.orderId}`);
+    router.push(`/payment/success?transactionId=${transactionId}&orderId=${orderId}`);
   };
 
   const handlePaymentError = (error: string) => {
@@ -74,7 +86,7 @@ export default function PaymentPage({ params }: { params: { orderId: string } })
           <div className="p-6">
             <div className="mb-8">
               <h1 className="text-2xl font-bold text-gray-900">Complete Your Payment</h1>
-              <p className="text-gray-600">Order #{params.orderId}</p>
+              <p className="text-gray-600">Order #{orderId}</p>
             </div>
 
             <div className="border-t border-gray-200 pt-8">

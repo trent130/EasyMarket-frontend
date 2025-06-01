@@ -174,14 +174,14 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                       <Link
                         key={item.path}
                         href={item.path}
-                        className={`flex items-center justify-start px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 group ${
+                        className={`sidebar-link flex items-center justify-start px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 group ${
                           isActive(item.path)
                             ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-md'
                             : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-sm'
                         }`}
                         title={item.description}
                       >
-                        <span className="flex-shrink-0 w-5 h-5 mr-3 flex items-center justify-start">
+                        <span className="flex-shrink-0 mr-3 flex items-center justify-start">
                           <IconMapper iconName={item.icon} />
                         </span>
                         <span className="flex-1 text-left">
@@ -204,9 +204,9 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
           <div className="flex-shrink-0 p-4 border-t border-sidebar-border">
             <Link
               href="/dashboard/user/profile"
-              className="flex items-center justify-start px-4 py-3 text-sm font-medium text-sidebar-foreground rounded-lg hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all duration-200 hover:shadow-sm"
+              className="sidebar-link flex items-center justify-start px-4 py-3 text-sm font-medium text-sidebar-foreground rounded-lg hover:bg-sidebar-accent hover:text-sidebar-accent-foreground transition-all duration-200 hover:shadow-sm"
             >
-              <Person className="flex-shrink-0 w-5 h-5 mr-3" />
+              <Person className="flex-shrink-0 mr-3 w-5 h-5" />
               <span className="flex-1 text-left">Profile</span>
             </Link>
           </div>

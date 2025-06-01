@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+// Rate limiting utility for API endpoints
 
 const WINDOW_SIZE = 15 * 60 * 1000; // 15 minutes
 const MAX_REQUESTS_PER_IP = 100;
@@ -22,15 +22,11 @@ const userRateLimitMap = new Map<string, RateLimitEntry>();
  * @returns An object with a boolean indicating whether the request was allowed, and optionally a timestamp indicating when the lockout will expire.
  */
 export function rateLimit(key: string, isIp: boolean = false): { allowed: boolean; lockedUntil?: number } {
-  const [currentTime, setCurrentTime] = useState(0);
+  const currentTime = Date.now();
   const map = isIp ? ipRateLimitMap : userRateLimitMap;
   const maxRequests = isIp ? MAX_REQUESTS_PER_IP : MAX_REQUESTS_PER_USER;
-  
-  const entry = map.get(key) || { count: 0, firstRequest: currentTime };
 
-  useEffect(() => {
-    setCurrentTime(Date.now()); // Only updates on the client
-  }, []);
+  const entry = map.get(key) || { count: 0, firstRequest: currentTime };
   
   if (entry.lockedUntil && currentTime < entry.lockedUntil) {
     return { allowed: false, lockedUntil: entry.lockedUntil };

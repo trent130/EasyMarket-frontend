@@ -95,20 +95,16 @@ export function useResponsiveValue<T>(values: {
   '2xl'?: T
 }): T | undefined {
   const { currentBreakpoint } = useResponsive()
-  
+
   // Find the appropriate value based on current breakpoint
   const breakpointOrder: (Breakpoint | 'xs')[] = ['xs', 'sm', 'md', 'lg', 'xl', '2xl']
   const currentIndex = breakpointOrder.indexOf(currentBreakpoint)
-  
+
   // Look for the value at current breakpoint or the closest smaller one
-  for (let i = currentIndex; i >= 0; i--) {
-    const bp = breakpointOrder[i]
-    if (values[bp] !== undefined) {
-      return values[bp]
-    }
-  }
-  
-  return undefined
+  const orderedBreakpoints = breakpointOrder.slice(0, currentIndex + 1).reverse()
+
+  const matchingBreakpoint = orderedBreakpoints.find(bp => values[bp] !== undefined)
+  return matchingBreakpoint ? values[matchingBreakpoint] : undefined
 }
 
 // Legacy compatibility

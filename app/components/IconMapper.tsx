@@ -38,28 +38,28 @@ interface IconMapperProps {
 export const IconMapper: React.FC<IconMapperProps> = ({ iconName, className = '' }) => {
   const iconMap: Record<string, React.ReactNode> = {
     // Material-UI Icons
-    Dashboard: <Dashboard className={className} />,
-    People: <People className={className} />,
-    Analytics: <Analytics className={className} />,
-    ShoppingCart: <ShoppingCart className={className} />,
-    Inventory: <Inventory className={className} />,
-    LocalLibrary: <LocalLibrary className={className} />,
-    Assignment: <Assignment className={className} />,
-    Security: <Security className={className} />,
-    AdminPanelSettings: <AdminPanelSettings className={className} />,
-    TrendingUp: <TrendingUp className={className} />,
-    Settings: <Settings className={className} />,
-    Notifications: <Notifications className={className} />,
-    Help: <Help className={className} />,
-    Favorite: <Favorite className={className} />,
-    Store: <Store className={className} />,
-    Message: <Message className={className} />,
-    Person: <Person className={className} />,
-    MenuBook: <MenuBook className={className} />,
-    Class: <Class className={className} />,
-    Grade: <Grade className={className} />,
-    School: <School className={className} />,
-    CalendarToday: <CalendarToday className={className} />,
+    Dashboard: <Dashboard className={`w-5 h-5 ${className}`} />,
+    People: <People className={`w-5 h-5 ${className}`} />,
+    Analytics: <Analytics className={`w-5 h-5 ${className}`} />,
+    ShoppingCart: <ShoppingCart className={`w-5 h-5 ${className}`} />,
+    Inventory: <Inventory className={`w-5 h-5 ${className}`} />,
+    LocalLibrary: <LocalLibrary className={`w-5 h-5 ${className}`} />,
+    Assignment: <Assignment className={`w-5 h-5 ${className}`} />,
+    Security: <Security className={`w-5 h-5 ${className}`} />,
+    AdminPanelSettings: <AdminPanelSettings className={`w-5 h-5 ${className}`} />,
+    TrendingUp: <TrendingUp className={`w-5 h-5 ${className}`} />,
+    Settings: <Settings className={`w-5 h-5 ${className}`} />,
+    Notifications: <Notifications className={`w-5 h-5 ${className}`} />,
+    Help: <Help className={`w-5 h-5 ${className}`} />,
+    Favorite: <Favorite className={`w-5 h-5 ${className}`} />,
+    Store: <Store className={`w-5 h-5 ${className}`} />,
+    Message: <Message className={`w-5 h-5 ${className}`} />,
+    Person: <Person className={`w-5 h-5 ${className}`} />,
+    MenuBook: <MenuBook className={`w-5 h-5 ${className}`} />,
+    Class: <Class className={`w-5 h-5 ${className}`} />,
+    Grade: <Grade className={`w-5 h-5 ${className}`} />,
+    School: <School className={`w-5 h-5 ${className}`} />,
+    CalendarToday: <CalendarToday className={`w-5 h-5 ${className}`} />,
     
     // Lucide Icons
     Heart: <Heart className={`w-5 h-5 ${className}`} />,
@@ -71,8 +71,8 @@ export const IconMapper: React.FC<IconMapperProps> = ({ iconName, className = ''
 
   // Return the mapped icon or a default icon if not found
   return (
-    <span className="flex items-center justify-center">
-      {iconMap[iconName] || <Dashboard className={className} />}
+    <span className="w-5 h-5 flex items-center justify-start">
+      {iconMap[iconName] || <Dashboard className={`w-5 h-5 ${className}`} />}
     </span>
   );
 };

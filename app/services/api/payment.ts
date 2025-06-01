@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+// Payment API service for handling payment operations
 import apiClient from '@/services/api-client';
 import {
   InitiatePaymentInput,
@@ -266,12 +266,8 @@ export const paymentApi = {
         try {
           // Check cache first
           const cached = statusCache.get(transactionId);
-          const [currentTime, setCurrentTime] = useState(0);
-  
-          useEffect(() => {
-            setCurrentTime(Date.now()); // Only updates on the client
-          }, []);
-  
+          const currentTime = Date.now();
+
           if (cached && (currentTime - cached.timestamp) < CACHE_TTL) {
             if (isFinalStatus(cached.status)) {
               return {
@@ -332,12 +328,8 @@ export const paymentApi = {
   // Clear expired cache entries (can be called periodically)
   clearExpiredCache: () => {
     try {
-      const [currentTime, setCurrentTime] = useState(0)
+      const currentTime = Date.now();
 
-      useEffect(() => {
-        setCurrentTime(Date.now()); // Only updates on the client
-      }, []);
-  
       // Convert Map entries to array to avoid iterator issues
       Array.from(statusCache.entries()).forEach(([key, value]) => {
         if (currentTime - value.timestamp > CACHE_TTL) {

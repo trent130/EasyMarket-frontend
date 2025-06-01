@@ -3,14 +3,14 @@ const nextConfig = {
   eslint: {
     // Only ignore during builds in production environment
     // This allows CI/CD to pass while encouraging local development to fix issues
-    ignoreDuringBuilds: process.env.NODE_ENV === 'production',
+    // ignoreDuringBuilds: process.env.NODE_ENV === 'production',
     // Specify directories to lint
     dirs: ['app', 'components', 'lib', 'hooks'],
   },
   typescript: {
     // Only ignore type errors in production builds
     // Development should still show type errors for better DX
-    ignoreBuildErrors: process.env.NODE_ENV === 'production',
+    // ignoreBuildErrors: process.env.NODE_ENV === 'production',
   },
   images: {
     remotePatterns: [
