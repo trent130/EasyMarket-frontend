@@ -75,11 +75,12 @@ export default function UserProfilePage() {
             toast({
                 description: 'Profile updated successfully.'
             });
-        } catch (e: any) {
+        } catch (e: unknown) {
+            const errorMessage = e instanceof Error ? e.message : 'Failed to update profile';
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: e.message || 'Failed to update profile',
+                description: errorMessage,
             });
         } finally {
             setSaving(false);
@@ -99,11 +100,12 @@ export default function UserProfilePage() {
                     description: 'Two-factor authentication enabled.'
                 });
             }
-        } catch (e: any) {
+        } catch (e: unknown) {
+            const errorMessage = e instanceof Error ? e.message : 'Failed to toggle two-factor authentication';
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: e.message || 'Failed to toggle two-factor authentication',
+                description: errorMessage,
             });
         }
     };
