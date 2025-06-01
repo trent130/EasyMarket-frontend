@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { checkSecurityQuestions, submitSecurityQuestions } from '@/auth/actions';
+import { submitSecurityQuestions } from '@/auth/actions';
 import { SecurityQuestion } from '@/types/security';
 
 const SECURITY_QUESTIONS = [

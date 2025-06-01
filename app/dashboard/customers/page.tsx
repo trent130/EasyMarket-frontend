@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { format } from 'date-fns';
 import {
   Table,
@@ -32,11 +32,7 @@ export default function CustomersPage() {
     total: 0,
   });
 
-  useEffect(() => {
-    fetchCustomers();
-  }, [filters]);
-
-  const fetchCustomers = async () => {
+  const fetchCustomers = useCallback(async () => {
     try {
       setLoading(true);
       const response = await customersApi.getCustomers(filters);
@@ -49,7 +45,11 @@ export default function CustomersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
+
+  useEffect(() => {
+    fetchCustomers();
+  }, [fetchCustomers]);
 
   const handleSort = (field: CustomerFilters['sort_by']) => {
     setFilters(prev => ({
