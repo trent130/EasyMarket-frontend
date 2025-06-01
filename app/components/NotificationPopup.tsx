@@ -49,10 +49,10 @@ export default function NotificationPopup() {
       // Ensure data is an array and has the correct structure
       if (Array.isArray(data)) {
         // Transform API response to match our Notification type if needed
-        const transformedNotifications = data.map((item: ApiNotificationResponse) => ({
+        const transformedNotifications = data.map((item: ApiNotificationResponse): Notification => ({
           id: item.id || 0,
           userId: item.userId || item.user_id || 0,
-          type: item.type || 'system',
+          type: (item.type as Notification['type']) || 'system',
           title: item.title || 'Notification',
           message: item.message || item.content || '',
           read: item.read || false,
