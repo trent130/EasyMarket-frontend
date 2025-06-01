@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from "next/navigation";
+import { useState } from 'react';
 import { checkSecurityQuestions, submitSecurityQuestions } from '@/auth/actions';
 import { SecurityQuestion } from '@/types/security';
 
@@ -35,21 +34,6 @@ export default function SecurityQuestions() {
     const [answers, setAnswers] = useState(['', '', '']);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
-    const router = useRouter();
-
-    const checkExistingQuestions = async () => {
-        try {
-            // This function needs to be run on the server side
-            const data = await checkSecurityQuestions();
-            if ("hasSecurityQuestions" in data) {
-                setSuccess('You have already set up your security questions.');
-            } else {
-                setError(data.error)
-            }
-        } catch (error) {
-            setError('Failed to get security questions.');
-        }
-    };
 
     /**
      * Handles the form submission by sending the security questions and answers
@@ -83,7 +67,7 @@ export default function SecurityQuestions() {
                 setError(result.error)
             }
 
-        } catch (error) {
+        } catch {
             setError('Failed to submit questions.');
         }
     };
