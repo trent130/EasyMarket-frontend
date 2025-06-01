@@ -121,17 +121,32 @@ export default function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <Link href={`/product/${productSlug}`} className="group relative bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-transform hover:scale-[1.02]">
-      <div className="aspect-w-1 aspect-h-1 w-full overflow-hidden">
+    <Link
+      href={`/product/${productSlug}`}
+      className="group relative bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-transform hover:scale-[1.02] block h-full"
+      style={{ textDecoration: 'none' }}
+    >
+      <div
+        className="w-full overflow-hidden"
+        style={{
+          aspectRatio: '1 / 1',
+          position: 'relative',
+          minHeight: '200px'
+        }}
+      >
         <Image
           src={product.imageUrl || "/placeholder.jpg"}
           alt={product.title || product.name || 'Product image'}
-          width={400}
-          height={400}
+          fill
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
           className="object-cover object-center group-hover:opacity-75 transition-opacity"
+          style={{
+            objectFit: 'cover',
+            objectPosition: 'center'
+          }}
         />
       </div>
-      <div className="p-4">
+      <div className="p-4 flex flex-col flex-grow">
         <div className="mb-2 flex items-center justify-between">
           <span className={`text-xs px-2 py-1 rounded-full bg-${info.color}-100 text-${info.color}-800`}>
             {info.label}
@@ -142,13 +157,31 @@ export default function ProductCard({ product }: ProductCardProps) {
             </div>
           )}
         </div>
-        <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">
+        <h3
+          className="text-lg font-medium text-gray-900 dark:text-gray-100 line-clamp-2"
+          style={{
+            minHeight: '3.5rem',
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden'
+          }}
+        >
           {product.title || product.name || 'Untitled Product'}
         </h3>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <p
+          className="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2 flex-grow"
+          style={{
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+            minHeight: '2.5rem'
+          }}
+        >
           by {product.student?.username || 'Unknown'} in {product.categoryName || 'Uncategorized'}
         </p>
-        <div className="mt-2 flex items-center justify-between">
+        <div className="mt-auto pt-2 flex items-center justify-between">
           <p className="text-lg font-semibold text-primary">
             ${typeof product.price === 'string' ? product.price : (product.price || 0).toFixed(2)}
           </p>
