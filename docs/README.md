@@ -211,3 +211,6 @@ For support and questions:
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](../LICENSE) file for details.
+
+yes now also look at how the product page responsiveness is handled and every detail like how the icons for add to wishlist and chatui are i see they are not aligned with the product also the page is only covering a prt of the screen like not covering the whole page, so contraining the product filters, look i
+also i have suppressed some type checks and linting error during build is that a nice idea?

@@ -25,8 +25,8 @@ export const ProductCard = ({ product }: ProductCardProps) => {
 
   return (
     <Link href={`/product/${productSlug}`}>
-      <div className="group relative bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-transform hover:scale-[1.02]">
-        <div className="aspect-w-1 aspect-h-1 w-full overflow-hidden">
+      <div className="group relative bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-transform hover:scale-[1.02] h-full">
+        <div className="aspect-square w-full overflow-hidden">
           <Image
             src={productImage}
             alt={productTitle}
@@ -35,15 +35,15 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             className="object-cover object-center group-hover:opacity-75 transition-opacity"
           />
         </div>
-        <div className="p-4">
-          <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">{productTitle}</h3>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{productDescription}</p>
-          <div className="mt-2 flex items-center justify-between">
-            <p className="text-lg font-semibold text-primary">${productPrice.toFixed(2)}</p>
+        <div className="p-4 flex flex-col h-full">
+          <h3 className="text-base sm:text-lg font-medium text-gray-900 dark:text-gray-100 line-clamp-2">{productTitle}</h3>
+          <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400 line-clamp-2 flex-grow">{productDescription}</p>
+          <div className="mt-3 flex items-center justify-between">
+            <p className="text-base sm:text-lg font-semibold text-primary">${productPrice.toFixed(2)}</p>
             {productStock > 0 ? (
-              <span className="text-sm text-green-600 dark:text-green-400">In Stock</span>
+              <span className="text-xs sm:text-sm text-green-600 dark:text-green-400">In Stock</span>
             ) : (
-              <span className="text-sm text-red-600 dark:text-red-400">Out of Stock</span>
+              <span className="text-xs sm:text-sm text-red-600 dark:text-red-400">Out of Stock</span>
             )}
           </div>
         </div>

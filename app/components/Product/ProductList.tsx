@@ -175,14 +175,14 @@ export default function ProductList({ initialProducts = [], initialCategories = 
     return (
         <Box>
             <Grid container spacing={3}>
-                <Grid item xs={12} md={3}>
+                <Grid item xs={12} lg={3}>
                     <ProductFilter
                         categories={categories}
                         filters={filters}
                         onChange={handleFilterChange}
                     />
                 </Grid>
-                <Grid item xs={12} md={9} sx={{mt: 4}}>
+                <Grid item xs={12} lg={9} sx={{mt: {xs: 2, lg: 4}}}>
                     {loading ? (
                         <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
                             <CircularProgress />
@@ -193,7 +193,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                         <>
                             <Grid container spacing={3}>
                                 {Array.isArray(products) ? products.map((product: Product) => (
-                                    <Grid item key={product.id || product.slug} xs={12} sm={6} md={4}>
+                                    <Grid item key={product.id || product.slug} xs={12} sm={6} md={4} lg={3}>
                                         <ProductCard product={product} />
                                     </Grid>
                                 )) : null}

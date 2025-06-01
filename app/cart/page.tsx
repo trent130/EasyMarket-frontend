@@ -90,8 +90,8 @@ export default function CartPage() {
     // Loading state
     if (loading) {
         return (
-            <div className="min-h-screen bg-background pt-20">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="min-h-screen bg-background pt-24">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
                     <div className="flex items-center justify-center h-64">
                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
                     </div>
@@ -103,8 +103,8 @@ export default function CartPage() {
     // Empty cart state
     if (!Array.isArray(cart) || cart.length === 0) {
         return (
-            <div className="min-h-screen bg-background pt-20">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="min-h-screen bg-background pt-24">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
                     <div className="text-center">
                         <ShoppingCart className="mx-auto h-24 w-24 text-muted-foreground mb-4" />
                         <h1 className="text-3xl font-bold text-foreground mb-2">Your cart is empty</h1>
@@ -122,8 +122,8 @@ export default function CartPage() {
     }
 
     return (
-        <div className="min-h-screen bg-background pt-20">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="min-h-screen bg-background pt-24">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
                 {/* Header */}
                 <div className="mb-8">
                     <Link href="/product" className="inline-flex items-center text-primary hover:text-primary/80 mb-4">
