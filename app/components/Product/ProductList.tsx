@@ -7,8 +7,11 @@ import { Product, ProductSearchFilters, Category, ProductCondition } from '@/typ
 import { marketplaceApi } from '@/services/api/marketplace';
 import { productService } from '@/services/api/products';
 import ProductCard from './ProductCard';
+import UnifiedProductCard from './UnifiedProductCard';
+import ResponsiveProductGrid from './ResponsiveProductGrid';
 import ProductFilter from './ProductFilter';
 import debounce from 'lodash/debounce';
+import { useContainerWidth } from '@/hooks/use-container-width';
 
 interface ProductListProps {
     initialProducts?: Product[];
@@ -33,6 +36,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
     const [loading, setLoading] = useState(false);
     const [totalProducts, setTotalProducts] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
+    const { containerRef, getGridBreakpoints } = useContainerWidth(280, 4);
     const [filters, setFilters] = useState<ProductSearchFilters>({
         query: searchParams.get('q') || '',
         category: searchParams.get('category') ? Number(searchParams.get('category')) : undefined,
@@ -183,43 +187,28 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                     />
                 </Grid>
                 <Grid item xs={12} lg={9} sx={{mt: {xs: 2, lg: 4}}}>
-                    {loading ? (
-                        <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-                            <CircularProgress />
-                        </Box>
-                    ) : products.length === 0 ? (
-                        <Typography>No products found matching your criteria.</Typography>
-                    ) : (
-                        <>
-                            <Grid container spacing={3} sx={{ alignItems: 'stretch' }}>
-                                {Array.isArray(products) ? products.map((product: Product) => (
-                                    <Grid
-                                        item
-                                        key={product.id || product.slug}
-                                        xs={12}
-                                        sm={6}
-                                        md={4}
-                                        lg={3}
-                                        sx={{
-                                            display: 'flex',
-                                            flexDirection: 'column'
-                                        }}
-                                    >
-                                        <ProductCard product={product} />
-                                    </Grid>
-                                )) : null}
-                            </Grid>
-                            <Box display="flex" justifyContent="center" mt={4}>
-                                <Pagination
-                                    count={totalPages}
-                                    page={filters.page || 1}
-                                    onChange={handlePageChange}
-                                    color="primary"
-                                    size="large"
-                                />
+                    <div ref={containerRef}>
+                        {loading ? (
+                            <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+                                <CircularProgress />
                             </Box>
-                        </>
-                    )}
+                        ) : products.length === 0 ? (
+                            <Typography>No products found matching your criteria.</Typography>
+                        ) : (
+                            <>
+                                <ResponsiveProductGrid products={products} />
+                                <Box display="flex" justifyContent="center" mt={4}>
+                                    <Pagination
+                                        count={totalPages}
+                                        page={filters.page || 1}
+                                        onChange={handlePageChange}
+                                        color="primary"
+                                        size="large"
+                                    />
+                                </Box>
+                            </>
+                        )}
+                    </div>
                 </Grid>
             </Grid>
         </Box>
