@@ -13,8 +13,7 @@ import {
     Switch,
     FormControlLabel,
     Divider,
-    Avatar,
-    Chip
+
 } from '@mui/material';
 import { useToast } from "@/hooks/use-toast";
 import { twoFactorApi } from '@/services/api/auth';

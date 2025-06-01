@@ -15,7 +15,7 @@ import {
     Divider
 } from '@mui/material';
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from 'next/navigation';
+
 import { authApi, twoFactorApi } from '@/services/api/auth';
 import { User } from '@/types/api';
 // import { marketplaceApi } from '@/services/api/marketplace';
@@ -42,7 +42,7 @@ export default function UserProfilePage() {
         name: ''
     });
     const { toast } = useToast();
-    const router = useRouter();
+  
 
     useEffect(() => {
         const fetchProfile = async () => {
