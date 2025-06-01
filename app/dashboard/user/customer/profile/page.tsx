@@ -17,10 +17,10 @@ import {
     Chip
 } from '@mui/material';
 import { useToast } from "@/hooks/use-toast";
-import { authApi, twoFactorApi } from '@/services/api/auth';
+import { twoFactorApi } from '@/services/api/auth';
 import { useAuth } from '@/contexts/AuthContext';
-import { RoleBasedAccess } from '@/components/RoleBasedAccess';
-import { Person, Store } from '@mui/icons-material';
+// import { RoleBasedAccess } from '@/components/RoleBasedAccess';
+// import { Person, Store } from '@mui/icons-material';
 
 interface CustomerFormData {
     username: string;

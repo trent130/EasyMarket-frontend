@@ -61,12 +61,12 @@ export const StudentDashboard: React.FC = () => {
       try {
         setLoading(true);
         const [orders, products] = await Promise.all([
-          ordersApi.getOrders({ limit: 5 }),
+          ordersApi.getOrders({ per_page: 5 }),
           myProductsApi.getMyProducts({ limit: 5 })
         ]);
 
-        const totalSpent = orders.results?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
-        const textbookOrders = orders.results?.filter(order =>
+        const totalSpent = orders.data?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
+        const textbookOrders = orders.data?.filter(order =>
           order.items?.some(item => item.product?.categoryName?.toLowerCase().includes('textbook'))
         ) || [];
 
@@ -77,7 +77,7 @@ export const StudentDashboard: React.FC = () => {
           completedAssignments: 12, // This would come from academic API
           upcomingDeadlines: 3, // This would come from academic API
           currentGPA: 3.7, // This would come from academic API
-          recentOrders: orders.results?.slice(0, 3) || [],
+          recentOrders: orders.data?.slice(0, 3) || [],
           recentListings: products.results?.slice(0, 3) || [],
           upcomingEvents: [
             { title: 'Midterm Exam - CS101', date: '2024-02-15', type: 'exam' },
