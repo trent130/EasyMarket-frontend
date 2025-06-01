@@ -41,23 +41,36 @@ export default function TextbookExchange() {
  */
         const response = await textbookExchangeApi.searchTextbooks(params);
         const fetchedTextbooks: Textbook[] = response.results.map((product: Product) => ({
+          // Product properties
           id: product.id,
+          slug: product.slug,
           title: product.title,
-          author: product.student.username,
-          isbn: product.isbn,
-          condition: product.condition === 'new' ? 'New' : product.condition === 'likeNew' ? 'Like New' : 'Good', // Adjust as needed
+          description: product.description,
           price: product.price,
-          exchangeOption: product.exchangeOption,
-          course: product.course_code || 'N/A',
-          subject: product.subject || 'N/A',
-          edition: product.edition || 'N/A',
-          image: product.imageUrl[0] || '', // Assuming the first image is the main image
-          owner: {
-            name: product.student.username,
-            avatar: product.student.image,
-            rating: product.student.rating,
-          },
-          postedDate: new Date(product.postedDate),
+          categoryId: product.categoryId,
+          categoryName: product.categoryName,
+          imageUrl: product.imageUrl,
+          isActive: product.isActive,
+          student: product.student,
+          isWishlisted: product.isWishlisted,
+          availableStock: product.availableStock,
+          condition: product.condition,
+          createdAt: product.createdAt,
+          averageRating: product.averageRating,
+          updatedAt: product.updatedAt,
+          variants: product.variants,
+          statistics: product.statistics,
+          reviews: product.reviews,
+          // Textbook-specific properties
+          author: product.student.username,
+          isbn: (product as any).isbn || 'N/A',
+          exchangeOption: (product as any).exchangeOption || 'Sell',
+          course: (product as any).course_code || 'N/A',
+          subject: (product as any).subject || 'N/A',
+          edition: (product as any).edition || 'N/A',
+          image: Array.isArray(product.imageUrl) ? product.imageUrl[0] || '' : product.imageUrl || '',
+          owner: product.student,
+          postedDate: new Date(product.createdAt),
         }));
 
         setTextbooks(fetchedTextbooks);

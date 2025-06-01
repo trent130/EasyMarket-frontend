@@ -130,6 +130,31 @@ export interface AnalyticsData {
     revenue: number;
     orders: number;
   }>;
+  // Additional properties for analytics dashboard
+  sales_data?: Array<{
+    name: string;
+    sales: number;
+    profit: number;
+    orders: number;
+  }>;
+  category_data?: Array<{
+    name: string;
+    value: number;
+  }>;
+  customer_data?: Array<{
+    name: string;
+    value: number;
+  }>;
+  metrics?: {
+    average_order_value?: number;
+    aov_change?: number;
+    conversion_rate?: number;
+    conversion_change?: number;
+    customer_acquisition_cost?: number;
+    cac_change?: number;
+    customer_lifetime_value?: number;
+    clv_change?: number;
+  };
 }
 
 export interface AnalyticsParams {

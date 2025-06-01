@@ -47,7 +47,7 @@ export default function UserActivity() {
                 {activityLogs.map((log, index) => (
                     <li key={log.id} className="border p-4 rounded-lg">
                         <p><strong>Action:</strong> {log.action}</p>
-                        <p><strong>Details:</strong> {log.details}</p>
+                        <p><strong>Details:</strong> {typeof log.details === 'object' ? JSON.stringify(log.details) : log.details}</p>
                         <p><strong>Time:</strong> {new Date(log.timestamp).toLocaleString()}</p>
                     </li>
                 ))}
