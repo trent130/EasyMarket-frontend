@@ -30,6 +30,7 @@ import type { Product } from '@/types/product';
 import { isValidSlug } from '@/utils/validation';
 import { handleApiError, logError } from '@/utils/errorHandling';
 import { productService } from '@/services/api/products';
+import { ResponsiveProductImage } from '@/components/Product/ResponsiveProductImage';
 
 const ProductStatCard: React.FC<{
   title: string;
@@ -193,26 +194,27 @@ export default function ProductDetail() {
   const stockStatus = getStockStatus(product.availableStock);
 
   return (
-    <Container sx={{ py: 4 }}>
-      <Grid container spacing={4}>
+    <Container sx={{ py: { xs: 2, md: 4 } }}>
+      <Grid container spacing={{ xs: 2, md: 4 }}>
         {/* Product Image */}
         <Grid item xs={12} md={6}>
-          <Box
-            component="img"
+          <ResponsiveProductImage
             src={product.imageUrl || '/placeholder.jpg'}
             alt={product.title}
-            sx={{
-              width: '100%',
-              height: 'auto',
-              borderRadius: 2,
-              boxShadow: 3,
-            }}
+            priority={true}
           />
         </Grid>
 
         {/* Product Info */}
         <Grid item xs={12} md={6}>
-          <Typography variant="h4" gutterBottom>
+          <Typography
+            variant="h4"
+            gutterBottom
+            sx={{
+              fontSize: { xs: '1.75rem', sm: '2rem', md: '2.125rem' },
+              lineHeight: { xs: 1.2, md: 1.167 }
+            }}
+          >
             {product.title}
           </Typography>
 
@@ -223,18 +225,33 @@ export default function ProductDetail() {
             </Typography>
           </Box>
 
-          <Typography variant="h5" color="primary" gutterBottom>
+          <Typography
+            variant="h5"
+            color="primary"
+            gutterBottom
+            sx={{
+              fontSize: { xs: '1.5rem', sm: '1.75rem', md: '2rem' },
+              fontWeight: 600
+            }}
+          >
             {formatPrice(product.price)}
           </Typography>
 
-          <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
+          <Box sx={{
+            display: 'flex',
+            gap: 1,
+            mb: 2,
+            flexWrap: 'wrap'
+          }}>
             <Chip
               label={conditionLabel}
               color={conditionColor as any}
+              size="small"
             />
             <Chip
               label={stockStatus.message}
               color={stockStatus.color as any}
+              size="small"
             />
           </Box>
 
@@ -270,34 +287,64 @@ export default function ProductDetail() {
             <Typography variant="h6" gutterBottom>
               Available Options
             </Typography>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Option</TableCell>
-                  <TableCell>SKU</TableCell>
-                  <TableCell align="right">Price Adjustment</TableCell>
-                  <TableCell align="right">Final Price</TableCell>
-                  <TableCell align="right">Stock</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {product.variants.map((variant) => (
-                  <TableRow key={variant.id}>
-                    <TableCell>{variant.name}</TableCell>
-                    <TableCell>{variant.sku}</TableCell>
-                    <TableCell align="right">
-                      {formatPrice(variant.price_adjustment)}
+            <Box sx={{ overflowX: 'auto' }}>
+              <Table sx={{ minWidth: 650 }}>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Option</TableCell>
+                    <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>SKU</TableCell>
+                    <TableCell align="right" sx={{ display: { xs: 'none', md: 'table-cell' } }}>
+                      Price Adjustment
                     </TableCell>
-                    <TableCell align="right">
-                      {formatPrice(variant.final_price)}
-                    </TableCell>
-                    <TableCell align="right">
-                      {variant.available_stock}
-                    </TableCell>
+                    <TableCell align="right">Final Price</TableCell>
+                    <TableCell align="right">Stock</TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHead>
+                <TableBody>
+                  {product.variants.map((variant) => (
+                    <TableRow key={variant.id}>
+                      <TableCell>
+                        <Box>
+                          <Typography variant="body2" fontWeight="medium">
+                            {variant.name}
+                          </Typography>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ display: { xs: 'block', sm: 'none' } }}
+                          >
+                            SKU: {variant.sku}
+                          </Typography>
+                        </Box>
+                      </TableCell>
+                      <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
+                        {variant.sku}
+                      </TableCell>
+                      <TableCell align="right" sx={{ display: { xs: 'none', md: 'table-cell' } }}>
+                        {formatPrice(variant.price_adjustment)}
+                      </TableCell>
+                      <TableCell align="right">
+                        <Box>
+                          <Typography variant="body2" fontWeight="medium">
+                            {formatPrice(variant.final_price)}
+                          </Typography>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ display: { xs: 'block', md: 'none' } }}
+                          >
+                            +{formatPrice(variant.price_adjustment)}
+                          </Typography>
+                        </Box>
+                      </TableCell>
+                      <TableCell align="right">
+                        {variant.available_stock}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Box>
           </Grid>
         )}
 

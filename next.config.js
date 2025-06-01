@@ -1,14 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   eslint: {
-    // Warning: This allows production builds to successfully complete even if
-    // your project has ESLint errors.
-    ignoreDuringBuilds: true,
+    // Only ignore during builds in production environment
+    // This allows CI/CD to pass while encouraging local development to fix issues
+    ignoreDuringBuilds: process.env.NODE_ENV === 'production',
+    // Specify directories to lint
+    dirs: ['app', 'components', 'lib', 'hooks'],
   },
   typescript: {
-    // Warning: This allows production builds to successfully complete even if
-    // your project has type errors.
-    ignoreBuildErrors: true,
+    // Only ignore type errors in production builds
+    // Development should still show type errors for better DX
+    ignoreBuildErrors: process.env.NODE_ENV === 'production',
   },
   images: {
     remotePatterns: [
@@ -17,10 +19,32 @@ const nextConfig = {
         hostname: '**',
       },
     ],
+    // Add image optimization settings
+    formats: ['image/webp', 'image/avif'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
   experimental: {
     serverActions: true,
+    // Enable optimized package imports
+    optimizePackageImports: ['@mui/material', '@mui/icons-material'],
   },
+  // Performance optimizations
+  compiler: {
+    // Remove console.log in production
+    removeConsole: process.env.NODE_ENV === 'production',
+  },
+  // Enable bundle analyzer in development
+  ...(process.env.ANALYZE === 'true' && {
+    webpack: (config) => {
+      config.plugins.push(
+        new (require('@next/bundle-analyzer'))({
+          enabled: true,
+        })
+      );
+      return config;
+    },
+  }),
 };
 
-module.exports = nextConfig; 
+module.exports = nextConfig;

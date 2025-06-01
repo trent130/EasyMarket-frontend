@@ -191,9 +191,20 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                         <Typography>No products found matching your criteria.</Typography>
                     ) : (
                         <>
-                            <Grid container spacing={3}>
+                            <Grid container spacing={3} sx={{ alignItems: 'stretch' }}>
                                 {Array.isArray(products) ? products.map((product: Product) => (
-                                    <Grid item key={product.id || product.slug} xs={12} sm={6} md={4} lg={3}>
+                                    <Grid
+                                        item
+                                        key={product.id || product.slug}
+                                        xs={12}
+                                        sm={6}
+                                        md={4}
+                                        lg={3}
+                                        sx={{
+                                            display: 'flex',
+                                            flexDirection: 'column'
+                                        }}
+                                    >
                                         <ProductCard product={product} />
                                     </Grid>
                                 )) : null}

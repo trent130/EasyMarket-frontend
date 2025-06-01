@@ -138,6 +138,61 @@ body {
   transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, color 0.2s ease-in-out;
 }
 
+/* Cross-browser compatibility fixes */
+/* Ensure consistent aspect ratio support */
+@supports not (aspect-ratio: 1 / 1) {
+  .aspect-square::before {
+    content: '';
+    display: block;
+    padding-top: 100%;
+  }
+
+  .aspect-square > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* Fix for Firefox flexbox issues */
+@-moz-document url-prefix() {
+  .group {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+/* Ensure consistent line clamping across browsers */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  /* Fallback for browsers that don't support line-clamp */
+  max-height: 3em;
+  line-height: 1.5;
+}
+
+/* Fix for Safari image rendering */
+@media screen and (-webkit-min-device-pixel-ratio: 0) {
+  img {
+    image-rendering: -webkit-optimize-contrast;
+  }
+}
+
+/* Ensure consistent grid behavior */
+.MuiGrid-container {
+  display: flex !important;
+  flex-wrap: wrap !important;
+}
+
+.MuiGrid-item {
+  box-sizing: border-box !important;
+}
+
 /* Custom scrollbar for dark theme */
 .dark ::-webkit-scrollbar {
   width: 8px;
