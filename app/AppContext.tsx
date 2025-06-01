@@ -5,11 +5,7 @@ import { WebSocketService, WebSocketMessageType } from '../lib/websocket';
 import { marketplaceApi } from '@/services/api/marketplace';
 import { useAuth } from '@/contexts/AuthContext';
 import { AppContextType, Product } from '@/types/product';
-
-
-interface CartItem extends Product {
-  quantity: number;
-}
+import { CartItem } from '@/types/marketplace';
 
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -48,21 +44,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Initialize WebSocket connection
   useEffect(() => {
-    const ws = new WebSocketService('ws://localhost:8000/ws/marketplace/');
-    ws.connect();
-    setWsService(ws);
+    // Only initialize WebSocket in browser environment
+    if (typeof window === 'undefined') return;
 
-    ws.subscribe<{ products: Product[] }>(WebSocketMessageType.PRODUCT_UPDATE, (data) => {
-      const updatedProducts = data.products;
-      setCart(prevCart =>
-        prevCart.map(item => {
-          const updatedProduct = updatedProducts.find(p => p.id === item.id);
-          return updatedProduct ? { ...updatedProduct, quantity: item.quantity } : item;
-        })
-      );
-    });
+    // Get WebSocket URL from environment or use default
+    const wsUrl = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/ws/marketplace/';
 
-    return () => ws.disconnect();
+    try {
+      const ws = new WebSocketService({
+        url: wsUrl,
+        compression: false,
+        reconnectAttempts: 3,
+        reconnectDelay: 1000,
+        heartbeatInterval: 15000
+      });
+      ws.connect();
+      setWsService(ws);
+
+      ws.subscribe<{ products: Product[] }>(WebSocketMessageType.PRODUCT_UPDATE, (data) => {
+        const updatedProducts = data.products;
+        setCart(prevCart =>
+          prevCart.map(item => {
+            const updatedProduct = updatedProducts.find(p => p.id === item.product.id);
+            return updatedProduct ? {
+              ...item,
+              product: updatedProduct,
+              price: updatedProduct.price
+            } : item;
+          })
+        );
+      });
+
+      return () => ws.disconnect();
+    } catch (error) {
+      console.warn('WebSocket connection failed:', error);
+      // Continue without WebSocket functionality
+    }
   }, []);
 
   useEffect(() => {
@@ -88,22 +105,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const addToCart = (product: Product) => {
     setCart(prevCart => {
-      const existingItem = prevCart.find(item => item.id === product.id);
+      const existingItem = prevCart.find(item => item.product.id === product.id);
       if (existingItem) {
         return prevCart.map(item =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
         );
       }
-      return [...prevCart, { ...product, quantity: 1 }];
+      // Create a new CartItem with proper structure
+      const newCartItem: CartItem = {
+        id: Date.now(), // Generate a unique cart item ID
+        product: product,
+        quantity: 1,
+        price: product.price,
+        added_at: new Date().toISOString()
+      };
+      return [...prevCart, newCartItem];
     });
   };
 
   /**
    * Removes a product from the cart by its ID
-   * @param {number} productId The ID of the product to remove
+   * @param {string} productId The slug of the product to remove
    */
   const removeFromCart = (productId: string) => {
-    setCart(prevCart => prevCart.filter(item => item.slug !== productId));
+    setCart(prevCart => prevCart.filter(item => item.product.slug !== productId));
   };
 
   // Wishlist functions

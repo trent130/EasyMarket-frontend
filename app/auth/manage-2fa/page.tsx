@@ -59,15 +59,16 @@ export default function Manage2FA() {
 
   if (status === 'loading') {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-foreground">Loading...</div>
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-md mx-auto mt-8 p-6 bg-card rounded-lg border border-border">
-      <h1 className="text-2xl font-bold mb-4 text-foreground">Manage Two-Factor Authentication</h1>
+    <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-background">
+      <div className="w-full max-w-md space-y-8 rounded-xl bg-card p-10 shadow-md border border-border">
+        <h1 className="text-2xl font-bold mb-4 text-foreground text-center">Manage Two-Factor Authentication</h1>
       {is2FAEnabled ? (
         <div>
           <p className="mb-4 text-foreground">Two-factor authentication is currently enabled for your account.</p>
@@ -111,6 +112,7 @@ export default function Manage2FA() {
         </div>
       )}
       {message && <p className="mt-4 text-sm text-muted-foreground">{message}</p>}
+      </div>
     </div>
   );
 }

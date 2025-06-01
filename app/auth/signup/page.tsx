@@ -119,9 +119,9 @@ export default function SignUp() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8 border-red-500">
-      <div className="w-full max-w-md space-y-8 rounded-xl bg-white p-10 shadow-md">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">Create your account</h2>
+    <div className="flex flex-col items-center justify-center min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-background">
+      <div className="w-full max-w-md space-y-8 rounded-xl bg-card p-10 shadow-md border border-border">
+        <h2 className="mt-6 text-center text-3xl font-extrabold text-foreground">Create your account</h2>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {/* Username Input */}
           <div>
@@ -132,7 +132,7 @@ export default function SignUp() {
               type="text"
               required
               disabled={isLoading}
-              className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm bg-white"
+              className="appearance-none rounded relative block w-full px-3 py-2 border border-input placeholder-muted-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary focus:z-10 sm:text-sm bg-background"
               placeholder="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -148,7 +148,7 @@ export default function SignUp() {
               type="email"
               required
               disabled={isLoading}
-              className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-black focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm bg-white"
+              className="appearance-none rounded relative block w-full px-3 py-2 border border-input placeholder-muted-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary focus:z-10 sm:text-sm bg-background"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -165,7 +165,7 @@ export default function SignUp() {
               autoComplete="new-password"
               required
               disabled={isLoading}
-              className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm bg-white"
+              className="appearance-none rounded relative block w-full px-3 py-2 border border-input placeholder-muted-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary focus:z-10 sm:text-sm bg-background"
               placeholder="Password"
               value={password}
               onChange={handlePasswordChange}
@@ -173,7 +173,7 @@ export default function SignUp() {
           </div>
           {passwordStrength && (
             <div className="text-sm">
-              <p className={`font-semibold ${passwordStrength.score < 3 ? 'text-red-500' : 'text-green-500'
+              <p className={`font-semibold ${passwordStrength.score < 3 ? 'text-destructive' : 'text-green-500'
                 }`}>
                 Password strength: {['Very Weak', 'Weak', 'Fair', 'Strong', 'Very Strong'][passwordStrength.score]}
               </p>
@@ -181,7 +181,7 @@ export default function SignUp() {
                 <p className="text-yellow-500">{passwordStrength.feedback.warning}</p>
               )}
               {passwordStrength.feedback.suggestions.map((suggestion, index) => (
-                <p key={index} className="text-gray-600">{suggestion}</p>
+                <p key={index} className="text-muted-foreground">{suggestion}</p>
               ))}
             </div>
           )}
@@ -195,7 +195,7 @@ export default function SignUp() {
               type="password"
               required
               disabled={isLoading}
-              className="appearance-none rounded relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm bg-white"
+              className="appearance-none rounded relative block w-full px-3 py-2 border border-input placeholder-muted-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary focus:z-10 sm:text-sm bg-background"
               placeholder="Confirm Password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -203,7 +203,7 @@ export default function SignUp() {
           </div>
 
           {/* Error and Success Messages */}
-          {error && <p className="text-red-500">{error}</p>}
+          {error && <p className="text-destructive">{error}</p>}
           {success && <p className="text-green-500">{success}</p>}
 
           {/* Submit Button */}
@@ -211,7 +211,7 @@ export default function SignUp() {
             <button
               type="submit"
               disabled={isLoading}
-              className="group relative flex w-full justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
+              className="group relative flex w-full justify-center rounded-md border border-transparent bg-primary py-2 px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50"
             >
               {isLoading ? 'Creating Account...' : 'Sign Up'}
             </button>
@@ -219,10 +219,10 @@ export default function SignUp() {
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-gray-200" />
+              <span className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-gray-100 px-2 text-gray-500">
+              <span className="bg-card px-2 text-muted-foreground">
                 Or continue with
               </span>
             </div>
@@ -237,9 +237,9 @@ export default function SignUp() {
             </Button>
           </div>
         </form>
-        <div className="text-center text-sm text-indigo-600 hover:text-indigo-500">
+        <div className="text-center text-sm text-primary hover:text-primary/80">
           Already have an account?
-          <Link href="/auth/signin" className="hover:underline ">
+          <Link href="/auth/signin" className="hover:underline ml-1">
             Sign in
           </Link>
         </div>
