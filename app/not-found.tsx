@@ -5,22 +5,22 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="relative min-h-screen overflow-hidden flex items-center justify-center bg-gray-100">
+    <div className="relative min-h-screen overflow-hidden flex items-center justify-center bg-background">
       {/* Background Image with a subtle gradient effect */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-gray-50 to-white animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background to-card animate-pulse" />
         <div className="absolute inset-0 opacity-50">
           {[...Array(6)].map((_, i) => (
             <div
               key={i}
-              className="absolute inset-0 transform animate-float text-black"
+              className="absolute inset-0 transform animate-float"
               style={{
                 animation: `float ${20 + i * 4}s linear infinite`,
                 animationDelay: `${i * -10}s`,
                 opacity: 0.08,
               }}
             >
-              <div className="h-full w-full bg-gradient-to-br from-blue-50 to-transparent rounded-full blur-2xl" />
+              <div className="h-full w-full bg-gradient-to-br from-primary/20 to-transparent rounded-full blur-2xl" />
             </div>
           ))}
         </div>
@@ -30,34 +30,36 @@ export default function NotFound() {
       <div className="relative z-10 text-center px-4">
         {/* Icon for shopping cart */}
         <div className="mb-8 flex justify-center">
-          <ShoppingCart className="h-24 w-24 text-blue-500 animate-pulse" />
+          <ShoppingCart className="h-24 w-24 text-primary animate-pulse" />
         </div>
         {/* Main Title */}
-        <h1 className="text-7xl font-bold text-black mb-4">404</h1>
+        <h1 className="text-7xl font-bold text-foreground mb-4">404</h1>
         {/* Subheading */}
-        <h2 className="text-3xl font-semibold text-slate-300 mb-6">Oops! Lost in the Store</h2>
+        <h2 className="text-3xl font-semibold text-foreground/80 mb-6">Oops! Lost in the Store</h2>
         {/* Description Text */}
-        <p className="text-slate-400 max-w-md mx-auto mb-8">
+        <p className="text-muted-foreground max-w-md mx-auto mb-8">
         Oops! It seems the page you're looking for is out of stock. Let's help you continue shopping.
         </p>
 
         {/* Navigation Button: Go Home */}
-        <Link
-          href="/"
-          className="inline-flex items-center px-6 py-3 text-lg font-medium text-white bg-blue-600/50 rounded-full hover:bg-blue-500/70 transition-colors duration-200 backdrop-blur-sm group mb-4"
-        >
-          <Home className="mr-2 h-5 w-5 group-hover:animate-spin" />
-          Go to Homepage
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Link
+            href="/"
+            className="inline-flex items-center px-6 py-3 text-lg font-medium text-primary-foreground bg-primary/80 rounded-full hover:bg-primary transition-colors duration-200 backdrop-blur-sm group"
+          >
+            <Home className="mr-2 h-5 w-5 group-hover:animate-spin" />
+            Go to Homepage
+          </Link>
 
-        {/* Suggestion Button: Shop Now */}
-        <Link
-          href="/product"
-          className="inline-flex items-center px-6 py-3 text-lg font-medium text-white bg-green-600/50 rounded-full hover:bg-green-500/70 transition-colors duration-200 backdrop-blur-sm group"
-        >
-          <ShoppingCart className="mr-2 h-5 w-5 group-hover:animate-spin" />
-          Start Shopping
-        </Link>
+          {/* Suggestion Button: Shop Now */}
+          <Link
+            href="/product"
+            className="inline-flex items-center px-6 py-3 text-lg font-medium text-primary-foreground bg-green-600/80 rounded-full hover:bg-green-600 transition-colors duration-200 backdrop-blur-sm group"
+          >
+            <ShoppingCart className="mr-2 h-5 w-5 group-hover:animate-spin" />
+            Start Shopping
+          </Link>
+        </div>
       </div>
     </div>
   );

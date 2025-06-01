@@ -90,10 +90,10 @@ export default function CartPage() {
     // Loading state
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50 pt-20">
+            <div className="min-h-screen bg-background pt-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div className="flex items-center justify-center h-64">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
                     </div>
                 </div>
             </div>
@@ -103,12 +103,12 @@ export default function CartPage() {
     // Empty cart state
     if (!Array.isArray(cart) || cart.length === 0) {
         return (
-            <div className="min-h-screen bg-gray-50 pt-20">
+            <div className="min-h-screen bg-background pt-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div className="text-center">
-                        <ShoppingCart className="mx-auto h-24 w-24 text-gray-400 mb-4" />
-                        <h1 className="text-3xl font-bold text-gray-900 mb-2">Your cart is empty</h1>
-                        <p className="text-gray-600 mb-8">Looks like you haven't added anything to your cart yet.</p>
+                        <ShoppingCart className="mx-auto h-24 w-24 text-muted-foreground mb-4" />
+                        <h1 className="text-3xl font-bold text-foreground mb-2">Your cart is empty</h1>
+                        <p className="text-muted-foreground mb-8">Looks like you haven't added anything to your cart yet.</p>
                         <Link href="/product">
                             <Button className="inline-flex items-center">
                                 <ArrowLeft className="mr-2 h-4 w-4" />
@@ -122,16 +122,16 @@ export default function CartPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 pt-20">
+        <div className="min-h-screen bg-background pt-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* Header */}
                 <div className="mb-8">
-                    <Link href="/product" className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-4">
+                    <Link href="/product" className="inline-flex items-center text-primary hover:text-primary/80 mb-4">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Continue Shopping
                     </Link>
-                    <h1 className="text-3xl font-bold text-gray-900">Shopping Cart</h1>
-                    <p className="text-gray-600 mt-1">{Array.isArray(cart) ? cart.length : 0} {Array.isArray(cart) && cart.length === 1 ? 'item' : 'items'} in your cart</p>
+                    <h1 className="text-3xl font-bold text-foreground">Shopping Cart</h1>
+                    <p className="text-muted-foreground mt-1">{Array.isArray(cart) ? cart.length : 0} {Array.isArray(cart) && cart.length === 1 ? 'item' : 'items'} in your cart</p>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -161,10 +161,10 @@ export default function CartPage() {
 
                                                     {/* Product Details */}
                                                     <div className="flex-1 min-w-0">
-                                                        <h3 className="text-lg font-medium text-gray-900 truncate">
+                                                        <h3 className="text-lg font-medium text-foreground truncate">
                                                             {product.title || 'Product'}
                                                         </h3>
-                                                        <p className="text-sm text-gray-500 mt-1">
+                                                        <p className="text-sm text-muted-foreground mt-1">
                                                             {product.description || 'No description available'}
                                                         </p>
                                                         <div className="flex items-center mt-2">
@@ -199,10 +199,10 @@ export default function CartPage() {
 
                                                     {/* Price */}
                                                     <div className="text-right">
-                                                        <p className="text-lg font-semibold text-gray-900">
+                                                        <p className="text-lg font-semibold text-foreground">
                                                             ${(price * quantity).toFixed(2)}
                                                         </p>
-                                                        <p className="text-sm text-gray-500">
+                                                        <p className="text-sm text-muted-foreground">
                                                             ${price.toFixed(2)} each
                                                         </p>
                                                     </div>
@@ -212,7 +212,7 @@ export default function CartPage() {
                                                         variant="ghost"
                                                         size="icon"
                                                         onClick={() => handleRemoveFromCart(itemId)}
-                                                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                                                        className="text-destructive hover:text-destructive/80 hover:bg-destructive/10"
                                                     >
                                                         <Trash2 className="h-4 w-4" />
                                                     </Button>
@@ -230,23 +230,23 @@ export default function CartPage() {
                     <div className="lg:col-span-1">
                         <Card className="sticky top-24">
                             <CardContent className="p-6">
-                                <h2 className="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
+                                <h2 className="text-lg font-semibold text-foreground mb-4">Order Summary</h2>
 
                                 <div className="space-y-3">
                                     <div className="flex justify-between text-sm">
-                                        <span className="text-gray-600">Subtotal</span>
-                                        <span className="font-medium">${subtotal.toFixed(2)}</span>
+                                        <span className="text-muted-foreground">Subtotal</span>
+                                        <span className="font-medium text-foreground">${subtotal.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between text-sm">
-                                        <span className="text-gray-600">Tax (8%)</span>
-                                        <span className="font-medium">${tax.toFixed(2)}</span>
+                                        <span className="text-muted-foreground">Tax (8%)</span>
+                                        <span className="font-medium text-foreground">${tax.toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between text-sm">
-                                        <span className="text-gray-600">Shipping</span>
+                                        <span className="text-muted-foreground">Shipping</span>
                                         <span className="font-medium text-green-600">Free</span>
                                     </div>
                                     <Separator />
-                                    <div className="flex justify-between text-lg font-semibold">
+                                    <div className="flex justify-between text-lg font-semibold text-foreground">
                                         <span>Total</span>
                                         <span>${total.toFixed(2)}</span>
                                     </div>
@@ -258,7 +258,7 @@ export default function CartPage() {
                                 </Button>
 
                                 <div className="mt-4 text-center">
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-xs text-muted-foreground">
                                         Secure checkout powered by Stripe
                                     </p>
                                 </div>
