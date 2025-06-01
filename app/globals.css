@@ -56,37 +56,58 @@ body {
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
+    /* Modern dark background - deeper and more sophisticated */
+    --background: 222 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    /* Card backgrounds - slightly elevated from main background */
+    --card: 222 84% 6.5%;
+    --card-foreground: 210 40% 98%;
+
+    /* Popover styling */
+    --popover: 222 84% 6.5%;
+    --popover-foreground: 210 40% 98%;
+
+    /* Primary colors - vibrant blue for accents */
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222 84% 4.9%;
+
+    /* Secondary colors - subtle elevation */
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    /* Muted colors for less prominent elements */
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    /* Accent colors */
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    /* Destructive colors - modern red */
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    /* Borders and inputs - subtle but visible */
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 217.2 91.2% 59.8%;
+
+    /* Chart colors - vibrant and distinct */
+    --chart-1: 217.2 91.2% 59.8%;
+    --chart-2: 142.1 76.2% 36.3%;
+    --chart-3: 47.9 95.8% 53.1%;
+    --chart-4: 280.4 89.1% 61.8%;
+    --chart-5: 340.7 82.2% 62.5%;
+
+    /* Sidebar - darker for hierarchy */
+    --sidebar-background: 222 84% 4.9%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 217.2 91.2% 59.8%;
+    --sidebar-primary-foreground: 222 84% 4.9%;
+    --sidebar-accent: 217.2 32.6% 17.5%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217.2 32.6% 17.5%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 }
@@ -105,5 +126,56 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap; /* Use this to keep it on one line */
+}
+
+/* Dark theme enhancements */
+.dark {
+  color-scheme: dark;
+}
+
+/* Smooth transitions for theme changes */
+* {
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, color 0.2s ease-in-out;
+}
+
+/* Custom scrollbar for dark theme */
+.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: hsl(222, 84%, 4.9%);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: hsl(217.2, 32.6%, 17.5%);
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: hsl(217.2, 91.2%, 59.8%);
+}
+
+/* Selection colors for dark theme */
+.dark ::selection {
+  background: hsl(217.2, 91.2%, 59.8%);
+  color: hsl(222, 84%, 4.9%);
+}
+
+/* Focus ring improvements */
+.dark *:focus-visible {
+  outline: 2px solid hsl(217.2, 91.2%, 59.8%);
+  outline-offset: 2px;
+}
+
+/* Image optimization for dark theme */
+.dark img {
+  opacity: 0.9;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.dark img:hover {
+  opacity: 1;
 }
 

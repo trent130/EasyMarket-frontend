@@ -28,7 +28,7 @@ export default function ClientWrapper({
           <main className={`${isDashboard ? '' : 'mx-auto mt-2'}`}>
             {isDashboard ? (
               <>
-                <div className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
+                <div className="fixed top-0 left-0 right-0 z-50 bg-background border-b border-border">
                   <Navigation />
                 </div>
                 <DashboardLayout>{children}</DashboardLayout>
