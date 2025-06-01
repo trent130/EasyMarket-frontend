@@ -123,7 +123,7 @@ export default function CartPage() {
     }
 
     return (
-        <div className="min-h-screen bg-background pt-24">
+        <div className="min-h-screen bg-background">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
                 {/* Header */}
                 <div className="mb-8">
@@ -231,7 +231,7 @@ export default function CartPage() {
 
                     {/* Order Summary */}
                     <div className="lg:col-span-1">
-                        <Card className="sticky top-24">
+                        <Card className="sticky top-20">
                             <CardContent className="p-6">
                                 <h2 className="text-lg font-semibold text-foreground mb-4">Order Summary</h2>
 

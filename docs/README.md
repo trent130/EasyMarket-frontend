@@ -17,47 +17,52 @@ EasyMarket is a full-featured e-commerce platform built with:
 
 ## Getting Started
 
-1. [Development Setup](./development-setup.md)
+1. [Recent Updates](./recent-updates.md)
+   - Latest improvements and fixes
+   - Performance optimizations
+   - Breaking changes and migration notes
+
+2. [Development Setup](./development-setup.md)
    - Environment setup
    - Installation guide
    - Running locally
 
-2. [Authentication Flow](./authentication-flow.md)
+3. [Authentication Flow](./authentication-flow.md)
    - JWT authentication
    - OAuth integration
    - Session management
 
-3. [Features](./features/)
+4. [Features](./features/)
    - [Authentication](./features/authentication.md)
    - [Two-Factor Auth](./features/two-factor-auth.md)
    - [Profile Management](./features/profile-management.md)
    - [Data Export](./features/data-export.md)
    - [Third-Party Apps](./features/third-party-apps.md)
 
-4. [Security](./security/README.md)
+5. [Security](./security/README.md)
    - Security best practices
    - CORS configuration
    - API security
 
-5. [Performance](./performance-best-practices.md)
+6. [Performance](./performance-best-practices.md)
    - Component optimization
    - API integration
    - Asset management
    - Build quality standards
 
-6. [UI/UX Improvements](./ui-ux-improvements.md)
+7. [UI/UX Improvements](./ui-ux-improvements.md)
    - Dark theme implementation
    - Responsive design enhancements
    - Cross-browser compatibility
    - Accessibility improvements
 
-7. [Image Optimization](./image-optimization-guide.md)
+8. [Image Optimization](./image-optimization-guide.md)
    - Next.js Image component usage
    - Build warnings resolution
    - Performance improvements
    - Migration guide
 
-8. [Troubleshooting](./troubleshooting.md)
+9. [Troubleshooting](./troubleshooting.md)
    - Common issues
    - Debugging guide
    - Error handling
@@ -123,7 +128,7 @@ app/
 ### Quick Start
 ```bash
 # Clone repository
-git clone https://github.com/your-org/easymarket-frontend.git
+git clone https://github.com/trent130/easymarket-frontend.git
 
 # Install dependencies
 npm install

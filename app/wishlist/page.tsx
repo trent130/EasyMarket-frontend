@@ -1,21 +1,16 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import {
-    Box,
-    Grid2,
-    Typography,
-    CircularProgress,
-    Button,
-    Card,
-    CardContent,
-    CardMedia,
-    IconButton
-} from '@mui/material';
-import { Delete, ShoppingCart } from '@mui/icons-material';
 import { useToast } from "@/hooks/use-toast";
 import { marketplaceApi } from '@/services/api/marketplace';
 import { wishlistApi, WishlistItem } from '@/services/api/wishlist';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Heart, ShoppingCart, Trash2, ArrowLeft } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { LoadingState } from "@/components/LoadingState";
 
 export default function WishlistPage() {
     const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
@@ -75,73 +70,97 @@ export default function WishlistPage() {
 
     if (loading) {
         return (
-            <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-                <CircularProgress />
-            </Box>
+            <div className="min-h-screen bg-background">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+                    <LoadingState variant="skeleton" count={6} />
+                </div>
+            </div>
         );
     }
 
     return (
-        <Box p={3} sx={{ mt: 5 }}>
-            <Typography variant="h4" gutterBottom>
-                My Wishlist
-            </Typography>
+        <div className="min-h-screen bg-background">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+                {/* Header */}
+                <div className="mb-8">
+                    <Link href="/product" className="inline-flex items-center text-primary hover:text-primary/80 mb-4">
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Continue Shopping
+                    </Link>
+                    <h1 className="text-3xl font-bold text-foreground">My Wishlist</h1>
+                    <p className="text-muted-foreground mt-1">{wishlistItems.length} {wishlistItems.length === 1 ? 'item' : 'items'} in your wishlist</p>
+                </div>
 
-            {wishlistItems.length === 0 ? (
-                <Typography>Your wishlist is empty.</Typography>
-            ) : (
-                <Grid2 container spacing={3}>
-                    {wishlistItems.map((item: WishlistItem) => (
-                        <Grid2 key={item.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                            <Card>
-                                <CardMedia
-                                    component="img"
-                                    height="200"
-                                    image={item.product.image || '/placeholder-image.jpg'}
-                                    alt={item.product.title}
-                                    sx={{ objectFit: 'cover' }}
-                                />
-                                <CardContent>
-                                    <Typography gutterBottom variant="h6" component="div">
+                {wishlistItems.length === 0 ? (
+                    <div className="text-center py-16">
+                        <Heart className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
+                        <h2 className="text-2xl font-semibold text-foreground mb-2">Your wishlist is empty</h2>
+                        <p className="text-muted-foreground mb-6">Save items you love to your wishlist and shop them later.</p>
+                        <Link href="/product">
+                            <Button>
+                                <ShoppingCart className="mr-2 h-4 w-4" />
+                                Browse Products
+                            </Button>
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {wishlistItems.map((item: WishlistItem) => (
+                            <Card key={item.id} className="group hover:shadow-lg transition-shadow">
+                                <div className="relative">
+                                    <Image
+                                        src={item.product.image || '/placeholder-image.jpg'}
+                                        alt={item.product.title}
+                                        width={300}
+                                        height={200}
+                                        className="w-full h-48 object-cover rounded-t-lg"
+                                    />
+                                </div>
+                                <CardContent className="p-4">
+                                    <h3 className="text-lg font-semibold text-foreground mb-2 line-clamp-2">
                                         {item.product.title}
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        color="text.secondary"
-                                        sx={{ mb: 2 }}
-                                    >
-                                        {item.product.condition && `Condition: ${item.product.condition}`}
-                                        {item.product.category && ` • ${item.product.category.name}`}
-                                    </Typography>
-                                    <Typography variant="h6" color="primary" gutterBottom>
+                                    </h3>
+                                    <div className="flex items-center gap-2 mb-2">
+                                        {item.product.condition && (
+                                            <Badge variant="secondary" className="text-xs">
+                                                {item.product.condition}
+                                            </Badge>
+                                        )}
+                                        {item.product.category && (
+                                            <Badge variant="outline" className="text-xs">
+                                                {item.product.category.name}
+                                            </Badge>
+                                        )}
+                                    </div>
+                                    <p className="text-2xl font-bold text-primary mb-2">
                                         ${item.product.price.toFixed(2)}
-                                    </Typography>
-                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                                    </p>
+                                    <p className="text-sm text-muted-foreground mb-4">
                                         Seller: {item.product.seller.username}
-                                    </Typography>
-                                    <Box sx={{ display: 'flex', gap: 1 }}>
+                                    </p>
+                                    <div className="flex gap-2">
                                         <Button
-                                            variant="contained"
-                                            color="primary"
-                                            startIcon={<ShoppingCart />}
                                             onClick={() => handleAddToCart(item.product.id)}
-                                            fullWidth
+                                            className="flex-1"
                                         >
+                                            <ShoppingCart className="mr-2 h-4 w-4" />
                                             Add to Cart
                                         </Button>
-                                        <IconButton
-                                            color="error"
+                                        <Button
+                                            variant="outline"
+                                            size="icon"
                                             onClick={() => handleRemoveFromWishlist(item.id)}
+                                            className="text-destructive hover:text-destructive/80 hover:bg-destructive/10"
                                         >
-                                            <Delete />
-                                        </IconButton>
-                                    </Box>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </div>
                                 </CardContent>
                             </Card>
-                        </Grid2>
-                    ))}
-                </Grid2>
-            )}
-        </Box>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
     );
 }
