@@ -81,7 +81,7 @@ export default function VerifyEmail() {
             {success ? (
               <div className="text-center space-y-4">
                 <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto" />
-                <p className="text-gray-600">
+                <p className="text-muted-foreground">
                   Your email has been verified successfully. You can now access all features of the platform.
                 </p>
                 <Button
@@ -94,7 +94,7 @@ export default function VerifyEmail() {
             ) : (
               <div className="text-center space-y-4">
                 <XCircle className="w-16 h-16 text-red-500 mx-auto" />
-                <p className="text-gray-600">
+                <p className="text-muted-foreground">
                   {error
                     ? 'There was an error verifying your email. You can try resending the verification email.'
                     : 'Please check your email for the verification link.'}
