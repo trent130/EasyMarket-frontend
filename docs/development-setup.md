@@ -5,10 +5,11 @@ This document provides instructions for setting up the development environment f
 ## Prerequisites
 
 - Node.js (v18 or higher)
-- pnpm (v8 or higher)
+- npm (package manager)
 - Git
 - VS Code (recommended)
 - Python 3.10 or higher (for backend development)
+- Modern browser with developer tools
 
 ## Installation
 
@@ -20,7 +21,7 @@ cd easymarket-frontend
 
 2. Install dependencies:
 ```bash
-pnpm install
+npm install
 ```
 
 3. Set up environment variables:
@@ -39,7 +40,7 @@ NEXT_PUBLIC_UPLOAD_MAX_SIZE=5242880
 
 1. Start the development server:
 ```bash
-pnpm dev
+npm run dev
 ```
 
 2. Open [http://localhost:3000](http://localhost:3000) in your browser
@@ -88,31 +89,31 @@ pnpm dev
 
 ```bash
 # Development
-pnpm dev         # Start development server
-pnpm lint        # Run ESLint
-pnpm test        # Run tests
-pnpm type-check  # Run TypeScript compiler
+npm run dev         # Start development server
+npm run lint        # Run ESLint (must pass)
+npm run test        # Run tests
+npm run type-check  # Run TypeScript compiler
 
 # Production
-pnpm build       # Build for production
-pnpm start       # Start production server
+npm run build       # Build for production (zero warnings required)
+npm run start       # Start production server
 ```
 
 ## Testing
 
 1. Run unit tests:
 ```bash
-pnpm test
+npm run test
 ```
 
 2. Run tests in watch mode:
 ```bash
-pnpm test:watch
+npm run test:watch
 ```
 
 3. Run e2e tests:
 ```bash
-pnpm test:e2e
+npm run test:e2e
 ```
 
 ## Code Style
@@ -121,10 +122,10 @@ We use ESLint and Prettier for code formatting:
 
 ```bash
 # Format code
-pnpm format
+npm run format
 
 # Check formatting
-pnpm format:check
+npm run format:check
 ```
 
 ## Git Workflow
@@ -158,7 +159,7 @@ cd easymarket-backend
 3. Start both servers:
 ```bash
 # Terminal 1 (Frontend)
-pnpm dev
+npm run dev
 
 # Terminal 2 (Backend)
 python manage.py runserver

@@ -43,8 +43,21 @@ EasyMarket is a full-featured e-commerce platform built with:
    - Component optimization
    - API integration
    - Asset management
+   - Build quality standards
 
-6. [Troubleshooting](./troubleshooting.md)
+6. [UI/UX Improvements](./ui-ux-improvements.md)
+   - Dark theme implementation
+   - Responsive design enhancements
+   - Cross-browser compatibility
+   - Accessibility improvements
+
+7. [Image Optimization](./image-optimization-guide.md)
+   - Next.js Image component usage
+   - Build warnings resolution
+   - Performance improvements
+   - Migration guide
+
+8. [Troubleshooting](./troubleshooting.md)
    - Common issues
    - Debugging guide
    - Error handling
