@@ -68,7 +68,7 @@ export const apiService = {
                 const response = await apiClient.get(`/marketplace/search/`, { params: { category: id } });
                 return response.data?.data || response.data;
             } catch (error) {
-                return handleApiError(error);
+                throw handleApiError(error);
             }
         }
     },
