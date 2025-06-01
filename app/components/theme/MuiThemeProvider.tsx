@@ -169,7 +169,7 @@ interface MuiThemeProviderProps {
 }
 
 export default function MuiThemeProvider({ children }: MuiThemeProviderProps) {
-  const { theme, systemTheme, resolvedTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
