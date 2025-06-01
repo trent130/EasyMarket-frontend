@@ -11,17 +11,17 @@ import {
   Button,
   Chip,
   Avatar,
-  LinearProgress
+
 } from '@mui/material';
 import {
   School,
   BookOnline,
   Assignment,
   Grade,
-  ShoppingCart,
+
   Store,
   CalendarToday,
-  TrendingUp
+
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';

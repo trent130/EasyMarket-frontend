@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Grid, Box } from '@mui/material';
+import { Box } from '@mui/material';
 import { Product } from '@/types/product';
 import UnifiedProductCard from './UnifiedProductCard';
 
@@ -103,7 +103,6 @@ export default function ResponsiveProductGrid({ products }: ResponsiveProductGri
   };
 
   const columns = getOptimalColumns();
-  const cardWidth = `${100 / columns}%`;
 
   return (
     <Box

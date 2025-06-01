@@ -14,7 +14,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
+
   Chip,
   LinearProgress
 } from '@mui/material';
@@ -23,7 +23,7 @@ import {
   People,
   ShoppingCart,
   Inventory,
-  Warning,
+
   CheckCircle
 } from '@mui/icons-material';
 import { adminApi } from '@/services/api/admin';
