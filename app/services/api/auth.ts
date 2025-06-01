@@ -32,7 +32,7 @@ export const twoFactorApi = {
       const response = await apiClient.post<TwoFactorAuthResponse>('/users/auth/2fa/enable/');
       return response.data;
     } catch (error) {
-      return handleApiError(error);
+      throw handleApiError(error);
     }
   },
 
@@ -44,7 +44,7 @@ export const twoFactorApi = {
       });
       return response.data;
     } catch (error) {
-      return handleApiError(error);
+      throw handleApiError(error);
     }
   },
 
@@ -54,7 +54,7 @@ export const twoFactorApi = {
       const response = await apiClient.get<TwoFactorStatusResponse>('/users/auth/2fa/status/');
       return response.data;
     } catch (error) {
-      return handleApiError(error);
+      throw handleApiError(error);
     }
   },
 
@@ -63,7 +63,7 @@ export const twoFactorApi = {
       const response = await apiClient.post<TwoFactorVerifyResponse>('/users/auth/2fa/disable/', { token });
       return response.data;
     } catch (error) {
-      return handleApiError(error);
+      throw handleApiError(error);
     }
   },
 
@@ -72,7 +72,7 @@ export const twoFactorApi = {
       const response = await apiClient.post<TwoFactorVerifyResponse>('/users/auth/2fa/validate/', { token });
       return response.data;
     } catch (error) {
-      return handleApiError(error);
+      throw handleApiError(error);
     }
   },
 
@@ -81,7 +81,7 @@ export const twoFactorApi = {
       const response = await apiClient.post('/users/auth/2fa/regenerate/');
       return response.data;
     } catch (error) {
-      return handleApiError(error);
+      throw handleApiError(error);
     }
   }
 };
@@ -365,7 +365,7 @@ export const authApi = {
       const response = await apiClient.post('/users/forgot_password/', { email });
       return response.data;
     } catch (error) {
-      return handleApiError(error);
+      throw handleApiError(error);
     }
   },
 

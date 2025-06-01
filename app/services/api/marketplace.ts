@@ -1,5 +1,5 @@
 import apiClient from '@/services/api-client';
-import { Product } from '@/types/product';
+import { Product, ProductCondition } from '@/types/product';
 import {  WishlistItem } from '@/types/api';
 import { Review, CartItem } from '@/types/marketplace';
 import { API_CONFIG } from './config';
@@ -7,6 +7,78 @@ import { Orders } from '@/types/orders';
 import { Category } from '@/types/product';
 import { productCache, categoryCache, cartCache, wishlistCache, generateCacheKey } from './cache';
 import { handleApiError } from '@/utils/errorHandling';
+
+/**
+ * Transform API response to match frontend interface
+ * Converts snake_case to camelCase and handles missing properties
+ */
+const transformProduct = (apiProduct: any): Product => {
+    // Map API condition values to frontend types
+    const mapCondition = (condition: string): ProductCondition => {
+        switch (condition) {
+            case 'like_new': return 'likeNew';
+            case 'new': return 'new';
+            case 'good': return 'good';
+            case 'fair': return 'fair';
+            case 'poor': return 'poor';
+            default: return 'good';
+        }
+    };
+
+    return {
+        id: apiProduct.id,
+        slug: apiProduct.slug,
+        title: apiProduct.title,
+        description: apiProduct.description || '',
+        price: parseFloat(apiProduct.price) || 0,
+        categoryId: apiProduct.category,
+        categoryName: apiProduct.category_name || '',
+        imageUrl: apiProduct.image_url || '/placeholder.jpg',
+        isActive: apiProduct.is_active ?? true,
+        student: {
+            id: apiProduct.student,
+            username: apiProduct.student_name || 'Unknown',
+            rating: 0,
+            products_count: 0,
+            joined_date: ''
+        },
+        isWishlisted: apiProduct.is_wishlisted || false,
+        availableStock: apiProduct.available_stock || 0,
+        condition: mapCondition(apiProduct.condition || 'good'),
+        createdAt: apiProduct.created_at || new Date().toISOString(),
+        averageRating: apiProduct.average_rating || 0,
+        updatedAt: apiProduct.updated_at || apiProduct.created_at || new Date().toISOString(),
+        variants: {
+            id: 0,
+            name: '',
+            sku: '',
+            priceAdjustment: 0,
+            availableStock: apiProduct.available_stock || 0,
+            finalPrice: parseFloat(apiProduct.price) || 0,
+            isActive: true
+        },
+        statistics: {
+            totalSales: apiProduct.total_sales || 0,
+            totalRevenue: 0,
+            lastSaleDate: '',
+            averageRating: apiProduct.average_rating || 0,
+            reviewCount: 0,
+            viewsCount: 0,
+            avatar: new File([], '')
+        },
+        reviews: {
+            id: '',
+            userId: '',
+            reviewer_name: '',
+            rating: 0,
+            comment: '',
+            created_at: '',
+            recent: [],
+            average: apiProduct.average_rating || 0,
+            count: 0
+        }
+    };
+};
 
 
 export const marketplaceApi = {
@@ -53,16 +125,22 @@ export const marketplaceApi = {
         total_pages: number;
       }>(cacheKey);
       if (cachedData) return cachedData;
-  
+
       const response = await apiClient.get<{
-        results: Product[];
+        results: any[];
         total: number;
         page: number;
         total_pages: number;
       }>(API_CONFIG.ENDPOINTS.PRODUCTS.LIST, { params });
-  
-      productCache.set(cacheKey, response.data);
-      return response.data;
+
+      // Transform the products to match frontend interface
+      const transformedData = {
+        ...response.data,
+        results: response.data.results.map(transformProduct)
+      };
+
+      productCache.set(cacheKey, transformedData);
+      return transformedData;
     } catch (error) {
       throw handleApiError(error)
     }
@@ -285,13 +363,20 @@ export const marketplaceApi = {
   }> => {
     try {
       const response = await apiClient.get<{
-        results: Product[];
+        results: any[];
         total: number;
         page: number;
         categories: Category[];
         price_range: { min: number; max: number };
       }>(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, { params });
-      return response.data;
+
+      // Transform the products to match frontend interface
+      const transformedData = {
+        ...response.data,
+        results: response.data.results.map(transformProduct)
+      };
+
+      return transformedData;
     } catch (error) {
       throw handleApiError(error)
     }
