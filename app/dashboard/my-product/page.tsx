@@ -27,7 +27,7 @@ export default function MyProducts() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'sold' | 'draft'>('all');
   const [sortBy] = useState('name');
   const [sortOrder] = useState<'asc' | 'desc'>('asc');
-  const [showAddModal] = useState(false);
+
   const [pagination, setPagination] = useState({
     page: 1,
     total: 0,

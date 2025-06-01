@@ -25,7 +25,7 @@ export function NavLink({ href, children, icon, className }: NavLinkProps) {
       className={cn(
         "w-full justify-start",
         isActive ? "bg-muted" : "",
-        className = ''
+        className || ''
       )}
       asChild
     >

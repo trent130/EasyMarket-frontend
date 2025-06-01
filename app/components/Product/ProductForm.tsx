@@ -51,7 +51,7 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
       };
       
       // Use the actual API service instead of simulation
-      const response = await addProductApi.saveDraft(productData as any);
+      await addProductApi.saveDraft(productData as any);
       
       toast.success("Product added successfully");
       form.reset();
