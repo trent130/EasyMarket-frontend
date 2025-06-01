@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Grid, Box, Typography, Pagination, CircularProgress } from '@mui/material';
-import { Product, ProductSearchFilters, Category, ProductCondition } from '@/types/product';
+import { Product, ProductSearchFilters, Category, ProductCondition, ProductSortOption } from '@/types/product';
 import { marketplaceApi } from '@/services/api/marketplace';
 import { productService } from '@/services/api/products';
 
@@ -43,7 +43,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
         max_price: Number(searchParams.get('max_price')) || 1000,
         condition: searchParams.get('condition') as ProductCondition || undefined,
         inStock: searchParams.get('in_stock') === 'true',
-        sort_by: (searchParams.get('sort_by') as any) || 'relevance',
+        sort_by: (searchParams.get('sort_by') as ProductSortOption) || 'relevance',
         page: Number(searchParams.get('page')) || 1,
         page_size: 12
     });
@@ -71,8 +71,8 @@ export default function ProductList({ initialProducts = [], initialCategories = 
     }, [categories.length]);
 
     // Debounced search handler
-    const debouncedSearch = useCallback(
-        debounce(async (searchFilters: ProductSearchFilters) => {
+    const debouncedSearch = useMemo(
+        () => debounce(async (searchFilters: ProductSearchFilters) => {
             setLoading(true);
             try {
                 // Ensure query is not undefined and convert types as needed
@@ -140,7 +140,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                         setTotalPages(0);
                     }
                 }
-            } catch (e: any) {
+            } catch (e: unknown) {
                 // Log error for debugging but don't show to user
                 console.error('Failed to fetch products:', e);
                 setProducts([]);

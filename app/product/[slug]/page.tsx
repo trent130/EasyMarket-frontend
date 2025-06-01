@@ -28,7 +28,7 @@ import {
 } from '../../../lib/utils';
 import type { Product } from '@/types/product';
 import { isValidSlug } from '@/utils/validation';
-import { handleApiError, logError } from '@/utils/errorHandling';
+// Removed unused imports: handleApiError, logError
 import { productService } from '@/services/api/products';
 import { ResponsiveProductImage } from '@/components/Product/ResponsiveProductImage';
 
