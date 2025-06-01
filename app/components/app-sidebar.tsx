@@ -26,8 +26,8 @@ const settingsLinks = [{ href: "/settings", icon: Settings, label: "Settings" }]
 
 const SidebarHeader = () => (
   <div className="flex items-center px-4 py-6">
-    <BarChart3 className="h-6 w-6 text-primary" />
-    <h2 className="ml-3 text-xl font-semibold tracking-tight">Dashboard</h2>
+    <BarChart3 className="h-6 w-6 text-sidebar-primary" />
+    <h2 className="ml-3 text-xl font-semibold tracking-tight text-sidebar-foreground">Dashboard</h2>
   </div>
 )
 
@@ -46,7 +46,7 @@ const NavigationLinks = ({ links, className }: { links: typeof navigationLinks; 
             href={link.href}
             className={cn(
               "flex items-center px-4 py-2 text-sm font-medium rounded-md transition-colors",
-              isActive ? "bg-gray-300 text-black" : "text-black hover:bg-gray-700 hover:text-white",
+              isActive ? "bg-sidebar-accent text-sidebar-primary" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
             )}
           >
             <Icon className="mr-3 h-5 w-5" />
@@ -95,18 +95,18 @@ export function Sidebar({ className, isSidebarOpen, onToggleSidebar }: SidebarPr
   }
 
   return (
-    <div className={cn("relative h-screen bg-slate-600 sm:flex sm:flex-col sm:w-0 mt-6 sm:z-auto", className = '')}>
+    <div className={cn("relative h-screen bg-sidebar-background sm:flex sm:flex-col sm:w-0 mt-6 sm:z-auto", className = '')}>
       {/* Hamburger Menu for Mobile and Medium Screens */}
       <div className="absolute top-4 left-4 z-10 md:hidden">
         <Button variant="ghost" size="icon" onClick={toggleSidebar} className="p-2">
-          <Menu className="h-6 w-6 text-white" />
+          <Menu className="h-6 w-6 text-sidebar-foreground" />
         </Button>
       </div>
 
       {/* Sidebar */}
       <div
         className={cn(
-          "absolute top-0 left-0 z-40 h-screen w-64 bg-white text-black transition-transform duration-300 ease-in-out",
+          "absolute top-0 left-0 z-40 h-screen w-64 bg-sidebar-background text-sidebar-foreground border-r border-sidebar-border transition-transform duration-300 ease-in-out",
           isOpen ? "translate-x-0" : "-translate-x-full",
           "md:relative md:translate-x-0",
         )}
@@ -121,8 +121,8 @@ export function Sidebar({ className, isSidebarOpen, onToggleSidebar }: SidebarPr
           </div>
 
           {/* Footer */}
-          <div className="border-t border-gray-700 px-4 py-6">
-            <h2 className="mb-2 text-lg font-semibold tracking-tight">Settings</h2>
+          <div className="border-t border-sidebar-border px-4 py-6">
+            <h2 className="mb-2 text-lg font-semibold tracking-tight text-sidebar-foreground">Settings</h2>
             <NavigationLinks links={settingsLinks} className="mt-2" />
           </div>
         </div>
