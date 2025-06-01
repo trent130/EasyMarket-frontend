@@ -25,6 +25,78 @@ const ensureArray = <T>(data: T | T[] | null | undefined): T[] => {
     return [data];
 };
 
+/**
+ * Transform API response to match frontend interface
+ * Converts snake_case to camelCase and handles missing properties
+ */
+const transformProduct = (apiProduct: any): Product => {
+    // Map API condition values to frontend types
+    const mapCondition = (condition: string): ProductCondition => {
+        switch (condition) {
+            case 'like_new': return 'likeNew';
+            case 'new': return 'new';
+            case 'good': return 'good';
+            case 'fair': return 'fair';
+            case 'poor': return 'poor';
+            default: return 'good';
+        }
+    };
+
+    return {
+        id: apiProduct.id,
+        slug: apiProduct.slug,
+        title: apiProduct.title,
+        description: apiProduct.description || '',
+        price: parseFloat(apiProduct.price) || 0,
+        categoryId: apiProduct.category,
+        categoryName: apiProduct.category_name || '',
+        imageUrl: apiProduct.image_url || '/placeholder.jpg',
+        isActive: apiProduct.is_active ?? true,
+        student: {
+            id: apiProduct.student,
+            username: apiProduct.student_name || 'Unknown',
+            rating: 0,
+            products_count: 0,
+            joined_date: ''
+        },
+        isWishlisted: apiProduct.is_wishlisted || false,
+        availableStock: apiProduct.available_stock || 0,
+        condition: mapCondition(apiProduct.condition || 'good'),
+        createdAt: apiProduct.created_at || new Date().toISOString(),
+        averageRating: apiProduct.average_rating || 0,
+        updatedAt: apiProduct.updated_at || apiProduct.created_at || new Date().toISOString(),
+        variants: {
+            id: 0,
+            name: '',
+            sku: '',
+            priceAdjustment: 0,
+            availableStock: apiProduct.available_stock || 0,
+            finalPrice: parseFloat(apiProduct.price) || 0,
+            isActive: true
+        },
+        statistics: {
+            totalSales: apiProduct.total_sales || 0,
+            totalRevenue: 0,
+            lastSaleDate: '',
+            averageRating: apiProduct.average_rating || 0,
+            reviewCount: 0,
+            viewsCount: 0,
+            avatar: new File([], '')
+        },
+        reviews: {
+            id: '',
+            userId: '',
+            reviewer_name: '',
+            rating: 0,
+            comment: '',
+            created_at: '',
+            recent: [],
+            average: apiProduct.average_rating || 0,
+            count: 0
+        }
+    };
+};
+
 export const productService = {
     // Get all products with pagination and caching
     getProducts: async (page = 1): Promise<ProductSearchResponse> => {
@@ -63,8 +135,9 @@ export const productService = {
     // Get featured products
     getFeaturedProducts: async (): Promise<Product[]> => {
         try {
-            const response = await apiClient.get<Product[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}featured/`);
-            return ensureArray(response.data);
+            const response = await apiClient.get<any[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}featured/`);
+            const products = ensureArray(response.data);
+            return products.map(transformProduct);
         } catch (error) {
             console.error('Failed to fetch featured products:', error);
             return []; // Return empty array instead of throwing
@@ -74,8 +147,9 @@ export const productService = {
     // Get trending products
     getTrendingProducts: async (): Promise<Product[]> => {
         try {
-            const response = await apiClient.get<Product[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}trending/`);
-            return ensureArray(response.data);
+            const response = await apiClient.get<any[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}trending/`);
+            const products = ensureArray(response.data);
+            return products.map(transformProduct);
         } catch (error) {
             console.error('Failed to fetch trending products:', error);
             return []; // Return empty array instead of throwing
@@ -162,7 +236,7 @@ export const productService = {
             const response = await apiClient.get(`/marketplace/products/${productId}/reviews/`);
             return ensureArray(response.data?.results || response.data);
         } catch (error) {
-            return handleApiError(error);
+            throw handleApiError(error);
         }
     },
 
@@ -171,7 +245,7 @@ export const productService = {
             const response = await apiClient.post(`/marketplace/products/${productId}/reviews/`, reviewData);
             return response.data;
         } catch (error) {
-            return handleApiError(error);
+            throw handleApiError(error);
         }
     },
 
