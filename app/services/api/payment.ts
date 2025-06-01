@@ -258,7 +258,7 @@ export const paymentApi = {
   },
 
   // Optimized payment status polling with caching and exponential backoff
-  pollPaymentStatus: async (transactionId: string, orderId: number): Promise<PaymentResponse> => {
+  pollPaymentStatus: async (transactionId: string, _orderId: number): Promise<PaymentResponse> => {
     try {
       let attempts = 0;
 
