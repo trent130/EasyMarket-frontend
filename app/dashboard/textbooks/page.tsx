@@ -13,6 +13,15 @@ import {
 import { textbookExchangeApi } from '@/services/api/textbook-exchange';
 import { Product, Textbook } from '@/types/product';
 
+// Interface for textbook API response that extends Product with textbook-specific fields
+interface TextbookApiResponse extends Product {
+  isbn?: string;
+  exchangeOption?: 'Sell' | 'Exchange' | 'Both';
+  course_code?: string;
+  subject?: string;
+  edition?: string;
+}
+
 
 export default function TextbookExchange() {
 
@@ -40,7 +49,7 @@ export default function TextbookExchange() {
  * to  make sure the typescript error highlight is solved.
  */
         const response = await textbookExchangeApi.searchTextbooks(params);
-        const fetchedTextbooks: Textbook[] = response.results.map((product: Product) => ({
+        const fetchedTextbooks: Textbook[] = response.results.map((product: TextbookApiResponse) => ({
           // Product properties
           id: product.id,
           slug: product.slug,
@@ -63,11 +72,11 @@ export default function TextbookExchange() {
           reviews: product.reviews,
           // Textbook-specific properties
           author: product.student.username,
-          isbn: (product as any).isbn || 'N/A',
-          exchangeOption: (product as any).exchangeOption || 'Sell',
-          course: (product as any).course_code || 'N/A',
-          subject: (product as any).subject || 'N/A',
-          edition: (product as any).edition || 'N/A',
+          isbn: product.isbn || 'N/A',
+          exchangeOption: product.exchangeOption || 'Sell',
+          course: product.course_code || 'N/A',
+          subject: product.subject || 'N/A',
+          edition: product.edition || 'N/A',
           image: Array.isArray(product.imageUrl) ? product.imageUrl[0] || '' : product.imageUrl || '',
           owner: product.student,
           postedDate: new Date(product.createdAt),
