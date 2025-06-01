@@ -21,11 +21,12 @@ export default function UserActivity() {
                 const logs = await securityApi.getActivityLogs();
                 setActivityLogs(logs);
             } catch (e: any) {
-                setError(e.message || 'Failed to fetch activity logs');
+                const errorMessage = e.message || 'Failed to fetch activity logs';
+                setError(errorMessage);
                 toast({
                     variant: "destructive",
                     title: "Uh oh! Something went wrong.",
-                    description: error,
+                    description: errorMessage,
                 })
             } finally {
                 setIsLoading(false);
