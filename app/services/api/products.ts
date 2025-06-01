@@ -7,7 +7,8 @@ import type {
     BulkActionData,
     UpdateStockData,
     Category,
-    Product
+    Product,
+    ProductCondition
 } from '@/types/product';
 import apiClient from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';

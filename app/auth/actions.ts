@@ -31,8 +31,9 @@ export async function checkSecurityQuestions(): Promise<{ hasSecurityQuestions: 
 
         const data = await response.json();
         return data;
-    } catch (error: any) {
-        return { error: error.message || 'Failed to check security questions.' };
+    } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Failed to check security questions.';
+        return { error: errorMessage };
     }
 }
 
@@ -61,8 +62,9 @@ export async function submitSecurityQuestions(securityQuestions: SecurityQuestio
         const data = await response.json();
         revalidatePath('/auth/security-questions');
         return data;
-    } catch (error: any) {
-        return { error: error.message || 'Failed to set security questions.' };
+    } catch (error: unknown) {
+        const errorMessage = error instanceof Error ? error.message : 'Failed to set security questions.';
+        return { error: errorMessage };
     }
 }
 

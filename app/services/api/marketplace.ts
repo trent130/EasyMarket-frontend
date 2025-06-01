@@ -5,7 +5,7 @@ import { Review, CartItem } from '@/types/marketplace';
 import { API_CONFIG } from './config';
 import { Orders } from '@/types/orders';
 import { Category } from '@/types/product';
-import { productCache, categoryCache, cartCache, wishlistCache, generateCacheKey } from './cache';
+import { categoryCache, cartCache, wishlistCache, generateCacheKey } from './cache';
 import { handleApiError } from '@/utils/errorHandling';
 
 /**
