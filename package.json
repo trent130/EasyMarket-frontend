@@ -51,6 +51,7 @@
     "@simplewebauthn/server": "^13.1.0",
     "@simplewebauthn/types": "^12.0.0",
     "@simplewebauthn/typescript-types": "^8.3.4",
+    "@tailwindcss/line-clamp": "^0.4.4",
     "@types/qrcode": "^1.5.5",
     "bcrypt": "^5.1.1",
     "class-variance-authority": "^0.7.1",
