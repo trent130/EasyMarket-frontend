@@ -55,7 +55,7 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-background">
         <div className="w-full max-w-md space-y-8 rounded-xl bg-card p-10 shadow-md border border-border">
           <p className="text-destructive text-center">{error}</p>
         </div>
@@ -64,7 +64,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
+    <div className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-background">
       <div className="w-full max-w-md space-y-8 rounded-xl bg-card p-10 shadow-md border border-border">
         <h2 className="mt-6 text-center text-3xl font-extrabold text-foreground">Reset Password</h2>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
@@ -114,7 +114,7 @@ function ResetPasswordForm() {
 
 function LoadingFallback() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
+    <div className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-background">
       <div className="w-full max-w-md space-y-8 rounded-xl bg-card p-10 shadow-md border border-border">
         <div className="animate-pulse">
           <div className="h-8 bg-muted rounded w-3/4 mx-auto mb-6"></div>
