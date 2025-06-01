@@ -8,22 +8,15 @@ import { AuthProvider } from './contexts/AuthContext';
 import MuiThemeProvider from './components/theme/MuiThemeProvider';
 
 export function Providers({ children }: { children: React.ReactNode }) {
-
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true); // Ensures correct hydration
-  }, []);
-
-  if (!mounted) return null; // Prevents hydration mismatch
-
-  //<button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-  //Switch Theme
-  //</button>
-
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="dark"
+      enableSystem={false}
+      disableTransitionOnChange={false}
+      storageKey="theme"
+      enableColorScheme={true}
+    >
       <MuiThemeProvider>
         <AuthProvider>
           <AppProvider>

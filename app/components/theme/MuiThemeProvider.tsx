@@ -169,10 +169,15 @@ interface MuiThemeProviderProps {
 }
 
 export default function MuiThemeProvider({ children }: MuiThemeProviderProps) {
-  const { theme, systemTheme } = useTheme();
-  
-  // Determine the current theme
-  const currentTheme = theme === 'system' ? systemTheme : theme;
+  const { theme, systemTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Use resolvedTheme for better hydration handling, fallback to dark
+  const currentTheme = mounted ? (resolvedTheme || 'dark') : 'dark';
   const muiTheme = createMuiTheme(currentTheme === 'dark' ? 'dark' : 'light');
 
   return (
