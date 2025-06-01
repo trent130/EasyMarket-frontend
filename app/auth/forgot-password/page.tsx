@@ -20,7 +20,7 @@ export default function ForgotPassword() {
 
     try {
       // Use the authApi to trigger forgotPassword
-      const response = await authApi.forgotPassword(email);
+      await authApi.forgotPassword(email);
       setMessage('Password reset email sent successfully. Please check your inbox.');
     } catch (error: any) {
       setError(error.message || 'An error occurred');

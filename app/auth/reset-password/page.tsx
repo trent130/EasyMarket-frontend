@@ -48,7 +48,7 @@ function ResetPasswordForm() {
       } else {
         setError(data.error || 'An error occurred');
       }
-    } catch (error) {
+    } catch {
       setError('An error occurred. Please try again.');
     }
   };

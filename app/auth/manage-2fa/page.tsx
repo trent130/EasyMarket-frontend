@@ -8,7 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 export default function Manage2FA() {
   const [is2FAEnabled, setIs2FAEnabled] = useState(false);
   const [message, setMessage] = useState('');
-  const [backupCodes, setBackupCodes] = useState<string[]>([]);
+  const [backupCodes] = useState<string[]>([]);
   const router = useRouter();
   const { user, loading } = useAuth();
 

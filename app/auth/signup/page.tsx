@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { checkPasswordStrength } from '@/utils/passwordStrength';
@@ -114,7 +114,7 @@ export default function SignUp() {
     }
   };
 
-  function handleSocialSignup(arg0: string): void {
+  function handleSocialSignup(_provider: string): void {
     throw new Error('Function not implemented.');
   }
 
