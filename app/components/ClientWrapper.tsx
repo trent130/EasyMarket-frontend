@@ -21,11 +21,11 @@ export default function ClientWrapper({
     <SessionProvider>
       <Providers>
         {!isDashboard && (
-          <HydrationSafeDiv className="mb-20">
+          <HydrationSafeDiv className="mb-5">
             <Navigation />
           </HydrationSafeDiv>
         )}
-        <main className={`${isDashboard ? '' : 'mx-auto pt-24'}`}>
+        <main className={`${isDashboard ? '' : 'pt-5'}`}>
           {isDashboard ? (
             <>
               <HydrationSafeDiv className="fixed top-0 left-0 right-0 z-[60] bg-background border-b border-border shadow-sm">
