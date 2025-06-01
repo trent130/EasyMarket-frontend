@@ -137,11 +137,12 @@ function SearchPageContent() {
             toast({
                 description: 'Product added to cart successfully.'
             })
-        } catch (e: any) {
+        } catch (e: unknown) {
+            const errorMessage = e instanceof Error ? e.message : 'Failed to add to cart';
             toast({
                 variant: "destructive",
                 title: "Uh oh! Something went wrong.",
-                description: e.message,
+                description: errorMessage,
             })
         }
     };
@@ -152,11 +153,12 @@ function SearchPageContent() {
             toast({
                 description: 'Product added to wishlist successfully.'
             })
-        } catch (e: any) {
+        } catch (e: unknown) {
+            const errorMessage = e instanceof Error ? e.message : 'Failed to add to wishlist';
             toast({
                 variant: "destructive",
                 title: "Uh oh! Something went wrong.",
-                description: e.message,
+                description: errorMessage,
             })
         }
     };

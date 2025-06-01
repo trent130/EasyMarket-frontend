@@ -17,6 +17,14 @@ interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
   retried?: boolean;
 }
 
+// Interface for extended error with cache/pending flags
+interface ExtendedError {
+  config: AxiosRequestConfig;
+  response: AxiosResponse;
+  isCache?: boolean;
+  isPending?: boolean;
+}
+
 // Cache instance for API responses
 const apiCache = new Cache<AxiosResponse>({
   maxSize: 100,
@@ -115,12 +123,12 @@ apiClient.interceptors.response.use(
     }
 
     // Handle cached responses
-    if (error.response && (error as any).isCache) {
+    if (error.response && 'isCache' in error && (error as ExtendedError).isCache) {
       return error.response;
     }
 
     // Handle pending requests
-    if (error.response && (error as any).isPending) {
+    if (error.response && 'isPending' in error && (error as ExtendedError).isPending) {
       return error.response;
     }
 

@@ -28,7 +28,7 @@ export default function WishlistPage() {
                 setLoading(true);
                 const wishlist = await wishlistApi.getWishlist();
                 setWishlistItems(wishlist.items);
-            } catch (e: any) {
+            } catch (e: unknown) {
                 // Log error for debugging but don't show to user
                 console.error('Failed to fetch wishlist:', e);
                 // Keep empty wishlist - component will render empty state
@@ -47,11 +47,12 @@ export default function WishlistPage() {
             toast({
                 description: 'Product removed from wishlist.'
             });
-        } catch (e: any) {
+        } catch (e: unknown) {
+            const errorMessage = e instanceof Error ? e.message : 'Failed to remove product from wishlist';
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: e.message || 'Failed to remove product from wishlist',
+                description: errorMessage,
             });
         }
     };
@@ -62,11 +63,12 @@ export default function WishlistPage() {
             toast({
                 description: 'Product added to cart.'
             });
-        } catch (e: any) {
+        } catch (e: unknown) {
+            const errorMessage = e instanceof Error ? e.message : 'Failed to add product to cart';
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: e.message || 'Failed to add product to cart',
+                description: errorMessage,
             });
         }
     };
