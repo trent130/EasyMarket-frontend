@@ -177,38 +177,82 @@ const prefetchProduct = (id: string) => {
 
 ### Images
 
-1. **Image Optimization**
+1. **Next.js Image Component (Required)**
 ```typescript
-// Use Next.js Image component with optimization
+// ✅ Always use Next.js Image component instead of <img>
+import Image from 'next/image';
+
+// For fixed dimensions
 <Image
-  src={product.image}
-  alt={product.name}
+  src={product.imageUrl || '/placeholder-image.jpg'}
+  alt={product.title || 'Product'}
   width={300}
   height={200}
-  placeholder="blur"
-  blurDataURL={product.thumbnail}
+  className="object-cover"
 />
+
+// For responsive containers with fill
+<div className="relative h-48">
+  <Image
+    src={product.imageUrl || '/placeholder-image.jpg'}
+    alt={product.title || 'Product'}
+    fill
+    className="object-cover"
+  />
+</div>
 ```
 
-2. **Responsive Images**
+2. **Responsive Images with Proper Sizing**
 ```typescript
-// Serve different image sizes based on viewport
+// Use sizes prop for responsive images
 <Image
-  src={product.image}
-  alt={product.name}
-  sizes="(max-width: 768px) 100vw, 50vw"
+  src={product.imageUrl}
+  alt={product.title}
   fill
+  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+  className="object-cover"
+/>
+
+// For small images like avatars
+<Image
+  src={user.avatar || '/placeholder-avatar.jpg'}
+  alt={user.name || 'User'}
+  width={32}
+  height={32}
+  className="rounded-full"
 />
 ```
 
-3. **Format Selection**
+3. **Image Optimization Configuration**
 ```typescript
-// Use modern image formats with fallbacks
-<picture>
-  <source srcSet={product.imageWebp} type="image/webp" />
-  <source srcSet={product.imageJpg} type="image/jpeg" />
-  <img src={product.imageJpg} alt={product.name} />
-</picture>
+// next.config.js - Automatic format optimization
+module.exports = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '**',
+      },
+    ],
+    formats: ['image/webp', 'image/avif'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+  },
+};
+```
+
+4. **Error Prevention**
+```typescript
+// ❌ Never use <img> tags directly
+<img src={product.image} alt={product.name} />
+
+// ✅ Always use Next.js Image with fallbacks
+<Image
+  src={product.imageUrl || '/placeholder-image.jpg'}
+  alt={product.title || 'Product image'}
+  width={300}
+  height={200}
+/>
 ```
 
 ### Static Assets
@@ -295,6 +339,51 @@ NEXT_PUBLIC_IMAGE_DOMAIN=images.example.com
 NEXT_PUBLIC_MAX_CACHE_AGE=3600
 ```
 
+## Build Quality & Warnings
+
+### Code Quality Standards
+
+1. **Zero Build Warnings Policy**
+```bash
+# Build should complete without warnings
+npm run build
+# ✅ Expected output: "✓ Compiled successfully"
+```
+
+2. **Common Warning Fixes**
+```typescript
+// ❌ Unused imports cause warnings
+import React, { useState, useCallback } from 'react'; // useCallback unused
+
+// ✅ Remove unused imports
+import React, { useState } from 'react';
+
+// ❌ Missing Image optimization
+<img src={product.image} alt={product.name} />
+
+// ✅ Use Next.js Image component
+<Image src={product.image} alt={product.name} width={300} height={200} />
+```
+
+3. **TypeScript Safety**
+```typescript
+// ❌ Potential undefined values
+<Image src={product.image} alt={product.title} />
+
+// ✅ Provide fallbacks for safety
+<Image
+  src={product.image || '/placeholder.jpg'}
+  alt={product.title || 'Product'}
+/>
+```
+
+4. **Linting Standards**
+```bash
+# Run linting before commits
+npm run lint
+# ✅ Expected: "✔ No ESLint warnings or errors"
+```
+
 ## Notes
 
 1. Always measure performance impact before and after optimizations
@@ -302,4 +391,6 @@ NEXT_PUBLIC_MAX_CACHE_AGE=3600
 3. Consider mobile and low-bandwidth users
 4. Implement progressive enhancement
 5. Regular performance audits are essential
+6. **Maintain zero build warnings** for production deployments
+7. **Use Next.js Image component** for all images to ensure optimal performance
 

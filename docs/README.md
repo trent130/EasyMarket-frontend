@@ -5,12 +5,15 @@ Welcome to the documentation for the EasyMarket frontend application. This Next.
 ## Overview
 
 EasyMarket is a full-featured e-commerce platform built with:
-- Next.js 14 for the frontend
+- Next.js 15.2.4 for the frontend
 - Django for the backend
 - TypeScript for type safety
-- Tailwind CSS for styling
+- Tailwind CSS + Material-UI for styling
 - SWR for data fetching
 - JWT for authentication
+- Dark theme by default with theme switching
+- Optimized image handling with Next.js Image
+- Cross-browser compatibility (Chrome, Firefox, Safari)
 
 ## Getting Started
 
@@ -79,19 +82,30 @@ app/
    - Error handling
    - Request caching
 
-4. **Performance**
-   - Code splitting
-   - Image optimization
-   - Caching strategies
+4. **Performance & Quality**
+   - Code splitting and lazy loading
+   - Next.js Image optimization (automatic WebP/AVIF)
+   - Caching strategies with SWR
    - Performance monitoring
+   - Zero build warnings policy
+   - Cross-browser grid compatibility
+
+5. **UI/UX Features**
+   - Modern dark theme (default)
+   - Light/dark theme switching
+   - Responsive design for all devices
+   - Backdrop blur navigation
+   - Professional loading states
+   - Error boundaries and graceful fallbacks
 
 ## Development
 
 ### Prerequisites
 - Node.js v18+
-- pnpm v8+
+- npm (package manager)
 - Git
 - VS Code (recommended)
+- Modern browser (Chrome, Firefox, Safari)
 
 ### Quick Start
 ```bash
@@ -99,23 +113,23 @@ app/
 git clone https://github.com/your-org/easymarket-frontend.git
 
 # Install dependencies
-pnpm install
+npm install
 
 # Set up environment
 cp .env.example .env.local
 
 # Start development server
-pnpm dev
+npm run dev
 ```
 
 ### Available Scripts
 ```bash
-pnpm dev          # Start development server
-pnpm build        # Build for production
-pnpm start        # Start production server
-pnpm test         # Run tests
-pnpm lint         # Run linter
-pnpm type-check   # Check types
+npm run dev       # Start development server
+npm run build     # Build for production (zero warnings required)
+npm run start     # Start production server
+npm run test      # Run tests
+npm run lint      # Run linter (must pass for production)
+npm run type-check # Check TypeScript types
 ```
 
 ## API Integration

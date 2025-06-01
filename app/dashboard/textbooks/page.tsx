@@ -193,8 +193,8 @@ export default function TextbookExchange() {
             <div key={textbook.id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
               <div className="relative h-48">
                 <Image
-                  src={textbook.image}
-                  alt={textbook.title}
+                  src={textbook.image || '/placeholder-image.jpg'}
+                  alt={textbook.title || 'Textbook'}
                   fill
                   className="object-cover"
                 />
@@ -232,8 +232,8 @@ export default function TextbookExchange() {
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center">
                     <Image
-                      src={textbook.owner.username}
-                      alt={textbook.owner.username}
+                      src={textbook.owner.username || '/placeholder-avatar.jpg'}
+                      alt={textbook.owner.username || 'User'}
                       width={32}
                       height={32}
                       className="w-8 h-8 rounded-full mr-2"
