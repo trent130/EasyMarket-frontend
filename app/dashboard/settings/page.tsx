@@ -78,7 +78,7 @@ export default function SettingsPage() {
             await authApi.updateSettings(settings);
             // Could show success message, but keeping it minimal
             console.log('Settings saved successfully');
-        } catch (e: any) {
+        } catch (e: unknown) {
             // Log error for debugging but don't show to user
             console.error('Failed to save settings:', e);
         }

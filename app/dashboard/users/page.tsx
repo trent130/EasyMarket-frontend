@@ -101,8 +101,8 @@ export default function UserManagement() {
     try {
       await adminApi.updateUserStatus(userId, 'active'); // Using existing API
       // Update local state
-      setUsers(prev => prev.map(user => 
-        user.id === userId 
+      setUsers(prev => prev.map(user =>
+        user.id === userId
           ? { ...user, role: newRole }
           : user
       ));
@@ -234,7 +234,7 @@ export default function UserManagement() {
               <Button
                 variant="contained"
                 startIcon={<PersonAdd />}
-                onClick={() => {/* Add user functionality */}}
+                onClick={() => {/* Add user functionality */ }}
               >
                 Add User
               </Button>
@@ -274,21 +274,21 @@ export default function UserManagement() {
                       </TableCell>
                       <TableCell>{user.email}</TableCell>
                       <TableCell>
-                        <Chip 
-                          label={user.role || 'customer'} 
+                        <Chip
+                          label={user.role || 'customer'}
                           color={getRoleColor(user.role || 'customer')}
                           size="small"
                         />
                       </TableCell>
                       <TableCell>
-                        <Chip 
-                          label={user.is_active ? 'Active' : 'Inactive'} 
+                        <Chip
+                          label={user.is_active ? 'Active' : 'Inactive'}
                           color={getStatusColor(user.is_active ? 'active' : 'inactive')}
                           size="small"
                         />
                       </TableCell>
                       <TableCell>
-                        {user.date_joined 
+                        {user.date_joined
                           ? new Date(user.date_joined).toLocaleDateString()
                           : 'N/A'
                         }
@@ -363,7 +363,7 @@ export default function UserManagement() {
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setEditDialogOpen(false)}>Cancel</Button>
-            <Button 
+            <Button
               onClick={() => selectedUser && handleRoleChange(selectedUser.id, newRole)}
               variant="contained"
             >
