@@ -276,7 +276,7 @@ export const productService = {
                 next: string | null;
                 previous: string | null;
                 results: any[];
-            }>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORIES);
+            }>(API_CONFIG.ENDPOINTS.PRODUCTS.CATEGORIES);
 
             // Transform the categories to match frontend interface
             const categories = ensureArray(response.data.results);
@@ -345,7 +345,7 @@ export const productService = {
                 next: string | null;
                 previous: string | null;
                 results: any[];
-            }>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORIES}?featured=true`);
+            }>(`${API_CONFIG.ENDPOINTS.PRODUCTS.CATEGORIES}?featured=true`);
 
             const categories = ensureArray(response.data.results);
             return categories.map(transformCategory);

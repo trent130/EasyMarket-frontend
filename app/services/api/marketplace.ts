@@ -113,7 +113,7 @@ export const marketplaceApi = {
         next: string | null;
         previous: string | null;
         results: any[];
-      }>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORIES, { params });
+      }>(API_CONFIG.ENDPOINTS.PRODUCTS.CATEGORIES, { params });
 
       // Transform the categories to match frontend interface
       const categories = Array.isArray(response.data.results) ? response.data.results : [];
