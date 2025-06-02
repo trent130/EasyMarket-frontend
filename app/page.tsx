@@ -22,6 +22,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LoadingState } from "@/components/LoadingState";
 import { FeaturedProducts } from '@/components/FeaturedProducts';
 import { TrendingProducts } from '@/components/TrendingProducts';
+import { ClientSafeIcon } from '@/components/ClientSafeIcon';
 
 
 const ProductsSection = () => {
@@ -79,7 +80,7 @@ export default function HomePage() {
                   size="lg"
                   className="bg-primary hover:bg-primary/90 text-primary-foreground w-full sm:w-auto"
                 >
-                  <ShoppingCart className="mr-2" /> Browse Products
+                  <ClientSafeIcon icon={ShoppingCart} className="mr-2" /> Browse Products
                 </Button>
               </Link>
               <Link href="/textbook-exchange">
@@ -88,7 +89,7 @@ export default function HomePage() {
                   size="lg"
                   className="border-border hover:bg-accent hover:text-accent-foreground w-full sm:w-auto"
                 >
-                  <Book className="mr-2" /> Textbook Exchange
+                  <ClientSafeIcon icon={Book} className="mr-2" /> Textbook Exchange
                 </Button>
               </Link>
             </div>
@@ -113,19 +114,22 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
           {[
             {
-              icon: <Users className="w-12 h-12 text-primary" />,
+              icon: Users,
+              iconClass: "w-12 h-12 text-primary",
               title: "Campus Community",
               description:
                 "Connect with fellow students and trade resources seamlessly.",
             },
             {
-              icon: <CheckCircle className="w-12 h-12 text-green-500" />,
+              icon: CheckCircle,
+              iconClass: "w-12 h-12 text-green-500",
               title: "Verified Listings",
               description:
                 "Every product goes through a rigorous verification process.",
             },
             {
-              icon: <Star className="w-12 h-12 text-yellow-500" />,
+              icon: Star,
+              iconClass: "w-12 h-12 text-yellow-500",
               title: "Trusted Platform",
               description:
                 "Safe, secure, and designed specifically for students.",
@@ -135,7 +139,7 @@ export default function HomePage() {
               key={index}
               className="bg-card p-6 rounded-lg shadow-md text-center hover:shadow-xl transition-all border border-border"
             >
-              {feature.icon}
+              <ClientSafeIcon icon={feature.icon} className={feature.iconClass} />
               <h3 className="text-xl font-semibold mt-4 mb-2 text-foreground">
                 {feature.title}
               </h3>
@@ -177,7 +181,7 @@ export default function HomePage() {
               key={name}
               className="bg-card p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow border border-border"
             >
-              <Icon className="h-8 w-8 text-primary mb-4" />
+              <ClientSafeIcon icon={Icon} className="h-8 w-8 text-primary mb-4" />
               <h4 className="text-lg font-semibold text-foreground mb-2">
                 {name}
               </h4>
@@ -188,7 +192,7 @@ export default function HomePage() {
                 href="#"
                 className="inline-flex items-center text-primary hover:underline"
               >
-                Browse <ChevronRight className="h-4 w-4 ml-1" />
+                Browse <ClientSafeIcon icon={ChevronRight} className="h-4 w-4 ml-1" />
               </a>
             </div>
           ))}

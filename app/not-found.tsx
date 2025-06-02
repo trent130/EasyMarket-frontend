@@ -2,6 +2,7 @@
 
 import { ShoppingCart, Home } from "lucide-react";
 import Link from "next/link";
+import { ClientSafeIcon } from '@/components/ClientSafeIcon';
 
 export default function NotFound() {
   return (
@@ -30,7 +31,7 @@ export default function NotFound() {
       <div className="relative z-10 text-center px-4">
         {/* Icon for shopping cart */}
         <div className="mb-8 flex justify-center">
-          <ShoppingCart className="h-24 w-24 text-primary animate-pulse" />
+          <ClientSafeIcon icon={ShoppingCart} className="h-24 w-24 text-primary animate-pulse" />
         </div>
         {/* Main Title */}
         <h1 className="text-7xl font-bold text-foreground mb-4">404</h1>
@@ -47,7 +48,7 @@ export default function NotFound() {
             href="/"
             className="inline-flex items-center px-6 py-3 text-lg font-medium text-primary-foreground bg-primary/80 rounded-full hover:bg-primary transition-colors duration-200 backdrop-blur-sm group"
           >
-            <Home className="mr-2 h-5 w-5 group-hover:animate-spin" />
+            <ClientSafeIcon icon={Home} className="mr-2 h-5 w-5 group-hover:animate-spin" />
             Go to Homepage
           </Link>
 
@@ -56,7 +57,7 @@ export default function NotFound() {
             href="/product"
             className="inline-flex items-center px-6 py-3 text-lg font-medium text-primary-foreground bg-green-600/80 rounded-full hover:bg-green-600 transition-colors duration-200 backdrop-blur-sm group"
           >
-            <ShoppingCart className="mr-2 h-5 w-5 group-hover:animate-spin" />
+            <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-5 w-5 group-hover:animate-spin" />
             Start Shopping
           </Link>
         </div>

@@ -221,12 +221,14 @@ export default function ProductDetail() {
             {product.title}
           </Typography>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-            <Rating value={product.reviews.average} precision={0.5} readOnly />
-            <Typography variant="body2" sx={{ ml: 1 }}>
-              ({product.reviews.count} reviews)
-            </Typography>
-          </Box>
+          {product.reviews && (
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+              <Rating value={product.reviews.average || 0} precision={0.5} readOnly />
+              <Typography variant="body2" sx={{ ml: 1 }}>
+                ({product.reviews.count || 0} reviews)
+              </Typography>
+            </Box>
+          )}
 
           <Typography
             variant="h5"
@@ -263,25 +265,27 @@ export default function ProductDetail() {
           </Typography>
 
           {/* Seller Info */}
-          <Card sx={{ mb: 2 }}>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Seller Information
-              </Typography>
-              <Typography variant="body2">
-                Seller: {product.student.username}
-              </Typography>
-              <Typography variant="body2">
-                Rating: <Rating value={product.student.rating} size="small" readOnly />
-              </Typography>
-              <Typography variant="body2">
-                Products: {product.student.products_count}
-              </Typography>
-              <Typography variant="body2">
-                Member since: {formatDate(product.student.joined_date)}
-              </Typography>
-            </CardContent>
-          </Card>
+          {product.student && (
+            <Card sx={{ mb: 2 }}>
+              <CardContent>
+                <Typography variant="h6" gutterBottom>
+                  Seller Information
+                </Typography>
+                <Typography variant="body2">
+                  Seller: {product.student.username || 'Unknown'}
+                </Typography>
+                <Typography variant="body2">
+                  Rating: <Rating value={product.student.rating || 0} size="small" readOnly />
+                </Typography>
+                <Typography variant="body2">
+                  Products: {product.student.products_count || 0}
+                </Typography>
+                <Typography variant="body2">
+                  Member since: {product.student.joined_date ? formatDate(product.student.joined_date) : 'Unknown'}
+                </Typography>
+              </CardContent>
+            </Card>
+          )}
         </Grid>
 
         {/* Product Variants */}
@@ -350,43 +354,47 @@ export default function ProductDetail() {
         )}
 
         {/* Statistics */}
-        <Grid item xs={12}>
-          <Typography variant="h6" gutterBottom>
-            Product Statistics
-          </Typography>
-          <Grid container spacing={2}>
-            <ProductStatCard
-              title="Total Sales"
-              value={formatNumber(product.statistics.totalSales)}
-            />
-            <ProductStatCard
-              title="Revenue"
-              value={formatPrice(product.statistics.totalRevenue)}
-            />
-            <ProductStatCard
-              title="Views"
-              value={formatNumber(product.statistics.viewsCount)}
-            />
-            <ProductStatCard
-              title="Rating"
-              value={product.statistics.averageRating.toFixed(1)}
-            />
+        {product.statistics && (
+          <Grid item xs={12}>
+            <Typography variant="h6" gutterBottom>
+              Product Statistics
+            </Typography>
+            <Grid container spacing={2}>
+              <ProductStatCard
+                title="Total Sales"
+                value={formatNumber(product.statistics.totalSales || 0)}
+              />
+              <ProductStatCard
+                title="Revenue"
+                value={formatPrice(product.statistics.totalRevenue || 0)}
+              />
+              <ProductStatCard
+                title="Views"
+                value={formatNumber(product.statistics.viewsCount || 0)}
+              />
+              <ProductStatCard
+                title="Rating"
+                value={(product.statistics.averageRating || 0).toFixed(1)}
+              />
+            </Grid>
           </Grid>
-        </Grid>
+        )}
 
         {/* Reviews */}
-        <Grid item xs={12}>
-          <Typography variant="h6" gutterBottom>
-            Recent Reviews
-          </Typography>
-          <Grid container spacing={2}>
-            {product.reviews.recent.map((review) => (
-              <Grid item xs={12} sm={6} md={4} key={review.id}>
-                <ReviewCard {...review} />
-              </Grid>
-            ))}
+        {product.reviews && product.reviews.recent && product.reviews.recent.length > 0 && (
+          <Grid item xs={12}>
+            <Typography variant="h6" gutterBottom>
+              Recent Reviews
+            </Typography>
+            <Grid container spacing={2}>
+              {product.reviews.recent.map((review) => (
+                <Grid item xs={12} sm={6} md={4} key={review.id}>
+                  <ReviewCard {...review} />
+                </Grid>
+              ))}
+            </Grid>
           </Grid>
-        </Grid>
+        )}
       </Grid>
     </Container>
   );

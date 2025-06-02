@@ -10,6 +10,7 @@ import NotificationPopup from "./NotificationPopup"
 import { useAuth } from "@/contexts/AuthContext"
 import ThemeToggle from "./theme/ThemeToggle"
 import { HydrationSafeDiv } from "./HydrationSafeDiv"
+import { ClientSafeIcon } from "./ClientSafeIcon"
 
 
 const Navigation = () => {
@@ -80,7 +81,7 @@ const Navigation = () => {
         {/* Logo */}
         <Link href="/" className="text-lg font-bold hover:text-muted-foreground flex items-center">
           <span className="text-primary mr-2">
-            <ShoppingCart className="h-5 w-5" />
+            <ClientSafeIcon icon={ShoppingCart} className="h-5 w-5" />
           </span>
           EasyMarket
         </Link>
@@ -98,7 +99,7 @@ const Navigation = () => {
           className="md:hidden text-foreground hover:bg-accent hover:text-accent-foreground hover:rounded p-2 focus:outline-none transition-colors"
           onClick={toggleMenu}
         >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {menuOpen ? <ClientSafeIcon icon={X} className="h-5 w-5" /> : <ClientSafeIcon icon={Menu} className="h-5 w-5" />}
         </Button>
 
         {/* Desktop Navigation Links */}
@@ -134,7 +135,7 @@ const Navigation = () => {
             className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground ${isActive("/cart") ? "bg-primary text-primary-foreground" : ""
               }`}
           >
-            <ShoppingCart className="mr-1 h-4 w-4" />
+            <ClientSafeIcon icon={ShoppingCart} className="mr-1 h-4 w-4" />
             Cart
           </Link>
 
@@ -143,7 +144,7 @@ const Navigation = () => {
             className={`flex items-center px-3 py-2 rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground ${isActive("/wishlist") ? "bg-primary text-primary-foreground" : ""
               }`}
           >
-            <Heart className="mr-1 h-4 w-4" />
+            <ClientSafeIcon icon={Heart} className="mr-1 h-4 w-4" />
             Wishlist
           </Link>
 
@@ -205,7 +206,7 @@ const Navigation = () => {
                 }`}
               onClick={() => setMenuOpen(false)}
             >
-              <Home className="mr-3 h-5 w-5" />
+              <ClientSafeIcon icon={Home} className="mr-3 h-5 w-5" />
               Home
             </Link>
 
@@ -215,7 +216,7 @@ const Navigation = () => {
                 }`}
               onClick={() => setMenuOpen(false)}
             >
-              <Package className="mr-3 h-5 w-5" />
+              <ClientSafeIcon icon={Package} className="mr-3 h-5 w-5" />
               Products
             </Link>
 
@@ -226,7 +227,7 @@ const Navigation = () => {
                   }`}
                 onClick={() => setMenuOpen(false)}
               >
-                <LayoutDashboard className="mr-3 h-5 w-5" />
+                <ClientSafeIcon icon={LayoutDashboard} className="mr-3 h-5 w-5" />
                 Dashboard
               </Link>
             )}
@@ -237,7 +238,7 @@ const Navigation = () => {
                 }`}
               onClick={() => setMenuOpen(false)}
             >
-              <ShoppingCart className="mr-3 h-5 w-5" />
+              <ClientSafeIcon icon={ShoppingCart} className="mr-3 h-5 w-5" />
               Cart
             </Link>
 
@@ -247,7 +248,7 @@ const Navigation = () => {
                 }`}
               onClick={() => setMenuOpen(false)}
             >
-              <Heart className="mr-3 h-5 w-5" />
+              <ClientSafeIcon icon={Heart} className="mr-3 h-5 w-5" />
               Wishlist
             </Link>
 
