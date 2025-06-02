@@ -30,8 +30,6 @@ const transformCategory = (apiCategory: any): Category => {
  * Converts snake_case to camelCase and handles missing properties
  */
 const transformProduct = (apiProduct: any): Product => {
-
-
     // Map API condition values to frontend types
     const mapCondition = (condition: string): ProductCondition => {
         switch (condition) {
