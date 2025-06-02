@@ -23,6 +23,7 @@ import { LoadingState } from "@/components/LoadingState";
 import { FeaturedProducts } from '@/components/FeaturedProducts';
 import { TrendingProducts } from '@/components/TrendingProducts';
 import { ClientSafeIcon } from '@/components/ClientSafeIcon';
+import { useAuth } from '@/contexts/AuthContext';
 
 
 const ProductsSection = () => {
@@ -58,6 +59,8 @@ const ProductsSection = () => {
 };
 
 export default function HomePage() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <main className="w-full bg-background">
       {/* Hero Section */}
@@ -206,38 +209,40 @@ export default function HomePage() {
         </Suspense>
       </ErrorBoundary>
 
-      {/* Call to Action */}
-      <section className="bg-primary text-primary-foreground py-12 md:py-16">
-        <div className="container mx-auto px-4 sm:px-6 text-center">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">
-            Start Buying and Selling Today
-          </h2>
-          <p className="text-lg sm:text-xl mb-8 text-primary-foreground/90 max-w-2xl mx-auto">
-            Join thousands of students who have found their perfect academic
-            resources.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link href="/auth/signup">
-              <Button
-                size="lg"
-                variant="secondary"
-                className="bg-background text-foreground hover:bg-accent hover:text-accent-foreground w-full sm:w-auto"
-              >
-                Create Account
-              </Button>
-            </Link>
-            <Link href="/product">
-              <Button
-                size="lg"
-                variant="outline"
-                className="text-primary-foreground border-primary-foreground hover:bg-primary-foreground hover:text-primary w-full sm:w-auto"
-              >
-                Browse Marketplace
-              </Button>
-            </Link>
+      {/* Call to Action - Only show for unauthenticated users */}
+      {!isAuthenticated && (
+        <section className="bg-primary text-primary-foreground py-12 md:py-16">
+          <div className="container mx-auto px-4 sm:px-6 text-center">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">
+              Start Buying and Selling Today
+            </h2>
+            <p className="text-lg sm:text-xl mb-8 text-primary-foreground/90 max-w-2xl mx-auto">
+              Join thousands of students who have found their perfect academic
+              resources.
+            </p>
+            <div className="flex flex-col sm:flex-row justify-center gap-4">
+              <Link href="/auth/signup">
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  className="bg-background text-foreground hover:bg-accent hover:text-accent-foreground w-full sm:w-auto"
+                >
+                  Create Account
+                </Button>
+              </Link>
+              <Link href="/product">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="text-primary-foreground border-primary-foreground hover:bg-primary-foreground hover:text-primary w-full sm:w-auto"
+                >
+                  Browse Marketplace
+                </Button>
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <Footer />
     </main>

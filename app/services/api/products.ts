@@ -27,6 +27,22 @@ const ensureArray = <T>(data: T | T[] | null | undefined): T[] => {
 };
 
 /**
+ * Transform category API response to match frontend interface
+ * Converts snake_case to camelCase and handles missing properties
+ */
+const transformCategory = (apiCategory: any): Category => {
+    return {
+        id: apiCategory.id,
+        name: apiCategory.name,
+        slug: apiCategory.slug,
+        description: apiCategory.description || '',
+        image: apiCategory.image || '/placeholder.jpg',
+        productCount: apiCategory.product_count || 0,
+        isActive: apiCategory.is_active ?? true,
+    };
+};
+
+/**
  * Transform API response to match frontend interface
  * Converts snake_case to camelCase and handles missing properties
  */
@@ -253,19 +269,29 @@ export const productService = {
     // Get all categories
     getCategories: async (): Promise<Category[]> => {
         try {
-            const response = await apiClient.get<Category[]>('/products/categories/');
-            return response.data;
+            const response = await apiClient.get<{
+                count: number;
+                next: string | null;
+                previous: string | null;
+                results: any[];
+            }>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORIES);
+
+            // Transform the categories to match frontend interface
+            const categories = ensureArray(response.data.results);
+            return categories.map(transformCategory);
         } catch (error) {
-            throw handleApiError(error);
+            console.error('Failed to fetch categories:', error);
+            return []; // Return empty array instead of throwing
         }
     },
 
     // fetch category using the slug identifier
     fetchCategoryBySlug: async (slug: string): Promise<Category> => {
         try {
-            const response = await apiClient.get<Category>(`/products/categories/${slug}/`);
-            return response.data;
+            const response = await apiClient.get<any>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORY_DETAILS(slug));
+            return transformCategory(response.data);
         } catch (error) {
+            console.error('Failed to fetch category by slug:', error);
             throw handleApiError(error)
         }
     },
@@ -273,17 +299,27 @@ export const productService = {
     // Featured Categories
     fetchFeaturedCategories: async (): Promise<Category[]> => {
         try {
-            const response = await apiClient.get<ApiResponse<Category>>('/products/categories/featured/');
-            return response.data.results || [];
+            // Use the main categories endpoint and filter for featured ones
+            // or implement a specific featured endpoint if available
+            const response = await apiClient.get<{
+                count: number;
+                next: string | null;
+                previous: string | null;
+                results: any[];
+            }>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORIES}?featured=true`);
+
+            const categories = ensureArray(response.data.results);
+            return categories.map(transformCategory);
         } catch (error) {
-            throw handleApiError(error)
+            console.error('Failed to fetch featured categories:', error);
+            return []; // Return empty array instead of throwing
         }
     },
 
     // fetch stats for the category
     fetchCategoryStats: async (categoryId: number): Promise<CategoryStats> => {
         try {
-            const response = await apiClient.get<CategoryStats>(`/categories/${categoryId}/stats/`);
+            const response = await apiClient.get<CategoryStats>(`/products/categories/${categoryId}/stats/`);
             return response.data;
         } catch (error) {
             throw handleApiError(error)
@@ -293,14 +329,28 @@ export const productService = {
     // Get products by category
     getProductsByCategory: async (slug: string, page = 1): Promise<ProductSearchResponse> => {
         try {
-            const response = await apiClient.get<ProductSearchResponse>(
-                `/products/categories/${slug}/products/`,
-                {
-                    params: { page }
+            // Use the marketplace search endpoint with category filter
+            const response = await apiClient.get<{
+                count: number;
+                next: string | null;
+                previous: string | null;
+                results: any[];
+            }>(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, {
+                params: {
+                    category: slug,
+                    page
                 }
-            );
-            return response.data;
+            });
+
+            // Transform the response to match expected format
+            return {
+                count: response.data.count,
+                next: response.data.next,
+                previous: response.data.previous,
+                results: response.data.results.map(transformProduct)
+            };
         } catch (error) {
+            console.error('Failed to fetch products by category:', error);
             throw handleApiError(error);
         }
     },

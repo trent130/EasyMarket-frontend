@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useState, useEffect } from "react";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,9 +13,17 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { addProductApi } from "@/services/api/add-product";
+import { productService } from "@/services/api/products";
 import { toast } from "sonner";
-import { ProductDraft } from "@/types/product";
+import { ProductDraft, Category } from "@/types/product";
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   description: z.string().min(10, "Description must be at least 10 characters"),
@@ -24,12 +33,17 @@ const formSchema = z.object({
   quantity: z.string().refine((val) => !isNaN(Number(val)) && Number(val) >= 0, {
     message: "Quantity must be a non-negative number",
   }),
+  category: z.string().min(1, "Please select a category"),
+  condition: z.string().min(1, "Please select a condition"),
 });
 type FormValues = z.infer<typeof formSchema>;
 interface AddProductFormProps {
   onSuccess?: () => void;
 }
 export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -37,19 +51,43 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
       description: "",
       price: "",
       quantity: "",
+      category: "",
+      condition: "",
     },
   });
+
+  // Fetch categories on component mount
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const categoriesData = await productService.getCategories();
+        if (Array.isArray(categoriesData)) {
+          setCategories(categoriesData);
+        } else {
+          console.warn('Categories API returned non-array data:', categoriesData);
+          setCategories([]);
+        }
+      } catch (error) {
+        console.error('Failed to fetch categories:', error);
+        setCategories([]);
+      } finally {
+        setLoadingCategories(false);
+      }
+    };
+    fetchCategories();
+  }, []);
   const onSubmit = async (data: FormValues) => {
     try {
       console.log("Form submitted:", data);
       
       // Convert string values to appropriate types and match ProductDraft interface
+      const selectedCategory = categories.find(cat => cat.slug === data.category);
       const productData: ProductDraft = {
         title: data.name,
         description: data.description,
         price: parseFloat(data.price),
-        category: 1, // Default category - should be selected by user in a real form
-        condition: 'good', // Default condition - should be selected by user
+        category: selectedCategory?.id || 1, // Use selected category ID
+        condition: data.condition as 'new' | 'good' | 'fair' | 'poor',
         images: [], // No images for now
         in_stock: parseInt(data.quantity, 10) > 0,
         draft: true

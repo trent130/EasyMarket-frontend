@@ -14,14 +14,16 @@ import {
   CheckCircle,
 
 } from '@mui/icons-material';
-import { Product } from '@/types/product';
+import { Product, Category } from '@/types/product';
 import { myProductsApi } from '@/services/api/my-products';
+import { productService } from '@/services/api/products';
 import { LoadingState } from '@/components/LoadingState';
 import Image from 'next/image';
 
 export default function MyProducts() {
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -34,6 +36,25 @@ export default function MyProducts() {
     total: 0,
     limit: 12
   });
+
+  // Fetch categories on component mount
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const categoriesData = await productService.getCategories();
+        if (Array.isArray(categoriesData)) {
+          setCategories(categoriesData);
+        } else {
+          console.warn('Categories API returned non-array data:', categoriesData);
+          setCategories([]);
+        }
+      } catch (error) {
+        console.error('Failed to fetch categories:', error);
+        setCategories([]);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -162,10 +183,11 @@ export default function MyProducts() {
             onChange={(e) => setCategoryFilter(e.target.value)}
           >
             <option value="all">All Categories</option>
-            <option value="Computer Science">Computer Science</option>
-            <option value="Mathematics">Mathematics</option>
-            <option value="Physics">Physics</option>
-            <option value="Engineering">Engineering</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.slug}>
+                {category.name}
+              </option>
+            ))}
           </select>
 
           <select
