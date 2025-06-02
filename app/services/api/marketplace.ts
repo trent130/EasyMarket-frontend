@@ -5,7 +5,7 @@ import { Review, CartItem } from '@/types/marketplace';
 import { API_CONFIG } from './config';
 import { Orders } from '@/types/orders';
 import { Category } from '@/types/product';
-import { categoryCache, cartCache, wishlistCache, sellerCache, generateCacheKey } from './cache';
+import { categoryCache, cartCache, wishlistCache, generateCacheKey } from './cache';
 import { handleApiError } from '@/utils/errorHandling';
 // Note: ensureArray and getSellerName are no longer needed since we're using the new by-seller endpoint
 // which provides seller information directly
@@ -529,30 +529,60 @@ export const marketplaceApi = {
         throw new Error('Invalid product ID provided');
       }
 
-      // First get or create a cart
-      let cartResponse;
-      try {
-        cartResponse = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.CART);
-      } catch {
-        // If cart doesn't exist, create one
-        cartResponse = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART, {});
-      }
+      // First get cart (will handle creation if needed)
+      const cartResponse = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.CART);
+      console.log('🛒 Cart GET response:', cartResponse.data);
 
       // Extract cart data - handle both paginated and direct responses
       let cartData;
-      if (cartResponse.data.results && Array.isArray(cartResponse.data.results)) {
-        // Paginated response
+      console.log('🔍 Analyzing cart response structure:', {
+        hasResults: !!cartResponse.data.results,
+        isResultsArray: Array.isArray(cartResponse.data.results),
+        resultsLength: cartResponse.data.results?.length,
+        hasDirectId: !!cartResponse.data.id,
+        fullResponse: cartResponse.data
+      });
+
+      if (cartResponse.data.results && Array.isArray(cartResponse.data.results) && cartResponse.data.results.length > 0) {
+        // Paginated response with existing cart
         cartData = cartResponse.data.results[0];
+        console.log('📦 Using existing cart data:', cartData);
       } else if (cartResponse.data.id) {
         // Direct cart object
         cartData = cartResponse.data;
+        console.log('📦 Using direct cart data:', cartData);
+      } else if (cartResponse.data.results && Array.isArray(cartResponse.data.results) && cartResponse.data.results.length === 0) {
+        // Empty results array - no cart exists for this user, create one
+        console.log('🛒 No cart exists for user, creating new cart...');
+        try {
+          const createResponse = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART, {});
+          console.log('🛒 Cart CREATE response:', createResponse.data);
+          cartData = createResponse.data;
+        } catch (createError) {
+          console.error('❌ Failed to create cart:', createError);
+          throw new Error('Failed to create cart');
+        }
       } else {
+        console.error('❌ Unable to extract cart data from response:', cartResponse.data);
         throw new Error('Unable to get cart information');
       }
 
-      if (!cartData || !cartData.id) {
+      if (!cartData) {
+        console.error('❌ Cart data is null/undefined:', cartData);
+        throw new Error('Cart data not found');
+      }
+
+      if (!cartData.id) {
+        console.error('❌ Cart ID missing from cart data:', {
+          cartData,
+          hasId: !!cartData?.id,
+          idValue: cartData?.id,
+          cartDataKeys: Object.keys(cartData || {})
+        });
         throw new Error('Cart ID not found');
       }
+
+      console.log('✅ Cart ID found:', cartData.id);
 
       // Now add the item to the cart using the correct endpoint
       const response = await apiClient.post<CartItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}${cartData.id}/add_item/`, {

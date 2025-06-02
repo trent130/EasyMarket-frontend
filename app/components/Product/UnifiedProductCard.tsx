@@ -55,8 +55,17 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
     e.preventDefault();
     e.stopPropagation();
 
+    // Debug logging to see what's happening
+    console.log('🛒 Add to cart clicked for product:', {
+      id: product.id,
+      title: product.title,
+      availableStock: product.availableStock,
+      stock: stock
+    });
+
     if (product.availableStock && product.availableStock > 0) {
       try {
+        console.log('✅ Stock available, adding to cart...');
         // Use context's addToCart which now calls the API
         await addToCart(product);
         toast({
@@ -64,13 +73,23 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
           description: `${product.title} has been added to your cart.`,
         });
       } catch (error) {
-        console.error('Failed to add to cart:', error);
+        console.error('❌ Failed to add to cart:', error);
         toast({
           title: "Error",
           description: "Failed to add product to cart. Please try again.",
           variant: "destructive",
         });
       }
+    } else {
+      console.log('❌ No stock available:', {
+        availableStock: product.availableStock,
+        stockCheck: product.availableStock && product.availableStock > 0
+      });
+      toast({
+        title: "Out of Stock",
+        description: "This product is currently out of stock.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -123,6 +142,15 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
   const info = conditionInfo[condition] || conditionInfo.good;
   const stock = product.availableStock ?? 0;
   const productSlug = product.slug || product.id?.toString() || '';
+
+  // Debug logging to see product data
+  console.log('🔍 Product data in UnifiedProductCard:', {
+    id: product.id,
+    title: product.title,
+    availableStock: product.availableStock,
+    stock: stock,
+    buttonDisabled: !stock
+  });
 
   // Don't render if essential data is missing
   if (!product.id && !product.slug) {
@@ -281,7 +309,7 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
               <Button
                 size="sm"
                 variant={stock > 0 ? "default" : "outline"}
-                disabled={!stock}
+                disabled={stock <= 0}
                 onClick={handleAddToCart}
                 className="flex-1"
               >
