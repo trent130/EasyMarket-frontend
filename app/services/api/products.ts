@@ -14,7 +14,6 @@ import type {
 } from '@/types/product';
 import apiClient from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
-import { ApiResponse } from '@/types/api';
 import { CategoryStats } from '@/types/common';
 import { API_CONFIG } from './config';
 
@@ -327,7 +326,7 @@ export const productService = {
     // fetch category using the slug identifier
     fetchCategoryBySlug: async (slug: string): Promise<Category> => {
         try {
-            const response = await apiClient.get<any>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORY_DETAILS(slug));
+            const response = await apiClient.get<any>(API_CONFIG.ENDPOINTS.PRODUCTS.CATEGORY_DETAILS(slug));
             return transformCategory(response.data);
         } catch (error) {
             console.error('Failed to fetch category by slug:', error);

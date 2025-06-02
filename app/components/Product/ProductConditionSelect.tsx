@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { productService } from '@/services/api/products';
 import { ProductConditionOption } from '@/types/product';
+import { ensureArray } from '@/utils/arrayUtils';
 
 interface ProductConditionSelectProps {
   value?: string;
@@ -28,13 +29,13 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
       try {
         setLoading(true);
         const response = await productService.getConditions();
-        setConditions(response.conditions);
+        setConditions(ensureArray(response.conditions));
         setError(null);
-      } catch (err) {
+      } catch {
         setError('Failed to load conditions');
         // Use fallback conditions
         const fallback = productService.getConditionsFallback();
-        setConditions(fallback.conditions);
+        setConditions(ensureArray(fallback.conditions));
       } finally {
         setLoading(false);
       }
@@ -76,7 +77,7 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
         {!required && (
           <option value="">{placeholder}</option>
         )}
-        {conditions.map((condition) => (
+        {ensureArray(conditions).map((condition) => (
           <option key={condition.value} value={condition.value}>
             {condition.display_name}
           </option>
@@ -114,10 +115,10 @@ export const ProductConditionRadio: React.FC<ProductConditionRadioProps> = ({
     const fetchConditions = async () => {
       try {
         const response = await productService.getConditions();
-        setConditions(response.conditions);
-      } catch (err) {
+        setConditions(ensureArray(response.conditions));
+      } catch {
         const fallback = productService.getConditionsFallback();
-        setConditions(fallback.conditions);
+        setConditions(ensureArray(fallback.conditions));
       } finally {
         setLoading(false);
       }
@@ -132,7 +133,7 @@ export const ProductConditionRadio: React.FC<ProductConditionRadioProps> = ({
 
   return (
     <div className={`space-y-2 ${className}`}>
-      {conditions.map((condition) => (
+      {ensureArray(conditions).map((condition) => (
         <label
           key={condition.value}
           className={`
@@ -178,10 +179,10 @@ export const ConditionFilter: React.FC<ConditionFilterProps> = ({
     const fetchConditions = async () => {
       try {
         const response = await productService.getConditions();
-        setConditions(response.conditions);
-      } catch (err) {
+        setConditions(ensureArray(response.conditions));
+      } catch {
         const fallback = productService.getConditionsFallback();
-        setConditions(fallback.conditions);
+        setConditions(ensureArray(fallback.conditions));
       } finally {
         setLoading(false);
       }
@@ -214,7 +215,7 @@ export const ConditionFilter: React.FC<ConditionFilterProps> = ({
             All
           </button>
         )}
-        {conditions.map((condition) => (
+        {ensureArray(conditions).map((condition) => (
           <button
             key={condition.value}
             onClick={() => onConditionChange(condition.value)}

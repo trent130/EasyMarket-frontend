@@ -149,7 +149,7 @@ function SearchPageContent() {
 
     const handleAddToWishlist = async (product: Product) => {
         try {
-            await marketplaceApi.addToWishlist(product.slug);
+            await marketplaceApi.addToWishlist(product.id);
             toast({
                 description: 'Product added to wishlist successfully.'
             })

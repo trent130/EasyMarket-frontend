@@ -7,6 +7,7 @@ import { Orders } from '@/types/orders';
 import { Category } from '@/types/product';
 import { categoryCache, cartCache, wishlistCache, generateCacheKey } from './cache';
 import { handleApiError } from '@/utils/errorHandling';
+import { ensureArray } from '@/utils/arrayUtils';
 
 /**
  * Transform category API response to match frontend interface
@@ -180,7 +181,7 @@ export const marketplaceApi = {
       const cachedData = categoryCache.get<Category & { subcategories: Category[]; featured_products: Product[] }>(cacheKey);
       if (cachedData) return cachedData;
 
-      const response = await apiClient.get<any>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORY_DETAILS(slug));
+      const response = await apiClient.get<any>(API_CONFIG.ENDPOINTS.PRODUCTS.CATEGORY_DETAILS(slug));
 
       // Transform the response data
       const transformedData = {
@@ -201,49 +202,128 @@ export const marketplaceApi = {
     }
   },
 
-  // Wishlist
-  getWishlist: async (): Promise<WishlistItem[]> => {
+  // Enhanced Wishlist API
+  getWishlist: async (): Promise<{
+    id: number;
+    items: WishlistItem[];
+    total_items: number;
+    created_at: string;
+    updated_at: string;
+  }> => {
     try {
       const cacheKey = 'wishlist';
-      const cachedData = wishlistCache.get<WishlistItem[]>(cacheKey);
+      const cachedData = wishlistCache.get<{
+        id: number;
+        items: WishlistItem[];
+        total_items: number;
+        created_at: string;
+        updated_at: string;
+      }>(cacheKey);
       if (cachedData) return cachedData;
 
-      const response = await apiClient.get<WishlistItem[]>(API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST);
-      wishlistCache.set(cacheKey, response.data);
-      return response.data;
+      const response = await apiClient.get<{
+        id: number;
+        items: WishlistItem[];
+        total_items: number;
+        created_at: string;
+        updated_at: string;
+      }>(API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST);
+
+      // Ensure items is always an array
+      const wishlistData = {
+        ...response.data,
+        items: ensureArray(response.data?.items || [])
+      };
+
+      wishlistCache.set(cacheKey, wishlistData);
+      return wishlistData;
     } catch (error) {
-      if (error) {
-        throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
+      console.error('Failed to fetch wishlist:', error);
+      // Return empty wishlist if none exists
+      return {
+        id: 0,
+        items: [],
+        total_items: 0,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
     }
   },
 
-  addToWishlist: async (productId: string): Promise<WishlistItem> => {
+  addToWishlist: async (productId: number): Promise<WishlistItem> => {
     try {
-      const response = await apiClient.post<WishlistItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}${productId}/add/`, { product_id: productId });
+      const response = await apiClient.post<WishlistItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}add/`, {
+        product_id: productId
+      });
       wishlistCache.delete('wishlist'); // Invalidate wishlist cache
       return response.data;
     } catch (error) {
-      if (error) {
-        throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
+      throw handleApiError(error);
     }
   },
 
-  removeFromWishlist: async (productId: string): Promise<void> => {
+  removeFromWishlist: async (itemId: number): Promise<void> => {
     try {
-      await apiClient.post<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}${productId}/remove/`, { product_id: productId });
+      await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}items/${itemId}/`);
       wishlistCache.delete('wishlist'); // Invalidate wishlist cache
     } catch (error) {
-      if (error) {
-        throw handleApiError(error);
+      throw handleApiError(error);
+    }
+  },
+
+  // Check if product is in wishlist
+  isInWishlist: async (productId: number): Promise<boolean> => {
+    try {
+      const response = await apiClient.get(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}check/${productId}/`);
+      return response.data.is_in_wishlist;
+    } catch (error) {
+      console.error('Failed to check wishlist status:', error);
+      return false;
+    }
+  },
+
+  // Clear entire wishlist
+  clearWishlist: async (): Promise<void> => {
+    try {
+      await apiClient.delete(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}clear/`);
+      wishlistCache.delete('wishlist'); // Invalidate wishlist cache
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  // Get wishlist item count
+  getWishlistCount: async (): Promise<number> => {
+    try {
+      const wishlist = await marketplaceApi.getWishlist();
+      return wishlist.total_items;
+    } catch (error) {
+      console.error('Failed to get wishlist count:', error);
+      return 0;
+    }
+  },
+
+  // Toggle wishlist status (add if not in wishlist, remove if in wishlist)
+  toggleWishlist: async (productId: number): Promise<{ added: boolean; item?: WishlistItem }> => {
+    try {
+      const isInWishlist = await marketplaceApi.isInWishlist(productId);
+
+      if (isInWishlist) {
+        // Find the item and remove it
+        const wishlist = await marketplaceApi.getWishlist();
+        const item = wishlist.items.find(item => item.product.id === productId);
+        if (item) {
+          await marketplaceApi.removeFromWishlist(item.id);
+        }
+        return { added: false };
       } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
+        // Add to wishlist
+        const item = await marketplaceApi.addToWishlist(productId);
+        return { added: true, item };
       }
+    } catch (error) {
+      console.error('Failed to toggle wishlist:', error);
+      throw error;
     }
   },
 

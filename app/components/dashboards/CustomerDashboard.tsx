@@ -23,7 +23,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { ordersApi } from '@/services/api/orders';
 import { myProductsApi } from '@/services/api/my-products';
-import { wishlistApi } from '@/services/api/wishlist';
+import { marketplaceApi } from '@/services/api/marketplace';
 import { cartApi } from '@/services/api/cart';
 
 interface RecentOrder {
@@ -78,7 +78,7 @@ export const CustomerDashboard: React.FC = () => {
         const [orders, products, wishlist, cart] = await Promise.all([
           ordersApi.getOrders({ per_page: 5 }),
           myProductsApi.getMyProducts({ limit: 5 }),
-          wishlistApi.getWishlist(),
+          marketplaceApi.getWishlist(),
           cartApi.getCart()
         ]);
 
