@@ -52,8 +52,21 @@ export default function CartPage() {
     const handleRemoveFromCart = async (productId: number | string) => {
         try {
             const id = typeof productId === 'string' ? parseInt(productId, 10) : productId;
-            await marketplaceApi.removeFromCart(id);
-            setCart(prevCart => Array.isArray(prevCart) ? prevCart.filter(item => item.id !== productId) : []);
+
+            // Find the cart item to get the actual product ID
+            const cartItem = cart.find(item => item.id === id || item.product.id === id);
+            if (!cartItem) {
+                console.error('Cart item not found for ID:', id);
+                return;
+            }
+
+            // Use the marketplace API to remove the item
+            await marketplaceApi.removeFromCart(cartItem.product.id);
+
+            // Update local state for immediate UI feedback
+            setCart(prevCart => Array.isArray(prevCart) ? prevCart.filter(item =>
+                item.id !== id && item.product.id !== id
+            ) : []);
         } catch (e: unknown) {
             // Log error for debugging but don't show to user
             console.error('Failed to remove item from cart:', e);
@@ -67,10 +80,22 @@ export default function CartPage() {
         }
 
         try {
-            // For now, just update locally - replace with actual API call when available
+            const id = typeof productId === 'string' ? parseInt(productId, 10) : productId;
+
+            // Find the cart item to get the actual product ID
+            const cartItem = cart.find(item => item.id === id || item.product.id === id);
+            if (!cartItem) {
+                console.error('Cart item not found for ID:', id);
+                return;
+            }
+
+            // Use the marketplace API to update quantity
+            await marketplaceApi.updateCartItem(cartItem.product.id, newQuantity);
+
+            // Update local state for immediate UI feedback
             setCart(prevCart =>
                 Array.isArray(prevCart) ? prevCart.map(item =>
-                    item.id === productId ? { ...item, quantity: newQuantity } : item
+                    item.id === id || item.product.id === id ? { ...item, quantity: newQuantity } : item
                 ) : []
             );
         } catch (e: unknown) {
@@ -154,7 +179,7 @@ export default function CartPage() {
                                                     {/* Product Image */}
                                                     <div className="flex-shrink-0">
                                                         <Image
-                                                            src={product.imageUrl || '/placeholder-image.jpg'}
+                                                            src={product.image || product.imageUrl || '/placeholder-image.jpg'}
                                                             alt={product.title || 'Product'}
                                                             width={80}
                                                             height={80}

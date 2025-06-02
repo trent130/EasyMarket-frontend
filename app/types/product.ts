@@ -55,6 +55,7 @@ export interface ProductBase {
     categoryId: number;
     categoryName: string;
     imageUrl: string;
+    image?: string; // Backend sometimes returns 'image' instead of 'imageUrl'
     isActive: boolean;
     student: ProductSeller;
     isWishlisted: boolean;

@@ -111,7 +111,7 @@ export default function WishlistPage() {
                             <Card key={item.id} className="group hover:shadow-lg transition-shadow">
                                 <div className="relative">
                                     <Image
-                                        src={item.product.imageUrl || '/placeholder-image.jpg'}
+                                        src={item.product.image || item.product.imageUrl || '/placeholder-image.jpg'}
                                         alt={item.product.title || 'Product image'}
                                         width={300}
                                         height={200}
