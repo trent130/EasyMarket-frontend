@@ -10,6 +10,20 @@ import { handleApiError } from '@/utils/errorHandling';
 import { ensureArray } from '@/utils/arrayUtils';
 
 /**
+ * Map backend condition strings to frontend ProductCondition type
+ */
+const mapCondition = (condition: string): ProductCondition => {
+  const conditionMap: Record<string, ProductCondition> = {
+    'new': 'new',
+    'like_new': 'likeNew',
+    'good': 'good',
+    'fair': 'fair',
+    'poor': 'poor'
+  };
+  return conditionMap[condition] || 'good';
+};
+
+/**
  * Transform category API response to match frontend interface
  * Converts snake_case to camelCase and handles missing properties
  */
@@ -225,16 +239,75 @@ export const marketplaceApi = {
 
       const response = await apiClient.get<{
         id: number;
-        items: WishlistItem[];
-        total_items: number;
+        user: string;
+        products: any[];
         created_at: string;
-        updated_at: string;
       }>(API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST);
 
-      // Ensure items is always an array
+      // Transform backend response to frontend format
+      const backendData = response.data;
       const wishlistData = {
-        ...response.data,
-        items: ensureArray(response.data?.items || [])
+        id: backendData.id,
+        items: ensureArray(backendData.products || []).map((product: any): WishlistItem => ({
+          id: product.id,
+          product: {
+            id: product.id,
+            slug: product.slug || '',
+            title: product.title,
+            description: product.description || '',
+            price: parseFloat(product.price) || 0,
+            categoryId: product.category || 0,
+            categoryName: product.category_name || '',
+            imageUrl: product.image || '/placeholder.jpg',
+            isActive: true,
+            student: {
+              id: product.student || 0,
+              username: product.student_name || 'Unknown',
+              rating: 0,
+              products_count: 0,
+              joined_date: ''
+            },
+            isWishlisted: true, // It's in the wishlist, so it's wishlisted
+            availableStock: product.available_stock || 0,
+            condition: mapCondition(product.condition || 'good'),
+            createdAt: product.created_at || backendData.created_at,
+            averageRating: product.average_rating || 0,
+            updatedAt: product.updated_at || product.created_at || backendData.created_at,
+            variants: {
+              id: 0,
+              name: '',
+              sku: '',
+              priceAdjustment: 0,
+              availableStock: product.available_stock || 0,
+              finalPrice: parseFloat(product.price) || 0,
+              isActive: true
+            },
+            statistics: {
+              totalSales: 0,
+              totalRevenue: 0,
+              lastSaleDate: '',
+              averageRating: product.average_rating || 0,
+              reviewCount: 0,
+              viewsCount: 0,
+              avatar: {} as File
+            },
+            reviews: {
+              id: '',
+              userId: '',
+              reviewer_name: '',
+              rating: 0,
+              comment: '',
+              created_at: '',
+              recent: [],
+              average: product.average_rating || 0,
+              count: 0
+            }
+          },
+          added_at: product.created_at || backendData.created_at
+        })),
+        total_items: ensureArray(backendData.products || []).length,
+        created_at: backendData.created_at,
+        updated_at: backendData.created_at // Backend doesn't provide updated_at
       };
 
       wishlistCache.set(cacheKey, wishlistData);
@@ -273,13 +346,31 @@ export const marketplaceApi = {
     }
   },
 
-  // Check if product is in wishlist
-  isInWishlist: async (productId: number): Promise<boolean> => {
+  // Check if product is in wishlist (requires product slug)
+  isInWishlist: async (productSlug: string): Promise<boolean> => {
     try {
-      const response = await apiClient.get(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}check/${productId}/`);
-      return response.data.is_in_wishlist;
+      const response = await apiClient.get(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}${productSlug}/check/`);
+      return response.data.in_wishlist;
     } catch (error) {
       console.error('Failed to check wishlist status:', error);
+      return false;
+    }
+  },
+
+  // Check if product is in wishlist by ID (helper function)
+  isInWishlistById: async (productId: number): Promise<boolean> => {
+    try {
+      // Get the product details to find the slug
+      const productsResponse = await apiClient.get(`/products/products/?id=${productId}`);
+      const products = productsResponse.data.results || [];
+      const product = products.find((p: any) => p.id === productId);
+
+      if (product && product.slug) {
+        return await marketplaceApi.isInWishlist(product.slug);
+      }
+      return false;
+    } catch (error) {
+      console.error('Failed to check wishlist status by ID:', error);
       return false;
     }
   },
@@ -308,7 +399,7 @@ export const marketplaceApi = {
   // Toggle wishlist status (add if not in wishlist, remove if in wishlist)
   toggleWishlist: async (productId: number): Promise<{ added: boolean; item?: WishlistItem }> => {
     try {
-      const isInWishlist = await marketplaceApi.isInWishlist(productId);
+      const isInWishlist = await marketplaceApi.isInWishlistById(productId);
 
       if (isInWishlist) {
         // Find the item and remove it

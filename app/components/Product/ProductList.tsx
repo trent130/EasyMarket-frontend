@@ -55,17 +55,12 @@ export default function ProductList({ initialProducts = [], initialCategories = 
 
     // Load categories if not provided
     useEffect(() => {
-        console.log('Categories useEffect triggered, categories.length:', categories.length);
-
         if (categories.length === 0) {
-            console.log('Fetching categories...');
             productService.getCategories()
                 .then(categoriesData => {
-                    console.log('Categories API response:', categoriesData);
                     // Ensure categoriesData is an array before setting
                     if (Array.isArray(categoriesData)) {
                         setCategories(categoriesData);
-                        console.log('Categories set:', categoriesData.length, 'items');
                     } else {
                         console.warn('Categories API returned non-array data:', categoriesData);
                         setCategories([]);
@@ -75,10 +70,8 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                     console.error('Failed to fetch categories:', error);
                     setCategories([]);
                 });
-        } else {
-            console.log('Categories already loaded, skipping fetch');
         }
-    }, []); // Run only once on mount
+    }, [categories.length]); // Include categories.length dependency
 
     // Client-side filtering function
     const applyClientSideFilters = (products: Product[], filters: ProductSearchFilters): Product[] => {
@@ -149,18 +142,14 @@ export default function ProductList({ initialProducts = [], initialCategories = 
             setLoading(true);
             try {
                 // Always fetch all products first (since backend filtering doesn't work)
-                console.log('Fetching all products for client-side filtering...');
                 const productsResults = await marketplaceApi.getProducts({});
 
                 if (Array.isArray(productsResults.results)) {
-                    console.log('Fetched', productsResults.results.length, 'products from API');
-
                     // Apply client-side filtering
                     let filteredProducts = applyClientSideFilters(productsResults.results, searchFilters);
-                    console.log('After filtering:', filteredProducts.length, 'products');
 
                     // Apply sorting
-                    filteredProducts = applySorting(filteredProducts, searchFilters.sort_by || 'relevance');
+                    filteredProducts = applySorting(filteredProducts, searchFilters.sort_by || 'newest');
 
                     // Apply pagination
                     const pageSize = searchFilters.page_size || 12;
@@ -168,8 +157,6 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                     const startIndex = (currentPage - 1) * pageSize;
                     const endIndex = startIndex + pageSize;
                     const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
-
-                    console.log('After pagination:', paginatedProducts.length, 'products for page', currentPage);
 
                     setProducts(paginatedProducts);
                     setTotalPages(Math.ceil(filteredProducts.length / pageSize));
@@ -238,17 +225,9 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                                 <CircularProgress />
                             </Box>
                         ) : products.length === 0 ? (
-                            <div>
-                                <Typography>No products found matching your criteria.</Typography>
-                                <Typography variant="body2" sx={{ mt: 2 }}>
-                                    Debug: Products array length: {products.length}
-                                </Typography>
-                            </div>
+                            <Typography>No products found matching your criteria.</Typography>
                         ) : (
                             <>
-                                <Typography variant="body2" sx={{ mb: 2, color: 'text.secondary' }}>
-                                    Debug: Found {products.length} products
-                                </Typography>
                                 <ResponsiveProductGrid products={products} />
                                 <Box display="flex" justifyContent="center" mt={4}>
                                     <Pagination
