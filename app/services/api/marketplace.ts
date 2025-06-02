@@ -9,6 +9,22 @@ import { categoryCache, cartCache, wishlistCache, generateCacheKey } from './cac
 import { handleApiError } from '@/utils/errorHandling';
 
 /**
+ * Transform category API response to match frontend interface
+ * Converts snake_case to camelCase and handles missing properties
+ */
+const transformCategory = (apiCategory: any): Category => {
+    return {
+        id: apiCategory.id,
+        name: apiCategory.name,
+        slug: apiCategory.slug,
+        description: apiCategory.description || '',
+        image: apiCategory.image || '/placeholder.jpg',
+        productCount: apiCategory.product_count || 0,
+        isActive: apiCategory.is_active ?? true,
+    };
+};
+
+/**
  * Transform API response to match frontend interface
  * Converts snake_case to camelCase and handles missing properties
  */
@@ -91,12 +107,23 @@ export const marketplaceApi = {
       const cacheKey = generateCacheKey('categories', params);
       const cachedData = categoryCache.get<Category[]>(cacheKey);
       if (cachedData) return cachedData;
-  
-      const response = await apiClient.get<Category[]>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORIES, { params });
-      categoryCache.set(cacheKey, response.data);
-      return response.data;
+
+      const response = await apiClient.get<{
+        count: number;
+        next: string | null;
+        previous: string | null;
+        results: any[];
+      }>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORIES, { params });
+
+      // Transform the categories to match frontend interface
+      const categories = Array.isArray(response.data.results) ? response.data.results : [];
+      const transformedCategories = categories.map(transformCategory);
+
+      categoryCache.set(cacheKey, transformedCategories);
+      return transformedCategories;
     } catch (error) {
-      throw handleApiError(error)
+      console.error('Failed to fetch categories:', error);
+      return []; // Return empty array instead of throwing
     }
   },
 
@@ -152,14 +179,24 @@ export const marketplaceApi = {
       const cacheKey = generateCacheKey(`category:${slug}`);
       const cachedData = categoryCache.get<Category & { subcategories: Category[]; featured_products: Product[] }>(cacheKey);
       if (cachedData) return cachedData;
-  
-      const response = await apiClient.get<Category & {
-        subcategories: Category[];
-        featured_products: Product[];
-      }>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORY_DETAILS(slug));
-      categoryCache.set(cacheKey, response.data);
-      return response.data;
+
+      const response = await apiClient.get<any>(API_CONFIG.ENDPOINTS.MARKETPLACE.CATEGORY_DETAILS(slug));
+
+      // Transform the response data
+      const transformedData = {
+        ...transformCategory(response.data),
+        subcategories: Array.isArray(response.data.subcategories)
+          ? response.data.subcategories.map(transformCategory)
+          : [],
+        featured_products: Array.isArray(response.data.featured_products)
+          ? response.data.featured_products.map(transformProduct)
+          : []
+      };
+
+      categoryCache.set(cacheKey, transformedData);
+      return transformedData;
     } catch (error) {
+      console.error('Failed to fetch category details:', error);
       throw handleApiError(error)
     }
   },
