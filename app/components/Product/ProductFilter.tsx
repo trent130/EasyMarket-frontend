@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
     Box,
     Typography,
@@ -21,7 +21,8 @@ import {
 } from '@mui/material';
 import { X } from 'lucide-react';
 import { FiFilter as FilterList } from 'react-icons/fi';
-import { ProductSearchFilters, Category, ProductCondition } from '@/types/product';
+import { ProductSearchFilters, Category, ProductCondition, ProductConditionOption } from '@/types/product';
+import { productService } from '@/services/api/products';
 import { useHydration } from '@/hooks/useHydration';
 
 interface ProductFilterProps {
@@ -30,19 +31,31 @@ interface ProductFilterProps {
     onChange: (filters: Partial<ProductSearchFilters>) => void;
 }
 
-const conditions: { value: ProductCondition; label: string }[] = [
-    { value: 'new', label: 'New' },
-    { value: 'likeNew', label: 'Like New' },
-    { value: 'good', label: 'Good' },
-    { value: 'fair', label: 'Fair' },
-    { value: 'poor', label: 'Poor' }
-];
-
 export default function ProductFilter({ categories, filters, onChange }: ProductFilterProps) {
     const [showFilterMenu, setShowFilterMenu] = useState(false);
+    const [conditions, setConditions] = useState<ProductConditionOption[]>([]);
+    const [loadingConditions, setLoadingConditions] = useState(true);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const isHydrated = useHydration();
+
+    // Fetch conditions on component mount
+    useEffect(() => {
+        const fetchConditions = async () => {
+            try {
+                const response = await productService.getConditions();
+                setConditions(response.conditions);
+            } catch (error) {
+                console.error('Failed to fetch conditions:', error);
+                // Use fallback conditions
+                const fallback = productService.getConditionsFallback();
+                setConditions(fallback.conditions);
+            } finally {
+                setLoadingConditions(false);
+            }
+        };
+        fetchConditions();
+    }, []);
 
     // Ensure consistent default values for hydration
     const safeFilters = useMemo(() => ({
@@ -142,7 +155,7 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                         <MenuItem value="">All Conditions</MenuItem>
                         {conditions.map((condition) => (
                             <MenuItem key={condition.value} value={condition.value}>
-                                {condition.label}
+                                {condition.display_name}
                             </MenuItem>
                         ))}
                     </Select>

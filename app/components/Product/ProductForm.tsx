@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ProductConditionSelect } from "./ProductConditionSelect";
 import { addProductApi } from "@/services/api/add-product";
 import { productService } from "@/services/api/products";
 import { toast } from "sonner";
@@ -177,10 +178,58 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
             )}
           />
         </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="category"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Category</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder={loadingCategories ? "Loading..." : "Select a category"} />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {categories.map((category) => (
+                      <SelectItem key={category.id} value={category.slug}>
+                        {category.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="condition"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Condition</FormLabel>
+                <FormControl>
+                  <ProductConditionSelect
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Select condition"
+                    required
+                    className="w-full"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
         <Button
           type="submit"
           className="w-full bg-black hover:bg-gray-900 text-white"
-          disabled={form.formState.isSubmitting}
+          disabled={form.formState.isSubmitting || loadingCategories}
         >
           {form.formState.isSubmitting ? "Adding..." : "Add Product"}
         </Button>
