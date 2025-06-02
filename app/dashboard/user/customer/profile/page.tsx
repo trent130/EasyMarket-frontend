@@ -142,6 +142,25 @@ export default function UserProfilePage() {
                                     label="Username"
                                     value={user.username}
                                     disabled
+                                    sx={{
+                                        '& .MuiOutlinedInput-root': {
+                                            '& fieldset': {
+                                                borderColor: 'rgba(255, 255, 255, 0.23)',
+                                            },
+                                            '&:hover fieldset': {
+                                                borderColor: 'rgba(255, 255, 255, 0.5)',
+                                            },
+                                            '&.Mui-focused fieldset': {
+                                                borderColor: 'primary.main',
+                                            },
+                                        },
+                                        '& .MuiInputLabel-root': {
+                                            color: 'rgba(255, 255, 255, 0.7)',
+                                        },
+                                        '& .MuiOutlinedInput-input': {
+                                            color: 'white',
+                                        },
+                                    }}
                                 />
                             </Grid>
                             <Grid item xs={12} md={6}>
@@ -152,6 +171,25 @@ export default function UserProfilePage() {
                                     value={formData.firstName}
                                     onChange={handleInputChange}
                                     disabled={!isEditing}
+                                    sx={{
+                                        '& .MuiOutlinedInput-root': {
+                                            '& fieldset': {
+                                                borderColor: 'rgba(255, 255, 255, 0.23)',
+                                            },
+                                            '&:hover fieldset': {
+                                                borderColor: 'rgba(255, 255, 255, 0.5)',
+                                            },
+                                            '&.Mui-focused fieldset': {
+                                                borderColor: 'primary.main',
+                                            },
+                                        },
+                                        '& .MuiInputLabel-root': {
+                                            color: 'rgba(255, 255, 255, 0.7)',
+                                        },
+                                        '& .MuiOutlinedInput-input': {
+                                            color: 'white',
+                                        },
+                                    }}
                                 />
                             </Grid>
                             <Grid item xs={12} md={6}>
@@ -163,6 +201,25 @@ export default function UserProfilePage() {
                                     value={formData.email}
                                     onChange={handleInputChange}
                                     disabled={!isEditing}
+                                    sx={{
+                                        '& .MuiOutlinedInput-root': {
+                                            '& fieldset': {
+                                                borderColor: 'rgba(255, 255, 255, 0.23)',
+                                            },
+                                            '&:hover fieldset': {
+                                                borderColor: 'rgba(255, 255, 255, 0.5)',
+                                            },
+                                            '&.Mui-focused fieldset': {
+                                                borderColor: 'primary.main',
+                                            },
+                                        },
+                                        '& .MuiInputLabel-root': {
+                                            color: 'rgba(255, 255, 255, 0.7)',
+                                        },
+                                        '& .MuiOutlinedInput-input': {
+                                            color: 'white',
+                                        },
+                                    }}
                                 />
                             </Grid>
                             <Grid item xs={12} md={6}>
@@ -173,6 +230,25 @@ export default function UserProfilePage() {
                                     value={formData.phone}
                                     onChange={handleInputChange}
                                     disabled={!isEditing}
+                                    sx={{
+                                        '& .MuiOutlinedInput-root': {
+                                            '& fieldset': {
+                                                borderColor: 'rgba(255, 255, 255, 0.23)',
+                                            },
+                                            '&:hover fieldset': {
+                                                borderColor: 'rgba(255, 255, 255, 0.5)',
+                                            },
+                                            '&.Mui-focused fieldset': {
+                                                borderColor: 'primary.main',
+                                            },
+                                        },
+                                        '& .MuiInputLabel-root': {
+                                            color: 'rgba(255, 255, 255, 0.7)',
+                                        },
+                                        '& .MuiOutlinedInput-input': {
+                                            color: 'white',
+                                        },
+                                    }}
                                 />
                             </Grid>
                             <Grid item xs={12}>
@@ -185,6 +261,25 @@ export default function UserProfilePage() {
                                     value={formData.address}
                                     onChange={handleInputChange}
                                     disabled={!isEditing}
+                                    sx={{
+                                        '& .MuiOutlinedInput-root': {
+                                            '& fieldset': {
+                                                borderColor: 'rgba(255, 255, 255, 0.23)',
+                                            },
+                                            '&:hover fieldset': {
+                                                borderColor: 'rgba(255, 255, 255, 0.5)',
+                                            },
+                                            '&.Mui-focused fieldset': {
+                                                borderColor: 'primary.main',
+                                            },
+                                        },
+                                        '& .MuiInputLabel-root': {
+                                            color: 'rgba(255, 255, 255, 0.7)',
+                                        },
+                                        '& .MuiOutlinedInput-input': {
+                                            color: 'white',
+                                        },
+                                    }}
                                 />
                             </Grid>
                             <Grid item xs={12}>
