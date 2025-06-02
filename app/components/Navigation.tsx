@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import SearchBar from "./search/SearchBar"
-import MobileSearchToggle from "./search/MobileSearchToggle"
+import MobileSearchToggle from "@/components/search/MobileSearchToggle"
 import { ShoppingCart, Heart, User, LayoutDashboard, Menu, X, Home, Package } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import NotificationPopup from "./NotificationPopup"
@@ -97,8 +97,10 @@ const Navigation = () => {
           <SearchBar variant="compact" size="sm" />
         </div>
 
-        {/* Mobile Search Toggle */}
-        <MobileSearchToggle className="mr-2" />
+        {/* Mobile Search Toggle - Only show on mobile screens */}
+        <div className="md:hidden">
+          <MobileSearchToggle className="mr-2" />
+        </div>
 
         {/* Hamburger Menu */}
         <Button
@@ -203,10 +205,6 @@ const Navigation = () => {
 
           {/* Mobile Menu */}
           <div className="absolute top-full left-0 right-0 md:hidden bg-background/98 backdrop-blur-md text-foreground shadow-xl border-b border-border z-[65] max-h-[calc(100vh-80px)] overflow-y-auto">
-            {/* Mobile Search */}
-            <div className="p-4 border-b border-border">
-              <SearchBar variant="mobile" size="lg" placeholder="Search products..." />
-            </div>
 
           <div className="px-4 py-4 space-y-2">
             <Link

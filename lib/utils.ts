@@ -41,7 +41,7 @@ export const formatDate = (date: string | undefined | null): string => {
       day: 'numeric',
     });
   } catch (error) {
-    return 'Invalid Date';
+    throw new Error(`Invalid date format, ${error}`);
   }
 };
 
