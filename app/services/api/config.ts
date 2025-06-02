@@ -15,6 +15,7 @@ export const API_CONFIG = {
       LIST: '/products/products/',
       DETAIL: (slug: string) => `/products/products/${slug}/`,
       REVIEWS: (productId: number) => `/products/${productId}/reviews/`,
+      CONDITIONS: '/products/conditions/',
       MY_PRODUCTS: '/marketplace/my-products/',
       MY_PRODUCT_DETAIL: (id: number) => `/marketplace/my-products/${id}/`,
       MY_PRODUCT_STATUS: (id: number) => `/marketplace/my-products/${id}/status/`,

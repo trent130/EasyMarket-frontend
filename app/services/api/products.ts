@@ -8,7 +8,9 @@ import type {
     UpdateStockData,
     Category,
     Product,
-    ProductCondition
+    ProductCondition,
+    ProductConditionOption,
+    ProductConditionsResponse
 } from '@/types/product';
 import apiClient from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
@@ -283,6 +285,43 @@ export const productService = {
             console.error('Failed to fetch categories:', error);
             return []; // Return empty array instead of throwing
         }
+    },
+
+    // Get all product conditions
+    getConditions: async (): Promise<ProductConditionsResponse> => {
+        try {
+            const response = await apiClient.get<ProductConditionOption[]>(API_CONFIG.ENDPOINTS.PRODUCTS.CONDITIONS);
+
+            // Handle both array response and object response
+            const conditions = Array.isArray(response.data)
+                ? response.data
+                : response.data || [];
+
+            return { conditions };
+        } catch (error) {
+            console.error('Failed to fetch conditions:', error);
+            // Return fallback conditions
+            return {
+                conditions: [
+                    { value: 'new', display_name: 'New' },
+                    { value: 'good', display_name: 'Good' },
+                    { value: 'fair', display_name: 'Fair' },
+                    { value: 'poor', display_name: 'Poor' }
+                ]
+            };
+        }
+    },
+
+    // Get fallback conditions (for offline use)
+    getConditionsFallback: (): ProductConditionsResponse => {
+        return {
+            conditions: [
+                { value: 'new', display_name: 'New', description: 'Brand new, never used' },
+                { value: 'good', display_name: 'Good', description: 'Lightly used, minor wear' },
+                { value: 'fair', display_name: 'Fair', description: 'Moderately used, visible wear' },
+                { value: 'poor', display_name: 'Poor', description: 'Heavily used, significant wear' }
+            ]
+        };
     },
 
     // fetch category using the slug identifier

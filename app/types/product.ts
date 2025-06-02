@@ -6,6 +6,22 @@ import { CartItem } from "./marketplace";
 export type ProductCondition = 'new' | 'likeNew' | 'good' | 'fair' | 'poor';
 
 /**
+ * Product condition option from API
+ */
+export interface ProductConditionOption {
+    value: string;
+    display_name: string;
+    description?: string;
+}
+
+/**
+ * API response for product conditions
+ */
+export interface ProductConditionsResponse {
+    conditions: ProductConditionOption[];
+}
+
+/**
  * Sort options for product search
  */
 export type ProductSortOption = 'priceAsc' | 'priceDesc' | 'newest' | 'rating' | 'popularity';
