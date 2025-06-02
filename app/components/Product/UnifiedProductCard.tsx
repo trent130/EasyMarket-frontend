@@ -248,7 +248,7 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
           <Box sx={{ mt: 'auto' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <Typography variant="h6" color="primary" sx={{ fontWeight: 600 }}>
-                ${typeof product.price === 'string' ? product.price : (product.price || 0).toFixed(2)}
+                ksh {typeof product.price === 'string' ? product.price : (product.price || 0).toFixed(2)}
               </Typography>
               <Typography
                 variant="caption"
