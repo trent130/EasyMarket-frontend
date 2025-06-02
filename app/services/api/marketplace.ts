@@ -30,6 +30,8 @@ const transformCategory = (apiCategory: any): Category => {
  * Converts snake_case to camelCase and handles missing properties
  */
 const transformProduct = (apiProduct: any): Product => {
+
+
     // Map API condition values to frontend types
     const mapCondition = (condition: string): ProductCondition => {
         switch (condition) {
@@ -162,11 +164,13 @@ export const marketplaceApi = {
         total_pages: number;
       }>(API_CONFIG.ENDPOINTS.PRODUCTS.LIST, { params });
 
-      // Temporarily return raw data to debug the issue
-      console.log('Raw API response:', response.data);
+      // Transform the products to match frontend interface
+      const transformedData = {
+        ...response.data,
+        results: response.data.results.map(transformProduct)
+      };
 
-      // Return raw data without transformation for debugging
-      return response.data;
+      return transformedData;
     } catch (error) {
       throw handleApiError(error)
     }

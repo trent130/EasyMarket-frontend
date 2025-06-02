@@ -28,6 +28,11 @@ interface ProductListProps {
  * @returns A React component that displays a list of products with filters and pagination.
  */
 export default function ProductList({ initialProducts = [], initialCategories = [] }: ProductListProps) {
+    console.log('ProductList component rendering with:', {
+        initialProducts: initialProducts.length,
+        initialCategories: initialCategories.length
+    });
+
     const router = useRouter();
     const searchParams = useSearchParams();
     const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -50,95 +55,128 @@ export default function ProductList({ initialProducts = [], initialCategories = 
 
     // Load categories if not provided
     useEffect(() => {
-        const loadCategories = async () => {
-            if (categories.length === 0) {
-                try {
-                    const categoriesData = await productService.getCategories();
+        console.log('Categories useEffect triggered, categories.length:', categories.length);
+
+        if (categories.length === 0) {
+            console.log('Fetching categories...');
+            productService.getCategories()
+                .then(categoriesData => {
+                    console.log('Categories API response:', categoriesData);
                     // Ensure categoriesData is an array before setting
                     if (Array.isArray(categoriesData)) {
                         setCategories(categoriesData);
+                        console.log('Categories set:', categoriesData.length, 'items');
                     } else {
                         console.warn('Categories API returned non-array data:', categoriesData);
                         setCategories([]);
                     }
-                } catch (error) {
+                })
+                .catch(error => {
                     console.error('Failed to fetch categories:', error);
                     setCategories([]);
+                });
+        } else {
+            console.log('Categories already loaded, skipping fetch');
+        }
+    }, []); // Run only once on mount
+
+    // Client-side filtering function
+    const applyClientSideFilters = (products: Product[], filters: ProductSearchFilters): Product[] => {
+        return products.filter(product => {
+            // Category filter
+            if (filters.category && product.categoryId !== filters.category) {
+                return false;
+            }
+
+            // Price range filter
+            if (filters.min_price && product.price < filters.min_price) {
+                return false;
+            }
+            if (filters.max_price && product.price > filters.max_price) {
+                return false;
+            }
+
+            // Condition filter
+            if (filters.condition && product.condition !== filters.condition) {
+                return false;
+            }
+
+            // In stock filter
+            if (filters.inStock && (!product.availableStock || product.availableStock <= 0)) {
+                return false;
+            }
+
+            // Search query filter
+            if (filters.query && filters.query.trim() !== '') {
+                const query = filters.query.toLowerCase();
+                const title = product.title?.toLowerCase() || '';
+                const description = product.description?.toLowerCase() || '';
+                const categoryName = product.categoryName?.toLowerCase() || '';
+
+                if (!title.includes(query) && !description.includes(query) && !categoryName.includes(query)) {
+                    return false;
                 }
             }
-        };
-        loadCategories();
-    }, [categories.length]);
 
-    // Debounced search handler
+            return true;
+        });
+    };
+
+    // Sort products based on sort_by option
+    const applySorting = (products: Product[], sortBy: ProductSortOption): Product[] => {
+        const sorted = [...products];
+
+        switch (sortBy) {
+            case 'priceAsc':
+                return sorted.sort((a, b) => a.price - b.price);
+            case 'priceDesc':
+                return sorted.sort((a, b) => b.price - a.price);
+            case 'newest':
+                return sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+            case 'rating':
+                return sorted.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
+            case 'popularity':
+                // Sort by views or sales if available, fallback to rating
+                return sorted.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
+            default:
+                return sorted;
+        }
+    };
+
+    // Debounced search handler with client-side filtering
     const debouncedSearch = useMemo(
         () => debounce(async (searchFilters: ProductSearchFilters) => {
             setLoading(true);
             try {
-                // Ensure query is not undefined and convert types as needed
-                const sortByMapping: Record<string, string> = {
-                    'priceAsc': 'price_asc',
-                    'priceDesc': 'price_desc',
-                    'newest': 'newest',
-                    'relevance': 'relevance'
-                };
+                // Always fetch all products first (since backend filtering doesn't work)
+                console.log('Fetching all products for client-side filtering...');
+                const productsResults = await marketplaceApi.getProducts({});
 
-                // Use search API only if there's an actual search query, otherwise use getProducts
-                if (searchFilters.query && searchFilters.query.trim() !== '') {
-                    // Use search API for actual searches
-                    const safeFilters = {
-                        query: searchFilters.query,
-                        category: searchFilters.category?.toString(),
-                        min_price: searchFilters.min_price,
-                        max_price: searchFilters.max_price,
-                        sort_by: (sortByMapping[searchFilters.sort_by || 'relevance'] || 'relevance') as 'newest' | 'relevance' | 'price_asc' | 'price_desc',
-                        page: searchFilters.page
-                    };
-                    const searchResults = await marketplaceApi.search(safeFilters);
-                    // Ensure results is an array before setting
-                    if (Array.isArray(searchResults.results)) {
-                        setProducts(searchResults.results);
-                        setTotalPages(Math.ceil((searchResults.total || 0) / (searchFilters.page_size || 12)));
-                    } else {
-                        console.warn('Search API returned non-array results:', searchResults);
-                        setProducts([]);
-                        setTotalPages(0);
-                    }
+                if (Array.isArray(productsResults.results)) {
+                    console.log('Fetched', productsResults.results.length, 'products from API');
+
+                    // Apply client-side filtering
+                    let filteredProducts = applyClientSideFilters(productsResults.results, searchFilters);
+                    console.log('After filtering:', filteredProducts.length, 'products');
+
+                    // Apply sorting
+                    filteredProducts = applySorting(filteredProducts, searchFilters.sort_by || 'relevance');
+
+                    // Apply pagination
+                    const pageSize = searchFilters.page_size || 12;
+                    const currentPage = searchFilters.page || 1;
+                    const startIndex = (currentPage - 1) * pageSize;
+                    const endIndex = startIndex + pageSize;
+                    const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+
+                    console.log('After pagination:', paginatedProducts.length, 'products for page', currentPage);
+
+                    setProducts(paginatedProducts);
+                    setTotalPages(Math.ceil(filteredProducts.length / pageSize));
                 } else {
-                    // Use getProducts API for general product listing
-                    const safeFilters = {
-                        category: searchFilters.category?.toString(),
-                        min_price: searchFilters.min_price,
-                        max_price: searchFilters.max_price,
-                        condition: searchFilters.condition,
-                        in_stock: searchFilters.inStock,
-                        sort_by: (sortByMapping[searchFilters.sort_by || 'relevance'] || 'relevance') as 'newest' | 'relevance' | 'price_asc' | 'price_desc',
-                        page: searchFilters.page,
-                        limit: searchFilters.page_size
-                    };
-                    const productsResults = await marketplaceApi.getProducts(safeFilters);
-
-                    // Debug logging
-                    console.log('Products API response:', {
-                        hasResults: !!productsResults.results,
-                        resultsType: typeof productsResults.results,
-                        resultsIsArray: Array.isArray(productsResults.results),
-                        resultsLength: productsResults.results?.length,
-                        totalPages: productsResults.total_pages,
-                        total: productsResults.total
-                    });
-
-                    // Ensure results is an array before setting
-                    if (Array.isArray(productsResults.results)) {
-                        console.log('Setting products:', productsResults.results.length, 'products');
-                        console.log('First product sample:', productsResults.results[0]);
-                        setProducts(productsResults.results);
-                        setTotalPages(productsResults.total_pages || Math.ceil((productsResults.total || 0) / (searchFilters.page_size || 12)));
-                    } else {
-                        console.warn('Products API returned non-array results:', productsResults);
-                        setProducts([]);
-                        setTotalPages(0);
-                    }
+                    console.warn('Products API returned non-array results:', productsResults);
+                    setProducts([]);
+                    setTotalPages(0);
                 }
             } catch (e: unknown) {
                 // Log error for debugging but don't show to user

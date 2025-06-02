@@ -40,19 +40,37 @@ export default function ProductFilter({ categories, filters, onChange }: Product
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const isHydrated = useHydration();
 
-    // Fetch conditions on component mount
+    // Debug logging
+    console.log('ProductFilter - categories:', categories);
+    console.log('ProductFilter - conditions:', conditions);
+    console.log('ProductFilter - loadingConditions:', loadingConditions);
+    console.log('ProductFilter - isHydrated:', isHydrated);
+
+    // Fetch conditions on component mount - run regardless of hydration status
     useEffect(() => {
+        console.log('🚀 CONDITIONS USEEFFECT IS RUNNING!');
         const fetchConditions = async () => {
+            console.log('🔍 Starting to fetch conditions...');
             try {
+                console.log('📡 Calling productService.getConditions()...');
                 const response = await productService.getConditions();
+                console.log('✅ Conditions API response received:', response);
+                console.log('📊 Conditions array:', response.conditions);
+                console.log('🔢 Number of conditions:', response.conditions?.length);
+
                 setConditions(ensureArray(response.conditions));
+                console.log('✅ Conditions set successfully from API');
             } catch (error) {
-                console.error('Failed to fetch conditions:', error);
+                console.error('❌ Failed to fetch conditions from API:', error);
+                console.log('🔄 Using fallback conditions...');
                 // Use fallback conditions
                 const fallback = productService.getConditionsFallback();
+                console.log('📋 Fallback conditions:', fallback);
                 setConditions(ensureArray(fallback.conditions));
+                console.log('✅ Fallback conditions set');
             } finally {
                 setLoadingConditions(false);
+                console.log('🏁 Conditions loading completed');
             }
         };
         fetchConditions();
