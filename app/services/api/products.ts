@@ -313,7 +313,7 @@ export const productService = {
  */
     getProductDetails: async (slug: string): Promise<Product> => {
         try {
-            const response = await apiClient.get<Product>(`/products/${slug}/`);
+            const response = await apiClient.get<Product>(`/products/products/${slug}/`);
             return response.data;
         } catch (error: any) {
             if (error.response?.status === 404) {
