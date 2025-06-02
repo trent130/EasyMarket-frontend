@@ -1,7 +1,16 @@
 /**
  * Format price with currency symbol and decimal places
  */
-export const formatPrice = (price: number): string => {
+export const formatPrice = (price: number | undefined | null): string => {
+  if (price === undefined || price === null || isNaN(price)) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'KSH',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(0);
+  }
+
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'KSH',
@@ -20,12 +29,20 @@ export const calculateFinalPrice = (basePrice: number, adjustment: number = 0): 
 /**
  * Format date to local string
  */
-export const formatDate = (date: string): string => {
-  return new Date(date).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+export const formatDate = (date: string | undefined | null): string => {
+  if (!date) {
+    return 'Unknown';
+  }
+
+  try {
+    return new Date(date).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  } catch (error) {
+    return 'Invalid Date';
+  }
 };
 
 /**
@@ -63,7 +80,11 @@ export const getConditionInfo = (condition: string): { label: string; color: str
 /**
  * Format large numbers with K/M suffix
  */
-export const formatNumber = (num: number): string => {
+export const formatNumber = (num: number | undefined | null): string => {
+  if (num === undefined || num === null || isNaN(num)) {
+    return '0';
+  }
+
   if (num >= 1000000) {
     return `${(num / 1000000).toFixed(1)}M`;
   }
