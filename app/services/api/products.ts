@@ -48,6 +48,22 @@ const transformCategory = (apiCategory: any): Category => {
  * Converts snake_case to camelCase and handles missing properties
  */
 const transformProduct = (apiProduct: any): Product => {
+    // Debug logging for products.ts transform function
+    console.log('🔧 [products.ts] Transforming product:', {
+        id: apiProduct.id,
+        title: apiProduct.title,
+        student: apiProduct.student,
+        student_name: apiProduct.student_name,
+        student_username: apiProduct.student_username,
+        user: apiProduct.user,
+        user_name: apiProduct.user_name,
+        owner: apiProduct.owner,
+        category: apiProduct.category,
+        category_name: apiProduct.category_name,
+        category_title: apiProduct.category_title,
+        availableFields: Object.keys(apiProduct)
+    });
+
     // Map API condition values to frontend types
     const mapCondition = (condition: string): ProductCondition => {
         switch (condition) {
@@ -289,25 +305,35 @@ export const productService = {
     // Get all product conditions
     getConditions: async (): Promise<ProductConditionsResponse> => {
         try {
-            const response = await apiClient.get<ProductConditionOption[]>(API_CONFIG.ENDPOINTS.PRODUCTS.CONDITIONS);
+            console.log('🌐 Making API call to:', API_CONFIG.ENDPOINTS.PRODUCTS.CONDITIONS);
+            const response = await apiClient.get<{
+                conditions: ProductConditionOption[];
+                default: string;
+            }>(API_CONFIG.ENDPOINTS.PRODUCTS.CONDITIONS);
 
-            // Handle both array response and object response
-            const conditions = Array.isArray(response.data)
-                ? response.data
-                : response.data || [];
+            console.log('🎯 Raw API response:', response);
+            console.log('📦 Response data:', response.data);
+            console.log('📋 Response status:', response.status);
+
+            // Handle the new API response structure
+            const conditions = ensureArray(response.data?.conditions || []);
+            console.log('🔧 Processed conditions:', conditions);
 
             return { conditions };
         } catch (error) {
-            console.error('Failed to fetch conditions:', error);
+            console.error('💥 API call failed:', error);
+            console.log('🔄 Returning fallback conditions...');
             // Return fallback conditions
-            return {
+            const fallbackConditions = {
                 conditions: [
                     { value: 'new', display_name: 'New' },
+                    { value: 'like_new', display_name: 'Like New' },
                     { value: 'good', display_name: 'Good' },
-                    { value: 'fair', display_name: 'Fair' },
-                    { value: 'poor', display_name: 'Poor' }
+                    { value: 'fair', display_name: 'Fair' }
                 ]
             };
+            console.log('📋 Fallback conditions:', fallbackConditions);
+            return fallbackConditions;
         }
     },
 
@@ -316,9 +342,9 @@ export const productService = {
         return {
             conditions: [
                 { value: 'new', display_name: 'New', description: 'Brand new, never used' },
+                { value: 'like_new', display_name: 'Like New', description: 'Like new condition' },
                 { value: 'good', display_name: 'Good', description: 'Lightly used, minor wear' },
-                { value: 'fair', display_name: 'Fair', description: 'Moderately used, visible wear' },
-                { value: 'poor', display_name: 'Poor', description: 'Heavily used, significant wear' }
+                { value: 'fair', display_name: 'Fair', description: 'Moderately used, visible wear' }
             ]
         };
     },
