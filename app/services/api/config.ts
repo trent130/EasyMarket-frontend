@@ -36,6 +36,7 @@ export const API_CONFIG = {
     },
     MARKETPLACE: {
       WISHLIST: '/marketplace/wishlist/',
+      WISHLIST_BY_SELLER: '/marketplace/wishlist/by-seller/',
       CART: '/marketplace/cart/',
       CART_ADD: '/marketplace/cart/items/',
       SEARCH: '/marketplace/search/',

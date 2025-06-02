@@ -74,6 +74,7 @@ export const productCache = new ApiCache({ ttl: 5 * 60 * 1000 }); // 5 minutes
 export const categoryCache = new ApiCache({ ttl: 30 * 60 * 1000 }); // 30 minutes
 export const cartCache = new ApiCache({ ttl: 1 * 60 * 1000 }); // 1 minute
 export const wishlistCache = new ApiCache({ ttl: 1 * 60 * 1000 }); // 1 minute
+export const sellerCache = new ApiCache({ ttl: 10 * 60 * 1000 }); // 10 minutes
 
 // Helper function to generate cache keys
 export const generateCacheKey = (prefix: string, params?: Record<string, any>): string => {

@@ -5,9 +5,10 @@ import { Review, CartItem } from '@/types/marketplace';
 import { API_CONFIG } from './config';
 import { Orders } from '@/types/orders';
 import { Category } from '@/types/product';
-import { categoryCache, cartCache, wishlistCache, generateCacheKey } from './cache';
+import { categoryCache, cartCache, wishlistCache, sellerCache, generateCacheKey } from './cache';
 import { handleApiError } from '@/utils/errorHandling';
-import { ensureArray } from '@/utils/arrayUtils';
+// Note: ensureArray and getSellerName are no longer needed since we're using the new by-seller endpoint
+// which provides seller information directly
 
 /**
  * Map backend condition strings to frontend ProductCondition type
@@ -238,76 +239,110 @@ export const marketplaceApi = {
       if (cachedData) return cachedData;
 
       const response = await apiClient.get<{
-        id: number;
-        user: string;
-        products: any[];
-        created_at: string;
-      }>(API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST);
+        sellers: Array<{
+          seller: {
+            id: number;
+            username: string;
+            first_name: string;
+            last_name: string;
+            email: string;
+            date_joined: string;
+          };
+          products: Array<{
+            id: number;
+            title: string;
+            slug: string;
+            price: number;
+            condition: string;
+            image_url: string;
+            category_name: string;
+            created_at: string;
+            available_stock: number;
+          }>;
+        }>;
+        total_sellers: number;
+        total_products: number;
+      }>(API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST_BY_SELLER);
 
       // Transform backend response to frontend format
       const backendData = response.data;
-      const wishlistData = {
-        id: backendData.id,
-        items: ensureArray(backendData.products || []).map((product: any): WishlistItem => ({
-          id: product.id,
-          product: {
+
+      // Process all products from all sellers
+      const allItems: WishlistItem[] = [];
+
+      for (const sellerGroup of backendData.sellers) {
+        const seller = sellerGroup.seller;
+        const products = sellerGroup.products;
+
+        for (const product of products) {
+          const wishlistItem: WishlistItem = {
             id: product.id,
-            slug: product.slug || '',
-            title: product.title,
-            description: product.description || '',
-            price: parseFloat(product.price) || 0,
-            categoryId: product.category || 0,
-            categoryName: product.category_name || '',
-            imageUrl: product.image || '/placeholder.jpg',
-            isActive: true,
-            student: {
-              id: product.student || product.seller?.id || 0,
-              username: product.student_name || product.student?.username || product.seller?.username || product.seller_name || 'Unknown Seller',
-              rating: product.student?.rating || product.seller?.rating || 0,
-              products_count: product.student?.products_count || product.seller?.products_count || 0,
-              joined_date: product.student?.joined_date || product.seller?.joined_date || ''
-            },
-            isWishlisted: true, // It's in the wishlist, so it's wishlisted
-            availableStock: product.available_stock || 0,
-            condition: mapCondition(product.condition || 'good'),
-            createdAt: product.created_at || backendData.created_at,
-            averageRating: product.average_rating || 0,
-            updatedAt: product.updated_at || product.created_at || backendData.created_at,
-            variants: {
-              id: 0,
-              name: '',
-              sku: '',
-              priceAdjustment: 0,
+            product: {
+              id: product.id,
+              slug: product.slug || '',
+              title: product.title,
+              description: '', // Will be fetched if needed
+              price: product.price,
+              categoryId: 0, // Not provided in new API
+              categoryName: product.category_name || '',
+              imageUrl: product.image_url || '/placeholder.jpg',
+              isActive: true,
+              student: {
+                id: seller.id,
+                username: seller.username,
+                rating: 0, // Not provided in new API
+                products_count: 0, // Not provided in new API
+                joined_date: seller.date_joined
+              },
+              isWishlisted: true, // It's in the wishlist, so it's wishlisted
               availableStock: product.available_stock || 0,
-              finalPrice: parseFloat(product.price) || 0,
-              isActive: true
+              condition: mapCondition(product.condition || 'good'),
+              createdAt: product.created_at,
+              averageRating: 0, // Not provided in new API
+              updatedAt: product.created_at,
+              variants: {
+                id: 0,
+                name: '',
+                sku: '',
+                priceAdjustment: 0,
+                availableStock: product.available_stock || 0,
+                finalPrice: product.price,
+                isActive: true
+              },
+              statistics: {
+                totalSales: 0,
+                totalRevenue: 0,
+                lastSaleDate: '',
+                averageRating: 0,
+                reviewCount: 0,
+                viewsCount: 0,
+                avatar: {} as File
+              },
+              reviews: {
+                id: '',
+                userId: '',
+                reviewer_name: '',
+                rating: 0,
+                comment: '',
+                created_at: '',
+                recent: [],
+                average: 0,
+                count: 0
+              }
             },
-            statistics: {
-              totalSales: 0,
-              totalRevenue: 0,
-              lastSaleDate: '',
-              averageRating: product.average_rating || 0,
-              reviewCount: 0,
-              viewsCount: 0,
-              avatar: {} as File
-            },
-            reviews: {
-              id: '',
-              userId: '',
-              reviewer_name: '',
-              rating: 0,
-              comment: '',
-              created_at: '',
-              recent: [],
-              average: product.average_rating || 0,
-              count: 0
-            }
-          },
-          added_at: product.created_at || backendData.created_at
-        })),
-        total_items: ensureArray(backendData.products || []).length,
-        created_at: backendData.created_at,
-        updated_at: backendData.created_at // Backend doesn't provide updated_at
+            added_at: product.created_at
+          };
+
+          allItems.push(wishlistItem);
+        }
+      }
+
+      const wishlistData = {
+        id: 1, // Generate a default ID since new API doesn't provide it
+        items: allItems,
+        total_items: backendData.total_products,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
       };
 
       wishlistCache.set(cacheKey, wishlistData);
@@ -432,18 +467,56 @@ export const marketplaceApi = {
       if (cachedData) return cachedData;
 
       const response = await apiClient.get<{
-        items: CartItem[];
-        total_items: number;
-        total_amount: number;
+        count: number;
+        results: Array<{
+          id: number;
+          items: Array<{
+            id: number;
+            product: any;
+            quantity: number;
+            total_price: string;
+            added_at: string;
+          }>;
+          total_items: number;
+          total_price: string;
+        }>;
       }>(API_CONFIG.ENDPOINTS.MARKETPLACE.CART);
-      cartCache.set(cacheKey, response.data);
-      return response.data;
-    } catch (error) {
-      if (error) {
-        throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
+
+      // Transform the backend response to match frontend expectations
+      const backendData = response.data;
+      let cartData = {
+        items: [] as CartItem[],
+        total_items: 0,
+        total_amount: 0
+      };
+
+      if (backendData.results && backendData.results.length > 0) {
+        const cart = backendData.results[0]; // Get the first (and should be only) cart
+        if (cart && cart.items) {
+          cartData = {
+            items: cart.items.map((item: any): CartItem => ({
+              id: item.id,
+              product: transformProduct(item.product),
+              quantity: item.quantity,
+              price: parseFloat(item.total_price) / item.quantity, // Calculate unit price
+              added_at: item.added_at
+            })),
+            total_items: cart.total_items || 0,
+            total_amount: parseFloat(cart.total_price || '0')
+          };
+        }
       }
+
+      cartCache.set(cacheKey, cartData);
+      return cartData;
+    } catch (error) {
+      console.error('Failed to fetch cart:', error);
+      // Return empty cart if none exists or on error
+      return {
+        items: [],
+        total_items: 0,
+        total_amount: 0
+      };
     }
   },
 
@@ -460,7 +533,7 @@ export const marketplaceApi = {
       let cartResponse;
       try {
         cartResponse = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.CART);
-      } catch (cartError) {
+      } catch {
         // If cart doesn't exist, create one
         cartResponse = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART, {});
       }
