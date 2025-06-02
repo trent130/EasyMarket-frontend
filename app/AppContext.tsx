@@ -98,24 +98,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
     initializeWishlist();
   }, []);
 
-  const addToCart = (product: Product) => {
-    setCart(prevCart => {
-      const existingItem = prevCart.find(item => item.product.id === product.id);
-      if (existingItem) {
-        return prevCart.map(item =>
-          item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      }
-      // Create a new CartItem with proper structure
-      const newCartItem: CartItem = {
-        id: Date.now(), // Generate a unique cart item ID
-        product: product,
-        quantity: 1,
-        price: product.price,
-        added_at: new Date().toISOString()
-      };
-      return [...prevCart, newCartItem];
-    });
+  const addToCart = async (product: Product) => {
+    try {
+      // Call the marketplace API first
+      await marketplaceApi.addToCart(product.id, 1);
+
+      // Update local state for immediate UI feedback
+      setCart(prevCart => {
+        const existingItem = prevCart.find(item => item.product.id === product.id);
+        if (existingItem) {
+          return prevCart.map(item =>
+            item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+          );
+        }
+        // Create a new CartItem with proper structure
+        const newCartItem: CartItem = {
+          id: Date.now(), // Generate a unique cart item ID
+          product: product,
+          quantity: 1,
+          price: product.price,
+          added_at: new Date().toISOString()
+        };
+        return [...prevCart, newCartItem];
+      });
+    } catch (error) {
+      console.error('Failed to add to cart:', error);
+      throw error; // Re-throw so components can handle the error
+    }
   };
 
   /**

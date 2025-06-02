@@ -51,16 +51,26 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
   const { addToCart } = useAppContext();
   const { toast } = useToast();
 
-  const handleAddToCart = (e: React.MouseEvent) => {
+  const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (product.availableStock && product.availableStock > 0) {
-      addToCart(product);
-      toast({
-        title: "Added to cart",
-        description: `${product.title} has been added to your cart.`,
-      });
+      try {
+        // Use context's addToCart which now calls the API
+        await addToCart(product);
+        toast({
+          title: "Added to cart",
+          description: `${product.title} has been added to your cart.`,
+        });
+      } catch (error) {
+        console.error('Failed to add to cart:', error);
+        toast({
+          title: "Error",
+          description: "Failed to add product to cart. Please try again.",
+          variant: "destructive",
+        });
+      }
     }
   };
 

@@ -261,11 +261,11 @@ export const marketplaceApi = {
             imageUrl: product.image || '/placeholder.jpg',
             isActive: true,
             student: {
-              id: product.student || 0,
-              username: product.student_name || 'Unknown',
-              rating: 0,
-              products_count: 0,
-              joined_date: ''
+              id: product.student || product.seller?.id || 0,
+              username: product.student_name || product.student?.username || product.seller?.username || product.seller_name || 'Unknown Seller',
+              rating: product.student?.rating || product.seller?.rating || 0,
+              products_count: product.student?.products_count || product.seller?.products_count || 0,
+              joined_date: product.student?.joined_date || product.seller?.joined_date || ''
             },
             isWishlisted: true, // It's in the wishlist, so it's wishlisted
             availableStock: product.available_stock || 0,
@@ -447,10 +447,43 @@ export const marketplaceApi = {
     }
   },
 
-  addToCart: async (productId: string, quantity: number = 1): Promise<CartItem> => {
+  addToCart: async (productId: string | number, quantity: number = 1): Promise<CartItem> => {
     try {
-      const response = await apiClient.post<CartItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}add/`, {
-        product_id: productId,
+      // Convert productId to number if it's a string
+      const numericProductId = typeof productId === 'string' ? parseInt(productId, 10) : productId;
+
+      if (isNaN(numericProductId)) {
+        throw new Error('Invalid product ID provided');
+      }
+
+      // First get or create a cart
+      let cartResponse;
+      try {
+        cartResponse = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.CART);
+      } catch (cartError) {
+        // If cart doesn't exist, create one
+        cartResponse = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART, {});
+      }
+
+      // Extract cart data - handle both paginated and direct responses
+      let cartData;
+      if (cartResponse.data.results && Array.isArray(cartResponse.data.results)) {
+        // Paginated response
+        cartData = cartResponse.data.results[0];
+      } else if (cartResponse.data.id) {
+        // Direct cart object
+        cartData = cartResponse.data;
+      } else {
+        throw new Error('Unable to get cart information');
+      }
+
+      if (!cartData || !cartData.id) {
+        throw new Error('Cart ID not found');
+      }
+
+      // Now add the item to the cart using the correct endpoint
+      const response = await apiClient.post<CartItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}${cartData.id}/add_item/`, {
+        product_id: numericProductId,
         quantity
       });
       cartCache.delete('cart'); // Invalidate cart cache

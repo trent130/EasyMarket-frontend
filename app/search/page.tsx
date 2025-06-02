@@ -133,7 +133,7 @@ function SearchPageContent() {
 
     const handleAddToCart = async (product: Product) => {
         try {
-            await marketplaceApi.addToCart(product.slug);
+            await marketplaceApi.addToCart(product.id);
             toast({
                 description: 'Product added to cart successfully.'
             })
