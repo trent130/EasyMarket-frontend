@@ -56,7 +56,7 @@ export default function WishlistPage() {
 
     const handleAddToCart = async (productId: number) => {
         try {
-            await marketplaceApi.addToCart(productId.toString());
+            await marketplaceApi.addToCart(productId, 1);
             toast({
                 description: 'Product added to cart.'
             });
