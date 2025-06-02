@@ -68,7 +68,7 @@ const transformProduct = (apiProduct: any): Product => {
         price: parseFloat(apiProduct.price) || 0,
         categoryId: apiProduct.category,
         categoryName: apiProduct.category_name || '',
-        imageUrl: apiProduct.image_url || '/placeholder.jpg',
+        imageUrl: apiProduct.image_url || apiProduct.image || '/placeholder.jpg',
         isActive: apiProduct.is_active ?? true,
         student: {
             id: apiProduct.student,
@@ -155,7 +155,22 @@ export const productService = {
         try {
             const response = await apiClient.get<any[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}featured/`);
             const products = ensureArray(response.data);
-            return products.map(transformProduct);
+
+            // Featured products endpoint doesn't include descriptions, so we'll fetch them individually
+            // For performance, we'll limit to first 8 products and fetch details in parallel
+            const limitedProducts = products.slice(0, 8);
+            const productDetailsPromises = limitedProducts.map(async (product) => {
+                try {
+                    const detailResponse = await apiClient.get(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}${product.slug}/`);
+                    return { ...product, description: detailResponse.data.description || 'No description available' };
+                } catch (error) {
+                    console.warn(`Failed to fetch description for product ${product.slug}:`, error);
+                    return { ...product, description: 'No description available' };
+                }
+            });
+
+            const productsWithDescriptions = await Promise.all(productDetailsPromises);
+            return productsWithDescriptions.map(transformProduct);
         } catch (error) {
             console.error('Failed to fetch featured products:', error);
             return []; // Return empty array instead of throwing
@@ -167,7 +182,22 @@ export const productService = {
         try {
             const response = await apiClient.get<any[]>(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}trending/`);
             const products = ensureArray(response.data);
-            return products.map(transformProduct);
+
+            // Trending products endpoint doesn't include descriptions, so we'll fetch them individually
+            // For performance, we'll limit to first 8 products and fetch details in parallel
+            const limitedProducts = products.slice(0, 8);
+            const productDetailsPromises = limitedProducts.map(async (product) => {
+                try {
+                    const detailResponse = await apiClient.get(`${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}${product.slug}/`);
+                    return { ...product, description: detailResponse.data.description || 'No description available' };
+                } catch (error) {
+                    console.warn(`Failed to fetch description for product ${product.slug}:`, error);
+                    return { ...product, description: 'No description available' };
+                }
+            });
+
+            const productsWithDescriptions = await Promise.all(productDetailsPromises);
+            return productsWithDescriptions.map(transformProduct);
         } catch (error) {
             console.error('Failed to fetch trending products:', error);
             return []; // Return empty array instead of throwing
