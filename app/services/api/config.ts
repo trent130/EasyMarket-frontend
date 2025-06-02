@@ -37,6 +37,7 @@ export const API_CONFIG = {
     MARKETPLACE: {
       WISHLIST: '/marketplace/wishlist/',
       CART: '/marketplace/cart/',
+      CART_ADD: '/marketplace/cart/items/',
       SEARCH: '/marketplace/search/',
       RECOMMENDATIONS: '/marketplace/recommendations/',
       MESSAGES: '/marketplace/messages/',
