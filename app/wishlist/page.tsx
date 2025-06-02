@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import { marketplaceApi } from '@/services/api/marketplace';
-import { wishlistApi, WishlistItem } from '@/services/api/wishlist';
+import { WishlistItem } from '@/types/api';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import { Heart, ShoppingCart, Trash2, ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { LoadingState } from "@/components/LoadingState";
+import { ensureArray } from '@/utils/arrayUtils';
 
 export default function WishlistPage() {
     const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
@@ -21,12 +22,13 @@ export default function WishlistPage() {
         const fetchWishlist = async () => {
             try {
                 setLoading(true);
-                const wishlist = await wishlistApi.getWishlist();
-                setWishlistItems(wishlist.items);
+                const wishlist = await marketplaceApi.getWishlist();
+                setWishlistItems(ensureArray(wishlist.items));
             } catch (e: unknown) {
                 // Log error for debugging but don't show to user
                 console.error('Failed to fetch wishlist:', e);
                 // Keep empty wishlist - component will render empty state
+                setWishlistItems([]);
             } finally {
                 setLoading(false);
             }
@@ -37,7 +39,7 @@ export default function WishlistPage() {
 
     const handleRemoveFromWishlist = async (itemId: number) => {
         try {
-            await wishlistApi.removeFromWishlist(itemId);
+            await marketplaceApi.removeFromWishlist(itemId);
             setWishlistItems(prevItems => prevItems.filter(item => item.id !== itemId));
             toast({
                 description: 'Product removed from wishlist.'
@@ -109,8 +111,8 @@ export default function WishlistPage() {
                             <Card key={item.id} className="group hover:shadow-lg transition-shadow">
                                 <div className="relative">
                                     <Image
-                                        src={item.product.image || '/placeholder-image.jpg'}
-                                        alt={item.product.title}
+                                        src={item.product.imageUrl || '/placeholder-image.jpg'}
+                                        alt={item.product.title || 'Product image'}
                                         width={300}
                                         height={200}
                                         className="w-full h-48 object-cover rounded-t-lg"
@@ -126,9 +128,9 @@ export default function WishlistPage() {
                                                 {item.product.condition}
                                             </Badge>
                                         )}
-                                        {item.product.category && (
+                                        {item.product.categoryName && (
                                             <Badge variant="outline" className="text-xs">
-                                                {item.product.category.name}
+                                                {item.product.categoryName}
                                             </Badge>
                                         )}
                                     </div>
@@ -136,7 +138,7 @@ export default function WishlistPage() {
                                         ${item.product.price.toFixed(2)}
                                     </p>
                                     <p className="text-sm text-muted-foreground mb-4">
-                                        Seller: {item.product.seller.username}
+                                        Seller: {item.product.student?.username || 'Unknown'}
                                     </p>
                                     <div className="flex gap-2">
                                         <Button

@@ -24,6 +24,7 @@ import { FiFilter as FilterList } from 'react-icons/fi';
 import { ProductSearchFilters, Category, ProductCondition, ProductConditionOption } from '@/types/product';
 import { productService } from '@/services/api/products';
 import { useHydration } from '@/hooks/useHydration';
+import { ensureArray } from '@/utils/arrayUtils';
 
 interface ProductFilterProps {
     categories: Category[];
@@ -44,12 +45,12 @@ export default function ProductFilter({ categories, filters, onChange }: Product
         const fetchConditions = async () => {
             try {
                 const response = await productService.getConditions();
-                setConditions(response.conditions);
+                setConditions(ensureArray(response.conditions));
             } catch (error) {
                 console.error('Failed to fetch conditions:', error);
                 // Use fallback conditions
                 const fallback = productService.getConditionsFallback();
-                setConditions(fallback.conditions);
+                setConditions(ensureArray(fallback.conditions));
             } finally {
                 setLoadingConditions(false);
             }
@@ -151,13 +152,18 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                         value={safeFilters.condition}
                         label="Condition"
                         onChange={handleConditionChange}
+                        disabled={loadingConditions}
                     >
                         <MenuItem value="">All Conditions</MenuItem>
-                        {conditions.map((condition) => (
-                            <MenuItem key={condition.value} value={condition.value}>
-                                {condition.display_name}
-                            </MenuItem>
-                        ))}
+                        {loadingConditions ? (
+                            <MenuItem disabled>Loading conditions...</MenuItem>
+                        ) : (
+                            ensureArray(conditions).map((condition) => (
+                                <MenuItem key={condition.value} value={condition.value}>
+                                    {condition.display_name}
+                                </MenuItem>
+                            ))
+                        )}
                     </Select>
                 </FormControl>
 

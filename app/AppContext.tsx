@@ -86,16 +86,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const initializeWishlist = async () => {
       try {
-        const wishlistItems = await marketplaceApi.getWishlist();
-        // Ensure wishlistItems is an array before mapping
-        if (Array.isArray(wishlistItems)) {
-          const products = wishlistItems.map(item => item.product);
-          setWishlist(products);
-        } else {
-          // If API returns non-array, set empty array
-          console.warn('Wishlist API returned non-array data:', wishlistItems);
-          setWishlist([]);
-        }
+        const wishlistData = await marketplaceApi.getWishlist();
+        // Extract products from wishlist items
+        const products = wishlistData.items.map(item => item.product);
+        setWishlist(products);
       } catch (error) {
         console.error('Failed to fetch wishlist:', error);
         setWishlist([]);
@@ -135,8 +129,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Wishlist functions
   const addToWishlist = async (product: Product) => {
     try {
-      if (wishlist.some(item => item.slug === product.slug)) return;
-      await marketplaceApi.addToWishlist(product.slug);
+      if (wishlist.some(item => item.id === product.id)) return;
+      await marketplaceApi.addToWishlist(product.id);
       setWishlist(prev => [...prev, product]);
     } catch (error) {
       console.error('Failed to add to wishlist:', error);
@@ -144,10 +138,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const removeFromWishlist = async (productId: string) => {
+  const removeFromWishlist = async (productId: number) => {
     try {
-      await marketplaceApi.removeFromWishlist(productId);
-      setWishlist(prev => prev.filter(item => item.slug !== productId));
+      // First get the wishlist to find the item ID
+      const wishlistData = await marketplaceApi.getWishlist();
+      const item = wishlistData.items.find(item => item.product.id === productId);
+      if (item) {
+        await marketplaceApi.removeFromWishlist(item.id);
+        setWishlist(prev => prev.filter(item => item.id !== productId));
+      }
     } catch (error) {
       console.error('Failed to remove from wishlist:', error);
       throw error;

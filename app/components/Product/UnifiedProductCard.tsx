@@ -70,14 +70,19 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
     
     try {
       if (isWishlisted) {
-        await marketplaceApi.removeFromWishlist(product.slug);
-        setIsWishlisted(false);
-        toast({
-          title: "Removed from wishlist",
-          description: `${product.title} has been removed from your wishlist.`,
-        });
+        // First get the wishlist to find the item ID
+        const wishlistData = await marketplaceApi.getWishlist();
+        const item = wishlistData.items.find(item => item.product.id === product.id);
+        if (item) {
+          await marketplaceApi.removeFromWishlist(item.id);
+          setIsWishlisted(false);
+          toast({
+            title: "Removed from wishlist",
+            description: `${product.title} has been removed from your wishlist.`,
+          });
+        }
       } else {
-        await marketplaceApi.addToWishlist(product.slug);
+        await marketplaceApi.addToWishlist(product.id);
         setIsWishlisted(true);
         toast({
           title: "Added to wishlist",
