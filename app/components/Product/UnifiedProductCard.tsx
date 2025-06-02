@@ -149,7 +149,9 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
     title: product.title,
     availableStock: product.availableStock,
     stock: stock,
-    buttonDisabled: !stock
+    buttonDisabled: !stock,
+    imageUrl: product.imageUrl,
+    hasImage: !!product.imageUrl && product.imageUrl !== '/placeholder.jpg'
   });
 
   // Don't render if essential data is missing

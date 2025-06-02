@@ -15,7 +15,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
   const productPrice = typeof product.price === 'number' ? product.price : 0;
   const productStock = product.availableStock ?? 0;
   const productSlug = product.slug || product.id?.toString() || '';
-  const productImage = product.imageUrl || '/placeholder.jpg';
+  const productImage = product.image || product.imageUrl || '/placeholder.jpg';
 
   // Don't render if essential data is missing
   if (!product.id && !product.slug) {

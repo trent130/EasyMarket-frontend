@@ -65,7 +65,8 @@ const transformProduct = (apiProduct: any): Product => {
         price: parseFloat(apiProduct.price) || 0,
         categoryId: apiProduct.category,
         categoryName: apiProduct.category_name || '',
-        imageUrl: apiProduct.image_url || '/placeholder.jpg',
+        imageUrl: apiProduct.image_url || apiProduct.image || '/placeholder.jpg',
+        image: apiProduct.image || apiProduct.image_url, // Include both for compatibility
         isActive: apiProduct.is_active ?? true,
         student: {
             id: apiProduct.student,
@@ -529,99 +530,94 @@ export const marketplaceApi = {
         throw new Error('Invalid product ID provided');
       }
 
-      // First get cart (will handle creation if needed)
-      const cartResponse = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.CART);
-      console.log('🛒 Cart GET response:', cartResponse.data);
+      console.log('🛒 Adding to cart:', { productId: numericProductId, quantity });
 
-      // Extract cart data - handle both paginated and direct responses
-      let cartData;
-      console.log('🔍 Analyzing cart response structure:', {
-        hasResults: !!cartResponse.data.results,
-        isResultsArray: Array.isArray(cartResponse.data.results),
-        resultsLength: cartResponse.data.results?.length,
-        hasDirectId: !!cartResponse.data.id,
-        fullResponse: cartResponse.data
-      });
-
-      if (cartResponse.data.results && Array.isArray(cartResponse.data.results) && cartResponse.data.results.length > 0) {
-        // Paginated response with existing cart
-        cartData = cartResponse.data.results[0];
-        console.log('📦 Using existing cart data:', cartData);
-      } else if (cartResponse.data.id) {
-        // Direct cart object
-        cartData = cartResponse.data;
-        console.log('📦 Using direct cart data:', cartData);
-      } else if (cartResponse.data.results && Array.isArray(cartResponse.data.results) && cartResponse.data.results.length === 0) {
-        // Empty results array - no cart exists for this user, create one
-        console.log('🛒 No cart exists for user, creating new cart...');
-        try {
-          const createResponse = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART, {});
-          console.log('🛒 Cart CREATE response:', createResponse.data);
-          cartData = createResponse.data;
-        } catch (createError) {
-          console.error('❌ Failed to create cart:', createError);
-          throw new Error('Failed to create cart');
-        }
-      } else {
-        console.error('❌ Unable to extract cart data from response:', cartResponse.data);
-        throw new Error('Unable to get cart information');
-      }
-
-      if (!cartData) {
-        console.error('❌ Cart data is null/undefined:', cartData);
-        throw new Error('Cart data not found');
-      }
-
-      if (!cartData.id) {
-        console.error('❌ Cart ID missing from cart data:', {
-          cartData,
-          hasId: !!cartData?.id,
-          idValue: cartData?.id,
-          cartDataKeys: Object.keys(cartData || {})
-        });
-        throw new Error('Cart ID not found');
-      }
-
-      console.log('✅ Cart ID found:', cartData.id);
-
-      // Now add the item to the cart using the correct endpoint
-      const response = await apiClient.post<CartItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}${cartData.id}/add_item/`, {
+      // Use the simple cart add endpoint that handles cart creation and item management automatically
+      const response = await apiClient.post(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}add/`, {
         product_id: numericProductId,
         quantity
       });
+
+      console.log('✅ Cart add response:', response.data);
       cartCache.delete('cart'); // Invalidate cart cache
-      return response.data;
+
+      // The backend returns the cart item data in the 'item' field
+      return response.data.item || response.data;
     } catch (error) {
-      if (error) {
-        throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
+      console.error('❌ Failed to add to cart:', error);
+      throw handleApiError(error);
     }
   },
 
-  removeFromCart: async (itemId: number): Promise<void> => {
+  removeFromCart: async (productId: number): Promise<void> => {
     try {
-      await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}items/${itemId}/`);
-      cartCache.delete('cart'); // Invalidate cart cache
-    } catch (error) {
-      if (error) {
-        throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
-    }
-  },
+      console.log('🗑️ Removing from cart:', { productId });
 
-  updateCartItem: async (itemId: number, quantity: number): Promise<CartItem> => {
-    try {
-      const response = await apiClient.patch<CartItem>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}items/${itemId}/`, {
-        quantity
+      // Get current cart to find existing quantity
+      const cartData = await marketplaceApi.getCart();
+      const existingItem = cartData.items.find(item => item.product.id === productId);
+
+      if (!existingItem) {
+        console.log('Item not found in cart, nothing to remove');
+        return;
+      }
+
+      // Use the add endpoint with negative quantity to remove all items
+      const negativeQuantity = -existingItem.quantity;
+
+      console.log('📊 Removing quantity:', {
+        currentQuantity: existingItem.quantity,
+        negativeQuantity
       });
+
+      await apiClient.post(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}add/`, {
+        product_id: productId,
+        quantity: negativeQuantity
+      });
+
+      console.log('✅ Item removed from cart');
       cartCache.delete('cart'); // Invalidate cart cache
-      return response.data;
     } catch (error) {
-      throw handleApiError(error)
+      console.error('❌ Failed to remove from cart:', error);
+      throw handleApiError(error);
+    }
+  },
+
+  updateCartItem: async (productId: number, newQuantity: number): Promise<CartItem> => {
+    try {
+      console.log('🔄 Updating cart item to new quantity:', { productId, newQuantity });
+
+      // Get current cart to find existing quantity
+      const cartData = await marketplaceApi.getCart();
+      const existingItem = cartData.items.find(item => item.product.id === productId);
+
+      if (!existingItem) {
+        throw new Error('Item not found in cart');
+      }
+
+      // Calculate the difference needed
+      const quantityDifference = newQuantity - existingItem.quantity;
+
+      console.log('📊 Quantity calculation:', {
+        currentQuantity: existingItem.quantity,
+        newQuantity,
+        difference: quantityDifference
+      });
+
+      // Use the add endpoint with the difference
+      const response = await apiClient.post(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}add/`, {
+        product_id: productId,
+        quantity: quantityDifference
+      });
+
+      console.log('✅ Cart update response:', response.data);
+      cartCache.delete('cart'); // Invalidate cart cache
+
+      // The backend returns the cart item data in the 'item' field
+      return response.data.item || response.data;
+    } catch (error) {
+      console.error('❌ Failed to update cart item:', error);
+      throw handleApiError(error);
     }
   },
 
