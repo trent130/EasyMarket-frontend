@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import SearchBar from "./search/SearchBar"
+import MobileSearchToggle from "./search/MobileSearchToggle"
 import { ShoppingCart, Heart, User, LayoutDashboard, Menu, X, Home, Package } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import NotificationPopup from "./NotificationPopup"
@@ -86,10 +87,18 @@ const Navigation = () => {
           EasyMarket
         </Link>
 
-        {/* Search Bar */}
-        <div className="hidden md:block flex-1 mx-[5%] max-w-md">
-          <SearchBar />
+        {/* Desktop Search Bar */}
+        <div className="hidden lg:block flex-1 mx-[3%] max-w-lg">
+          <SearchBar variant="default" size="md" />
         </div>
+
+        {/* Tablet Search Bar */}
+        <div className="hidden md:block lg:hidden flex-1 mx-[2%] max-w-sm">
+          <SearchBar variant="compact" size="sm" />
+        </div>
+
+        {/* Mobile Search Toggle */}
+        <MobileSearchToggle className="mr-2" />
 
         {/* Hamburger Menu */}
         <Button
@@ -196,7 +205,7 @@ const Navigation = () => {
           <div className="absolute top-full left-0 right-0 md:hidden bg-background/98 backdrop-blur-md text-foreground shadow-xl border-b border-border z-[65] max-h-[calc(100vh-80px)] overflow-y-auto">
             {/* Mobile Search */}
             <div className="p-4 border-b border-border">
-              <SearchBar />
+              <SearchBar variant="mobile" size="lg" placeholder="Search products..." />
             </div>
 
           <div className="px-4 py-4 space-y-2">

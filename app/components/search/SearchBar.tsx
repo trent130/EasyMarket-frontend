@@ -5,8 +5,21 @@ import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
-export default function SearchBar() {
+interface SearchBarProps {
+  className?: string;
+  placeholder?: string;
+  size?: 'sm' | 'md' | 'lg';
+  variant?: 'default' | 'compact' | 'mobile';
+}
+
+export default function SearchBar({
+  className,
+  placeholder = "Search for products...",
+  size = 'md',
+  variant = 'default'
+}: SearchBarProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const router = useRouter();
 
@@ -17,23 +30,50 @@ export default function SearchBar() {
     }
   };
 
+  const sizeClasses = {
+    sm: 'h-8',
+    md: 'h-9',
+    lg: 'h-10'
+  };
+
+  const containerClasses = cn(
+    "relative w-full",
+    variant === 'compact' && "max-w-xs",
+    variant === 'default' && "max-w-md",
+    variant === 'mobile' && "max-w-full",
+    className
+  );
+
+  const inputClasses = cn(
+    "w-full pr-10 bg-background border-border focus:border-primary focus:ring-primary transition-all duration-200",
+    sizeClasses[size],
+    variant === 'mobile' && "text-base", // Prevent zoom on iOS
+    variant !== 'mobile' && "text-sm"
+  );
+
+  const buttonClasses = cn(
+    "absolute right-0 top-0 h-full px-3 hover:bg-transparent transition-colors",
+    variant === 'compact' && "px-2"
+  );
+
   return (
-    <form onSubmit={handleSearch} className="relative w-full max-w-md">
+    <form onSubmit={handleSearch} className={containerClasses}>
       <div className="relative">
         <Input
           type="text"
-          placeholder="Search for products..."
+          placeholder={placeholder}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pr-10 bg-background border-border focus:border-primary focus:ring-primary"
+          className={inputClasses}
         />
         <Button
           type="submit"
           size="sm"
           variant="ghost"
-          className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+          className={buttonClasses}
+          aria-label="Search"
         >
-          <Search className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+          <Search className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors" />
         </Button>
       </div>
     </form>

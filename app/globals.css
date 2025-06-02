@@ -400,3 +400,54 @@ body {
   }
 }
 
+/* Search Bar Responsive Enhancements */
+.search-container {
+  transition: all 0.3s ease-in-out;
+}
+
+/* Prevent zoom on iOS when focusing search input */
+@media screen and (max-width: 767px) {
+  input[type="text"], input[type="search"] {
+    font-size: 16px !important;
+  }
+}
+
+/* Smooth transitions for search toggle */
+.search-overlay {
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Enhanced focus states for better accessibility */
+.search-input:focus {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+
+/* Mobile search improvements */
+@media (max-width: 768px) {
+  .mobile-search-container {
+    padding: 1rem;
+    background: hsl(var(--background));
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Tablet search optimizations */
+@media (min-width: 768px) and (max-width: 1024px) {
+  .tablet-search {
+    max-width: 300px;
+  }
+}
+
