@@ -48,22 +48,6 @@ const transformCategory = (apiCategory: any): Category => {
  * Converts snake_case to camelCase and handles missing properties
  */
 const transformProduct = (apiProduct: any): Product => {
-    // Debug logging for products.ts transform function
-    console.log('🔧 [products.ts] Transforming product:', {
-        id: apiProduct.id,
-        title: apiProduct.title,
-        student: apiProduct.student,
-        student_name: apiProduct.student_name,
-        student_username: apiProduct.student_username,
-        user: apiProduct.user,
-        user_name: apiProduct.user_name,
-        owner: apiProduct.owner,
-        category: apiProduct.category,
-        category_name: apiProduct.category_name,
-        category_title: apiProduct.category_title,
-        availableFields: Object.keys(apiProduct)
-    });
-
     // Map API condition values to frontend types
     const mapCondition = (condition: string): ProductCondition => {
         switch (condition) {

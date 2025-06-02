@@ -76,12 +76,36 @@ export default function ProductFilter({ categories, filters, onChange }: Product
         fetchConditions();
     }, []);
 
+    // Map API condition values to frontend types
+    const mapCondition = (condition: string): ProductCondition => {
+        switch (condition) {
+            case 'like_new': return 'likeNew';
+            case 'new': return 'new';
+            case 'good': return 'good';
+            case 'fair': return 'fair';
+            case 'poor': return 'poor';
+            default: return 'good';
+        }
+    };
+
+    // Reverse map frontend condition types to API values for display
+    const reverseMapCondition = (condition: ProductCondition): string => {
+        switch (condition) {
+            case 'likeNew': return 'like_new';
+            case 'new': return 'new';
+            case 'good': return 'good';
+            case 'fair': return 'fair';
+            case 'poor': return 'poor';
+            default: return 'good';
+        }
+    };
+
     // Ensure consistent default values for hydration
     const safeFilters = useMemo(() => ({
         min_price: filters.min_price ?? 0,
         max_price: filters.max_price ?? 1000,
         category: filters.category ?? '',
-        condition: filters.condition ?? '',
+        condition: filters.condition ? reverseMapCondition(filters.condition) : '',
         inStock: filters.inStock ?? false
     }), [filters]);
 
@@ -99,7 +123,10 @@ export default function ProductFilter({ categories, filters, onChange }: Product
     };
 
     const handleConditionChange = (event: SelectChangeEvent<string>) => {
-        onChange({ condition: event.target.value === '' ? undefined : event.target.value as ProductCondition });
+        const value = event.target.value;
+        onChange({
+            condition: value === '' ? undefined : mapCondition(value)
+        });
     };
 
     const handleInStockChange = (event: React.ChangeEvent<HTMLInputElement>) => {
