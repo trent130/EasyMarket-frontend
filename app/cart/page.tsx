@@ -287,7 +287,7 @@ export default function CartPage() {
 
                                 <div className="mt-4 text-center">
                                     <p className="text-xs text-muted-foreground">
-                                        Secure checkout powered by Stripe
+                                        Secure checkout powered by Mpesa and paypal
                                     </p>
                                 </div>
                             </CardContent>
