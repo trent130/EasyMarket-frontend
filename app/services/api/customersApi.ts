@@ -6,7 +6,7 @@ import { handleApiError } from '@/utils/errorHandling';
 export const customersApi = {
   async getCustomers(filters: CustomerFilters = {}): Promise<CustomersResponse> {
     try {
-      const response = await apiClient.get<CustomersResponse>('/customers', {
+      const response = await apiClient.get<CustomersResponse>('/users/customers', {
         params: filters,
       });
       return response.data;
@@ -17,7 +17,7 @@ export const customersApi = {
 
   async getCustomer(id: number): Promise<Customer> {
     try {
-      const response = await apiClient.get<Customer>(`/customers/${id}`);
+      const response = await apiClient.get<Customer>(`/users/customers/${id}`);
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -26,7 +26,7 @@ export const customersApi = {
 
   async getCustomerOrders(id: number): Promise<any> {
     try {
-      const response = await apiClient.get(`/customers/${id}/orders`);
+      const response = await apiClient.get(`/users/customers/${id}/orders`);
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -35,7 +35,7 @@ export const customersApi = {
 
   async updateCustomer(id: number, data: Partial<Customer>): Promise<Customer> {
     try {
-      const response = await apiClient.patch<Customer>(`/customers/${id}`, data);
+      const response = await apiClient.patch<Customer>(`/users/customers/${id}`, data);
       return response.data; 
     } catch (error) {
       throw handleApiError(error)
