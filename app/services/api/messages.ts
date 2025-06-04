@@ -6,7 +6,7 @@ import { handleApiError } from '@/utils/errorHandling';
 export const messagesApi = {
   getConversations: async (): Promise<Conversation[]> => {
     try {
-      const response = await apiClient.get<Conversation[]>(API_CONFIG.ENDPOINTS.MARKETPLACE.MESSAGES);
+      const response = await apiClient.get<Conversation[]>(API_CONFIG.ENDPOINTS.CHAT.MESSAGES);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -26,7 +26,7 @@ export const messagesApi = {
         results: Message[];
         total: number;
         page: number;
-      }>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.MESSAGES}${conversationId}/messages/`, { params });
+      }>(`${API_CONFIG.ENDPOINTS.CHAT.MESSAGES}${conversationId}/messages/`, { params });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -35,7 +35,7 @@ export const messagesApi = {
 
   sendMessage: async (conversationId: number, content: string): Promise<Message> => {
     try {
-      const response = await apiClient.post<Message>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.MESSAGES}${conversationId}/messages/`, {
+      const response = await apiClient.post<Message>(`${API_CONFIG.ENDPOINTS.CHAT.MESSAGES}${conversationId}/messages/`, {
         content
       });
       return response.data;
@@ -46,7 +46,7 @@ export const messagesApi = {
 
   markAsRead: async (conversationId: number): Promise<void> => {
     try {
-      await apiClient.post<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.MESSAGES}${conversationId}/read/`);
+      await apiClient.post<void>(`${API_CONFIG.ENDPOINTS.CHAT.MESSAGES}${conversationId}/read/`);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -54,7 +54,7 @@ export const messagesApi = {
 
   deleteMessage: async (conversationId: number, messageId: number): Promise<void> => {
     try {
-      await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.MESSAGES}${conversationId}/messages/${messageId}/`);
+      await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.CHAT.MESSAGES}${conversationId}/messages/${messageId}/`);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -62,9 +62,13 @@ export const messagesApi = {
 
   deleteConversation: async (conversationId: number): Promise<void> => {
     try {
-      await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.MESSAGES}${conversationId}/`);
+      await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.CHAT.MESSAGES}${conversationId}/`);
     } catch (error) {
       throw handleApiError(error);
     }
   }
 };
+
+/**
+ * TODO: look at the types here and the integration to avoid repetions between the groupChatAPI, and chatApi and this one messages
+ */

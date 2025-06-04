@@ -41,10 +41,6 @@ export const API_CONFIG = {
       CART_ADD: '/marketplace/cart/items/',
       SEARCH: '/marketplace/search/',
       RECOMMENDATIONS: '/marketplace/recommendations/',
-      MESSAGES: '/marketplace/messages/',
-      MESSAGE_DETAIL: (id: number) => `/marketplace/messages/${id}/`,
-      MESSAGE_MESSAGES: (id: number) => `/marketplace/messages/${id}/messages/`,
-      MESSAGE_READ: (id: number) => `/marketplace/messages/${id}/read/`,
       REVIEWS: '/marketplace/reviews/',
       ORDERS: '/marketplace/orders/'
     },
@@ -54,6 +50,12 @@ export const API_CONFIG = {
       IMAGES: (isbn: string) => `/marketplace/textbooks/${isbn}/images/`,
       COURSE_CODES: '/marketplace/textbooks/course-codes/',
       ISBN_LOOKUP: (isbn: string) => `/marketplace/textbooks/lookup/${isbn}/`
+    },
+    CHAT: {
+      MESSAGES: '/chat/messages/',
+      MESSAGE_DETAIL: (id: number) => `/chat/messages/${id}/`,
+      MESSAGE_MESSAGES: (id: number) => `/chat/messages/${id}/messages/`,
+      MESSAGE_READ: (id: number) => `/chat/messages/${id}/read/`,
     },
     PAGES: {
       FOOTER: '/footer/'
@@ -70,5 +72,3 @@ export const API_CONFIG = {
 
 export type ApiEndpoint = typeof API_CONFIG.ENDPOINTS; 
 
-
- // BASE: 'users/auth/', TODO: look into this and how i would intergrate into the remaining so that i avoid repetitions

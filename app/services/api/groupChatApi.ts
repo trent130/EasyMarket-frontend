@@ -5,28 +5,28 @@ import apiClient from '@/services/api-client';
 export const groupChatApi = {
     // Group Management
     createGroup: (data: { name: string; description?: string; memberIds: number[] }): Promise<GroupChat> =>
-        apiClient.post<GroupChat>('/api/chat/groups', data).then(response => response.data),
+        apiClient.post<GroupChat>('/chat/groups', data).then(response => response.data),
 
     updateGroup: (groupId: number, data: Partial<GroupChat>): Promise<GroupChat> =>
-        apiClient.put<GroupChat>(`/api/chat/groups/${groupId}`, data).then(response => response.data),
+        apiClient.put<GroupChat>(`/chat/groups/${groupId}`, data).then(response => response.data),
 
     // Member Management
     addMembers: (groupId: number, memberIds: number[]): Promise<GroupChat> =>
-        apiClient.post<GroupChat>(`/api/chat/groups/${groupId}/members`, { memberIds }).then(response => response.data),
+        apiClient.post<GroupChat>(`/chat/groups/${groupId}/members`, { memberIds }).then(response => response.data),
 
     removeMembers: (groupId: number, memberIds: number[]): Promise<GroupChat> =>
-        apiClient.delete<GroupChat>(`/api/chat/groups/${groupId}/members`, { data: { memberIds } }).then(response => response.data),
+        apiClient.delete<GroupChat>(`/chat/groups/${groupId}/members`, { data: { memberIds } }).then(response => response.data),
 
     // Message Management
     getGroupMessages: (groupId: number, params?: Record<string, string | number>): Promise<GroupMessage[]> =>
-        apiClient.get<GroupMessage[]>(`/api/chat/groups/${groupId}/messages`, { params }).then(response => response.data),
+        apiClient.get<GroupMessage[]>(`/chat/groups/${groupId}/messages`, { params }).then(response => response.data),
 
     sendGroupMessage: (groupId: number, content: string, attachments?: File[]): Promise<GroupMessage> => {
         const formData = new FormData();
         formData.append('content', content);
         attachments?.forEach(file => formData.append('attachments', file));
 
-        return apiClient.post<GroupMessage>(`/api/chat/groups/${groupId}/messages`, formData, {
+        return apiClient.post<GroupMessage>(`/chat/groups/${groupId}/messages`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data'
             }
@@ -35,10 +35,10 @@ export const groupChatApi = {
 
     // Reactions
     addReaction: (groupId: number, messageId: number, emoji: string): Promise<GroupMessage> =>
-        apiClient.post<GroupMessage>(`/api/chat/groups/${groupId}/messages/${messageId}/reactions`, { emoji }).then(response => response.data),
+        apiClient.post<GroupMessage>(`/chat/groups/${groupId}/messages/${messageId}/reactions`, { emoji }).then(response => response.data),
 
     removeReaction: (groupId: number, messageId: number, emoji: string): Promise<GroupMessage> =>
-        apiClient.delete<GroupMessage>(`/api/chat/groups/${groupId}/messages/${messageId}/reactions`, { data: { emoji } }).then(response => response.data),
+        apiClient.delete<GroupMessage>(`/chat/groups/${groupId}/messages/${messageId}/reactions`, { data: { emoji } }).then(response => response.data),
 
     // Real-time features using WebSocket
     subscribeToGroupUpdates: (groupId: number, wsService: WebSocketService) => {
