@@ -761,7 +761,7 @@ export const marketplaceApi = {
   // Messaging
   sendMessage: async (productId: number, message: string): Promise<void> => {
     try {
-      await apiClient.post<void>(API_CONFIG.ENDPOINTS.MARKETPLACE.MESSAGES, {
+      await apiClient.post<void>(API_CONFIG.ENDPOINTS.CHAT.MESSAGES, {
         product_id: productId,
         message
       });

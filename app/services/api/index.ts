@@ -6,4 +6,3 @@ export * as paymentApi from './payment';
 export * as reviewsApi from './reviews';
 export * as securityApi from './security';
 export * as staticpagesApi from './staticpages';
-export * as studentsApi from './students';
