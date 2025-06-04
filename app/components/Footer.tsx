@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { MapPin, Phone, Mail } from 'lucide-react';
+// import { MapPin, Phone, Mail } from 'lucide-react';
 import { FooterData } from '@/types/common';
 import { footerApi } from '@/services/api/footerApi';
-import { ensureArray } from '@/utils/arrayUtils';
+// import { ensureArray } from '@/utils/arrayUtils';
 
 const Footer = () => {
   const [footerData, setFooterData] = useState<FooterData | null>(null);
