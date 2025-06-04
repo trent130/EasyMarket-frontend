@@ -56,7 +56,7 @@ export const API_CONFIG = {
       ISBN_LOOKUP: (isbn: string) => `/marketplace/textbooks/lookup/${isbn}/`
     },
     PAGES: {
-      FOOTER: '/pages/footer/'
+      FOOTER: '/footer/'
     }
   },
   HEADERS: {
