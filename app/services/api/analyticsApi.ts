@@ -19,3 +19,8 @@ export const analyticsApi = {
 };
 
 export type AnalyticsApi = typeof analyticsApi;
+
+/**
+ * TODO: implement the way for this to be fixed
+ * add the endpoints to the backend, still figuring it out
+ */
