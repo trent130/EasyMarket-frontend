@@ -181,7 +181,7 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
         {/* Product Image */}
         <Box sx={{ position: 'relative', aspectRatio: '1 / 1', overflow: 'hidden' }}>
           <Image
-            src={product.imageUrl || "/placeholder.jpg"}
+            src={product.image || product.imageUrl || "/placeholder.jpg"}
             alt={product.title || 'Product image'}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
