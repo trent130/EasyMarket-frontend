@@ -24,7 +24,6 @@ import { useRouter } from 'next/navigation';
 import { ordersApi } from '@/services/api/orders';
 import { myProductsApi } from '@/services/api/my-products';
 import { marketplaceApi } from '@/services/api/marketplace';
-import { cartApi } from '@/services/api/cart';
 
 interface RecentOrder {
   id?: number;
@@ -79,7 +78,7 @@ export const CustomerDashboard: React.FC = () => {
           ordersApi.getOrders({ per_page: 5 }),
           myProductsApi.getMyProducts({ limit: 5 }),
           marketplaceApi.getWishlist(),
-          cartApi.getCart()
+          marketplaceApi.getCart()
         ]);
 
         const totalSpent = orders.data?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
