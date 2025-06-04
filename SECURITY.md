@@ -19,7 +19,7 @@ We take the security of our project seriously. If you have discovered a security
 
 1. **Do not** report security vulnerabilities through public GitHub issues.
 
-2. Instead, please send an email to security@example.com. 
+2. Instead, please send an email to security@easymarket.com. 
    - If possible, encrypt your message with our PGP key (available upon request).
 
 3. Please include the following information in your report:
