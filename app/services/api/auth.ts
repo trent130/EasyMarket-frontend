@@ -217,7 +217,7 @@ export const authApi = {
 
   checkSecurityQuestions: async (): Promise<{ hasSecurityQuestions: boolean }> => {
     try {
-      const response = await apiClient.get('/auth/security-questions');
+      const response = await apiClient.get('/users/auth/security-questions');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -236,7 +236,7 @@ export const authApi = {
 
   setSecurityQuestions: async (questions: SecurityQuestion[]): Promise<void> => {
     try {
-      await apiClient.post('/auth/security-questions', { securityQuestions: questions });
+      await apiClient.post('/users/auth/security-questions', { securityQuestions: questions });
     } catch (error) {
       throw handleApiError(error)
     }
@@ -244,7 +244,7 @@ export const authApi = {
 
   verifySecurityQuestions: async (answers: SecurityQuestion[]): Promise<boolean> => {
     try {
-      const response = await apiClient.post('/auth/security-questions/verify', { answers });
+      const response = await apiClient.post('/users/auth/security-questions/verify', { answers });
       return response.data.verified;
     } catch (error) {
       throw handleApiError(error)
@@ -253,7 +253,7 @@ export const authApi = {
 
   getSessions: async (): Promise<Session[]> => {
     try {
-      const response = await apiClient.get('/auth/sessions');
+      const response = await apiClient.get('/users/auth/sessions');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -262,7 +262,7 @@ export const authApi = {
 
   terminateSession: async (sessionId: string): Promise<void> => {
     try {
-      await apiClient.delete(`/auth/sessions/${sessionId}`);
+      await apiClient.delete(`/users/auth/sessions/${sessionId}`);
     } catch (error) {
       throw handleApiError(error)
     }
@@ -270,7 +270,7 @@ export const authApi = {
 
   terminateAllSessions: async (): Promise<void> => {
     try {
-      await apiClient.delete('/auth/sessions');
+      await apiClient.delete('/users/auth/sessions');
     } catch (error) {
       throw handleApiError(error)
     }
