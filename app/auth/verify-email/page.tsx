@@ -115,7 +115,7 @@ function VerifyEmailContent() {
                   <Button
                     variant="outline"
                     className="w-full"
-                    onClick={() => router.push('/auth/login')}
+                    onClick={() => router.push('/auth/signin')}
                   >
                     Back to Login
                   </Button>
