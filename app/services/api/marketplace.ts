@@ -570,7 +570,7 @@ export const marketplaceApi = {
         negativeQuantity
       });
 
-      await apiClient.post(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}add/`, {
+      await apiClient.post(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}${productId}/remove/`, {
         product_id: productId,
         quantity: negativeQuantity
       });
@@ -605,7 +605,7 @@ export const marketplaceApi = {
       });
 
       // Use the add endpoint with the difference
-      const response = await apiClient.post(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}add/`, {
+      const response = await apiClient.post(`${API_CONFIG.ENDPOINTS.MARKETPLACE.CART}update-quantity/`, {
         product_id: productId,
         quantity: quantityDifference
       });

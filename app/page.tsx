@@ -62,7 +62,7 @@ export default function HomePage() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <main className="w-full bg-background">
+    <main className="w-full bg-background bottom-0">
       {/* Hero Section */}
       <section className="min-h-[calc(100vh-80px)] relative bg-background text-foreground flex items-center justify-center py-8">
         <div className="container mx-auto px-4 sm:px-6 md:px-12 lg:px-16 grid md:grid-cols-2 items-center gap-8 lg:gap-12">

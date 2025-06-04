@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { MapPin, Phone, Mail } from 'lucide-react';
 import { FooterData } from '@/types/common';
 import { footerApi } from '@/services/api/footerApi';
+import { ensureArray } from '@/utils/arrayUtils';
 
 const Footer = () => {
   const [footerData, setFooterData] = useState<FooterData | null>(null);
@@ -58,14 +59,14 @@ const Footer = () => {
   }
 
   return (
-    <footer className="bg-white dark:bg-gray-900 mt-auto">
+    <footer className="bg-white dark:bg-gray-900 mt-auto mb-auto">
       <div className="container mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Quick Links */}
           <div className="space-y-8">
             <h4 className="text-xl font-semibold text-gray-900 dark:text-white">Quick Links</h4>
             <ul className="space-y-4">
-              {footerData?.quickLinks.map((link) => (
+              {/* {ensureArray(footerData?.quickLinks.map((link) => (
                 <li key={link.id}>
                   <a
                     href={link.url}
@@ -74,7 +75,7 @@ const Footer = () => {
                     {link.title}
                   </a>
                 </li>
-              ))}
+              )))} */}
             </ul>
           </div>
 
@@ -99,7 +100,7 @@ const Footer = () => {
           <div className="space-y-8">
             <h4 className="text-xl font-semibold text-gray-900 dark:text-white">Contact Us</h4>
             <ul className="space-y-6">
-              <li className="flex items-start space-x-4">
+              {/* <li className="flex items-start space-x-4">
                 <MapPin className="h-6 w-6 text-gray-400 flex-shrink-0 mt-1" />
                 <span className="text-gray-600 dark:text-gray-400 text-lg">
                   {footerData?.contactInfo.address.street},
@@ -118,7 +119,7 @@ const Footer = () => {
                 <span className="text-gray-600 dark:text-gray-400 text-lg">
                   {footerData?.contactInfo.email}
                 </span>
-              </li>
+              </li> */}
             </ul>
           </div>
         </div>
@@ -135,3 +136,8 @@ const Footer = () => {
 
 export default Footer;
 
+/**
+ * TODO: look at the quicklinks is  undefined and contactInfo is undefined
+ * i have commented it out for now
+ * look at margin bottom to ensure that it goes to zero
+ */

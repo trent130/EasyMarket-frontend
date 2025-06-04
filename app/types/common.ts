@@ -215,7 +215,7 @@ export interface ContactInfo {
 
 export interface FooterData {
   quickLinks: FooterLink[];
-  categories: FooterLink[];
+  categories: FooterLink['category'];
   contactInfo: ContactInfo;
 }
 
