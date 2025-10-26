@@ -40,7 +40,7 @@ const getCacheKey = (config: AxiosRequestConfig): string => {
   return `${method}:${url}:${JSON.stringify(params)}:${JSON.stringify(data)}`;
 };
 
-const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api';
+const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
 
 console.log('API Client baseURL:', baseURL);
 

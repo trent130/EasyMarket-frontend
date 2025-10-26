@@ -1,13 +1,13 @@
 export const API_CONFIG = {
-  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api',
+  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000',
   WS_URL: process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/ws',
   ENDPOINTS: {
     AUTH: {
-      TOKEN: '/users/auth/signin/', // Changed from token to signin to match backend
-      REFRESH: '/users/auth/token/refresh/',
-      LOGOUT: '/users/auth/logout/',
-      REGISTER: '/users/auth/signup/',
-      ME: '/users/auth/me/',
+      TOKEN: '/users/token/', // JWT token endpoint
+      REFRESH: '/users/token/refresh/',
+      LOGOUT: '/users/logout/',
+      REGISTER: '/users/signup/',
+      ME: '/users/me/',
       SESSION: '/api/auth/session',
       WEBSOCKET: '/ws/notifications/'
     },
