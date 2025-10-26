@@ -105,7 +105,7 @@ export const paymentApiService = {
     }
   },
 
-  async getPaymentReceipt(transactionId: string): Promise<PaymentReceipt> {
+  async getPaymentReceipt(_transactionId: string): Promise<PaymentReceipt> {
     try {
       const response = await paymentsApi.getReceipt();
       // Filter or modify the response based on transactionId if needed

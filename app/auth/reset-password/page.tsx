@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { authApiService } from '@/services/api/auth';
 
 function ResetPasswordForm() {
   const [newPassword, setNewPassword] = useState('');
@@ -33,23 +34,18 @@ function ResetPasswordForm() {
       return;
     }
 
+    if (!token) {
+      setError('Invalid reset token. Please request a new password reset.');
+      return;
+    }
+
     try {
-      const response = await fetch('/users/reset-password', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, newPassword }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setMessage('Password reset successfully. Redirecting to login...');
-        setTimeout(() => router.push('/auth/signin'), 3000);
-      } else {
-        setError(data.error || 'An error occurred');
-      }
-    } catch {
-      setError('An error occurred. Please try again.');
+      await authApiService.resetPassword(token, newPassword);
+      setMessage('Password reset successfully. Redirecting to login...');
+      setTimeout(() => router.push('/auth/signin'), 3000);
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'An error occurred';
+      setError(errorMessage);
     }
   };
 
