@@ -113,5 +113,9 @@
     "pako": "^2.1.0",
     "postcss": "^8",
     "typescript": "^5"
-  }
+  },
+  "main": "index.js",
+  "repository": "git@github.com-personal:trent130/Easymarket-frontend.git",
+  "author": "sudo-warrior <lawrencewafula408@gmail.com>",
+  "license": "MIT"
 }

@@ -29,7 +29,7 @@ import {
 export const twoFactorApi = {
   enable: async (): Promise<TwoFactorAuthResponse> => {
     try {
-      const response = await apiClient.post<TwoFactorAuthResponse>('/users/auth/2fa/enable/');
+      const response = await apiClient.post<TwoFactorAuthResponse>('/users/enable-2fa/');
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -38,7 +38,7 @@ export const twoFactorApi = {
 
   verify: async (token: string, secret: string): Promise<TwoFactorVerifyResponse> => {
     try {
-      const response = await apiClient.post('/users/auth/2fa/verify/', {
+      const response = await apiClient.post('/users/verify-2fa/', {
         secret,
         token
       });
@@ -48,10 +48,9 @@ export const twoFactorApi = {
     }
   },
 
-
   getStatus: async (): Promise<TwoFactorStatusResponse> => {
     try {
-      const response = await apiClient.get<TwoFactorStatusResponse>('/users/auth/2fa/status/');
+      const response = await apiClient.get<TwoFactorStatusResponse>('/users/2fa-status/');
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -60,7 +59,7 @@ export const twoFactorApi = {
 
   disable: async (token: string): Promise<TwoFactorVerifyResponse> => {
     try {
-      const response = await apiClient.post<TwoFactorVerifyResponse>('/users/auth/2fa/disable/', { token });
+      const response = await apiClient.post<TwoFactorVerifyResponse>('/users/disable-2fa/', { token });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -69,7 +68,7 @@ export const twoFactorApi = {
 
   validateToken: async (token: string): Promise<TwoFactorVerifyResponse> => {
     try {
-      const response = await apiClient.post<TwoFactorVerifyResponse>('/users/auth/2fa/validate/', { token });
+      const response = await apiClient.post<TwoFactorVerifyResponse>('/users/validate-2fa/', { token });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -78,7 +77,7 @@ export const twoFactorApi = {
 
   regenerateBackupCodes: async (): Promise<any> => {
     try {
-      const response = await apiClient.post('/users/auth/2fa/regenerate/');
+      const response = await apiClient.post('/users/regenerate-2-fa/');
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -90,12 +89,12 @@ export const authApi = {
   login: async (credentials: LoginCredentials): Promise<AuthTokens> => {
     try {
       console.log('Making login request with:', {
-        url: API_CONFIG.ENDPOINTS.AUTH.TOKEN,
+        url: '/users/signin/',
         credentials: { ...credentials, password: '[REDACTED]' }
       });
 
       const response = await apiClient.post<AuthTokens>(
-        API_CONFIG.ENDPOINTS.AUTH.TOKEN,
+        '/users/signin/',
         credentials,
         {
           headers: {
@@ -115,11 +114,10 @@ export const authApi = {
       console.log('Login response data:', {
         ...data,
         access: data.access ? '[TOKEN]' : undefined,
-        token: data.token ? '[TOKEN]' : undefined,
         refresh: data.refresh ? '[TOKEN]' : undefined
       });
 
-      const token = data.access || data.token;
+      const token = data.access;
       if (token) {
         setAuthToken(token);
         localStorage.setItem(STORAGE_KEYS.TOKEN, token);
@@ -141,8 +139,8 @@ export const authApi = {
       });
 
       // Handle specific backend error messages
-      if (error.response?.data?.non_field_errors) {
-        throw new Error(error.response.data.non_field_errors[0]);
+      if (error.response?.data?.error) {
+        throw new Error(error.response.data.error);
       }
 
       throw handleApiError(error);
@@ -153,7 +151,7 @@ export const authApi = {
   register: async (data: RegisterData): Promise<AuthResponse> => {
     try {
       const response = await apiClient.post<AuthResponse>(
-        API_CONFIG.ENDPOINTS.AUTH.REGISTER, 
+        '/users/signup/', 
         data
       );
       return response.data;
@@ -165,7 +163,7 @@ export const authApi = {
   refreshToken: async (refreshToken: string): Promise<AuthTokens> => {
     try {
       const response = await apiClient.post<AuthTokens>(
-        API_CONFIG.ENDPOINTS.AUTH.REFRESH, 
+        '/users/token/refresh/', 
         { refresh: refreshToken}
       );
       return response.data;
@@ -177,7 +175,7 @@ export const authApi = {
   verifyToken: async (refreshToken: string): Promise<AuthTokens> => {
     try {
       const response =  await apiClient.post<AuthTokens>(
-        API_CONFIG.ENDPOINTS.AUTH.REFRESH,
+        '/users/token/refresh/',
         { refresh: refreshToken }
       );
   
@@ -189,7 +187,7 @@ export const authApi = {
 
   verifyEmail: async (token: string): Promise<void> => {
     try {
-      await apiClient.post('/users/auth/verify-email/', { token });
+      await apiClient.post('/users/verify-email/', { token });
     } catch (error) {
       throw handleApiError(error);
     }
@@ -197,7 +195,7 @@ export const authApi = {
 
   logout: async (): Promise<void> => {
     try {
-      await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT);
+      await apiClient.post('/users/logout/');
     } catch (error) {
       throw handleApiError(error);
     } finally {
@@ -208,7 +206,7 @@ export const authApi = {
 
   getCurrentUser: async (): Promise<AuthResponse['user']> => {
     try {
-      const response = await apiClient.get<AuthResponse['user']>(API_CONFIG.ENDPOINTS.AUTH.ME);
+      const response = await apiClient.get<AuthResponse['user']>('/users/me/');
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -363,6 +361,18 @@ export const authApi = {
   forgotPassword: async (email: string): Promise<any> => {
     try {
       const response = await apiClient.post('/users/forgot_password/', { email });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  resetPassword: async (token: string, password: string): Promise<any> => {
+    try {
+      const response = await apiClient.post('/users/reset_password/', {
+        token,
+        password
+      });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
