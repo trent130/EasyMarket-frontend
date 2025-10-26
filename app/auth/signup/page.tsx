@@ -7,6 +7,7 @@ import { checkPasswordStrength } from '@/utils/passwordStrength';
 import { useAuth } from '@/contexts/AuthContext';
 import { PasswordStrengthResult } from '@/types/security';
 import { Button } from '@/components/ui/button';
+import { RegisterData } from '@/types/api';
 
 /**
  * Handles the sign up form submission.
@@ -88,7 +89,7 @@ export default function SignUp() {
       console.log('Submitting registration with:', { username, email });
       
       // Only include the fields expected by the backend
-      const userData = {
+      const userData: RegisterData = {
         username, 
         email,
         password
