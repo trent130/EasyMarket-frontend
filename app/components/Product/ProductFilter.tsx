@@ -64,9 +64,9 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                 console.error('❌ Failed to fetch conditions from API:', error);
                 console.log('🔄 Using fallback conditions...');
                 // Use fallback conditions
-                const fallback = productsApiService.getProductConditions();
+                const fallback = await productsApiService.getProductConditions();
                 console.log('📋 Fallback conditions:', fallback);
-                setConditions(ensureArray(fallback.conditions));
+                setConditions(ensureArray(fallback.conditions || fallback));
                 console.log('✅ Fallback conditions set');
             } finally {
                 setLoadingConditions(false);
