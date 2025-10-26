@@ -22,7 +22,7 @@ import {
 } from '@mui/material';
 import { Favorite, Chat } from '@mui/icons-material';
 import { useToast } from "@/hooks/use-toast";
-import { marketplaceApi } from '@/services/api/marketplace';
+import { marketplaceApiService } from '@/services/api/marketplace';
 import { Product } from "@/types/product";
 
 type ConditionInfo = {
@@ -100,10 +100,10 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
     try {
       if (isWishlisted) {
         // First get the wishlist to find the item ID
-        const wishlistData = await marketplaceApi.getWishlist();
-        const item = wishlistData.items.find(item => item.product.id === product.id);
+        const wishlistData = await marketplaceApiService.getWishlist();
+        const item = wishlistData.find(item => item.product.id === product.id);
         if (item) {
-          await marketplaceApi.removeFromWishlist(item.id);
+          await marketplaceApiService.removeFromWishlist(item.id);
           setIsWishlisted(false);
           toast({
             title: "Removed from wishlist",
@@ -111,7 +111,7 @@ export default function UnifiedProductCard({ product }: ProductCardProps) {
           });
         }
       } else {
-        await marketplaceApi.addToWishlist(product.id);
+        await marketplaceApiService.addToWishlist(product.id);
         setIsWishlisted(true);
         toast({
           title: "Added to wishlist",

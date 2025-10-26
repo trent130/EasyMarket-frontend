@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Grid,
   Card,
   CardContent,
   Typography,
@@ -25,7 +24,7 @@ import {
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { ordersApi } from '@/services/api/orders';
+import { ordersApiService } from '@/services/api/orders';
 import { myProductsApi } from '@/services/api/my-products';
 
 interface StudentOrder {
@@ -91,7 +90,7 @@ export const StudentDashboard: React.FC = () => {
       try {
         setLoading(true);
         const [orders, products] = await Promise.all([
-          ordersApi.getOrders({ per_page: 5 }),
+          ordersApiService.getOrders({ per_page: 5 }),
           myProductsApi.getMyProducts({ limit: 5 })
         ]);
 
@@ -177,8 +176,8 @@ export const StudentDashboard: React.FC = () => {
       </div>
 
       {/* Student Info Card */}
-      <Grid container spacing={3}>
-        <Grid item xs={12}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <Box>
           <Card className="mb-4">
             <CardContent>
               <div className="flex items-center justify-between">
@@ -211,10 +210,11 @@ export const StudentDashboard: React.FC = () => {
               </div>
             </CardContent>
           </Card>
-        </Grid>
+        </Box>
 
         {/* Statistics Cards */}
-        <Grid item xs={12} sm={6} md={3}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
           <Card className="h-full">
             <CardContent>
               <div className="flex items-center justify-between">
@@ -232,49 +232,49 @@ export const StudentDashboard: React.FC = () => {
               </div>
             </CardContent>
           </Card>
-        </Grid>
+          </Box>
 
-        <Grid item xs={12} sm={6} md={3}>
-          <Card className="h-full">
-            <CardContent>
-              <div className="flex items-center justify-between">
-                <div>
-                  <Typography color="textSecondary" variant="body2">
-                    Assignments Done
-                  </Typography>
-                  <Typography variant="h5" className="font-bold">
-                    {stats.completedAssignments}
-                  </Typography>
+          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
+            <Card className="h-full">
+              <CardContent>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Typography color="textSecondary" variant="body2">
+                      Assignments Done
+                    </Typography>
+                    <Typography variant="h5" className="font-bold">
+                      {stats.completedAssignments}
+                    </Typography>
+                  </div>
+                  <div className="p-3 rounded-full bg-green-50">
+                    <Assignment className="text-green-600" />
+                  </div>
                 </div>
-                <div className="p-3 rounded-full bg-green-50">
-                  <Assignment className="text-green-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
+              </CardContent>
+            </Card>
+          </Box>
 
-        <Grid item xs={12} sm={6} md={3}>
-          <Card className="h-full">
-            <CardContent>
-              <div className="flex items-center justify-between">
-                <div>
-                  <Typography color="textSecondary" variant="body2">
-                    Active Listings
-                  </Typography>
-                  <Typography variant="h5" className="font-bold">
-                    {stats.activeListings}
-                  </Typography>
+          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
+            <Card className="h-full">
+              <CardContent>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Typography color="textSecondary" variant="body2">
+                      Active Listings
+                    </Typography>
+                    <Typography variant="h5" className="font-bold">
+                      {stats.activeListings}
+                    </Typography>
+                  </div>
+                  <div className="p-3 rounded-full bg-purple-50">
+                    <Store className="text-purple-600" />
+                  </div>
                 </div>
-                <div className="p-3 rounded-full bg-purple-50">
-                  <Store className="text-purple-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
+              </CardContent>
+            </Card>
+          </Box>
 
-        <Grid item xs={12} sm={6} md={3}>
+          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
           <Card className="h-full">
             <CardContent>
               <div className="flex items-center justify-between">
@@ -292,18 +292,19 @@ export const StudentDashboard: React.FC = () => {
               </div>
             </CardContent>
           </Card>
-        </Grid>
+          </Box>
+        </Box>
 
         {/* Quick Actions */}
-        <Grid item xs={12}>
+        <Box>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
                 Quick Actions
               </Typography>
-              <Grid container spacing={2}>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
                 {quickActions.map((action, index) => (
-                  <Grid item xs={12} sm={6} md={3} key={index}>
+                  <Box key={index} sx={{ flex: '1 1 calc(25% - 12px)', minWidth: { xs: '100%', sm: 'calc(50% - 8px)', md: 'calc(25% - 12px)' } }}>
                     <button
                       onClick={action.action}
                       className="w-full p-4 text-left border rounded-lg hover:shadow-md transition-all"
@@ -318,15 +319,16 @@ export const StudentDashboard: React.FC = () => {
                         {action.description}
                       </Typography>
                     </button>
-                  </Grid>
+                  </Box>
                 ))}
-              </Grid>
+              </Box>
             </CardContent>
           </Card>
-        </Grid>
+        </Box>
 
         {/* Upcoming Events */}
-        <Grid item xs={12} md={6}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
@@ -353,55 +355,56 @@ export const StudentDashboard: React.FC = () => {
               </div>
             </CardContent>
           </Card>
-        </Grid>
+          </Box>
 
-        {/* Recent Textbook Orders */}
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <div className="flex justify-between items-center mb-4">
-                <Typography variant="h6">Recent Orders</Typography>
-                <Button
-                  size="small"
-                  onClick={() => router.push('/dashboard/orders')}
-                >
-                  View All
-                </Button>
-              </div>
-              {stats.recentOrders.length === 0 ? (
-                <Typography variant="body2" color="textSecondary" className="text-center py-4">
-                  No orders yet. Start shopping for textbooks!
-                </Typography>
-              ) : (
-                <div className="space-y-3">
-                  {stats.recentOrders.map((order, index) => (
-                    <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
-                      <div>
-                        <Typography variant="body2" className="font-medium">
-                          Order #{order.id}
-                        </Typography>
-                        <Typography variant="caption" color="textSecondary">
-                          {order.created_at ? new Date(order.created_at).toLocaleDateString() : 'N/A'}
-                        </Typography>
-                      </div>
-                      <div className="text-right">
-                        <Chip
-                          label={order.status}
-                          size="small"
-                          color={order.status === 'delivered' ? 'success' : 'default'}
-                        />
-                        <Typography variant="body2" className="font-medium mt-1">
-                          ${order.total_amount?.toFixed(2)}
-                        </Typography>
-                      </div>
-                    </div>
-                  ))}
+          {/* Recent Textbook Orders */}
+          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
+            <Card>
+              <CardContent>
+                <div className="flex justify-between items-center mb-4">
+                  <Typography variant="h6">Recent Orders</Typography>
+                  <Button
+                    size="small"
+                    onClick={() => router.push('/dashboard/orders')}
+                  >
+                    View All
+                  </Button>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+                {stats.recentOrders.length === 0 ? (
+                  <Typography variant="body2" color="textSecondary" className="text-center py-4">
+                    No orders yet. Start shopping for textbooks!
+                  </Typography>
+                ) : (
+                  <div className="space-y-3">
+                    {stats.recentOrders.map((order, index) => (
+                      <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
+                        <div>
+                          <Typography variant="body2" className="font-medium">
+                            Order #{order.id}
+                          </Typography>
+                          <Typography variant="caption" color="textSecondary">
+                            {order.created_at ? new Date(order.created_at).toLocaleDateString() : 'N/A'}
+                          </Typography>
+                        </div>
+                        <div className="text-right">
+                          <Chip
+                            label={order.status}
+                            size="small"
+                            color={order.status === 'delivered' ? 'success' : 'default'}
+                          />
+                          <Typography variant="body2" className="font-medium mt-1">
+                            ${order.total_amount?.toFixed(2)}
+                          </Typography>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </Box>
+        </Box>
+      </Box>
     </Box>
   );
 };

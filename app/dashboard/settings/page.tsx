@@ -8,7 +8,6 @@ import {
     Typography,
     Button,
     TextField,
-    Grid,
     CircularProgress,
     Switch,
     FormControlLabel,
@@ -20,7 +19,7 @@ import {
     InputLabel,
     FormControl
 } from '@mui/material';
-import { authApi } from '@/services/api/auth';
+import { authApiService } from '@/services/api/auth';
 import { UserSettings } from '@/types/common';
 
 
@@ -48,7 +47,7 @@ export default function SettingsPage() {
         const fetchSettings = async () => {
             try {
                 setLoading(true);
-                const userSettings = await authApi.getSettings();
+                const userSettings = await authApiService.getSettings();
                 setSettings(userSettings);
             } catch (e: unknown) {
                 // Log error for debugging but don't show to user
@@ -75,7 +74,7 @@ export default function SettingsPage() {
 
     const handleSave = async () => {
         try {
-            await authApi.updateSettings(settings);
+            await authApiService.updateSettings(settings);
             // Could show success message, but keeping it minimal
             console.log('Settings saved successfully');
         } catch (e: unknown) {
@@ -109,37 +108,38 @@ export default function SettingsPage() {
                         <Tab label="Language" />
                     </Tabs>
 
-                    <Grid container spacing={3}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                         {activeTab === 0 && (
                             <>
-                                <Grid item xs={12} md={6}>
-                                    <TextField
-                                        fullWidth
-                                        label="Username"
-                                        value={settings.user.username}
-                                        disabled
-                                        sx={{
-                                            '& .MuiOutlinedInput-root': {
-                                                '& fieldset': {
-                                                    borderColor: 'rgba(255, 255, 255, 0.23)',
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+                                    <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
+                                        <TextField
+                                            fullWidth
+                                            label="Username"
+                                            value={settings.user.username}
+                                            disabled
+                                            sx={{
+                                                '& .MuiOutlinedInput-root': {
+                                                    '& fieldset': {
+                                                        borderColor: 'rgba(255, 255, 255, 0.23)',
+                                                    },
+                                                    '&:hover fieldset': {
+                                                        borderColor: 'rgba(255, 255, 255, 0.5)',
+                                                    },
+                                                    '&.Mui-focused fieldset': {
+                                                        borderColor: 'primary.main',
+                                                    },
                                                 },
-                                                '&:hover fieldset': {
-                                                    borderColor: 'rgba(255, 255, 255, 0.5)',
+                                                '& .MuiInputLabel-root': {
+                                                    color: 'rgba(255, 255, 255, 0.7)',
                                                 },
-                                                '&.Mui-focused fieldset': {
-                                                    borderColor: 'primary.main',
+                                                '& .MuiOutlinedInput-input': {
+                                                    color: 'white',
                                                 },
-                                            },
-                                            '& .MuiInputLabel-root': {
-                                                color: 'rgba(255, 255, 255, 0.7)',
-                                            },
-                                            '& .MuiOutlinedInput-input': {
-                                                color: 'white',
-                                            },
-                                        }}
-                                    />
-                                </Grid>
-                                <Grid item xs={12} md={6}>
+                                            }}
+                                        />
+                                    </Box>
+                                    <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
                                     <TextField
                                         fullWidth
                                         label="Email"
@@ -165,13 +165,14 @@ export default function SettingsPage() {
                                             },
                                         }}
                                     />
-                                </Grid>
+                                    </Box>
+                                </Box>
                             </>
                         )}
 
                         {activeTab === 1 && (
                             <>
-                                <Grid item xs={12}>
+                                <Box>
                                     <FormControlLabel
                                         control={
                                             <Switch
@@ -181,8 +182,8 @@ export default function SettingsPage() {
                                         }
                                         label="Email Notifications"
                                     />
-                                </Grid>
-                                <Grid item xs={12}>
+                                </Box>
+                                <Box>
                                     <FormControlLabel
                                         control={
                                             <Switch
@@ -192,36 +193,36 @@ export default function SettingsPage() {
                                         }
                                         label="Push Notifications"
                                     />
-                                </Grid>
+                                </Box>
                             </>
                         )}
 
                         {activeTab === 2 && (
                             <>
-                                <Grid item xs={12}>
+                                <Box>
                                     <Typography variant="subtitle1" gutterBottom>
                                         Security settings are managed separately
                                     </Typography>
-                                </Grid>
+                                </Box>
                             </>
                         )}
 
                         {activeTab === 3 && (
                             <>
-                                <Grid item xs={12}>
+                                <Box>
                                     <Typography variant="subtitle1" gutterBottom>
                                         Payment Methods
                                     </Typography>
                                     <Button variant="outlined" color="primary">
                                         Add Payment Method
                                     </Button>
-                                </Grid>
+                                </Box>
                             </>
                         )}
 
                         {activeTab === 4 && (
                             <>
-                                <Grid item xs={12}>
+                                <Box>
                                     <FormControlLabel
                                         control={
                                             <Switch
@@ -231,13 +232,14 @@ export default function SettingsPage() {
                                         }
                                         label="Dark Mode"
                                     />
-                                </Grid>
+                                </Box>
                             </>
                         )}
 
                         {activeTab === 5 && (
                             <>
-                                <Grid item xs={12} md={6}>
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+                                    <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
                                     <FormControl fullWidth>
                                         <InputLabel>Language</InputLabel>
                                         <Select
@@ -252,26 +254,27 @@ export default function SettingsPage() {
                                             <MenuItem value="it">Italian</MenuItem>
                                         </Select>
                                     </FormControl>
-                                </Grid>
-                                <Grid item xs={12} md={6}>
-                                    <FormControl fullWidth>
-                                        <InputLabel>Currency</InputLabel>
-                                        <Select
-                                            value={settings.currency}
-                                            label="Currency"
-                                            onChange={(e) => handleSettingChange('currency', e.target.value)}
-                                        >
-                                            <MenuItem value="USD">USD</MenuItem>
-                                            <MenuItem value="EUR">EUR</MenuItem>
-                                            <MenuItem value="GBP">GBP</MenuItem>
-                                            <MenuItem value="JPY">JPY</MenuItem>
-                                        </Select>
-                                    </FormControl>
-                                </Grid>
+                                    </Box>
+                                    <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
+                                        <FormControl fullWidth>
+                                            <InputLabel>Currency</InputLabel>
+                                            <Select
+                                                value={settings.currency}
+                                                label="Currency"
+                                                onChange={(e) => handleSettingChange('currency', e.target.value)}
+                                            >
+                                                <MenuItem value="USD">USD</MenuItem>
+                                                <MenuItem value="EUR">EUR</MenuItem>
+                                                <MenuItem value="GBP">GBP</MenuItem>
+                                                <MenuItem value="JPY">JPY</MenuItem>
+                                            </Select>
+                                        </FormControl>
+                                    </Box>
+                                </Box>
                             </>
                         )}
 
-                        <Grid item xs={12}>
+                        <Box>
                             <Divider sx={{ my: 2 }} />
                             <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                                 <Button
@@ -282,8 +285,8 @@ export default function SettingsPage() {
                                     Save Changes
                                 </Button>
                             </Box>
-                        </Grid>
-                    </Grid>
+                        </Box>
+                    </Box>
                 </CardContent>
             </Card>
         </Box>

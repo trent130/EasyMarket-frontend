@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { WebSocketService, WebSocketMessageType } from '../lib/websocket';
-import { marketplaceApi } from '@/services/api/marketplace';
+import { marketplaceApiService } from '@/services/api/marketplace';
 import { useAuth } from '@/contexts/AuthContext';
 import { AppContextType, Product } from '@/types/product';
 import { CartItem } from '@/types/marketplace';
@@ -86,9 +86,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const initializeWishlist = async () => {
       try {
-        const wishlistData = await marketplaceApi.getWishlist();
+        const wishlistData = await marketplaceApiService.getWishlist();
         // Extract products from wishlist items
-        const products = wishlistData.items.map(item => item.product);
+        const products = wishlistData.map(item => item.product);
         setWishlist(products);
       } catch (error) {
         console.error('Failed to fetch wishlist:', error);
@@ -101,7 +101,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const addToCart = async (product: Product) => {
     try {
       // Call the marketplace API first
-      await marketplaceApi.addToCart(product.id, 1);
+      await marketplaceApiService.addToCart({ product: product.id, quantity: 1 });
 
       // Update local state for immediate UI feedback
       setCart(prevCart => {
@@ -139,7 +139,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const addToWishlist = async (product: Product) => {
     try {
       if (wishlist.some(item => item.id === product.id)) return;
-      await marketplaceApi.addToWishlist(product.id);
+      await marketplaceApiService.addToWishlist(product.id);
       setWishlist(prev => [...prev, product]);
     } catch (error) {
       console.error('Failed to add to wishlist:', error);
@@ -150,10 +150,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const removeFromWishlist = async (productId: number) => {
     try {
       // First get the wishlist to find the item ID
-      const wishlistData = await marketplaceApi.getWishlist();
-      const item = wishlistData.items.find(item => item.product.id === productId);
+      const wishlistData = await marketplaceApiService.getWishlist();
+      const item = wishlistData.find(item => item.product.id === productId);
       if (item) {
-        await marketplaceApi.removeFromWishlist(item.id);
+        await marketplaceApiService.removeFromWishlist(item.id);
         setWishlist(prev => prev.filter(item => item.id !== productId));
       }
     } catch (error) {

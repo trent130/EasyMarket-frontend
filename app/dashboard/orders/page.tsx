@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ordersApi } from '@/services/api';
+import { ordersApiService } from '@/services/api/orders';
 import { LoadingState as LoadingSpinner } from '@/components/LoadingState';
 import { useToast } from '@/hooks/use-toast';
 import { OrderFilters, Orders } from '@/types/orders';
@@ -57,7 +57,7 @@ export default function OrdersPage() {
   const fetchOrders = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await ordersApi.ordersApi.getOrders(filters);
+      const response = await ordersApiService.getOrders(filters);
       setOrders(response.data);
       setMeta(response.meta);
     } catch (error: unknown) {
@@ -75,7 +75,7 @@ export default function OrdersPage() {
 
   const handleStatusChange = async (orderId: number, status: Orders['status']) => {
     try {
-      await ordersApi.ordersApi.updateOrderStatus(orderId, status);
+      await ordersApiService.updateOrderStatus(orderId, status);
       await fetchOrders();
       toast({
         description: 'Order status updated successfully',
@@ -92,7 +92,7 @@ export default function OrdersPage() {
 
   const handlePaymentStatusChange = async (orderId: number, status: Orders['paymentStatus']) => {
     try {
-      await ordersApi.ordersApi.updatePaymentStatus(orderId, status);
+      await ordersApiService.updatePaymentStatus(orderId, status);
       await fetchOrders();
       toast({
         description: 'Payment status updated successfully',

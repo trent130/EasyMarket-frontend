@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { marketplaceApi } from '@/services/api/marketplace';
+import { marketplaceApiService } from '@/services/api/marketplace';
 import { CartItem } from '@/types/marketplace';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -31,10 +31,10 @@ export default function CartPage() {
     const loadCart = async () => {
         setLoading(true);
         try {
-            const cartData = await marketplaceApi.getCart();
-            // Ensure cartData.items is an array before setting
-            if (cartData && Array.isArray(cartData.items)) {
-                setCart(cartData.items);
+            const cartData = await marketplaceApiService.getCart();
+            // Ensure cartData is an array before setting
+            if (cartData && Array.isArray(cartData)) {
+                setCart(cartData);
             } else {
                 console.warn('Cart API returned non-array items:', cartData);
                 setCart([]);
@@ -61,7 +61,7 @@ export default function CartPage() {
             }
 
             // Use the marketplace API to remove the item
-            await marketplaceApi.removeFromCart(cartItem.product.id);
+            await marketplaceApiService.removeFromCart(cartItem.product.id);
 
             // Update local state for immediate UI feedback
             setCart(prevCart => Array.isArray(prevCart) ? prevCart.filter(item =>
@@ -90,7 +90,7 @@ export default function CartPage() {
             }
 
             // Use the marketplace API to update quantity
-            await marketplaceApi.updateCartItem(cartItem.product.id, newQuantity);
+            await marketplaceApiService.updateCartItem(cartItem.product.id, { quantity: newQuantity });
 
             // Update local state for immediate UI feedback
             setCart(prevCart =>

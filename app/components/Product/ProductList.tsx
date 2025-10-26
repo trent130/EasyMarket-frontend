@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Grid, Box, Typography, Pagination, CircularProgress } from '@mui/material';
+import { Box, Typography, Pagination, CircularProgress } from '@mui/material';
 import { Product, ProductSearchFilters, Category, ProductCondition, ProductSortOption } from '@/types/product';
-import { marketplaceApi } from '@/services/api/marketplace';
-import { productService } from '@/services/api/products';
+import { marketplaceApiService } from '@/services/api/marketplace';
+import { productsApiService } from '@/services/api/products';
 
 import ResponsiveProductGrid from './ResponsiveProductGrid';
 import ProductFilter from './ProductFilter';
@@ -56,7 +56,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
     // Load categories if not provided
     useEffect(() => {
         if (categories.length === 0) {
-            productService.getCategories()
+            productsApiService.getCategories()
                 .then(categoriesData => {
                     // Ensure categoriesData is an array before setting
                     if (Array.isArray(categoriesData)) {
@@ -142,11 +142,11 @@ export default function ProductList({ initialProducts = [], initialCategories = 
             setLoading(true);
             try {
                 // Always fetch all products first (since backend filtering doesn't work)
-                const productsResults = await marketplaceApi.getProducts({});
+                const productsResults = await marketplaceApiService.getProducts({});
 
-                if (Array.isArray(productsResults.results)) {
+                if (Array.isArray(productsResults)) {
                     // Apply client-side filtering
-                    let filteredProducts = applyClientSideFilters(productsResults.results, searchFilters);
+                    let filteredProducts = applyClientSideFilters(productsResults, searchFilters);
 
                     // Apply sorting
                     filteredProducts = applySorting(filteredProducts, searchFilters.sort_by || 'newest');
@@ -209,40 +209,38 @@ export default function ProductList({ initialProducts = [], initialCategories = 
     };
 
     return (
-        <Box>
-            <Grid container spacing={3}>
-                <Grid item xs={12} lg={3}>
-                    <ProductFilter
-                        categories={categories}
-                        filters={filters}
-                        onChange={handleFilterChange}
-                    />
-                </Grid>
-                <Grid item xs={12} lg={9} sx={{mt: {xs: 2, lg: 4}}}>
-                    <div ref={containerRef}>
-                        {loading ? (
-                            <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-                                <CircularProgress />
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: 3 }}>
+            <Box sx={{ width: { xs: '100%', lg: '25%' } }}>
+                <ProductFilter
+                    categories={categories}
+                    filters={filters}
+                    onChange={handleFilterChange}
+                />
+            </Box>
+            <Box sx={{ width: { xs: '100%', lg: '75%' }, mt: { xs: 2, lg: 4 } }}>
+                <div ref={containerRef}>
+                    {loading ? (
+                        <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+                            <CircularProgress />
+                        </Box>
+                    ) : products.length === 0 ? (
+                        <Typography>No products found matching your criteria.</Typography>
+                    ) : (
+                        <>
+                            <ResponsiveProductGrid products={products} />
+                            <Box display="flex" justifyContent="center" mt={4}>
+                                <Pagination
+                                    count={totalPages}
+                                    page={filters.page || 1}
+                                    onChange={handlePageChange}
+                                    color="primary"
+                                    size="large"
+                                />
                             </Box>
-                        ) : products.length === 0 ? (
-                            <Typography>No products found matching your criteria.</Typography>
-                        ) : (
-                            <>
-                                <ResponsiveProductGrid products={products} />
-                                <Box display="flex" justifyContent="center" mt={4}>
-                                    <Pagination
-                                        count={totalPages}
-                                        page={filters.page || 1}
-                                        onChange={handlePageChange}
-                                        color="primary"
-                                        size="large"
-                                    />
-                                </Box>
-                            </>
-                        )}
-                    </div>
-                </Grid>
-            </Grid>
+                        </>
+                    )}
+                </div>
+            </Box>
         </Box>
     );
 }

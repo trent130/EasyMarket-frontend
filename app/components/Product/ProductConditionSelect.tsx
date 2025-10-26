@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { productService } from '@/services/api/products';
+import { productsApiService } from '@/services/api/products';
 import { ProductConditionOption } from '@/types/product';
 import { ensureArray } from '@/utils/arrayUtils';
 
@@ -28,13 +28,13 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
     const fetchConditions = async () => {
       try {
         setLoading(true);
-        const response = await productService.getConditions();
+        const response = await productsApiService.getProductConditions();
         setConditions(ensureArray(response.conditions));
         setError(null);
       } catch {
         setError('Failed to load conditions');
         // Use fallback conditions
-        const fallback = productService.getConditionsFallback();
+        const fallback = await productsApiService.getProductConditions();
         setConditions(ensureArray(fallback.conditions));
       } finally {
         setLoading(false);
@@ -114,10 +114,10 @@ export const ProductConditionRadio: React.FC<ProductConditionRadioProps> = ({
   useEffect(() => {
     const fetchConditions = async () => {
       try {
-        const response = await productService.getConditions();
+        const response = await productsApiService.getProductConditions();
         setConditions(ensureArray(response.conditions));
       } catch {
-        const fallback = productService.getConditionsFallback();
+        const fallback = await productsApiService.getProductConditions();
         setConditions(ensureArray(fallback.conditions));
       } finally {
         setLoading(false);
@@ -178,10 +178,10 @@ export const ConditionFilter: React.FC<ConditionFilterProps> = ({
   useEffect(() => {
     const fetchConditions = async () => {
       try {
-        const response = await productService.getConditions();
+        const response = await productsApiService.getProductConditions();
         setConditions(ensureArray(response.conditions));
       } catch {
-        const fallback = productService.getConditionsFallback();
+        const fallback = await productsApiService.getProductConditions();
         setConditions(ensureArray(fallback.conditions));
       } finally {
         setLoading(false);

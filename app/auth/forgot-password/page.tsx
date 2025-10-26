@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { authApi } from '@/services/api/auth';
+import { authApiService } from '@/services/api/auth';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -20,7 +20,7 @@ export default function ForgotPassword() {
 
     try {
       // Use the authApi to trigger forgotPassword
-      await authApi.forgotPassword(email);
+      await authApiService.forgotPassword(email);
       setMessage('Password reset email sent successfully. Please check your inbox.');
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : 'An error occurred';

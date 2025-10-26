@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { AuthContextType, User, RegisterData } from '@/types/api';
 import { STORAGE_KEYS, setAuthToken, clearAuthData } from '@/services/api-client';
-import { authApi } from '@/services/api/auth';
+import { authApiService } from '@/services/api/auth';
 
 // Create context with default values
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -33,7 +33,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
           // Try to get user data to validate the token
           try {
-            const userData = await authApi.getProfile();
+            const userData = await authApiService.getCurrentUser();
             setUser(userData);
             setIsAuthenticated(true);
             // Store user data in localStorage for persistence
@@ -56,7 +56,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               } else {
                 // If no stored user, try to fetch profile with token
                 try {
-                  const userData = await authApi.getProfile();
+                  const userData = await authApiService.getCurrentUser();
                   setUser(userData);
                   setIsAuthenticated(true);
                   localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
@@ -126,12 +126,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         password
       };
 
-      const response = await authApi.login(credentials);
+      const response = await authApiService.login(credentials);
       console.log('AuthContext: Login successful, fetching user profile');
 
       // If login successful, get user profile
       try {
-        const userData = await authApi.getProfile();
+        const userData = await authApiService.getCurrentUser();
         console.log('AuthContext: User profile fetched:', userData);
         setUser(userData);
         setIsAuthenticated(true);
@@ -171,7 +171,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     try {
       // Call logout API if available
-      await authApi.logout();
+      await authApiService.logout();
     } catch (err) {
       console.error('Logout API error:', err);
     } finally {
@@ -192,7 +192,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     try {
       console.log('AuthContext register - calling API with:', userData);
-      const response = await authApi.register(userData);
+      const response = await authApiService.register(userData);
       console.log('AuthContext register - received response:', response);
       return response;
     } catch (err: unknown) {
@@ -223,7 +223,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setAuthToken(token);
 
       // Try to get user profile
-      const userData = await authApi.getProfile();
+      const userData = await authApiService.getCurrentUser();
       setUser(userData);
       setIsAuthenticated(true);
       localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
@@ -265,7 +265,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const updateUser = async (userData: Partial<User>) => {
     setLoading(true);
     try {
-      const updatedUser = await authApi.updateProfile(userData);
+      const updatedUser = await authApiService.updateProfile(userData);
       setUser(updatedUser);
       return updatedUser;
     } catch (err: unknown) {

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Users, Shield, UserCog, Settings, User } from 'lucide-react';
-import { authApi } from '@/services/api/auth';
+import { authApiService } from '@/services/api/auth';
 import {
   Table,
   TableBody,
@@ -36,7 +36,7 @@ export default function AdminDashboard() {
 
   const fetchUsers = async () => {
     try {
-      const response = await authApi.getUsers();
+      const response = await authApiService.getUsers();
       setUsers(response.data);
     } catch (err: unknown) {
       console.error('Error fetching users:', err);

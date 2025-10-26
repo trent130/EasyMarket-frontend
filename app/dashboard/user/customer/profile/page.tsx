@@ -8,12 +8,10 @@ import {
     Typography,
     Button,
     TextField,
-    Grid,
     CircularProgress,
     Switch,
     FormControlLabel,
     Divider,
-
 } from '@mui/material';
 import { useToast } from "@/hooks/use-toast";
 import { twoFactorApi } from '@/services/api/auth';
@@ -56,10 +54,7 @@ export default function UserProfilePage() {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
+        setFormData(prev => ({ ...prev, [name]: value }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -72,9 +67,7 @@ export default function UserProfilePage() {
             };
             await updateUser(updateData);
             setIsEditing(false);
-            toast({
-                description: 'Profile updated successfully.'
-            });
+            toast({ description: 'Profile updated successfully.' });
         } catch (e: unknown) {
             const errorMessage = e instanceof Error ? e.message : 'Failed to update profile';
             toast({
@@ -91,14 +84,10 @@ export default function UserProfilePage() {
         try {
             if (user?.requires2FA) {
                 await twoFactorApi.disable('');
-                toast({
-                    description: 'Two-factor authentication disabled.'
-                });
+                toast({ description: 'Two-factor authentication disabled.' });
             } else {
                 await twoFactorApi.enable();
-                toast({
-                    description: 'Two-factor authentication enabled.'
-                });
+                toast({ description: 'Two-factor authentication enabled.' });
             }
         } catch (e: unknown) {
             const errorMessage = e instanceof Error ? e.message : 'Failed to toggle two-factor authentication';
@@ -126,7 +115,28 @@ export default function UserProfilePage() {
         );
     }
 
-  return (
+    // Shared TextField styling
+    const textFieldSx = {
+        '& .MuiOutlinedInput-root': {
+            '& fieldset': {
+                borderColor: 'rgba(255, 255, 255, 0.23)',
+            },
+            '&:hover fieldset': {
+                borderColor: 'rgba(255, 255, 255, 0.5)',
+            },
+            '&.Mui-focused fieldset': {
+                borderColor: 'primary.main',
+            },
+        },
+        '& .MuiInputLabel-root': {
+            color: 'rgba(255, 255, 255, 0.7)',
+        },
+        '& .MuiOutlinedInput-input': {
+            color: 'white',
+        },
+    };
+
+    return (
         <Box p={3}>
             <Typography variant="h4" gutterBottom>
                 Profile Settings
@@ -135,193 +145,103 @@ export default function UserProfilePage() {
             <Card>
                 <CardContent>
                     <form onSubmit={handleSubmit}>
-                        <Grid container spacing={3}>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label="Username"
-                                    value={user.username}
-                                    disabled
-                                    sx={{
-                                        '& .MuiOutlinedInput-root': {
-                                            '& fieldset': {
-                                                borderColor: 'rgba(255, 255, 255, 0.23)',
-                                            },
-                                            '&:hover fieldset': {
-                                                borderColor: 'rgba(255, 255, 255, 0.5)',
-                                            },
-                                            '&.Mui-focused fieldset': {
-                                                borderColor: 'primary.main',
-                                            },
-                                        },
-                                        '& .MuiInputLabel-root': {
-                                            color: 'rgba(255, 255, 255, 0.7)',
-                                        },
-                                        '& .MuiOutlinedInput-input': {
-                                            color: 'white',
-                                        },
-                                    }}
-                                />
-                            </Grid>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label="First Name"
-                                    name="firstName"
-                                    value={formData.firstName}
-                                    onChange={handleInputChange}
-                                    disabled={!isEditing}
-                                    sx={{
-                                        '& .MuiOutlinedInput-root': {
-                                            '& fieldset': {
-                                                borderColor: 'rgba(255, 255, 255, 0.23)',
-                                            },
-                                            '&:hover fieldset': {
-                                                borderColor: 'rgba(255, 255, 255, 0.5)',
-                                            },
-                                            '&.Mui-focused fieldset': {
-                                                borderColor: 'primary.main',
-                                            },
-                                        },
-                                        '& .MuiInputLabel-root': {
-                                            color: 'rgba(255, 255, 255, 0.7)',
-                                        },
-                                        '& .MuiOutlinedInput-input': {
-                                            color: 'white',
-                                        },
-                                    }}
-                                />
-                            </Grid>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label="Email"
-                                    name="email"
-                                    type="email"
-                                    value={formData.email}
-                                    onChange={handleInputChange}
-                                    disabled={!isEditing}
-                                    sx={{
-                                        '& .MuiOutlinedInput-root': {
-                                            '& fieldset': {
-                                                borderColor: 'rgba(255, 255, 255, 0.23)',
-                                            },
-                                            '&:hover fieldset': {
-                                                borderColor: 'rgba(255, 255, 255, 0.5)',
-                                            },
-                                            '&.Mui-focused fieldset': {
-                                                borderColor: 'primary.main',
-                                            },
-                                        },
-                                        '& .MuiInputLabel-root': {
-                                            color: 'rgba(255, 255, 255, 0.7)',
-                                        },
-                                        '& .MuiOutlinedInput-input': {
-                                            color: 'white',
-                                        },
-                                    }}
-                                />
-                            </Grid>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label="Phone"
-                                    name="phone"
-                                    value={formData.phone}
-                                    onChange={handleInputChange}
-                                    disabled={!isEditing}
-                                    sx={{
-                                        '& .MuiOutlinedInput-root': {
-                                            '& fieldset': {
-                                                borderColor: 'rgba(255, 255, 255, 0.23)',
-                                            },
-                                            '&:hover fieldset': {
-                                                borderColor: 'rgba(255, 255, 255, 0.5)',
-                                            },
-                                            '&.Mui-focused fieldset': {
-                                                borderColor: 'primary.main',
-                                            },
-                                        },
-                                        '& .MuiInputLabel-root': {
-                                            color: 'rgba(255, 255, 255, 0.7)',
-                                        },
-                                        '& .MuiOutlinedInput-input': {
-                                            color: 'white',
-                                        },
-                                    }}
-                                />
-                            </Grid>
-                            <Grid item xs={12}>
-                                <TextField
-                                    fullWidth
-                                    label="Address"
-                                    name="address"
-                                    multiline
-                                    rows={3}
-                                    value={formData.address}
-                                    onChange={handleInputChange}
-                                    disabled={!isEditing}
-                                    sx={{
-                                        '& .MuiOutlinedInput-root': {
-                                            '& fieldset': {
-                                                borderColor: 'rgba(255, 255, 255, 0.23)',
-                                            },
-                                            '&:hover fieldset': {
-                                                borderColor: 'rgba(255, 255, 255, 0.5)',
-                                            },
-                                            '&.Mui-focused fieldset': {
-                                                borderColor: 'primary.main',
-                                            },
-                                        },
-                                        '& .MuiInputLabel-root': {
-                                            color: 'rgba(255, 255, 255, 0.7)',
-                                        },
-                                        '& .MuiOutlinedInput-input': {
-                                            color: 'white',
-                                        },
-                                    }}
-                                />
-                            </Grid>
-                            <Grid item xs={12}>
-                                <FormControlLabel
-                                    control={
-                                        <Switch
-                                            checked={user?.requires2FA || false}
-                                            onChange={handleTwoFactorToggle}
-                                        />
-                                    }
-                                    label="Two-Factor Authentication"
-                                />
-                            </Grid>
-                            <Grid item xs={12}>
-                                <Divider sx={{ my: 2 }} />
-                                {isEditing ? (
-                                    <Box sx={{ display: 'flex', gap: 2 }}>
-                                        <Button
-                                            type="submit"
-                                            variant="contained"
-                                            color="primary"
-                                        >
-                                            Save Changes
-                                        </Button>
-                                        <Button
-                                            variant="outlined"
-                                            onClick={() => setIsEditing(false)}
-                                        >
-                                            Cancel
-                                        </Button>
-                                    </Box>
-                                ) : (
-                                    <Button
-                                        variant="contained"
-                                        color="primary"
-                                        onClick={() => setIsEditing(true)}
-          >
-            Edit Profile
+                        {/* Basic Info Row 1 */}
+                        <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap={3} mb={3}>
+                            <TextField
+                                fullWidth
+                                label="Username"
+                                value={user.username}
+                                disabled
+                                sx={textFieldSx}
+                            />
+                            <TextField
+                                fullWidth
+                                label="First Name"
+                                name="firstName"
+                                value={formData.firstName}
+                                onChange={handleInputChange}
+                                disabled={!isEditing}
+                                sx={textFieldSx}
+                            />
+                        </Box>
+
+                        {/* Basic Info Row 2 */}
+                        <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap={3} mb={3}>
+                            <TextField
+                                fullWidth
+                                label="Email"
+                                name="email"
+                                type="email"
+                                value={formData.email}
+                                onChange={handleInputChange}
+                                disabled={!isEditing}
+                                sx={textFieldSx}
+                            />
+                            <TextField
+                                fullWidth
+                                label="Phone"
+                                name="phone"
+                                value={formData.phone}
+                                onChange={handleInputChange}
+                                disabled={!isEditing}
+                                sx={textFieldSx}
+                            />
+                        </Box>
+
+                        {/* Address */}
+                        <Box mb={3}>
+                            <TextField
+                                fullWidth
+                                label="Address"
+                                name="address"
+                                multiline
+                                rows={3}
+                                value={formData.address}
+                                onChange={handleInputChange}
+                                disabled={!isEditing}
+                                sx={textFieldSx}
+                            />
+                        </Box>
+
+                        {/* 2FA */}
+                        <Box mb={3}>
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        checked={user?.requires2FA || false}
+                                        onChange={handleTwoFactorToggle}
+                                    />
+                                }
+                                label="Two-Factor Authentication"
+                            />
+                        </Box>
+
+                        <Divider sx={{ my: 2 }} />
+
+                        {/* Buttons */}
+                        <Box display="flex" gap={2} flexWrap="wrap">
+                            {isEditing ? (
+                                <>
+                                    <Button type="submit" variant="contained" color="primary">
+                                        Save Changes
                                     </Button>
-                                )}
-                            </Grid>
-                        </Grid>
+                                    <Button
+                                        variant="outlined"
+                                        onClick={() => setIsEditing(false)}
+                                    >
+                                        Cancel
+                                    </Button>
+                                </>
+                            ) : (
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={() => setIsEditing(true)}
+                                >
+                                    Edit Profile
+                                </Button>
+                            )}
+                        </Box>
                     </form>
                 </CardContent>
             </Card>

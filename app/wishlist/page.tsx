@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useToast } from "@/hooks/use-toast";
-import { marketplaceApi } from '@/services/api/marketplace';
+import { marketplaceApiService } from '@/services/api/marketplace';
 import { WishlistItem } from '@/types/api';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,8 +22,8 @@ export default function WishlistPage() {
         const fetchWishlist = async () => {
             try {
                 setLoading(true);
-                const wishlist = await marketplaceApi.getWishlist();
-                setWishlistItems(ensureArray(wishlist.items));
+                const wishlist = await marketplaceApiService.getWishlist();
+                setWishlistItems(ensureArray(wishlist));
             } catch (e: unknown) {
                 // Log error for debugging but don't show to user
                 console.error('Failed to fetch wishlist:', e);
@@ -39,7 +39,7 @@ export default function WishlistPage() {
 
     const handleRemoveFromWishlist = async (itemId: number) => {
         try {
-            await marketplaceApi.removeFromWishlist(itemId);
+            await marketplaceApiService.removeFromWishlist(itemId);
             setWishlistItems(prevItems => prevItems.filter(item => item.id !== itemId));
             toast({
                 description: 'Product removed from wishlist.'
@@ -56,7 +56,7 @@ export default function WishlistPage() {
 
     const handleAddToCart = async (productId: number) => {
         try {
-            await marketplaceApi.addToCart(productId, 1);
+            await marketplaceApiService.addToCart({ product: productId, quantity: 1 });
             toast({
                 description: 'Product added to cart.'
             });

@@ -1,7 +1,6 @@
 import apiClient from "@/services/api-client";
 import { Product } from "../../types/product";
-import { AdminDashboardData, UserManagementFilters } from '@/types/admin';  // UserManagementData,
-import { AxiosResponse } from "axios";
+import { AdminDashboardData, UserManagementFilters } from '@/types/admin';
 import { Student } from "@/types/common";
 import { Orders } from "@/types/orders";
 import { handleApiError } from "@/utils/errorHandling";
@@ -10,8 +9,7 @@ import { handleApiError } from "@/utils/errorHandling";
 export const adminApi = {
   // Dashboard Statistics
   getDashboardData: (): Promise<AdminDashboardData> =>
-    apiClient.get<AdminDashboardData>('/api/admin/dashboard').then((response: AxiosResponse<AdminDashboardData>) => response.data)
-      .then(data => data),
+    apiClient.get<AdminDashboardData>('/api/admin/dashboard').then(response => response.data),
 
   // User Management
   getUsers: async (filters?: UserManagementFilters): Promise<{
