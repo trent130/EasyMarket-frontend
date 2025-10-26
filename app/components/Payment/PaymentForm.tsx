@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { paymentApi } from '@/services/api/payment';
+import { paymentApiService } from '@/services/api/payment';
 import { MpesaPaymentRequest, PaymentFormProps } from '@/types/payment';
 
 
@@ -43,24 +43,26 @@ export function PaymentForm({ orderId, amount, onSuccess, onError: _onError }: P
 
     try {
       // Initiate payment
-      const response = await paymentApi.initiateMpesaPayment({
-        phone_number: data.phone_number,
+      const response = await paymentApiService.initiatePayment({
         order_id: orderId,
-        amount: 0
+        payment_method: "mpesa",
+        payment_details: {
+          phone_number: data.phone_number
+        }
       });
 
       setIsProcessing(true);
 
       // Start polling with exponential backoff
       try {
-        const status = await paymentApi.pollPaymentStatus(
-          response.transaction_id,
+        const status = await paymentApiService.pollPaymentStatus(
+          response.paymentIntentId || response.id,
           orderId
         );
 
-        if (status.status === 'completed') {
+        if (status === 'completed') {
           setIsProcessing(false);
-          onSuccess(response.transaction_id);
+          onSuccess(response.paymentIntentId || response.id);
         } else {
           setIsProcessing(false);
           setError('Payment failed. Please try again.');

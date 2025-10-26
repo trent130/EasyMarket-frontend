@@ -1,26 +1,36 @@
-import apiClient from "@/services/api-client";
-import { API_CONFIG } from './config';
+// Simplified Orders API using unified service
+import { ordersApi } from './unified';
 import {
   OrderFilters,
   Orders,
-  OrderStatus,
-  PaymentStatus,
   OrdersResponse,
-  // OrderItem
 } from "@/types/orders";
 import { CreateOrderInput } from "@/types/common";
 import { handleApiError } from "@/utils/errorHandling";
 
-export const ordersApi = {
+// Simplified Orders API service
+export const ordersApiService = {
   /**
    * Get a paginated list of orders with optional filters
    */
-  getOrders: async (filters: OrderFilters = {}): Promise<OrdersResponse> => {
+  async getOrders(filters: OrderFilters = {}): Promise<OrdersResponse> {
     try {
-      const response = await apiClient.get<OrdersResponse>(API_CONFIG.ENDPOINTS.MARKETPLACE.ORDERS, {
-        params: filters
-      });
-      return response.data;
+      const response = await ordersApi.list(filters);
+      // Ensure response has the correct structure
+      if ('meta' in response) {
+        return response as OrdersResponse;
+      } else {
+        // Transform ApiResponse to OrdersResponse
+        return {
+          data: Array.isArray(response.data) ? response.data : [],
+          meta: {
+            current_page: 1,
+            last_page: 1,
+            per_page: 10,
+            total: Array.isArray(response.data) ? response.data.length : 0
+          }
+        };
+      }
     } catch (error) {
       console.error('Orders API Error:', error);
       // Return empty response instead of throwing error to prevent dashboard crashes
@@ -40,264 +50,149 @@ export const ordersApi = {
    * Get all orders for current user (legacy endpoint)
    * @deprecated Use getOrders() instead
    */
-  getAll: async (): Promise<Orders[]> => {
+  async getAll(): Promise<Orders[]> {
     try {
-      const response = await apiClient.get<Orders[]>("/orders/orders/");
-      return response.data;
+      const response = await ordersApi.list();
+      return Array.isArray(response.data) ? response.data : [];
     } catch (error) {
-      if (error) {
         throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
     }
   },
 
   /**
-   * Get a single order by ID
+   * Get a specific order by ID
    */
-  getById: async (id: number): Promise<Orders> => {
+  async getOrder(id: number): Promise<Orders> {
     try {
-      const response = await apiClient.get<Orders>(`/orders/${id}`);
+      const response = await ordersApi.get(id);
       return response.data;
     } catch (error) {
-      if (error) {
         throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
     }
   },
 
   /**
    * Create a new order
    */
-  create: async (data: CreateOrderInput): Promise<Orders> => {
+  async createOrder(data: CreateOrderInput): Promise<Orders> {
     try {
-      const response = await apiClient.post<Orders>('/orders', data);
+      const response = await ordersApi.create(data);
       return response.data;
     } catch (error) {
-      if (error) {
         throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
+    }
+  },
+
+  /**
+   * Update an existing order
+   */
+  async updateOrder(id: number, data: Partial<Orders>): Promise<Orders> {
+    try {
+      const response = await ordersApi.update(id, data);
+      return response.data;
+    } catch (error) {
+        throw handleApiError(error);
     }
   },
 
   /**
    * Cancel an order
    */
-  cancel: async (id: number): Promise<Orders> => {
+  async cancelOrder(id: number): Promise<void> {
     try {
-      const response = await apiClient.post<Orders>(`/orders/${id}/cancel`);
-      return response.data;
+      await ordersApi.cancel(id);
     } catch (error) {
-      if (error) {
         throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
     }
   },
 
   /**
-   * Update order's shipping address
+   * Track an order
    */
-  updateShippingAddress: async (id: number, address: {
-    street: string;
-    city: string;
-    state: string;
-    postal_code: string;
-    country: string;
-  }): Promise<Orders> => {
+  async trackOrder(id: number): Promise<any> {
     try {
-      const response = await apiClient.patch<Orders>(`/orders/${id}`, {
-        shipping_address: address,
-      });
+      const response = await ordersApi.track(id);
       return response.data;
     } catch (error) {
-      if (error) {
         throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
     }
   },
 
   /**
-   * Update order status
+   * Get order history
    */
-  updateOrderStatus: async (id: number, status: OrderStatus): Promise<Orders> => {
+  async getOrderHistory(): Promise<Orders[]> {
     try {
-      const response = await apiClient.patch<Orders>(`/orders/${id}/status`, { status });
-      return response.data;
+      const response = await ordersApi.getHistory();
+      return Array.isArray(response.data) ? response.data : [];
     } catch (error) {
-      if (error) {
         throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
-    }
-  },
-
-  /**
-   * Update order payment status
-   */
-  updatePaymentStatus: async (id: number, status: PaymentStatus): Promise<Orders> => {
-    try {
-      const response = await apiClient.patch<Orders>(`/orders/${id}/payment`, { status });
-      return response.data;
-    } catch (error) {
-      if (error) {
-        throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
-    }
-  },
-
-  /**
-   * Get order history with filters
-   */
-  getHistory: async (params?: {
-    status?: OrderStatus;
-    start_date?: string;
-    end_date?: string;
-    page?: number;
-    per_page?: number;
-  }): Promise<{
-    results: Orders[];
-    total: number;
-    page: number;
-    total_pages: number;
-  }> => {
-    try {
-      const response = await apiClient.get<{
-        results: Orders[];
-        total: number;
-        page: number;
-        total_pages: number;
-      }>("/orders/history", { params });
-      return response.data;
-    } catch (error) {
-      if (error) {
-        throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
-    }
-  },
-
-  /**
-   * Track an order's shipping status
-   */
-  trackOrder: async (id: number): Promise<{
-    status: OrderStatus;
-    tracking_number?: string;
-    tracking_url?: string;
-    estimated_delivery?: string;
-    tracking_history: {
-      status: string;
-      location: string;
-      timestamp: string;
-    }[];
-  }> => {
-    try {
-      const response = await apiClient.get<{
-        status: OrderStatus;
-        tracking_number?: string;
-        tracking_url?: string;
-        estimated_delivery?: string;
-        tracking_history: {
-          status: string;
-          location: string;
-          timestamp: string;
-        }[];
-      }>(`/orders/${id}/track`);
-      return response.data;
-    } catch (error) {
-      if (error) {
-        throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
     }
   },
 
   /**
    * Get order statistics
    */
-  getStats: async (params?: {
-    period: "day" | "week" | "month" | "year";
-    start_date?: string;
-    end_date?: string;
-  }): Promise<{
-    total_orders: number;
-    total_amount: number;
-    average_order_value: number;
-    orders_by_status: Record<OrderStatus, number>;
-    orders_by_payment: Record<PaymentStatus, number>;
-  }> => {
+  async getOrderStats(): Promise<any> {
     try {
-      const response = await apiClient.get<{
-        total_orders: number;
-        total_amount: number;
-        average_order_value: number;
-        orders_by_status: Record<OrderStatus, number>;
-        orders_by_payment: Record<PaymentStatus, number>;
-      }>("/orders/stats", { params });
+      const response = await ordersApi.getStats();
       return response.data;
     } catch (error) {
-      if (error) {
         throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
     }
   },
 
   /**
-   * Generate order invoice
+   * Update order status
    */
-  generateInvoice: async (id: number): Promise<Blob> => {
+  async updateOrderStatus(id: number, status: Orders['status']): Promise<Orders> {
     try {
-      const response = await apiClient.get(`/orders/${id}/invoice`, {
-        responseType: "blob",
-      });
+      const response = await ordersApi.update(id, { status });
       return response.data;
     } catch (error) {
-      if (error) {
         throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
     }
   },
 
   /**
-   * Verify order payment
+   * Update payment status
    */
-  verifyPayment: async (id: number, paymentId: string): Promise<{
-    verified: boolean;
-    order: Orders;
-  }> => {
+  async updatePaymentStatus(id: number, paymentStatus: Orders['paymentStatus']): Promise<Orders> {
     try {
-      const response = await apiClient.post<{
-        verified: boolean;
-        order: Orders;
-      }>(`/orders/${id}/verify-payment`, {
-        payment_id: paymentId,
-      });
+      const response = await ordersApi.update(id, { paymentStatus });
       return response.data;
     } catch (error) {
-      if (error) {
         throw handleApiError(error);
-      } else {
-        throw handleApiError({ response: { data: { message: 'Unexpected error occurred' }, status: 500 } });
-      }
+    }
+  },
+
+  /**
+   * Delete an order
+   */
+  async deleteOrder(id: number): Promise<void> {
+    try {
+      await ordersApi.delete(id);
+    } catch (error) {
+        throw handleApiError(error);
     }
   }
 };
 
+// Export individual functions for backward compatibility
+export const {
+  getOrders,
+  getAll,
+  getOrder,
+  createOrder,
+  updateOrder,
+  updateOrderStatus,
+  updatePaymentStatus,
+  cancelOrder,
+  trackOrder,
+  getOrderHistory,
+  getOrderStats,
+  deleteOrder
+} = ordersApiService;
 
+// Export the service as default
+export default ordersApiService;

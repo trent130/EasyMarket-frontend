@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Product } from '@/types/product';
 import { LoadingState } from './LoadingState';
 import { ProductCard } from './ProductCard';
-import { productService } from '@/services/api/products';
+import { productsApiService } from '@/services/api/products';
 
 export const FeaturedProducts = ({ products: initialProducts }: { products?: Product[] }) => {
   const [products, setProducts] = useState<Product[]>(initialProducts || []);
@@ -15,7 +15,7 @@ export const FeaturedProducts = ({ products: initialProducts }: { products?: Pro
       const fetchFeaturedProducts = async () => {
         try {
           setIsLoading(true);
-          const data = await productService.getFeaturedProducts();
+          const data = await productsApiService.getProducts({ featured: true });
           // Ensure data is always an array
           setProducts(Array.isArray(data) ? data : []);
         } catch (err) {

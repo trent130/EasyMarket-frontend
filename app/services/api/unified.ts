@@ -1,0 +1,684 @@
+// Unified API Service Layer
+import apiClient from '@/services/api-client';
+import { API_CONFIG } from './config';
+import { handleApiError } from '@/utils/errorHandling';
+
+// Generic API response types
+export interface ApiResponse<T = any> {
+  data: T;
+  message?: string;
+  status: number;
+}
+
+export interface PaginatedResponse<T = any> {
+  data: T[];
+  meta: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+}
+
+export interface ApiError {
+  message: string;
+  status: number;
+  code?: string;
+  details?: Record<string, string[]>;
+}
+
+// Generic CRUD operations interface
+interface _CrudOperations<T, CreateData = Partial<T>, UpdateData = Partial<T>> {
+  list: (params?: Record<string, any>) => Promise<PaginatedResponse<T>>;
+  get: (id: number | string) => Promise<ApiResponse<T>>;
+  create: (data: CreateData) => Promise<ApiResponse<T>>;
+  update: (id: number | string, data: UpdateData) => Promise<ApiResponse<T>>;
+  delete: (id: number | string) => Promise<ApiResponse<void>>;
+}
+
+// Generic API service factory
+export class ApiService<T, CreateData = Partial<T>, UpdateData = Partial<T>> {
+  constructor(
+    private baseEndpoint: string,
+    private options: {
+      usePaginatedList?: boolean;
+      customEndpoints?: Record<string, string>;
+    } = {}
+  ) {}
+
+  // Generic CRUD operations
+  async list(params?: Record<string, any>): Promise<PaginatedResponse<T> | ApiResponse<T[]>> {
+    try {
+      const response = await apiClient.get(this.baseEndpoint, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async get(id: number | string): Promise<ApiResponse<T>> {
+    try {
+      const response = await apiClient.get(`${this.baseEndpoint}${id}/`);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async create(data: CreateData): Promise<ApiResponse<T>> {
+    try {
+      const response = await apiClient.post(this.baseEndpoint, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async update(id: number | string, data: UpdateData): Promise<ApiResponse<T>> {
+    try {
+      const response = await apiClient.patch(`${this.baseEndpoint}${id}/`, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async delete(id: number | string): Promise<ApiResponse<void>> {
+    try {
+      const response = await apiClient.delete(`${this.baseEndpoint}${id}/`);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  // Custom endpoint method
+  async customRequest(
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+    endpoint: string,
+    data?: any,
+    params?: Record<string, any>
+  ): Promise<ApiResponse<any>> {
+    try {
+      const response = await apiClient.request({
+        method,
+        url: `${this.baseEndpoint}${endpoint}`,
+        data,
+        params,
+      });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+// Specialized API services
+export class AuthApiService extends ApiService<any> {
+  constructor() {
+    super(API_CONFIG.ENDPOINTS.AUTH.ME);
+  }
+
+  async login(credentials: { username: string; password: string }) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.SIGNIN, credentials);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async register(data: any) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.REGISTER, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async logout() {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async refreshToken(refreshToken: string) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.REFRESH, {
+        refresh: refreshToken
+      });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getCurrentUser() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.AUTH.ME);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async updateProfile(data: any) {
+    try {
+      const response = await apiClient.patch(API_CONFIG.ENDPOINTS.AUTH.PROFILE, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async forgotPassword(email: string) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.FORGOT_PASSWORD, { email });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async resetPassword(token: string, password: string) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.RESET_PASSWORD, {
+        token,
+        password
+      });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+export class TwoFactorApiService {
+  async enable() {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.TWO_FA.ENABLE);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async verify(token: string, secret: string) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.TWO_FA.VERIFY, {
+        token,
+        secret
+      });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async disable(token: string) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.TWO_FA.DISABLE, { token });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getStatus() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.TWO_FA.STATUS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async validateToken(token: string) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.TWO_FA.VALIDATE, { token });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async regenerateBackupCodes() {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.TWO_FA.REGENERATE_BACKUP);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+export class ProductsApiService extends ApiService<any> {
+  constructor() {
+    super(API_CONFIG.ENDPOINTS.PRODUCTS.LIST);
+  }
+
+  async search(params: Record<string, any>) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.SEARCH, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getBySlug(slug: string) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.DETAIL(slug));
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getMyProducts() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCTS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getConditions() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.CONDITIONS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getReviews(productId: number) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.REVIEWS(productId));
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+export class CategoriesApiService extends ApiService<any> {
+  constructor() {
+    super(API_CONFIG.ENDPOINTS.CATEGORIES.LIST);
+  }
+
+  async getBySlug(slug: string) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.CATEGORIES.DETAIL(slug));
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getStats() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.CATEGORIES.STATS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+export class OrdersApiService extends ApiService<any> {
+  constructor() {
+    super(API_CONFIG.ENDPOINTS.ORDERS.LIST);
+  }
+
+  async getHistory() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.HISTORY);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getStats() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.STATS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async cancel(id: number) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.ORDERS.CANCEL(id));
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async track(id: number) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.TRACK(id));
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+export class PaymentsApiService extends ApiService<any> {
+  constructor() {
+    super(API_CONFIG.ENDPOINTS.PAYMENTS.METHODS);
+  }
+
+  async initiate(data: any) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.INITIATE, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async verify(data: any) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.VERIFY, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getStatus() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PAYMENTS.STATUS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getReceipt() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PAYMENTS.RECEIPT);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async refund(data: any) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.REFUND, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getHistory() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PAYMENTS.HISTORY);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  // M-Pesa specific methods
+  async mpesaStkPush(data: any) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.MPESA.STK_PUSH, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async mpesaQuery(data: any) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.MPESA.QUERY, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+export class MarketplaceApiService {
+  async getWishlist() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async addToWishlist(productId: number) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST, {
+        product: productId
+      });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async removeFromWishlist(productId: number) {
+    try {
+      const response = await apiClient.delete(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}${productId}/`);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getCart() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.CART);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async addToCart(data: any) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_ITEMS, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async updateCartItem(id: number, data: any) {
+    try {
+      const response = await apiClient.patch(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_ITEM(id), data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async removeFromCart(id: number) {
+    try {
+      const response = await apiClient.delete(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_ITEM(id));
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getRecommendations() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.RECOMMENDATIONS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async search(params: Record<string, any>) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+export class ChatApiService extends ApiService<any> {
+  constructor() {
+    super(API_CONFIG.ENDPOINTS.CHAT.MESSAGES);
+  }
+
+  async getConversations() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.CHAT.CONVERSATIONS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getConversation(id: number) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.CHAT.CONVERSATION(id));
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async sendMessage(data: any) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.CHAT.SEND_MESSAGE, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async markAsRead(data: any) {
+    try {
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.CHAT.MARK_READ, data);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+export class AdminApiService extends ApiService<any> {
+  constructor() {
+    super(API_CONFIG.ENDPOINTS.ADMIN.USERS);
+  }
+
+  async getStats() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ADMIN.STATS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getAnalytics() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ADMIN.ANALYTICS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getReports() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ADMIN.REPORTS);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+export class AnalyticsApiService {
+  async getDashboard() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.DASHBOARD);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getSales(params?: Record<string, any>) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.SALES, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getProducts(params?: Record<string, any>) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.PRODUCTS, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getUsers(params?: Record<string, any>) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.USERS, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getOrders(params?: Record<string, any>) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.ORDERS, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async getRevenue(params?: Record<string, any>) {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.REVENUE, { params });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+}
+
+// Export singleton instances
+export const authApi = new AuthApiService();
+export const twoFactorApi = new TwoFactorApiService();
+export const productsApi = new ProductsApiService();
+export const categoriesApi = new CategoriesApiService();
+export const ordersApi = new OrdersApiService();
+export const paymentsApi = new PaymentsApiService();
+export const marketplaceApi = new MarketplaceApiService();
+export const chatApi = new ChatApiService();
+export const adminApi = new AdminApiService();
+export const analyticsApi = new AnalyticsApiService();
+
+// Export the base API service class for custom implementations
+export { ApiService as BaseApiService };

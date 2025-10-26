@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, CheckCircle2, XCircle } from 'lucide-react';
-import { authApi } from '@/services/api/auth';
+import { authApiService } from '@/services/api/auth';
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
@@ -30,7 +30,7 @@ function VerifyEmailContent() {
 
   const verifyEmail = async (token: string) => {
     try {
-      await authApi.verifyEmail(token);
+      await authApiService.verifyEmail(token);
       setSuccess(true);
     } catch (err: unknown) {
       console.error('Error verifying email:', err);
@@ -48,7 +48,7 @@ function VerifyEmailContent() {
 
   const handleResendVerification = async () => {
     try {
-      await authApi.resendVerification();
+      await authApiService.resendVerification();
       setSuccess(true);
       setError(null);
     } catch (err: unknown) {

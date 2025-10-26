@@ -8,18 +8,14 @@ import {
     Typography,
     Button,
     TextField,
-    Grid,
     CircularProgress,
     Switch,
     FormControlLabel,
     Divider
 } from '@mui/material';
 import { useToast } from "@/hooks/use-toast";
-
-import { authApi, twoFactorApi } from '@/services/api/auth';
+import { authApiService, twoFactorApi } from '@/services/api/auth';
 import { User } from '@/types/api';
-// import { marketplaceApi } from '@/services/api/marketplace';
-
 
 interface AdminFormData {
     username: string;
@@ -42,19 +38,19 @@ export default function UserProfilePage() {
         name: ''
     });
     const { toast } = useToast();
-  
 
     useEffect(() => {
         const fetchProfile = async () => {
             try {
                 setLoading(true);
-                const userProfile = await authApi.getProfile();
+                const userProfile = await authApiService.getCurrentUser();
                 setProfile(userProfile);
                 setFormData({
                     username: userProfile.username || '',
                     email: userProfile.email || '',
                     phone: userProfile.phone || 0,
-                    address: userProfile.address || ''
+                    address: userProfile.address || '',
+                    name: userProfile.firstName || ''
                 });
             } catch (e: unknown) {
                 const errorMessage = e instanceof Error ? e.message : 'Failed to fetch profile';
@@ -76,19 +72,17 @@ export default function UserProfilePage() {
         const { name, value } = e.target;
         setFormData(prev => ({
             ...prev,
-            [name]: value
+            [name]: name === 'phone' ? Number(value) : value
         }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            await authApi.updateProfile(formData);
-            setProfile(prev => prev ? { ...prev, ...formData } : null);
+            await authApiService.updateProfile(formData);
+            setProfile(prev => (prev ? { ...prev, ...formData } : null));
             setIsEditing(false);
-            toast({
-                description: 'Profile updated successfully.'
-            });
+            toast({ description: 'Profile updated successfully.' });
         } catch (e: unknown) {
             const errorMessage = e instanceof Error ? e.message : 'Failed to update profile';
             toast({
@@ -102,22 +96,21 @@ export default function UserProfilePage() {
     const handleTwoFactorToggle = async () => {
         try {
             if (profile?.requires2FA) {
-                await twoFactorApi.disable('123456'); // Placeholder code
-                toast({
-                    description: 'Two-factor authentication disabled.'
-                });
+                await twoFactorApi.disable('123456'); // Placeholder
+                toast({ description: 'Two-factor authentication disabled.' });
             } else {
                 await twoFactorApi.enable();
-                toast({
-                    description: 'Two-factor authentication enabled.'
-                });
+                toast({ description: 'Two-factor authentication enabled.' });
             }
-            setProfile(prev => prev ? {
-                ...prev,
-                requires2FA: !prev.requires2FA
-            } : null);
+
+            setProfile(prev =>
+                prev ? { ...prev, requires2FA: !prev.requires2FA } : null
+            );
         } catch (e: unknown) {
-            const errorMessage = e instanceof Error ? e.message : 'Failed to update two-factor authentication';
+            const errorMessage =
+                e instanceof Error
+                    ? e.message
+                    : 'Failed to update two-factor authentication';
             toast({
                 variant: "destructive",
                 title: "Error",
@@ -127,15 +120,15 @@ export default function UserProfilePage() {
     };
 
     if (loading) {
-    return (
+        return (
             <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
                 <CircularProgress />
             </Box>
-    );
+        );
     }
 
     if (error) {
-    return (
+        return (
             <Box p={3}>
                 <Typography color="error">{error}</Typography>
             </Box>
@@ -143,14 +136,14 @@ export default function UserProfilePage() {
     }
 
     if (!profile) {
-    return (
+        return (
             <Box p={3}>
                 <Typography>Profile not found.</Typography>
             </Box>
-    );
-  }
+        );
+    }
 
-  return (
+    return (
         <Box p={3}>
             <Typography variant="h4" gutterBottom>
                 Profile Settings
@@ -159,98 +152,95 @@ export default function UserProfilePage() {
             <Card>
                 <CardContent>
                     <form onSubmit={handleSubmit}>
-                        <Grid container spacing={3}>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label="Username"
-                                    value={profile.username}
-                                    disabled
-                                />
-                            </Grid>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label="Name"
-                                    name="name"
-                                    value={formData.name}
-                                    onChange={handleInputChange}
-                                    disabled={!isEditing}
-                                />
-                            </Grid>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label="Email"
-                                    name="email"
-                                    type="email"
-                                    value={formData.email}
-                                    onChange={handleInputChange}
-                                    disabled={!isEditing}
-                                />
-                            </Grid>
-                            <Grid item xs={12} md={6}>
-                                <TextField
-                                    fullWidth
-                                    label="Phone"
-                                    name="phone"
-                                    value={formData.phone}
-                                    onChange={handleInputChange}
-                                    disabled={!isEditing}
-                                />
-                            </Grid>
-                            <Grid item xs={12}>
-                                <TextField
-                                    fullWidth
-                                    label="Address"
-                                    name="address"
-                                    multiline
-                                    rows={3}
-                                    value={formData.address}
-                                    onChange={handleInputChange}
-                                    disabled={!isEditing}
-                                />
-                            </Grid>
-                            <Grid item xs={12}>
-                                <FormControlLabel
-                                    control={
-                                        <Switch
-                                            checked={profile.requires2FA || false}
-                                            onChange={handleTwoFactorToggle}
-                                        />
-                                    }
-                                    label="Two-Factor Authentication"
-                                />
-                            </Grid>
-                            <Grid item xs={12}>
-                                <Divider sx={{ my: 2 }} />
-                                {isEditing ? (
-                                    <Box sx={{ display: 'flex', gap: 2 }}>
-                                        <Button
-                                            type="submit"
-                                            variant="contained"
-                                            color="primary"
-                                        >
-                                            Save Changes
-                                        </Button>
-                                        <Button
-                                            variant="outlined"
-                                            onClick={() => setIsEditing(false)}
-                                        >
-                                            Cancel
-                                        </Button>
-                                    </Box>
-                                ) : (
-                                    <Button
-                                        variant="contained"
-                                        color="primary"
-                                        onClick={() => setIsEditing(true)}
-          >
-            Edit Profile
+                        {/* Row 1 */}
+                        <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap={3} mb={3}>
+                            <TextField
+                                fullWidth
+                                label="Username"
+                                value={profile.username}
+                                disabled
+                            />
+                            <TextField
+                                fullWidth
+                                label="Name"
+                                name="name"
+                                value={formData.name}
+                                onChange={handleInputChange}
+                                disabled={!isEditing}
+                            />
+                        </Box>
+
+                        {/* Row 2 */}
+                        <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap={3} mb={3}>
+                            <TextField
+                                fullWidth
+                                label="Email"
+                                name="email"
+                                type="email"
+                                value={formData.email}
+                                onChange={handleInputChange}
+                                disabled={!isEditing}
+                            />
+                            <TextField
+                                fullWidth
+                                label="Phone"
+                                name="phone"
+                                value={formData.phone}
+                                onChange={handleInputChange}
+                                disabled={!isEditing}
+                            />
+                        </Box>
+
+                        {/* Address */}
+                        <Box mb={3}>
+                            <TextField
+                                fullWidth
+                                label="Address"
+                                name="address"
+                                multiline
+                                rows={3}
+                                value={formData.address}
+                                onChange={handleInputChange}
+                                disabled={!isEditing}
+                            />
+                        </Box>
+
+                        {/* Two-Factor Auth */}
+                        <Box mb={3}>
+                            <FormControlLabel
+                                control={
+                                    <Switch
+                                        checked={profile.requires2FA || false}
+                                        onChange={handleTwoFactorToggle}
+                                    />
+                                }
+                                label="Two-Factor Authentication"
+                            />
+                        </Box>
+
+                        <Divider sx={{ my: 2 }} />
+
+                        {/* Buttons */}
+                        <Box display="flex" gap={2} flexWrap="wrap">
+                            {isEditing ? (
+                                <>
+                                    <Button type="submit" variant="contained" color="primary">
+                                        Save Changes
                                     </Button>
-                                )}
-                            </Grid>
-                        </Grid>
+                                    <Button variant="outlined" onClick={() => setIsEditing(false)}>
+                                        Cancel
+                                    </Button>
+                                </>
+                            ) : (
+                                <Button
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={() => setIsEditing(true)}
+                                >
+                                    Edit Profile
+                                </Button>
+                            )}
+                        </Box>
                     </form>
                 </CardContent>
             </Card>

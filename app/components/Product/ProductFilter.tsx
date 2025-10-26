@@ -22,7 +22,7 @@ import {
 import { X } from 'lucide-react';
 import { FiFilter as FilterList } from 'react-icons/fi';
 import { ProductSearchFilters, Category, ProductCondition, ProductConditionOption } from '@/types/product';
-import { productService } from '@/services/api/products';
+import { productsApiService } from '@/services/api/products';
 import { useHydration } from '@/hooks/useHydration';
 import { ensureArray } from '@/utils/arrayUtils';
 
@@ -52,8 +52,8 @@ export default function ProductFilter({ categories, filters, onChange }: Product
         const fetchConditions = async () => {
             console.log('🔍 Starting to fetch conditions...');
             try {
-                console.log('📡 Calling productService.getConditions()...');
-                const response = await productService.getConditions();
+                console.log('📡 Calling productsApiService.getProductConditions()...');
+                const response = await productsApiService.getProductConditions();
                 console.log('✅ Conditions API response received:', response);
                 console.log('📊 Conditions array:', response.conditions);
                 console.log('🔢 Number of conditions:', response.conditions?.length);
@@ -64,7 +64,7 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                 console.error('❌ Failed to fetch conditions from API:', error);
                 console.log('🔄 Using fallback conditions...');
                 // Use fallback conditions
-                const fallback = productService.getConditionsFallback();
+                const fallback = productsApiService.getProductConditions();
                 console.log('📋 Fallback conditions:', fallback);
                 setConditions(ensureArray(fallback.conditions));
                 console.log('✅ Fallback conditions set');

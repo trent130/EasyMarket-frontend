@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { paymentApi } from '@/services/api/payment';
+import { paymentApiService } from '@/services/api/payment';
 import type { PaymentReceipt } from '@/types/payment';
 
 function PaymentSuccessContent() {
@@ -22,7 +22,7 @@ function PaymentSuccessContent() {
 
     const fetchReceipt = async () => {
       try {
-        const receiptData = await paymentApi.getPaymentReceipt(transactionId);
+        const receiptData = await paymentApiService.getPaymentReceipt(transactionId);
         setReceipt(receiptData);
       } catch {
         setError('Failed to load payment receipt');

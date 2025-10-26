@@ -16,7 +16,7 @@ import {
 } from '@mui/icons-material';
 import { Product, Category } from '@/types/product';
 import { myProductsApi } from '@/services/api/my-products';
-import { productService } from '@/services/api/products';
+import { productsApiService } from '@/services/api/products';
 import { LoadingState } from '@/components/LoadingState';
 import Image from 'next/image';
 
@@ -41,7 +41,7 @@ export default function MyProducts() {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const categoriesData = await productService.getCategories();
+        const categoriesData = await productsApiService.getCategories();
         if (Array.isArray(categoriesData)) {
           setCategories(categoriesData);
         } else {

@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Grid,
   Card,
   CardContent,
   Typography,
@@ -21,9 +20,9 @@ import {
   Visibility
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
-import { ordersApi } from '@/services/api/orders';
+import { ordersApiService } from '@/services/api/orders';
 import { myProductsApi } from '@/services/api/my-products';
-import { marketplaceApi } from '@/services/api/marketplace';
+import { marketplaceApiService } from '@/services/api/marketplace';
 
 interface RecentOrder {
   id?: number;
@@ -75,10 +74,10 @@ export const CustomerDashboard: React.FC = () => {
       try {
         setLoading(true);
         const [orders, products, wishlist, cart] = await Promise.all([
-          ordersApi.getOrders({ per_page: 5 }),
+          ordersApiService.getOrders({ per_page: 5 }),
           myProductsApi.getMyProducts({ limit: 5 }),
-          marketplaceApi.getWishlist(),
-          marketplaceApi.getCart()
+          marketplaceApiService.getWishlist(),
+          marketplaceApiService.getCart()
         ]);
 
         const totalSpent = orders.data?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
@@ -87,8 +86,8 @@ export const CustomerDashboard: React.FC = () => {
           totalOrders: orders.meta?.total || 0,
           totalSpent,
           activeListings: products.total || 0,
-          wishlistItems: Array.isArray(wishlist.items) ? wishlist.items.length : 0,
-          cartItems: Array.isArray(cart.items) ? cart.items.length : 0,
+          wishlistItems: Array.isArray(wishlist) ? wishlist.length : 0,
+          cartItems: Array.isArray(cart) ? cart.length : 0,
           recentOrders: orders.data?.slice(0, 3) || [],
           recentListings: products.results?.slice(0, 3) || []
         });
@@ -159,98 +158,100 @@ export const CustomerDashboard: React.FC = () => {
         </Typography>
       </div>
 
-      <Grid container spacing={3}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         {/* Statistics Cards */}
-        <Grid item xs={12} sm={6} md={3}>
-          <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
-                    Total Orders
-                  </Typography>
-                  <Typography variant="h4" className="font-bold text-gray-900 dark:text-white mt-1">
-                    {stats.totalOrders}
-                  </Typography>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
+            <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
+                      Total Orders
+                    </Typography>
+                    <Typography variant="h4" className="font-bold text-gray-900 dark:text-white mt-1">
+                      {stats.totalOrders}
+                    </Typography>
+                  </div>
+                  <div className="p-3 rounded-full bg-blue-50">
+                    <ShoppingCart className="text-blue-600 w-6 h-6" />
+                  </div>
                 </div>
-                <div className="p-3 rounded-full bg-blue-50">
-                  <ShoppingCart className="text-blue-600 w-6 h-6" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
+              </CardContent>
+            </Card>
+          </Box>
 
-        <Grid item xs={12} sm={6} md={3}>
-          <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
-                    Total Spent
-                  </Typography>
-                  <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
-                    ${stats.totalSpent.toFixed(2)}
-                  </Typography>
+          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
+            <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
+                      Total Spent
+                    </Typography>
+                    <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
+                      ${stats.totalSpent.toFixed(2)}
+                    </Typography>
+                  </div>
+                  <div className="p-3 rounded-full bg-green-50">
+                    <TrendingUp className="text-green-600 w-6 h-6" />
+                  </div>
                 </div>
-                <div className="p-3 rounded-full bg-green-50">
-                  <TrendingUp className="text-green-600 w-6 h-6" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
+              </CardContent>
+            </Card>
+          </Box>
 
-        <Grid item xs={12} sm={6} md={3}>
-          <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
-                    Active Listings
-                  </Typography>
-                  <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
-                    {stats.activeListings}
-                  </Typography>
+          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
+            <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
+                      Active Listings
+                    </Typography>
+                    <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
+                      {stats.activeListings}
+                    </Typography>
+                  </div>
+                  <div className="p-3 rounded-full bg-purple-50">
+                    <Store className="text-purple-600 w-6 h-6" />
+                  </div>
                 </div>
-                <div className="p-3 rounded-full bg-purple-50">
-                  <Store className="text-purple-600 w-6 h-6" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
+              </CardContent>
+            </Card>
+          </Box>
 
-        <Grid item xs={12} sm={6} md={3}>
-          <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
-                    Wishlist Items
-                  </Typography>
-                  <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
-                    {stats.wishlistItems}
-                  </Typography>
+          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
+            <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
+                      Wishlist Items
+                    </Typography>
+                    <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
+                      {stats.wishlistItems}
+                    </Typography>
+                  </div>
+                  <div className="p-3 rounded-full bg-pink-50">
+                    <Favorite className="text-pink-600 w-6 h-6" />
+                  </div>
                 </div>
-                <div className="p-3 rounded-full bg-pink-50">
-                  <Favorite className="text-pink-600 w-6 h-6" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
+              </CardContent>
+            </Card>
+          </Box>
+        </Box>
 
         {/* Quick Actions */}
-        <Grid item xs={12}>
+        <Box>
           <Card className="shadow-sm">
             <CardContent className="p-6">
               <Typography variant="h6" gutterBottom className="text-foreground font-semibold mb-4">
                 Quick Actions
               </Typography>
-              <Grid container spacing={3}>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
                 {quickActions.map((action, index) => (
-                  <Grid item xs={12} sm={4} key={index}>
+                  <Box key={index} sx={{ flex: '1 1 calc(33.333% - 16px)', minWidth: { xs: '100%', sm: 'calc(33.333% - 16px)' } }}>
                     <button
                       onClick={action.action}
                       className="w-full p-6 text-left border border-border rounded-lg hover:shadow-md transition-all duration-200 hover:border-primary/50 bg-card hover:bg-accent"
@@ -265,15 +266,16 @@ export const CustomerDashboard: React.FC = () => {
                         {action.description}
                       </Typography>
                     </button>
-                  </Grid>
+                  </Box>
                 ))}
-              </Grid>
+              </Box>
             </CardContent>
           </Card>
-        </Grid>
+        </Box>
 
         {/* Recent Orders */}
-        <Grid item xs={12} md={6}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
           <Card className="shadow-sm h-full">
             <CardContent className="p-6">
               <div className="flex justify-between items-center mb-6">
@@ -318,56 +320,57 @@ export const CustomerDashboard: React.FC = () => {
               )}
             </CardContent>
           </Card>
-        </Grid>
+          </Box>
 
-        {/* Recent Listings */}
-        <Grid item xs={12} md={6}>
-          <Card className="shadow-sm h-full">
-            <CardContent className="p-6">
-              <div className="flex justify-between items-center mb-6">
-                <Typography variant="h6" className="text-foreground font-semibold">My Recent Listings</Typography>
-                <Button
-                  size="small"
-                  onClick={() => router.push('/dashboard/my-product')}
-                  className="text-primary hover:bg-accent"
-                >
-                  View All
-                </Button>
-              </div>
-              {stats.recentListings.length === 0 ? (
-                <Typography variant="body2" color="textSecondary" className="text-center py-4">
-                  No listings yet. Start selling!
-                </Typography>
-              ) : (
-                <div className="space-y-3">
-                  {stats.recentListings.map((product, index) => (
-                    <div key={index} className="flex items-center p-3 border border-border rounded-lg bg-card">
-                      <Avatar
-                        src={product.imageUrl}
-                        alt={product.title}
-                        className="mr-3"
-                      />
-                      <div className="flex-1">
-                        <Typography variant="body2" className="font-medium text-foreground">
-                          {product.title}
-                        </Typography>
-                        <Typography variant="caption" className="text-muted-foreground">
-                          ${product.price}
-                        </Typography>
-                      </div>
-                      <Chip
-                        label={product.condition || 'active'}
-                        size="small"
-                        color="primary"
-                      />
-                    </div>
-                  ))}
+          {/* Recent Listings */}
+          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
+            <Card className="shadow-sm h-full">
+              <CardContent className="p-6">
+                <div className="flex justify-between items-center mb-6">
+                  <Typography variant="h6" className="text-foreground font-semibold">My Recent Listings</Typography>
+                  <Button
+                    size="small"
+                    onClick={() => router.push('/dashboard/my-product')}
+                    className="text-primary hover:bg-accent"
+                  >
+                    View All
+                  </Button>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
+                {stats.recentListings.length === 0 ? (
+                  <Typography variant="body2" color="textSecondary" className="text-center py-4">
+                    No listings yet. Start selling!
+                  </Typography>
+                ) : (
+                  <div className="space-y-3">
+                    {stats.recentListings.map((product, index) => (
+                      <div key={index} className="flex items-center p-3 border border-border rounded-lg bg-card">
+                        <Avatar
+                          src={product.imageUrl}
+                          alt={product.title}
+                          className="mr-3"
+                        />
+                        <div className="flex-1">
+                          <Typography variant="body2" className="font-medium text-foreground">
+                            {product.title}
+                          </Typography>
+                          <Typography variant="caption" className="text-muted-foreground">
+                            ${product.price}
+                          </Typography>
+                        </div>
+                        <Chip
+                          label={product.condition || 'active'}
+                          size="small"
+                          color="primary"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </Box>
+        </Box>
+      </Box>
     </Box>
   );
 };

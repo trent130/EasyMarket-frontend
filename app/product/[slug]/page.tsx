@@ -5,7 +5,6 @@ import { useParams } from 'next/navigation';
 import {
   Box,
   Container,
-  Grid,
   Typography,
   Rating,
   Chip,
@@ -29,14 +28,14 @@ import {
 import type { Product } from '@/types/product';
 import { isValidSlug } from '@/utils/validation';
 // Removed unused imports: handleApiError, logError
-import { productService } from '@/services/api/products';
+import { productsApiService } from '@/services/api/products';
 import { ResponsiveProductImage } from '@/components/Product/ResponsiveProductImage';
 
 const ProductStatCard: React.FC<{
   title: string;
   value: string | number;
 }> = ({ title, value }) => (
-  <Grid item xs={6} sm={4} md={2}>
+  <Box sx={{ flex: '0 0 auto', width: { xs: '50%', sm: '33.333%', md: '16.666%' } }}>
     <Card>
       <CardContent>
         <Typography variant="subtitle2" color="text.secondary">
@@ -47,7 +46,7 @@ const ProductStatCard: React.FC<{
         </Typography>
       </CardContent>
     </Card>
-  </Grid>
+          </Box>
 );
 
 /**
@@ -134,8 +133,8 @@ export default function ProductDetail() {
         }
 
         // Fetch product details
-        console.log('productsApi:', productService);
-        const data = await productService.getProductDetails(slug);
+        console.log('productsApi:', productsApiService);
+        const data = await productsApiService.getProductBySlug(slug);
 
         // Validate fetched data
         if (!data) {
@@ -198,18 +197,18 @@ export default function ProductDetail() {
 
   return (
     <Container sx={{ py: { xs: 2, md: 4 } }}>
-      <Grid container spacing={{ xs: 2, md: 4 }}>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: 2, md: 4 } }}>
         {/* Product Image */}
-        <Grid item xs={12} md={6}>
+        <Box sx={{ flex: '0 0 auto', width: { xs: '100%', md: '50%' } }}>
           <ResponsiveProductImage
             src={product.imageUrl || '/placeholder.jpg'}
             alt={product.title || 'Product image'}
             priority={true}
           />
-        </Grid>
+        </Box>
 
         {/* Product Info */}
-        <Grid item xs={12} md={6}>
+        <Box sx={{ flex: '0 0 auto', width: { xs: '100%', md: '50%' } }}>
           <Typography
             variant="h4"
             gutterBottom
@@ -286,11 +285,11 @@ export default function ProductDetail() {
               </CardContent>
             </Card>
           )}
-        </Grid>
+        </Box>
 
         {/* Product Variants */}
         {product.variants && (
-          <Grid item xs={12}>
+          <Box sx={{ flex: '0 0 auto', width: '100%' }}>
             <Typography variant="h6" gutterBottom>
               Available Options
             </Typography>
@@ -350,16 +349,16 @@ export default function ProductDetail() {
                 </TableBody>
               </Table>
             </Box>
-          </Grid>
+          </Box>
         )}
 
         {/* Statistics */}
         {product.statistics && (
-          <Grid item xs={12}>
+          <Box sx={{ flex: '0 0 auto', width: '100%' }}>
             <Typography variant="h6" gutterBottom>
               Product Statistics
             </Typography>
-            <Grid container spacing={2}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
               <ProductStatCard
                 title="Total Sales"
                 value={formatNumber(product.statistics.totalSales || 0)}
@@ -376,26 +375,26 @@ export default function ProductDetail() {
                 title="Rating"
                 value={(product.statistics.averageRating || 0).toFixed(1)}
               />
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         )}
 
         {/* Reviews */}
         {product.reviews && product.reviews.recent && product.reviews.recent.length > 0 && (
-          <Grid item xs={12}>
+          <Box sx={{ flex: '0 0 auto', width: '100%' }}>
             <Typography variant="h6" gutterBottom>
               Recent Reviews
             </Typography>
-            <Grid container spacing={2}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
               {product.reviews.recent.map((review) => (
-                <Grid item xs={12} sm={6} md={4} key={review.id}>
+                <Box key={review.id} sx={{ flex: '0 0 auto', width: { xs: '100%', sm: '50%', md: '33.333%' } }}>
                   <ReviewCard {...review} />
-                </Grid>
+                </Box>
               ))}
-            </Grid>
-          </Grid>
+            </Box>
+          </Box>
         )}
-      </Grid>
+          </Box>
     </Container>
   );
 }

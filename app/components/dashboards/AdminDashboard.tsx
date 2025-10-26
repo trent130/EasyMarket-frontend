@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Grid,
   Card,
   CardContent,
   Typography,
@@ -143,35 +142,38 @@ export const AdminDashboard: React.FC = () => {
         </Typography>
       </div>
 
-      <Grid container spacing={3}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
         {/* Statistics Cards */}
-        {statCards.map((card, index) => (
-          <Grid item xs={12} sm={6} md={3} key={index}>
-            <Card className="h-full">
-              <CardContent>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Typography color="textSecondary" variant="body2">
-                      {card.title}
-                    </Typography>
-                    <Typography variant="h5" className="font-bold">
-                      {card.value}
-                    </Typography>
-                    <Typography variant="body2" className="text-green-600">
-                      {card.change} from last month
-                    </Typography>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+          {statCards.map((card, index) => (
+            <Box key={index} sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
+              <Card className="h-full">
+                <CardContent>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Typography color="textSecondary" variant="body2">
+                        {card.title}
+                      </Typography>
+                      <Typography variant="h5" className="font-bold">
+                        {card.value}
+                      </Typography>
+                      <Typography variant="body2" className="text-green-600">
+                        {card.change} from last month
+                      </Typography>
+                    </div>
+                    <div className={`p-3 rounded-full ${card.color}`}>
+                      {card.icon}
+                    </div>
                   </div>
-                  <div className={`p-3 rounded-full ${card.color}`}>
-                    {card.icon}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
+                </CardContent>
+              </Card>
+            </Box>
+          ))}
+        </Box>
 
         {/* System Health */}
-        <Grid item xs={12} md={6}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom className="flex items-center">
@@ -207,47 +209,48 @@ export const AdminDashboard: React.FC = () => {
               </Box>
             </CardContent>
           </Card>
-        </Grid>
+          </Box>
 
-        {/* Quick Actions */}
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Quick Actions
-              </Typography>
-              <div className="space-y-2">
-                <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 transition-colors">
-                  <Typography variant="body2" className="font-medium">
-                    Manage Users
-                  </Typography>
-                  <Typography variant="caption" color="textSecondary">
-                    View and manage user accounts
-                  </Typography>
-                </button>
-                <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 transition-colors">
-                  <Typography variant="body2" className="font-medium">
-                    System Reports
-                  </Typography>
-                  <Typography variant="caption" color="textSecondary">
-                    Generate system analytics reports
-                  </Typography>
-                </button>
-                <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 transition-colors">
-                  <Typography variant="body2" className="font-medium">
-                    Security Logs
-                  </Typography>
-                  <Typography variant="caption" color="textSecondary">
-                    Review security events and logs
-                  </Typography>
-                </button>
-              </div>
-            </CardContent>
-          </Card>
-        </Grid>
+          {/* Quick Actions */}
+          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
+            <Card>
+              <CardContent>
+                <Typography variant="h6" gutterBottom>
+                  Quick Actions
+                </Typography>
+                <div className="space-y-2">
+                  <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 transition-colors">
+                    <Typography variant="body2" className="font-medium">
+                      Manage Users
+                    </Typography>
+                    <Typography variant="caption" color="textSecondary">
+                      View and manage user accounts
+                    </Typography>
+                  </button>
+                  <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 transition-colors">
+                    <Typography variant="body2" className="font-medium">
+                      System Reports
+                    </Typography>
+                    <Typography variant="caption" color="textSecondary">
+                      Generate system analytics reports
+                    </Typography>
+                  </button>
+                  <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 transition-colors">
+                    <Typography variant="body2" className="font-medium">
+                      Security Logs
+                    </Typography>
+                    <Typography variant="caption" color="textSecondary">
+                      Review security events and logs
+                    </Typography>
+                  </button>
+                </div>
+              </CardContent>
+            </Card>
+          </Box>
+        </Box>
 
         {/* Recent Activity */}
-        <Grid item xs={12}>
+        <Box>
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
@@ -290,8 +293,8 @@ export const AdminDashboard: React.FC = () => {
               </TableContainer>
             </CardContent>
           </Card>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
     </Box>
   );
 };

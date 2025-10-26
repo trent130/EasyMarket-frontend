@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
-  Grid,
   Card,
   CardContent,
   Typography,
@@ -41,7 +40,6 @@ import { RoleBasedAccess } from '@/components/RoleBasedAccess';
 import { adminApi } from '@/services/api/admin';
 import { Student } from '@/types/common';
 
-// Extended interface for user management display
 interface UserManagementUser extends Student {
   username?: string;
   role?: 'admin' | 'customer' | 'student';
@@ -75,7 +73,6 @@ export default function UserManagement() {
   const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
-      // Convert filters to match UserManagementFilters
       const apiFilters = {
         ...filters,
         status: filters.status === '' ? undefined : filters.status as 'active' | 'inactive' | 'pending' | 'all'
@@ -99,13 +96,8 @@ export default function UserManagement() {
 
   const handleRoleChange = async (userId: number, newRole: 'admin' | 'customer' | 'student') => {
     try {
-      await adminApi.updateUserStatus(userId, 'active'); // Using existing API
-      // Update local state
-      setUsers(prev => prev.map(user =>
-        user.id === userId
-          ? { ...user, role: newRole }
-          : user
-      ));
+      await adminApi.updateUserStatus(userId, 'active');
+      setUsers(prev => prev.map(user => user.id === userId ? { ...user, role: newRole } : user));
       setEditDialogOpen(false);
     } catch (error) {
       console.error('Failed to update user role:', error);
@@ -119,7 +111,6 @@ export default function UserManagement() {
       } else {
         await adminApi.activateUser(userId);
       }
-      // Refresh users list
       fetchUsers();
     } catch (error) {
       console.error('Failed to update user status:', error);
@@ -127,14 +118,10 @@ export default function UserManagement() {
   };
 
   const handleFilterChange = (key: keyof UserFilters, value: string) => {
-    setFilters(prev => ({
-      ...prev,
-      [key]: value,
-      page: 1 // Reset to first page when filtering
-    }));
+    setFilters(prev => ({ ...prev, [key]: value, page: 1 }));
   };
 
-  const handlePageChange = (event: React.ChangeEvent<unknown>, page: number) => {
+  const handlePageChange = (_: React.ChangeEvent<unknown>, page: number) => {
     setFilters(prev => ({ ...prev, page }));
   };
 
@@ -159,8 +146,8 @@ export default function UserManagement() {
   return (
     <RoleBasedAccess allowedRoles={['admin']}>
       <Box p={3}>
-        <Typography variant="h4" gutterBottom className="flex items-center">
-          <People className="mr-2" />
+        <Typography variant="h4" gutterBottom display="flex" alignItems="center">
+          <People sx={{ mr: 1 }} />
           User Management
         </Typography>
         <Typography variant="body1" color="textSecondary" gutterBottom>
@@ -168,21 +155,28 @@ export default function UserManagement() {
         </Typography>
 
         {/* Filters */}
-        <Card className="mb-6">
+        <Card sx={{ mb: 4 }}>
           <CardContent>
-            <Grid container spacing={3} alignItems="center">
-              <Grid item xs={12} md={3}>
+            <Box
+              display="flex"
+              flexDirection={{ xs: 'column', md: 'row' }}
+              alignItems="center"
+              gap={2}
+              flexWrap="wrap"
+            >
+              <Box flex={1} minWidth={{ xs: '100%', md: '25%' }}>
                 <TextField
                   fullWidth
                   placeholder="Search users..."
                   value={filters.search}
                   onChange={(e) => handleFilterChange('search', e.target.value)}
                   InputProps={{
-                    startAdornment: <Search className="mr-2 text-gray-400" />
+                    startAdornment: <Search sx={{ mr: 1, color: 'text.secondary' }} />
                   }}
                 />
-              </Grid>
-              <Grid item xs={12} md={2}>
+              </Box>
+
+              <Box flex={1} minWidth={{ xs: '100%', md: '15%' }}>
                 <FormControl fullWidth>
                   <InputLabel>Role</InputLabel>
                   <Select
@@ -195,8 +189,9 @@ export default function UserManagement() {
                     <MenuItem value="student">Student</MenuItem>
                   </Select>
                 </FormControl>
-              </Grid>
-              <Grid item xs={12} md={2}>
+              </Box>
+
+              <Box flex={1} minWidth={{ xs: '100%', md: '15%' }}>
                 <FormControl fullWidth>
                   <InputLabel>Status</InputLabel>
                   <Select
@@ -210,8 +205,9 @@ export default function UserManagement() {
                     <MenuItem value="pending">Pending</MenuItem>
                   </Select>
                 </FormControl>
-              </Grid>
-              <Grid item xs={12} md={2}>
+              </Box>
+
+              <Box>
                 <Button
                   variant="outlined"
                   startIcon={<FilterList />}
@@ -219,26 +215,24 @@ export default function UserManagement() {
                 >
                   Clear Filters
                 </Button>
-              </Grid>
-            </Grid>
+              </Box>
+            </Box>
           </CardContent>
         </Card>
 
         {/* Users Table */}
         <Card>
           <CardContent>
-            <div className="flex justify-between items-center mb-4">
-              <Typography variant="h6">
-                Users ({totalUsers})
-              </Typography>
+            <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+              <Typography variant="h6">Users ({totalUsers})</Typography>
               <Button
                 variant="contained"
                 startIcon={<PersonAdd />}
-                onClick={() => {/* Add user functionality */ }}
+                onClick={() => { /* Add user logic */ }}
               >
                 Add User
               </Button>
-            </div>
+            </Box>
 
             <TableContainer component={Paper}>
               <Table>
@@ -256,22 +250,34 @@ export default function UserManagement() {
                   {users.map((user) => (
                     <TableRow key={user.id}>
                       <TableCell>
-                        <div className="flex items-center">
-                          <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                        <Box display="flex" alignItems="center">
+                          <Box
+                            sx={{
+                              width: 32,
+                              height: 32,
+                              borderRadius: '50%',
+                              backgroundColor: 'primary.light',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              mr: 1.5
+                            }}
+                          >
                             {user.username?.charAt(0).toUpperCase() || 'U'}
-                          </div>
-                          <div>
-                            <Typography variant="body2" className="font-medium">
+                          </Box>
+                          <Box>
+                            <Typography variant="body2" fontWeight={500}>
                               {user.username}
                             </Typography>
                             {user.studentId && (
-                              <Typography variant="caption" color="textSecondary">
+                              <Typography variant="caption" color="text.secondary">
                                 ID: {user.studentId}
                               </Typography>
                             )}
-                          </div>
-                        </div>
+                          </Box>
+                        </Box>
                       </TableCell>
+
                       <TableCell>{user.email}</TableCell>
                       <TableCell>
                         <Chip
@@ -290,11 +296,10 @@ export default function UserManagement() {
                       <TableCell>
                         {user.date_joined
                           ? new Date(user.date_joined).toLocaleDateString()
-                          : 'N/A'
-                        }
+                          : 'N/A'}
                       </TableCell>
                       <TableCell>
-                        <div className="flex space-x-1">
+                        <Box display="flex" gap={0.5}>
                           <IconButton
                             size="small"
                             onClick={() => {
@@ -322,7 +327,7 @@ export default function UserManagement() {
                               <CheckCircle fontSize="small" />
                             </IconButton>
                           )}
-                        </div>
+                        </Box>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -346,7 +351,7 @@ export default function UserManagement() {
         <Dialog open={editDialogOpen} onClose={() => setEditDialogOpen(false)}>
           <DialogTitle>Edit User Role</DialogTitle>
           <DialogContent>
-            <Typography variant="body2" className="mb-4">
+            <Typography variant="body2" mb={2}>
               Change role for: {selectedUser?.username}
             </Typography>
             <FormControl fullWidth>

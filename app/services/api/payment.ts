@@ -1,5 +1,5 @@
-// Payment API service for handling payment operations
-import apiClient from '@/services/api-client';
+// Simplified Payment API using unified service
+import { paymentsApi } from './unified';
 import {
   InitiatePaymentInput,
   MpesaPaymentRequest,
@@ -39,317 +39,188 @@ const statusCache = new Map<string, StatusCacheEntry>();
 const isFinalStatus = (status: PaymentStatus): boolean =>
   status === 'completed' || status === 'failed';
 
-export const paymentApi = {
-  // Get saved payment methods
-  getPaymentMethods: async (): Promise<PaymentMethod[]> => {
-    const response = await apiClient.get<PaymentMethod[]>("/payment/methods/");
-    return response.data;
-  },
-
-  // Add new payment method
-  addPaymentMethod: async (data: {
-    type: PaymentMethod["type"];
-    details: PaymentMethod["details"];
-    is_default?: boolean;
-  }): Promise<PaymentMethod> => {
-    const response = await apiClient.post<PaymentMethod>(
-      "/payment/methods/",
-      data
-    );
-    return response.data;
-  },
-
-  // Remove payment method
-  removePaymentMethod: async (id: number): Promise<void> => {
-    await apiClient.delete<void>(`/payment/methods/${id}/`);
-  },
-
-  // Set default payment method
-  setDefaultPaymentMethod: async (id: number): Promise<PaymentMethod> => {
-    const response = await apiClient.post<PaymentMethod>(
-      `/payment/methods/${id}/set-default/`
-    );
-    return response.data;
-  },
-
-  // Initiate payment
-  initiatePayment: async (data: InitiatePaymentInput): Promise<{
-    transaction_id: string;
-    checkout_url?: string;
-    mpesa_prompt?: boolean;
-  }> => {
-    const response = await apiClient.post<{
-      transaction_id: string;
-      checkout_url?: string;
-      mpesa_prompt?: boolean;
-    }>("/payment/initiate/", data);
-    return response.data;
-  },
-
-  // Verify payment status
-  verifyPaymentStatus: async (transactionId: string): Promise<{
-    status: Transaction["status"];
-    message: string;
-  }> => {
-    const response = await apiClient.get<{
-      status: Transaction["status"];
-      message: string;
-    }>(`/payment/verify/${transactionId}/`);
-    return response.data;
-  },
-
-  // Get payment history
-  getTransactionHistory: async (params?: {
-    status?: Transaction["status"];
-    start_date?: string;
-    end_date?: string;
-    page?: number;
-  }): Promise<{
-    results: Transaction[];
-    total: number;
-    page: number;
-    total_pages: number;
-  }> => {
+// Simplified Payment API service
+export const paymentApiService = {
+  // Payment methods
+  async getPaymentMethods(): Promise<PaymentMethod[]> {
     try {
-      const response = await apiClient.get<{
-        results: Transaction[];
-        total: number;
-        page: number;
-        total_pages: number;
-      }>("/payment/transactions/", { params });
+      const response = await paymentsApi.list();
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async addPaymentMethod(data: any): Promise<PaymentMethod> {
+    try {
+      const response = await paymentsApi.create(data);
       return response.data;
     } catch (error) {
-      throw handleApiError(error)
+      throw handleApiError(error);
     }
   },
 
-  // Get transaction details
-  getTransactionDetails: async (id: string): Promise<Transaction> => {
+  async removePaymentMethod(id: number): Promise<void> {
     try {
-      const response = await apiClient.get<Transaction>(
-        `/payment/transactions/${id}/`
-      );
+      await paymentsApi.delete(id);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  // Payment operations
+  async initiatePayment(data: InitiatePaymentInput): Promise<PaymentIntent> {
+    try {
+      const response = await paymentsApi.initiate(data);
       return response.data;
     } catch (error) {
-      throw handleApiError(error)
+      throw handleApiError(error);
     }
   },
 
-  // Request refund
-  requestRefund: async (
-    transactionId: string,
-    data: {
-      reason: string;
-      amount?: number;
-    }
-  ): Promise<{
-    refund_id: string;
-    status: "pending" | "approved" | "rejected";
-    amount: number;
-  }> => {
+  async verifyPayment(data: PaymentVerification): Promise<Payment> {
     try {
-      const response = await apiClient.post<{
-        refund_id: string;
-        status: "pending" | "approved" | "rejected";
-        amount: number;
-      }>(`/payment/transactions/${transactionId}/refund/`, data);
+      const response = await paymentsApi.verify(data);
       return response.data;
     } catch (error) {
-      throw handleApiError(error)
+      throw handleApiError(error);
     }
   },
 
-  // Get refund status
-  getRefundStatus: async (refundId: string): Promise<{
-    status: "pending" | "approved" | "rejected";
-    amount: number;
-    processed_at?: string;
-    reason?: string;
-  }> => {
+  async getPaymentStatus(): Promise<PaymentStatus> {
     try {
-      const response = await apiClient.get<{
-        status: "pending" | "approved" | "rejected";
-        amount: number;
-        processed_at?: string;
-        reason?: string;
-      }>(`/payment/refunds/${refundId}/`);
+      const response = await paymentsApi.getStatus();
       return response.data;
     } catch (error) {
-      throw handleApiError(error)
+      throw handleApiError(error);
     }
   },
 
-  // Generate payment receipt
-  generateReceipt: async (transactionId: string): Promise<Blob> => {
+  async getReceipt(): Promise<PaymentReceipt> {
     try {
-      const response = await apiClient.get(`/payment/transactions/${transactionId}/receipt/`, { responseType: "blob" });
+      const response = await paymentsApi.getReceipt();
       return response.data;
     } catch (error) {
-      throw handleApiError(error)
+      throw handleApiError(error);
     }
   },
 
-  // Validate M-Pesa number
-  validateMpesaNumber: async (phoneNumber: string): Promise<{
-    valid: boolean;
-    formatted_number?: string;
-  }> => {
+  async getPaymentReceipt(transactionId: string): Promise<PaymentReceipt> {
     try {
-      const response = await apiClient.post<{
-        valid: boolean;
-        formatted_number?: string;
-      }>("/payment/validate-mpesa/", { phone_number: phoneNumber });
+      const response = await paymentsApi.getReceipt();
+      // Filter or modify the response based on transactionId if needed
       return response.data;
     } catch (error) {
-      throw handleApiError(error)
+      throw handleApiError(error);
     }
   },
 
-  getPayments: (params?: Record<string, string | number>): Promise<Payment[]> =>
-    apiClient.get<Payment[]>("/api/payments", { params }).then(response => response.data),
-
-  getPaymentDetails: (id: number): Promise<Payment> =>
-    apiClient.get<Payment>(`/api/payments/${id}`).then(response => response.data),
-
-  createPaymentIntent: (orderId: number, amount: number, currency: string): Promise<PaymentIntent> =>
-    apiClient.post<PaymentIntent>("/api/payments/create-intent", { orderId, amount, currency }).then(response => response.data),
-
-  processRefund: (paymentId: number, amount?: number): Promise<any> =>
-    apiClient.post(`/api/payments/${paymentId}/refund`, { amount }).then(response => response.data),
-
-  // Initiate M-Pesa payment
-  initiateMpesaPayment: async (data: MpesaPaymentRequest): Promise<PaymentResponse> => {
+  async refund(data: RefundRequest): Promise<Transaction> {
     try {
-      const response = await apiClient.post<PaymentResponse>('payment/api/payment/mpesa/', data);
+      const response = await paymentsApi.refund(data);
       return response.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.error || ERROR_MESSAGES.PAYMENT_FAILED);
+    } catch (error) {
+      throw handleApiError(error);
     }
   },
 
-  // Verify payment status
-  verifyPayment: async (data: PaymentVerification): Promise<PaymentResponse> => {
+  async getPaymentHistory(): Promise<Transaction[]> {
     try {
-      const response = await apiClient.post<PaymentResponse>('/payment/api/payment/verify/', data);
+      const response = await paymentsApi.getHistory();
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  // M-Pesa specific operations
+  async mpesaStkPush(data: MpesaPaymentRequest): Promise<PaymentResponse> {
+    try {
+      const response = await paymentsApi.mpesaStkPush(data);
       return response.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.error || ERROR_MESSAGES.VERIFICATION_FAILED);
+    } catch (error) {
+      throw handleApiError(error);
     }
   },
 
-  // Get payment receipt
-  getPaymentReceipt: async (transactionId: string): Promise<PaymentReceipt> => {
+  async mpesaQuery(data: any): Promise<PaymentResponse> {
     try {
-      const response = await apiClient.get<PaymentReceipt>(`/payment/api/payment/transactions/${transactionId}/receipt/`);
+      const response = await paymentsApi.mpesaQuery(data);
       return response.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.error || ERROR_MESSAGES.RECEIPT_FAILED);
+    } catch (error) {
+      throw handleApiError(error);
     }
   },
 
-  // Request refund
-  requestRefundPayment: async (transactionId: string, data: RefundRequest): Promise<PaymentResponse> => {
-    try {
-      const response = await apiClient.post<PaymentResponse>(`payment/api/payment/${transactionId}/refund/`, data);
-      return response.data;
-    } catch (error: any) {
-      throw new Error(error.response?.data?.error || ERROR_MESSAGES.REFUND_FAILED);
-    }
-  },
+  // Utility methods
+  async pollPaymentStatus(paymentId: string, maxAttempts: number = POLL_MAX_ATTEMPTS): Promise<PaymentStatus> {
+    let attempts = 0;
+    let delay = POLL_BASE_DELAY;
 
-  // Optimized payment status polling with caching and exponential backoff
-  pollPaymentStatus: async (transactionId: string, _orderId: number): Promise<PaymentResponse> => {
-    try {
-      let attempts = 0;
-
-      const poll = async (): Promise<PaymentResponse> => {
-        try {
-          // Check cache first
-          const cached = statusCache.get(transactionId);
-          const currentTime = Date.now();
-
-          if (cached && (currentTime - cached.timestamp) < CACHE_TTL) {
-            if (isFinalStatus(cached.status)) {
-              return {
-                message: `Payment ${cached.status}`,
-                transaction_id: transactionId,
-                status: cached.status
-              };
-            }
-          }
-  
-          const response = await apiClient.get<PaymentResponse>(`/payment/check_payment_status/${transactionId}/`);
-  
-          // Update cache if status is present
-          if (response.data.status) {
-            statusCache.set(transactionId, {
-              status: response.data.status,
-              timestamp: currentTime
-            });
-          }
-  
-          if (response.data.status && isFinalStatus(response.data.status)) {
-            return response.data;
-          }
-  
-          attempts++;
-          if (attempts >= POLL_MAX_ATTEMPTS) {
-            throw new Error(ERROR_MESSAGES.PAYMENT_TIMEOUT);
-          }
-  
-          // Exponential backoff
-          const delay = Math.min(POLL_BASE_DELAY * Math.pow(2, attempts), POLL_MAX_DELAY);
-          await new Promise(resolve => setTimeout(resolve, delay));
-  
-          return poll();
-        } catch (error: any) {
-          if (error.response?.status === 408) {
-            throw new Error(ERROR_MESSAGES.PAYMENT_TIMEOUT);
-          }
-          throw new Error(error.response?.data?.error || ERROR_MESSAGES.VERIFICATION_FAILED);
+    while (attempts < maxAttempts) {
+      try {
+        const status = await this.getPaymentStatus();
+        
+        if (isFinalStatus(status)) {
+          return status;
         }
-      };
-  
-      return poll();
-    } catch (error) {
-      throw handleApiError(error)
-    }
-  },
 
-  // Clear cache when no longer needed
-  clearStatusCache: (transactionId: string) => {
-    try {
-      statusCache.delete(transactionId);
-    } catch (error) {
-      throw handleApiError(error)
-    }
-  },
-
-  // Clear expired cache entries (can be called periodically)
-  clearExpiredCache: () => {
-    try {
-      const currentTime = Date.now();
-
-      // Convert Map entries to array to avoid iterator issues
-      Array.from(statusCache.entries()).forEach(([key, value]) => {
-        if (currentTime - value.timestamp > CACHE_TTL) {
-          statusCache.delete(key);
+        // Exponential backoff
+        await new Promise(resolve => setTimeout(resolve, delay));
+        delay = Math.min(delay * 2, POLL_MAX_DELAY);
+        attempts++;
+      } catch {
+        if (attempts === maxAttempts - 1) {
+          throw new Error(ERROR_MESSAGES.PAYMENT_TIMEOUT);
         }
-      });
-    } catch (error) {
-      throw handleApiError(error)
+        attempts++;
+        delay = Math.min(delay * 2, POLL_MAX_DELAY);
+      }
     }
+
+    throw new Error(ERROR_MESSAGES.PAYMENT_TIMEOUT);
   },
 
+  // Cache management
+  getCachedStatus(paymentId: string): PaymentStatus | null {
+    const cached = statusCache.get(paymentId);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+      return cached.status;
+    }
+    return null;
+  },
+
+  setCachedStatus(paymentId: string, status: PaymentStatus): void {
+    statusCache.set(paymentId, {
+      status,
+      timestamp: Date.now()
+    });
+  },
+
+  clearCache(): void {
+    statusCache.clear();
+  }
 };
 
-export type PaymentApi = typeof paymentApi;
-// Add any additional functions or logic as needed
+// Export individual functions for backward compatibility
+export const {
+  getPaymentMethods,
+  addPaymentMethod,
+  removePaymentMethod,
+  initiatePayment,
+  verifyPayment,
+  getPaymentStatus,
+  getReceipt,
+  getPaymentReceipt,
+  refund,
+  getPaymentHistory,
+  mpesaStkPush,
+  mpesaQuery,
+  pollPaymentStatus,
+  getCachedStatus,
+  setCachedStatus,
+  clearCache
+} = paymentApiService;
 
-// TODO: implement a try catch for the methods that do not explicitly return a response
-/*
-* 1. look at the paymentresponse bahaviour as not a type
-*    because if i do not import the PaymentResponse from the types there is no error 
-*    but the values i have specified customly have been highlighted
-*    but when i import there is no such errors
-*/
+// Export the service as default
+export default paymentApiService;

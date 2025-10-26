@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { ProductConditionSelect } from "./ProductConditionSelect";
 import { addProductApi } from "@/services/api/add-product";
-import { productService } from "@/services/api/products";
+import { productsApiService } from "@/services/api/products";
 import { toast } from "sonner";
 import { ProductDraft, Category } from "@/types/product";
 const formSchema = z.object({
@@ -61,7 +61,7 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const categoriesData = await productService.getCategories();
+        const categoriesData = await productsApiService.getCategories();
         if (Array.isArray(categoriesData)) {
           setCategories(categoriesData);
         } else {
