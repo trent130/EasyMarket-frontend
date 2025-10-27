@@ -23,6 +23,8 @@ import { RegisterData } from '@/types/api';
 export default function SignUp() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
@@ -67,7 +69,7 @@ export default function SignUp() {
     setIsLoading(true);
 
     // Input validation
-    if (!username || !email || !password || !confirmPassword) {
+    if (!username || !email || !firstName || !lastName || !password || !confirmPassword) {
       setError('Please fill in all fields');
       setIsLoading(false);
       return;
@@ -86,13 +88,16 @@ export default function SignUp() {
     }
 
     try {
-      console.log('Submitting registration with:', { username, email });
+      console.log('Submitting registration with:', { username, email, firstName, lastName });
       
-      // Only include the fields expected by the backend
+      // Include all fields expected by the backend
       const userData: RegisterData = {
         username, 
         email,
-        password
+        password,
+        password_confirm: confirmPassword,
+        first_name: firstName,
+        last_name: lastName
       };
       
       console.log('Formatted user data for registration:', userData);
@@ -154,6 +159,38 @@ export default function SignUp() {
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          {/* First Name Input */}
+          <div>
+            <label htmlFor="firstName" className="sr-only">First Name</label>
+            <input
+              id="firstName"
+              name="firstName"
+              type="text"
+              required
+              disabled={isLoading}
+              className="appearance-none rounded relative block w-full px-3 py-2 border border-input placeholder-muted-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary focus:z-10 sm:text-sm bg-background"
+              placeholder="First Name"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+            />
+          </div>
+
+          {/* Last Name Input */}
+          <div>
+            <label htmlFor="lastName" className="sr-only">Last Name</label>
+            <input
+              id="lastName"
+              name="lastName"
+              type="text"
+              required
+              disabled={isLoading}
+              className="appearance-none rounded relative block w-full px-3 py-2 border border-input placeholder-muted-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary focus:z-10 sm:text-sm bg-background"
+              placeholder="Last Name"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
             />
           </div>
 
