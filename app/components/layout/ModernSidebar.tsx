@@ -601,7 +601,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
 
   return (
     <Drawer
-      variant={isMobile ? 'temporary' : 'persistent'}
+      variant={isMobile ? 'temporary' : 'permanent'}
       anchor="left"
       open={open}
       onClose={onToggle}
