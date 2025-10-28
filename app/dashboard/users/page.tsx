@@ -48,7 +48,7 @@ interface UserManagementUser extends Student {
 }
 
 interface UserFilters {
-  role?: 'admin' | 'customer' | 'student' | '';
+  user_type?: 'admin' | 'customer' | 'student' | '';
   status?: 'active' | 'inactive' | 'pending' | 'all' | '';
   search?: string;
   page?: number;
@@ -180,8 +180,8 @@ export default function UserManagement() {
                 <FormControl fullWidth>
                   <InputLabel>Role</InputLabel>
                   <Select
-                    value={filters.role}
-                    onChange={(e) => handleFilterChange('role', e.target.value)}
+                    value={filters.user_type}
+                    onChange={(e) => handleFilterChange('user_type', e.target.value)}
                   >
                     <MenuItem value="">All Roles</MenuItem>
                     <MenuItem value="admin">Admin</MenuItem>
@@ -281,8 +281,8 @@ export default function UserManagement() {
                       <TableCell>{user.email}</TableCell>
                       <TableCell>
                         <Chip
-                          label={user.role || 'customer'}
-                          color={getRoleColor(user.role || 'customer')}
+                          label={user.user_type || 'customer'}
+                          color={getRoleColor(user.user_type || 'customer')}
                           size="small"
                         />
                       </TableCell>
@@ -304,7 +304,7 @@ export default function UserManagement() {
                             size="small"
                             onClick={() => {
                               setSelectedUser(user);
-                              setNewRole(user.role as 'admin' | 'customer' | 'student' || 'customer');
+                              setNewRole(user.user_type as 'admin' | 'customer' | 'student' || 'customer');
                               setEditDialogOpen(true);
                             }}
                           >

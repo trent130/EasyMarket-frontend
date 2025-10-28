@@ -14,7 +14,7 @@ export default function AdminLayout({
   const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (!loading && (!user || user.role !== 'admin')) {
+    if (!loading && (!user || user.user_type !== 'admin')) {
       router.push('/auth/login');
     }
   }, [user, loading, router]);
@@ -27,7 +27,7 @@ export default function AdminLayout({
     );
   }
 
-  if (!user || user.role !== 'admin') {
+  if (!user || user.user_type !== 'admin') {
     return null;
   }
 

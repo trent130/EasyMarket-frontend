@@ -100,7 +100,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
-  const userRole = (user?.role as UserRole) || 'customer';
+  const userRole = (user?.user_type as UserRole) || 'customer';
   const navigationSections = navigationConfig[userRole] || [];
 
   const handleSectionToggle = (sectionTitle: string) => {
@@ -226,7 +226,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
                     backdropFilter: 'blur(10px)',
                   }}
                 >
-                  {user?.firstName?.charAt(0) || user?.username?.charAt(0) || 'U'}
+                  {user?.first_name?.charAt(0) || user?.username?.charAt(0) || 'U'}
                 </Avatar>
                 <Box sx={{ flex: 1 }}>
                   <Typography 
@@ -239,7 +239,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
                       textShadow: '0 2px 4px rgba(0,0,0,0.2)',
                     }}
                   >
-                    {user?.firstName || user?.username || 'User'}
+                    {user?.first_name || user?.username || 'User'}
                   </Typography>
                   <Typography 
                     variant="caption" 
@@ -274,7 +274,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
               </Box>
             </Box>
           ) : (
-            <Tooltip title={`${user?.firstName || user?.username || 'User'} (${userRole})`} placement="right">
+            <Tooltip title={`${user?.first_name || user?.username || 'User'} (${userRole})`} placement="right">
               <Avatar
                 sx={{
                   bgcolor: 'rgba(255,255,255,0.25)',
@@ -287,7 +287,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
                   backdropFilter: 'blur(10px)',
                 }}
               >
-                {user?.firstName?.charAt(0) || user?.username?.charAt(0) || 'U'}
+                {user?.first_name?.charAt(0) || user?.username?.charAt(0) || 'U'}
               </Avatar>
             </Tooltip>
           )}
