@@ -234,13 +234,13 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
           component="main"
           sx={{
             flexGrow: 1,
-            ml: { md: sidebarOpen ? `${DRAWER_WIDTH}px` : `${DRAWER_WIDTH_COLLAPSED}px` },
             mt: '64px', // Height of AppBar
             transition: 'all 0.3s ease-in-out',
             backgroundColor: 'background.default',
             minHeight: 'calc(100vh - 64px)',
             overflow: 'hidden',
-            width: { md: sidebarOpen ? `calc(100vw - ${DRAWER_WIDTH}px)` : `calc(100vw - ${DRAWER_WIDTH_COLLAPSED}px)` },
+            width: '100%',
+            // No margin-left needed with permanent drawer - it pushes content automatically
           }}
         >
           {/* Page Content */}
