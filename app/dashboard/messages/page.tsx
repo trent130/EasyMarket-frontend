@@ -174,15 +174,15 @@ export default function MessageList() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto p-6">
-        <div className="flex items-center justify-between mb-6">
+      <div className="max-w-6xl mx-auto p-4">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <MessageCircle className="w-6 h-6 text-purple-600" />
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <MessageCircle className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Messages</h1>
-              <p className="text-sm text-gray-500">Manage your conversations</p>
+              <h1 className="text-2xl font-bold text-foreground">Messages</h1>
+              <p className="text-sm text-muted-foreground">Manage your conversations</p>
             </div>
           </div>
         </div>
@@ -192,16 +192,16 @@ export default function MessageList() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto p-6">
+    <div className="max-w-6xl mx-auto p-4">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-purple-100 rounded-lg">
-            <MessageCircle className="w-6 h-6 text-purple-600" />
+          <div className="p-2 bg-primary/10 rounded-lg">
+            <MessageCircle className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Messages</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className="text-2xl font-bold text-foreground">Messages</h1>
+            <p className="text-sm text-muted-foreground">
               {conversations.length} conversation{conversations.length !== 1 ? 's' : ''}
               {unreadCount > 0 && ` • ${unreadCount} unread`}
             </p>
@@ -210,11 +210,11 @@ export default function MessageList() {
       </div>
 
       {/* Search and Filter Bar */}
-      <Card className="mb-6">
+      <Card className="mb-4">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 placeholder="Search conversations, users, or products..."
                 value={searchQuery}
@@ -240,19 +240,19 @@ export default function MessageList() {
       </Card>
 
       {/* Conversations List */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {filteredConversations.length === 0 ? (
           <Card>
-            <CardContent className="p-12 text-center">
-              <div className="inline-flex p-4 bg-gray-100 rounded-full mb-4">
-                <MessageCircle className="w-8 h-8 text-gray-400" />
+            <CardContent className="p-8 text-center">
+              <div className="inline-flex p-3 bg-muted rounded-full mb-3">
+                <MessageCircle className="w-6 h-6 text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 {searchQuery || filter !== 'all' 
                   ? 'No conversations found' 
                   : 'No conversations yet'}
               </h3>
-              <p className="text-gray-500 max-w-sm mx-auto">
+              <p className="text-muted-foreground max-w-sm mx-auto">
                 {searchQuery || filter !== 'all'
                   ? 'Try adjusting your search or filters'
                   : 'When customers message you about your products, they\'ll appear here.'}
@@ -268,16 +268,16 @@ export default function MessageList() {
               <Card 
                 key={conversation.id} 
                 className={`hover:shadow-md transition-all cursor-pointer border-l-4 ${
-                  isUnread ? 'border-l-purple-500 bg-purple-50/30' : 'border-l-transparent'
+                  isUnread ? 'border-l-primary bg-primary/5' : 'border-l-transparent'
                 }`}
                 onClick={() => handleViewConversation(conversation.id)}
               >
-                <CardContent className="p-4">
+                <CardContent className="p-3">
                   <div className="flex items-start gap-4">
                     {/* Avatar */}
                     <Avatar className="w-12 h-12 flex-shrink-0">
                       <AvatarImage src={conversation.other_user?.avatar} />
-                      <AvatarFallback className="bg-gradient-to-br from-purple-400 to-pink-400 text-white font-semibold">
+                      <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground font-semibold">
                         {getUserInitials(conversation.other_user?.username)}
                       </AvatarFallback>
                     </Avatar>
@@ -287,18 +287,18 @@ export default function MessageList() {
                       <div className="flex items-start justify-between gap-2 mb-1">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <h3 className={`font-semibold text-gray-900 truncate ${
+                            <h3 className={`font-semibold text-foreground truncate ${
                               isUnread ? 'font-bold' : ''
                             }`}>
                               {conversation.other_user?.username || 'Unknown User'}
                             </h3>
                             {isUnread && (
-                              <Badge variant="default" className="bg-purple-600 text-xs px-2 py-0">
+                              <Badge variant="default" className="bg-primary text-primary-foreground text-xs px-2 py-0">
                                 {conversation.unread_count}
                               </Badge>
                             )}
                           </div>
-                          <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <Package className="w-3.5 h-3.5 flex-shrink-0" />
                             <span className="truncate">
                               {conversation.product?.title || 'Unknown Product'}
@@ -307,7 +307,7 @@ export default function MessageList() {
                         </div>
                         
                         <div className="flex items-center gap-2 flex-shrink-0">
-                          <div className="flex items-center gap-1 text-xs text-gray-500">
+                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
                             <Clock className="w-3.5 h-3.5" />
                             <span>{getTimeAgo(conversation.last_message?.created_at)}</span>
                           </div>
@@ -353,8 +353,8 @@ export default function MessageList() {
 
                       {/* Last Message Preview */}
                       <div className="mt-2">
-                        <p className={`text-sm text-gray-600 line-clamp-2 ${
-                          isUnread ? 'font-medium text-gray-900' : ''
+                        <p className={`text-sm text-muted-foreground line-clamp-2 ${
+                          isUnread ? 'font-medium text-foreground' : ''
                         }`}>
                           {conversation.last_message?.content || 'No messages yet'}
                         </p>
@@ -411,22 +411,22 @@ export default function MessageList() {
 
       {/* Quick Stats Footer */}
       {conversations.length > 0 && (
-        <Card className="mt-6">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-center gap-8 text-sm text-gray-600">
+        <Card className="mt-4">
+          <CardContent className="p-3">
+            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <MessageCircle className="w-4 h-4" />
                 <span>{conversations.length} Total</span>
               </div>
               {unreadCount > 0 && (
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-purple-600 rounded-full animate-pulse" />
+                  <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
                   <span>{unreadCount} Unread</span>
                 </div>
               )}
               {starredCount > 0 && (
                 <div className="flex items-center gap-2">
-                  <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                  <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
                   <span>{starredCount} Starred</span>
                 </div>
               )}
