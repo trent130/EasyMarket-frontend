@@ -102,7 +102,7 @@ export const authApiService = {
     }
   },
 
-  async getCurrentUser(): Promise<AuthResponse['user']> {
+  async getCurrentUser(): Promise<AuthResponse> {
     try {
       const response = await authApi.getCurrentUser();
       return response;

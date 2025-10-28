@@ -27,7 +27,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user || user.role !== 'admin') {
+    if (!user || user.user_type !== 'admin') {
       router.push('/auth/login');
       return;
     }
@@ -101,7 +101,7 @@ export default function AdminDashboard() {
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Admin Users</span>
                   <span className="font-semibold">
-                    {users.filter(u => u.role === 'admin').length}
+                    {users.filter(u => u.user_type === 'admin').length}
                   </span>
                 </div>
               </div>
@@ -209,7 +209,7 @@ export default function AdminDashboard() {
                     <TableCell>{user.email}</TableCell>
                     <TableCell>{user.is_verified ? 'Yes' : 'No'}</TableCell>
                     <TableCell>{user.requires2FA ? 'Yes' : 'No'}</TableCell>
-                    <TableCell>{user.role}</TableCell>
+                    <TableCell>{user.user_type}</TableCell>
                     <TableCell>
                       <Button
                         variant="outline"

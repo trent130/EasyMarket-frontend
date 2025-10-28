@@ -33,12 +33,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
           // Try to get user data to validate the token
           try {
-            const userData = await authApiService.getCurrentUser();
+            const response = await authApiService.getCurrentUser();
+            console.log('AuthContext: Raw response from API:', response);
+            // Extract user data from response.user if it exists, otherwise use response directly
+            const userData = (response as any).user || response;
+            console.log('AuthContext: Extracted user data:', userData);
             setUser(userData);
             setIsAuthenticated(true);
             // Store user data in localStorage for persistence
             localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
-            console.log('AuthContext: Auth initialized with fresh user data');
+            console.log('AuthContext: Auth initialized with fresh user data', { userType: userData?.user_type, username: userData?.username });
 
             // Broadcast auth state change
             window.dispatchEvent(new Event('authChange'));
@@ -56,7 +60,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               } else {
                 // If no stored user, try to fetch profile with token
                 try {
-                  const userData = await authApiService.getCurrentUser();
+                  const userResponse = await authApiService.getCurrentUser();
+                  const userData = (userResponse as any).user || userResponse;
                   setUser(userData);
                   setIsAuthenticated(true);
                   localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
@@ -131,8 +136,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       // If login successful, get user profile
       try {
-        const userData = await authApiService.getCurrentUser();
-        console.log('AuthContext: User profile fetched:', userData);
+        const userResponse = await authApiService.getCurrentUser();
+        console.log('AuthContext: User profile fetched:', userResponse);
+        // Extract user data from response.user if it exists, otherwise use response directly
+        const userData = (userResponse as any).user || userResponse;
+        console.log('AuthContext: Extracted user data from login:', userData);
         setUser(userData);
         setIsAuthenticated(true);
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
@@ -141,13 +149,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       } catch (profileError: unknown) {
         console.error('AuthContext: Failed to fetch profile:', profileError);
         // If we can't get the profile but have a token, create a minimal user object
-        const minimalUser = {
-          id: response.user_id || 0,
+        const minimalUser: User = {
+          id: response.user_id || '',
           username: response.email || 'user',
           email: response.email || '',
-          role: 'customer' as const,
+          user_type: 'customer',
+          first_name: '',
+          last_name: '',
           token: response.access || response.token || '',
-          firstName: '',
           phone: 0,
           address: ''
         };
@@ -205,9 +214,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const refreshUserData = async () => {
+  const refreshUserData = async (forceRefresh = false) => {
     setLoading(true);
     try {
+      console.log('AuthContext: Refreshing user data...', { forceRefresh });
+      
+      // If force refresh, clear stored user data first
+      if (forceRefresh) {
+        localStorage.removeItem(STORAGE_KEYS.USER);
+        console.log('AuthContext: Cleared stored user data for force refresh');
+      }
+      
       // Check if we have a token in localStorage
       const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
 
@@ -222,12 +239,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Set the token in the API client
       setAuthToken(token);
 
-      // Try to get user profile
-      const userData = await authApiService.getCurrentUser();
-      setUser(userData);
-      setIsAuthenticated(true);
-      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
-      console.log('AuthContext: User data refreshed successfully');
+          // Try to get user profile
+          const response = await authApiService.getCurrentUser();
+          console.log('AuthContext: Raw response from refreshUserData:', response);
+          // Extract user data from response.user if it exists, otherwise use response directly
+          const userData = (response as any).user || response;
+          console.log('AuthContext: Extracted user data from refreshUserData:', userData);
+          setUser(userData);
+          setIsAuthenticated(true);
+          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
+          console.log('AuthContext: User data refreshed successfully', { userType: userData?.user_type, username: userData?.username });
 
       // Broadcast auth state change
       window.dispatchEvent(new Event('authChange'));
@@ -235,18 +256,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     } catch (err: unknown) {
       console.error('AuthContext: Failed to refresh user data:', err);
 
-      // Try to use stored user data if available
-      try {
-        const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
-        if (storedUser) {
-          const parsedUser = JSON.parse(storedUser);
-          setUser(parsedUser);
-          setIsAuthenticated(true);
-          console.log('AuthContext: Using stored user data during refresh');
-          return parsedUser;
+      // Only try to use stored user data if not forcing refresh
+      if (!forceRefresh) {
+        try {
+          const storedUser = localStorage.getItem(STORAGE_KEYS.USER);
+          if (storedUser) {
+            const parsedUser = JSON.parse(storedUser);
+            setUser(parsedUser);
+            setIsAuthenticated(true);
+            console.log('AuthContext: Using stored user data during refresh');
+            return parsedUser;
+          }
+        } catch (storageErr) {
+          console.error('AuthContext: Failed to parse stored user data:', storageErr);
         }
-      } catch (storageErr) {
-        console.error('AuthContext: Failed to parse stored user data:', storageErr);
       }
 
       // If we get here, authentication has failed

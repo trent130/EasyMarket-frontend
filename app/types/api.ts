@@ -33,15 +33,20 @@ export interface UserImage {
 }
 
 export interface User {
-  address: string;
-  id: number;
+  address?: string;
+  id: string | number;
   username: string;
   email: string;
-  role: 'admin' | 'customer' | 'student';
-  token: string;
+  user_type: 'admin' | 'customer' | 'student';
+  user_type_display?: string;
+  first_name: string;
+  last_name: string;
+  full_name?: string;
+  is_active?: boolean;
+  date_joined?: string;
+  token?: string;
   image?: UserImage;
-  firstName: string;
-  phone: number;
+  phone?: number;
   requires2FA?: boolean;
   // Additional role-specific fields
   studentId?: string; // For student role
@@ -184,7 +189,7 @@ export interface AdminUser {
   email: string;
   is_verified: boolean;
   requires2FA: boolean;
-  role: 'admin' | 'customer' | 'student';
+  user_type: 'admin' | 'customer' | 'student';
 }
 
 

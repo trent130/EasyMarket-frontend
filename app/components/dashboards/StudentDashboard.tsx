@@ -215,26 +215,26 @@ export const StudentDashboard: React.FC = () => {
           {user?.firstName?.charAt(0) || user?.username?.charAt(0) || 'S'}
         </Avatar>
         <Box>
-          <Typography variant="h6">
-            {user?.firstName || user?.username}
-          </Typography>
+                    <Typography variant="h6">
+                      {user?.firstName || user?.username}
+                    </Typography>
           <Typography variant="body2" color="text.secondary">
-            Student ID: {user?.studentId || 'N/A'} | Course: {user?.course || 'N/A'}
-          </Typography>
-          {user?.year && (
+                      Student ID: {user?.studentId || 'N/A'} | Course: {user?.course || 'N/A'}
+                    </Typography>
+                    {user?.year && (
             <Typography variant="body2" color="text.secondary">
-              Year: {user.year}
-            </Typography>
-          )}
+                        Year: {user.year}
+                      </Typography>
+                    )}
         </Box>
-      </Box>
+          </Box>
       <Box sx={{ textAlign: 'right' }}>
         <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main' }}>
           {stats.currentGPA.toFixed(1)}
-        </Typography>
+                    </Typography>
         <Typography variant="body2" color="text.secondary">
           Current GPA
-        </Typography>
+                          </Typography>
       </Box>
     </Box>
   );

@@ -26,7 +26,7 @@ export const RoleBasedAccess: React.FC<RoleBasedAccessProps> = ({
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
 
-  const userRole = user?.role as UserRole;
+  const userRole = user?.user_type as UserRole;
   const hasAccess = isAuthenticated && userRole && allowedRoles.includes(userRole);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export const RouteGuard: React.FC<RouteGuardProps> = ({ children, path }) => {
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
 
-  const userRole = (user?.role as UserRole) || 'customer';
+  const userRole = (user?.user_type as UserRole) || 'customer';
   const hasAccess = isAuthenticated && hasAccessToPath(userRole, path);
 
   useEffect(() => {
@@ -111,11 +111,11 @@ export const useRole = () => {
   const { user } = useAuth();
   
   const hasRole = (role: UserRole): boolean => {
-    return user?.role === role;
+    return user?.user_type === role;
   };
 
   const hasAnyRole = (roles: UserRole[]): boolean => {
-    return user?.role ? roles.includes(user.role as UserRole) : false;
+    return user?.user_type ? roles.includes(user.user_type as UserRole) : false;
   };
 
   const isAdmin = (): boolean => hasRole('admin');
@@ -123,7 +123,7 @@ export const useRole = () => {
   const isStudent = (): boolean => hasRole('student');
 
   return {
-    userRole: user?.role as UserRole,
+    userRole: user?.user_type as UserRole,
     hasRole,
     hasAnyRole,
     isAdmin,
