@@ -3,17 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Card,
-  CardContent,
   Typography,
-  CircularProgress,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-
   Chip,
   LinearProgress
 } from '@mui/material';
@@ -22,11 +12,12 @@ import {
   People,
   ShoppingCart,
   Inventory,
-
   CheckCircle
 } from '@mui/icons-material';
+import { useRouter } from 'next/navigation';
 import { adminApi } from '@/services/api/admin';
 import { analyticsApi } from '@/services/api/analyticsApi';
+import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDashboard';
 
 interface RecentActivityItem {
   id?: number;
@@ -61,6 +52,7 @@ export const AdminDashboard: React.FC = () => {
     systemHealth: 95,
     recentActivity: []
   });
+  const router = useRouter();
 
   useEffect(() => {
     const fetchAdminData = async () => {
@@ -91,210 +83,135 @@ export const AdminDashboard: React.FC = () => {
     fetchAdminData();
   }, []);
 
-  if (loading) {
-    return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-        <CircularProgress />
-      </Box>
-    );
-  }
-
-  const statCards = [
+  const statCards: StatCard[] = [
     {
       title: 'Total Users',
       value: stats.totalUsers,
-      icon: <People className="text-primary" />,
-      color: 'bg-blue-50',
+      icon: <People sx={{ fontSize: 24 }} />,
+      color: 'primary.light',
       change: '+12%'
     },
     {
       title: 'Total Orders',
       value: stats.totalOrders,
-      icon: <ShoppingCart className="text-green-600" />,
-      color: 'bg-green-50',
+      icon: <ShoppingCart sx={{ fontSize: 24 }} />,
+      color: 'success.light',
       change: '+8%'
     },
     {
       title: 'Total Revenue',
       value: `$${stats.totalRevenue.toFixed(2)}`,
-      icon: <TrendingUp className="text-purple-600" />,
-      color: 'bg-purple-50',
+      icon: <TrendingUp sx={{ fontSize: 24 }} />,
+      color: 'secondary.light',
       change: '+15%'
     },
     {
       title: 'Total Products',
       value: stats.totalProducts,
-      icon: <Inventory className="text-orange-600" />,
-      color: 'bg-orange-50',
+      icon: <Inventory sx={{ fontSize: 24 }} />,
+      color: 'warning.light',
       change: '+5%'
     }
   ];
 
-  return (
-    <Box>
-      <div className="mb-6">
-        <Typography variant="h4" gutterBottom className="flex items-center text-foreground font-bold">
-          <People className="mr-3 text-primary" />
-          Admin Dashboard
-        </Typography>
-        <Typography variant="body1" className="text-muted-foreground">
-          System overview and management tools
-        </Typography>
-      </div>
+  const quickActions: QuickAction[] = [
+    {
+      title: 'Manage Users',
+      description: 'View and manage user accounts',
+      icon: <People />,
+      action: () => router.push('/dashboard/admin/users'),
+      color: 'bg-blue-50 text-blue-600'
+    },
+    {
+      title: 'System Reports',
+      description: 'Generate system analytics reports',
+      icon: <TrendingUp />,
+      action: () => router.push('/dashboard/admin/reports'),
+      color: 'bg-green-50 text-green-600'
+    },
+    {
+      title: 'Security Logs',
+      description: 'Review security events and logs',
+      icon: <CheckCircle />,
+      action: () => router.push('/dashboard/admin/security'),
+      color: 'bg-purple-50 text-purple-600'
+    }
+  ];
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        {/* Statistics Cards */}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-          {statCards.map((card, index) => (
-            <Box key={index} sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
-              <Card className="h-full">
-                <CardContent>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <Typography color="textSecondary" variant="body2">
-                        {card.title}
-                      </Typography>
-                      <Typography variant="h5" className="font-bold">
-                        {card.value}
-                      </Typography>
-                      <Typography variant="body2" className="text-green-600">
-                        {card.change} from last month
-                      </Typography>
-                    </div>
-                    <div className={`p-3 rounded-full ${card.color}`}>
-                      {card.icon}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Box>
-          ))}
-        </Box>
+  const sections: DashboardSection[] = [
+    {
+      title: 'Recent System Activity',
+      items: stats.recentActivity.map(activity => ({
+        id: activity.id,
+        title: `Order #${activity.id}`,
+        subtitle: activity.user?.username || 'Unknown',
+        date: activity.created_at,
+        status: activity.status,
+        amount: activity.total_amount
+      })),
+      emptyMessage: 'No recent activity',
+      viewAllAction: () => router.push('/dashboard/admin/activity'),
+      viewAllLabel: 'View All'
+    }
+  ];
 
+  const customContent = (
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 1.5, width: '100%' }}>
         {/* System Health */}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom className="flex items-center">
-                <CheckCircle className="mr-2 text-green-600" />
+      <Box>
+        <Box sx={{ 
+          p: 3, 
+          borderRadius: 2, 
+          border: '1px solid', 
+          borderColor: 'divider',
+          backgroundColor: 'background.paper'
+        }}>
+          <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+            <CheckCircle sx={{ mr: 2, color: 'success.main' }} />
                 System Health
               </Typography>
-              <Box className="mt-4">
-                <div className="flex justify-between items-center mb-2">
+          <Box sx={{ mt: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                   <Typography variant="body2">Overall Health</Typography>
-                  <Typography variant="body2" className="font-semibold">
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {stats.systemHealth}%
                   </Typography>
-                </div>
+            </Box>
                 <LinearProgress 
                   variant="determinate" 
                   value={stats.systemHealth} 
-                  className="h-2 rounded"
+              sx={{ height: 8, borderRadius: 1 }}
                 />
               </Box>
-              <Box className="mt-4 space-y-2">
-                <div className="flex justify-between">
+          <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="body2">Active Users</Typography>
                   <Chip label={stats.activeUsers} size="small" color="success" />
-                </div>
-                <div className="flex justify-between">
+            </Box>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="body2">Pending Orders</Typography>
                   <Chip 
                     label={stats.pendingOrders} 
                     size="small" 
                     color={stats.pendingOrders > 10 ? "warning" : "default"} 
                   />
-                </div>
-              </Box>
-            </CardContent>
-          </Card>
           </Box>
-
-          {/* Quick Actions */}
-          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
-            <Card>
-              <CardContent>
-                <Typography variant="h6" gutterBottom>
-                  Quick Actions
-                </Typography>
-                <div className="space-y-2">
-                  <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 transition-colors">
-                    <Typography variant="body2" className="font-medium">
-                      Manage Users
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary">
-                      View and manage user accounts
-                    </Typography>
-                  </button>
-                  <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 transition-colors">
-                    <Typography variant="body2" className="font-medium">
-                      System Reports
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary">
-                      Generate system analytics reports
-                    </Typography>
-                  </button>
-                  <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 transition-colors">
-                    <Typography variant="body2" className="font-medium">
-                      Security Logs
-                    </Typography>
-                    <Typography variant="caption" color="textSecondary">
-                      Review security events and logs
-                    </Typography>
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
           </Box>
-        </Box>
-
-        {/* Recent Activity */}
-        <Box>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Recent System Activity
-              </Typography>
-              <TableContainer>
-                <Table>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>Order ID</TableCell>
-                      <TableCell>User</TableCell>
-                      <TableCell>Date</TableCell>
-                      <TableCell>Status</TableCell>
-                      <TableCell>Amount</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {stats.recentActivity.map((activity, index) => (
-                      <TableRow key={index}>
-                        <TableCell>#{activity.id || index}</TableCell>
-                        <TableCell>{activity.user?.username || 'Unknown'}</TableCell>
-                        <TableCell>
-                          {activity.created_at 
-                            ? new Date(activity.created_at).toLocaleDateString()
-                            : 'N/A'
-                          }
-                        </TableCell>
-                        <TableCell>
-                          <Chip 
-                            label={activity.status || 'pending'} 
-                            size="small"
-                            color={activity.status === 'completed' ? 'success' : 'default'}
-                          />
-                        </TableCell>
-                        <TableCell>${activity.total_amount?.toFixed(2) || '0.00'}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            </CardContent>
-          </Card>
         </Box>
       </Box>
     </Box>
+  );
+
+  return (
+    <BaseDashboard
+      title="Admin Dashboard"
+      subtitle="System overview and management tools"
+      icon={<People sx={{ mr: 2, color: 'primary.main' }} />}
+      loading={loading}
+      statCards={statCards}
+      quickActions={quickActions}
+      sections={sections}
+      customContent={customContent}
+    />
   );
 };

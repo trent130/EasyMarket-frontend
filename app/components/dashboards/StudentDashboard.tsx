@@ -3,29 +3,25 @@
 import React, { useState, useEffect } from 'react';
 import {
   Box,
-  Card,
-  CardContent,
   Typography,
   CircularProgress,
   Button,
   Chip,
-  Avatar,
-
+  Avatar
 } from '@mui/material';
 import {
   School,
   BookOnline,
   Assignment,
   Grade,
-
   Store,
-  CalendarToday,
-
+  CalendarToday
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { ordersApiService } from '@/services/api/orders';
 import { myProductsApi } from '@/services/api/my-products';
+import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDashboard';
 
 interface StudentOrder {
   id?: number;
@@ -124,15 +120,34 @@ export const StudentDashboard: React.FC = () => {
     fetchStudentData();
   }, []);
 
-  if (loading) {
-    return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-        <CircularProgress />
-      </Box>
-    );
-  }
+  const statCards: StatCard[] = [
+    {
+      title: 'Textbooks Owned',
+      value: stats.totalTextbooks,
+      icon: <BookOnline sx={{ fontSize: 24 }} />,
+      color: 'primary.light'
+    },
+    {
+      title: 'Assignments Done',
+      value: stats.completedAssignments,
+      icon: <Assignment sx={{ fontSize: 24 }} />,
+      color: 'success.light'
+    },
+    {
+      title: 'Active Listings',
+      value: stats.activeListings,
+      icon: <Store sx={{ fontSize: 24 }} />,
+      color: 'secondary.light'
+    },
+    {
+      title: 'Upcoming Deadlines',
+      value: stats.upcomingDeadlines,
+      icon: <Grade sx={{ fontSize: 24 }} />,
+      color: 'error.light'
+    }
+  ];
 
-  const quickActions = [
+  const quickActions: QuickAction[] = [
     {
       title: 'Find Textbooks',
       description: 'Browse course materials',
@@ -163,248 +178,78 @@ export const StudentDashboard: React.FC = () => {
     }
   ];
 
-  return (
-    <Box>
-      <div className="mb-6">
-        <Typography variant="h4" gutterBottom className="flex items-center text-foreground font-bold">
-          <School className="mr-3 text-primary" />
-          Student Dashboard
-        </Typography>
-        <Typography variant="body1" className="text-muted-foreground">
-          Welcome back, {user?.firstName || user?.username}! Here's your academic overview
-        </Typography>
-      </div>
+  const sections: DashboardSection[] = [
+    {
+      title: 'Upcoming Events',
+      items: stats.upcomingEvents.map(event => ({
+        id: event.id,
+        title: event.title,
+        subtitle: event.description,
+        date: event.date,
+        type: event.type
+      })),
+      emptyMessage: 'No upcoming events',
+      viewAllAction: () => router.push('/dashboard/calendar'),
+      viewAllLabel: 'View All'
+    },
+    {
+      title: 'Recent Orders',
+      items: stats.recentOrders.map(order => ({
+        id: order.id,
+        title: `Order #${order.id}`,
+        subtitle: order.items?.[0]?.product?.title || 'Multiple items',
+        date: order.created_at,
+        status: order.status,
+        amount: order.total_amount
+      })),
+      emptyMessage: 'No orders yet. Start shopping for textbooks!',
+      viewAllAction: () => router.push('/dashboard/orders'),
+      viewAllLabel: 'View All'
+    }
+  ];
 
-      {/* Student Info Card */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+  const userInfoContent = (
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        <Avatar sx={{ mr: 2, bgcolor: 'primary.light', color: 'primary.contrastText' }}>
+          {user?.firstName?.charAt(0) || user?.username?.charAt(0) || 'S'}
+        </Avatar>
         <Box>
-          <Card className="mb-4">
-            <CardContent>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center">
-                  <Avatar className="mr-4 bg-blue-100 text-blue-700">
-                    {user?.firstName?.charAt(0) || user?.username?.charAt(0) || 'S'}
-                  </Avatar>
-                  <div>
-                    <Typography variant="h6">
-                      {user?.firstName || user?.username}
-                    </Typography>
-                    <Typography variant="body2" color="textSecondary">
-                      Student ID: {user?.studentId || 'N/A'} | Course: {user?.course || 'N/A'}
-                    </Typography>
-                    {user?.year && (
-                      <Typography variant="body2" color="textSecondary">
-                        Year: {user.year}
-                      </Typography>
-                    )}
-                  </div>
-                </div>
-                <div className="text-right">
-                  <Typography variant="h4" className="font-bold text-primary">
-                    {stats.currentGPA.toFixed(1)}
-                  </Typography>
-                  <Typography variant="body2" color="textSecondary">
-                    Current GPA
-                  </Typography>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </Box>
-
-        {/* Statistics Cards */}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
-          <Card className="h-full">
-            <CardContent>
-              <div className="flex items-center justify-between">
-                <div>
-                  <Typography color="textSecondary" variant="body2">
-                    Textbooks Owned
-                  </Typography>
-                  <Typography variant="h5" className="font-bold">
-                    {stats.totalTextbooks}
-                  </Typography>
-                </div>
-                <div className="p-3 rounded-full bg-primary/10">
-                  <BookOnline className="text-primary" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          </Box>
-
-          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
-            <Card className="h-full">
-              <CardContent>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Typography color="textSecondary" variant="body2">
-                      Assignments Done
-                    </Typography>
-                    <Typography variant="h5" className="font-bold">
-                      {stats.completedAssignments}
-                    </Typography>
-                  </div>
-                  <div className="p-3 rounded-full bg-green-50">
-                    <Assignment className="text-green-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Box>
-
-          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
-            <Card className="h-full">
-              <CardContent>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Typography color="textSecondary" variant="body2">
-                      Active Listings
-                    </Typography>
-                    <Typography variant="h5" className="font-bold">
-                      {stats.activeListings}
-                    </Typography>
-                  </div>
-                  <div className="p-3 rounded-full bg-purple-50">
-                    <Store className="text-purple-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Box>
-
-          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
-          <Card className="h-full">
-            <CardContent>
-              <div className="flex items-center justify-between">
-                <div>
-                  <Typography color="textSecondary" variant="body2">
-                    Upcoming Deadlines
-                  </Typography>
-                  <Typography variant="h5" className="font-bold">
-                    {stats.upcomingDeadlines}
-                  </Typography>
-                </div>
-                <div className="p-3 rounded-full bg-red-50">
-                  <Grade className="text-red-600" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          </Box>
-        </Box>
-
-        {/* Quick Actions */}
-        <Box>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Quick Actions
-              </Typography>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
-                {quickActions.map((action, index) => (
-                  <Box key={index} sx={{ flex: '1 1 calc(25% - 12px)', minWidth: { xs: '100%', sm: 'calc(50% - 8px)', md: 'calc(25% - 12px)' } }}>
-                    <button
-                      onClick={action.action}
-                      className="w-full p-4 text-left border rounded-lg hover:shadow-md transition-all"
-                    >
-                      <div className={`inline-flex p-2 rounded-lg ${action.color} mb-2`}>
-                        {action.icon}
-                      </div>
-                      <Typography variant="body1" className="font-medium">
-                        {action.title}
-                      </Typography>
-                      <Typography variant="body2" color="textSecondary">
-                        {action.description}
-                      </Typography>
-                    </button>
-                  </Box>
-                ))}
-              </Box>
-            </CardContent>
-          </Card>
-        </Box>
-
-        {/* Upcoming Events */}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Upcoming Events
-              </Typography>
-              <div className="space-y-3">
-                {stats.upcomingEvents.map((event, index) => (
-                  <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
-                    <div>
-                      <Typography variant="body2" className="font-medium">
-                        {event.title}
-                      </Typography>
-                      <Typography variant="caption" color="textSecondary">
-                        {event.date ? new Date(event.date).toLocaleDateString() : 'N/A'}
-                      </Typography>
-                    </div>
-                    <Chip
-                      label={event.type}
-                      size="small"
-                      color={event.type === 'exam' ? 'error' : 'default'}
-                    />
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-          </Box>
-
-          {/* Recent Textbook Orders */}
-          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
-            <Card>
-              <CardContent>
-                <div className="flex justify-between items-center mb-4">
-                  <Typography variant="h6">Recent Orders</Typography>
-                  <Button
-                    size="small"
-                    onClick={() => router.push('/dashboard/orders')}
-                  >
-                    View All
-                  </Button>
-                </div>
-                {stats.recentOrders.length === 0 ? (
-                  <Typography variant="body2" color="textSecondary" className="text-center py-4">
-                    No orders yet. Start shopping for textbooks!
-                  </Typography>
-                ) : (
-                  <div className="space-y-3">
-                    {stats.recentOrders.map((order, index) => (
-                      <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
-                        <div>
-                          <Typography variant="body2" className="font-medium">
-                            Order #{order.id}
-                          </Typography>
-                          <Typography variant="caption" color="textSecondary">
-                            {order.created_at ? new Date(order.created_at).toLocaleDateString() : 'N/A'}
-                          </Typography>
-                        </div>
-                        <div className="text-right">
-                          <Chip
-                            label={order.status}
-                            size="small"
-                            color={order.status === 'delivered' ? 'success' : 'default'}
-                          />
-                          <Typography variant="body2" className="font-medium mt-1">
-                            ${order.total_amount?.toFixed(2)}
-                          </Typography>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </Box>
+          <Typography variant="h6">
+            {user?.firstName || user?.username}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Student ID: {user?.studentId || 'N/A'} | Course: {user?.course || 'N/A'}
+          </Typography>
+          {user?.year && (
+            <Typography variant="body2" color="text.secondary">
+              Year: {user.year}
+            </Typography>
+          )}
         </Box>
       </Box>
+      <Box sx={{ textAlign: 'right' }}>
+        <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main' }}>
+          {stats.currentGPA.toFixed(1)}
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Current GPA
+        </Typography>
+      </Box>
     </Box>
+  );
+
+  return (
+    <BaseDashboard
+      title="Student Dashboard"
+      subtitle={`Welcome back, ${user?.firstName || user?.username}! Here's your academic overview`}
+      icon={<School sx={{ mr: 2, color: 'primary.main' }} />}
+      loading={loading}
+      statCards={statCards}
+      quickActions={quickActions}
+      sections={sections}
+      showUserInfo={true}
+      userInfoContent={userInfoContent}
+    />
   );
 };
