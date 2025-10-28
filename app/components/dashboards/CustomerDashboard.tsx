@@ -144,102 +144,127 @@ export const CustomerDashboard: React.FC = () => {
   ];
 
   return (
-    <Box>
-      <div className="mb-6">
-        <Typography variant="h4" gutterBottom className="flex items-center text-gray-900 font-bold">
-          <Store className="mr-3 text-blue dark:text-white" />
-          <div className="dash dark:text-white">
-            My Dashboard
-          </div>
-
-        </Typography>
-        <Typography variant="body1" color="textSecondary" className="text-gray-600">
+    <Box sx={{ width: '100%', maxWidth: '100%', px: 0 }}>
+      <Box sx={{ mb: 2 }}>
+        <Typography variant="body1" color="text.secondary">
           Welcome back! Here's your marketplace overview
         </Typography>
-      </div>
+      </Box>
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         {/* Statistics Cards */}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
-            <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
-                      Total Orders
-                    </Typography>
-                    <Typography variant="h4" className="font-bold text-gray-900 dark:text-white mt-1">
-                      {stats.totalOrders}
-                    </Typography>
-                  </div>
-                  <div className="p-3 rounded-full bg-blue-50">
-                    <ShoppingCart className="text-blue-600 w-6 h-6" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.5, width: '100%' }}>
+          <Card 
+            sx={{ 
+              height: '100%',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              transition: 'all 0.3s ease-in-out',
+              '&:hover': {
+                boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+                transform: 'translateY(-2px)',
+              },
+            }}
+          >
+            <CardContent sx={{ p: 3 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Box>
+                  <Typography color="text.secondary" variant="body2" sx={{ fontWeight: 500 }}>
+                    Total Orders
+                  </Typography>
+                  <Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>
+                    {stats.totalOrders}
+                  </Typography>
+                </Box>
+                <Box sx={{ p: 2, borderRadius: '50%', bgcolor: 'primary.light', color: 'primary.contrastText' }}>
+                  <ShoppingCart sx={{ fontSize: 24 }} />
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
 
-          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
-            <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
-                      Total Spent
-                    </Typography>
-                    <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
-                      ${stats.totalSpent.toFixed(2)}
-                    </Typography>
-                  </div>
-                  <div className="p-3 rounded-full bg-green-50">
-                    <TrendingUp className="text-green-600 w-6 h-6" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Box>
+          <Card 
+            sx={{ 
+              height: '100%',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              transition: 'all 0.3s ease-in-out',
+              '&:hover': {
+                boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+                transform: 'translateY(-2px)',
+              },
+            }}
+          >
+            <CardContent sx={{ p: 3 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Box>
+                  <Typography color="text.secondary" variant="body2" sx={{ fontWeight: 500 }}>
+                    Total Spent
+                  </Typography>
+                  <Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>
+                    ${stats.totalSpent.toFixed(2)}
+                  </Typography>
+                </Box>
+                <Box sx={{ p: 2, borderRadius: '50%', bgcolor: 'success.light', color: 'success.contrastText' }}>
+                  <TrendingUp sx={{ fontSize: 24 }} />
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
 
-          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
-            <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
-                      Active Listings
-                    </Typography>
-                    <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
-                      {stats.activeListings}
-                    </Typography>
-                  </div>
-                  <div className="p-3 rounded-full bg-purple-50">
-                    <Store className="text-purple-600 w-6 h-6" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Box>
+          <Card 
+            sx={{ 
+              height: '100%',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              transition: 'all 0.3s ease-in-out',
+              '&:hover': {
+                boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+                transform: 'translateY(-2px)',
+              },
+            }}
+          >
+            <CardContent sx={{ p: 3 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Box>
+                  <Typography color="text.secondary" variant="body2" sx={{ fontWeight: 500 }}>
+                    Active Listings
+                  </Typography>
+                  <Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>
+                    {stats.activeListings}
+                  </Typography>
+                </Box>
+                <Box sx={{ p: 2, borderRadius: '50%', bgcolor: 'secondary.light', color: 'secondary.contrastText' }}>
+                  <Store sx={{ fontSize: 24 }} />
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
 
-          <Box sx={{ flex: '1 1 calc(25% - 18px)', minWidth: { xs: '100%', sm: 'calc(50% - 12px)', md: 'calc(25% - 18px)' } }}>
-            <Card className="h-full shadow-sm hover:shadow-md transition-shadow duration-200">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Typography color="textSecondary" variant="body2" className="text-gray-500 font-medium">
-                      Wishlist Items
-                    </Typography>
-                    <Typography variant="h4" className="font-bold text-gray-900 mt-1 dark:text-white">
-                      {stats.wishlistItems}
-                    </Typography>
-                  </div>
-                  <div className="p-3 rounded-full bg-pink-50">
-                    <Favorite className="text-pink-600 w-6 h-6" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </Box>
+          <Card 
+            sx={{ 
+              height: '100%',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              transition: 'all 0.3s ease-in-out',
+              '&:hover': {
+                boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+                transform: 'translateY(-2px)',
+              },
+            }}
+          >
+            <CardContent sx={{ p: 3 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Box>
+                  <Typography color="text.secondary" variant="body2" sx={{ fontWeight: 500 }}>
+                    Wishlist Items
+                  </Typography>
+                  <Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>
+                    {stats.wishlistItems}
+                  </Typography>
+                </Box>
+                <Box sx={{ p: 2, borderRadius: '50%', bgcolor: 'error.light', color: 'error.contrastText' }}>
+                  <Favorite sx={{ fontSize: 24 }} />
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
         </Box>
 
         {/* Quick Actions */}
@@ -249,24 +274,23 @@ export const CustomerDashboard: React.FC = () => {
               <Typography variant="h6" gutterBottom className="text-foreground font-semibold mb-4">
                 Quick Actions
               </Typography>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.5, width: '100%' }}>
                 {quickActions.map((action, index) => (
-                  <Box key={index} sx={{ flex: '1 1 calc(33.333% - 16px)', minWidth: { xs: '100%', sm: 'calc(33.333% - 16px)' } }}>
-                    <button
-                      onClick={action.action}
-                      className="w-full p-6 text-left border border-border rounded-lg hover:shadow-md transition-all duration-200 hover:border-primary/50 bg-card hover:bg-accent"
-                    >
-                      <div className={`inline-flex p-3 rounded-lg ${action.color} mb-3`}>
-                        {action.icon}
-                      </div>
-                      <Typography variant="body1" className="font-semibold text-foreground mb-1">
-                        {action.title}
-                      </Typography>
-                      <Typography variant="body2" className="text-muted-foreground">
-                        {action.description}
-                      </Typography>
-                    </button>
-                  </Box>
+                  <button
+                    key={index}
+                    onClick={action.action}
+                    className="w-full p-6 text-left border border-border rounded-lg hover:shadow-md transition-all duration-200 hover:border-primary/50 bg-card hover:bg-accent"
+                  >
+                    <div className={`inline-flex p-3 rounded-lg ${action.color} mb-3`}>
+                      {action.icon}
+                    </div>
+                    <Typography variant="body1" className="font-semibold text-foreground mb-1">
+                      {action.title}
+                    </Typography>
+                    <Typography variant="body2" className="text-muted-foreground">
+                      {action.description}
+                    </Typography>
+                  </button>
                 ))}
               </Box>
             </CardContent>
@@ -274,8 +298,7 @@ export const CustomerDashboard: React.FC = () => {
         </Box>
 
         {/* Recent Orders */}
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 1.5, width: '100%' }}>
           <Card className="shadow-sm h-full">
             <CardContent className="p-6">
               <div className="flex justify-between items-center mb-6">
@@ -320,11 +343,9 @@ export const CustomerDashboard: React.FC = () => {
               )}
             </CardContent>
           </Card>
-          </Box>
 
           {/* Recent Listings */}
-          <Box sx={{ flex: '1 1 calc(50% - 12px)', minWidth: { xs: '100%', md: 'calc(50% - 12px)' } }}>
-            <Card className="shadow-sm h-full">
+          <Card className="shadow-sm h-full">
               <CardContent className="p-6">
                 <div className="flex justify-between items-center mb-6">
                   <Typography variant="h6" className="text-foreground font-semibold">My Recent Listings</Typography>
@@ -368,9 +389,9 @@ export const CustomerDashboard: React.FC = () => {
                 )}
               </CardContent>
             </Card>
-          </Box>
         </Box>
       </Box>
     </Box>
   );
 };
+

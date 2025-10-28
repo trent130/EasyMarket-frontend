@@ -27,12 +27,7 @@ export default function ClientWrapper({
         )}
         <main className={`${isDashboard ? '' : 'pt-5'}`}>
           {isDashboard ? (
-            <>
-              <HydrationSafeDiv className="fixed top-0 left-0 right-0 z-[60] bg-background border-b border-border shadow-sm">
-                <Navigation />
-              </HydrationSafeDiv>
-              <DashboardLayout>{children}</DashboardLayout>
-            </>
+            <>{children}</>
           ) : (
             <Layout>{children}</Layout>
           )}
