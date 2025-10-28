@@ -1,7 +1,24 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-
+import { useTheme } from '@mui/material/styles';
+import {
+  Box,
+  Card,
+  CardContent,
+  Typography,
+  Button,
+  ButtonGroup,
+  IconButton,
+  Tooltip,
+  Chip,
+  Paper,
+  CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+} from '@mui/material';
 import {
   BarChart,
   Bar,
@@ -10,7 +27,7 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
+  Tooltip as RechartsTooltip,
   Legend,
   ResponsiveContainer,
   PieChart,
@@ -21,13 +38,18 @@ import {
   CalendarToday,
   TrendingUp,
   FilterList,
-  Download
+  Download,
+  Sort,
+  Refresh
 } from '@mui/icons-material';
 import { analyticsApi } from '@/services/api/analyticsApi';
 import { AnalyticsData } from '@/types/common';
 
 export default function Analytics() {
+  const theme = useTheme();
   const [timeframe, setTimeframe] = useState('month');
+  const [sortBy, setSortBy] = useState('sales');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [loading, setLoading] = useState(true);
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null);
   const [salesData, setSalesData] = useState<Array<{
@@ -60,15 +82,26 @@ export default function Analytics() {
 
         // Transform API data for charts
         if (data.sales_data && Array.isArray(data.sales_data)) {
-          setSalesData(data.sales_data);
+          const sortedSalesData = [...data.sales_data].sort((a, b) => {
+            const aValue = a[sortBy as keyof typeof a] as number;
+            const bValue = b[sortBy as keyof typeof b] as number;
+            return sortOrder === 'asc' ? aValue - bValue : bValue - aValue;
+          });
+          setSalesData(sortedSalesData);
         }
 
         if (data.category_data && Array.isArray(data.category_data)) {
-          setCategoryData(data.category_data);
+          const sortedCategoryData = [...data.category_data].sort((a, b) => {
+            return sortOrder === 'asc' ? a.value - b.value : b.value - a.value;
+          });
+          setCategoryData(sortedCategoryData);
         }
 
         if (data.customer_data && Array.isArray(data.customer_data)) {
-          setCustomerData(data.customer_data);
+          const sortedCustomerData = [...data.customer_data].sort((a, b) => {
+            return sortOrder === 'asc' ? a.value - b.value : b.value - a.value;
+          });
+          setCustomerData(sortedCustomerData);
         }
 
       } catch (error) {
@@ -85,9 +118,12 @@ export default function Analytics() {
     };
 
     fetchAnalyticsData();
-  }, [timeframe]);
+  }, [timeframe, sortBy, sortOrder]);
 
-  const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
+  // Theme-aware colors
+  const COLORS = theme.palette.mode === 'dark' 
+    ? ['#4FC3F7', '#66BB6A', '#FFCA28', '#FF7043', '#AB47BC', '#26A69A']
+    : ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
 
   const handleExport = async () => {
     try {
@@ -113,92 +149,158 @@ export default function Analytics() {
   };
 
   return (
-    <div className="container mx-auto">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800">Analytics</h1>
-          <p className="text-gray-600">Detailed insights into your business performance</p>
-        </div>
+    <Box sx={{ p: 3 }}>
+      {/* Header */}
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Box>
+          <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: 'text.primary' }}>
+            Analytics
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Detailed insights into your business performance
+          </Typography>
+        </Box>
 
-        <div className="flex items-center space-x-2">
-          <div className="bg-white rounded-md shadow-sm">
-            <button
-              className={`px-4 py-2 text-sm font-medium rounded-l-md ${timeframe === 'week' ? 'bg-blue-100 text-blue-700' : 'text-gray-700'}`}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {/* Timeframe Selector */}
+          <ButtonGroup variant="outlined" size="small">
+            <Button
+              variant={timeframe === 'week' ? 'contained' : 'outlined'}
               onClick={() => setTimeframe('week')}
             >
               Week
-            </button>
-            <button
-              className={`px-4 py-2 text-sm font-medium ${timeframe === 'month' ? 'bg-blue-100 text-blue-700' : 'text-gray-700'}`}
+            </Button>
+            <Button
+              variant={timeframe === 'month' ? 'contained' : 'outlined'}
               onClick={() => setTimeframe('month')}
             >
               Month
-            </button>
-            <button
-              className={`px-4 py-2 text-sm font-medium rounded-r-md ${timeframe === 'year' ? 'bg-blue-100 text-blue-700' : 'text-gray-700'}`}
+            </Button>
+            <Button
+              variant={timeframe === 'year' ? 'contained' : 'outlined'}
               onClick={() => setTimeframe('year')}
             >
               Year
-            </button>
-          </div>
+            </Button>
+          </ButtonGroup>
 
-          <button className="flex items-center px-3 py-2 bg-white rounded-md shadow-sm text-sm font-medium text-gray-700">
-            <CalendarToday fontSize="small" className="mr-1" />
-            Custom Range
-          </button>
+          {/* Sort Controls */}
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+            <InputLabel>Sort By</InputLabel>
+            <Select
+              value={sortBy}
+              label="Sort By"
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <MenuItem value="sales">Sales</MenuItem>
+              <MenuItem value="profit">Profit</MenuItem>
+              <MenuItem value="orders">Orders</MenuItem>
+            </Select>
+          </FormControl>
 
-          <button className="flex items-center px-3 py-2 bg-white rounded-md shadow-sm text-sm font-medium text-gray-700">
-            <FilterList fontSize="small" className="mr-1" />
-            Filter
-          </button>
+          <Tooltip title={`Sort ${sortOrder === 'asc' ? 'Descending' : 'Ascending'}`}>
+            <IconButton
+              onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+              sx={{ 
+                transform: sortOrder === 'asc' ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 0.2s'
+              }}
+            >
+              <Sort />
+            </IconButton>
+          </Tooltip>
 
-          <button
+          <Tooltip title="Refresh Data">
+            <IconButton onClick={() => window.location.reload()}>
+              <Refresh />
+            </IconButton>
+          </Tooltip>
+
+          <Button
+            variant="outlined"
+            startIcon={<Download />}
             onClick={handleExport}
-            className="flex items-center px-3 py-2 bg-white rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50"
+            size="small"
           >
-            <Download fontSize="small" className="mr-1" />
             Export
-          </button>
-        </div>
-      </div>
+          </Button>
+        </Box>
+      </Box>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 animate-pulse">
-          <div className="bg-white rounded-lg shadow-md p-6 h-80"></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-lg shadow-md p-6 h-64"></div>
-            <div className="bg-white rounded-lg shadow-md p-6 h-64"></div>
-          </div>
-        </div>
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
+          <CircularProgress />
+        </Box>
       ) : (
         <>
           {/* Sales Performance Chart */}
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">Sales Performance</h2>
-            <div className="h-80">
+          <Card sx={{ mb: 3 }}>
+            <CardContent>
+              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                Sales Performance
+              </Typography>
+              <Box sx={{ height: 400 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart
                   data={salesData}
                   margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" stroke={theme.palette.divider} />
+                    <XAxis 
+                      dataKey="name" 
+                      tick={{ fill: theme.palette.text.secondary }}
+                      axisLine={{ stroke: theme.palette.divider }}
+                    />
+                    <YAxis 
+                      tick={{ fill: theme.palette.text.secondary }}
+                      axisLine={{ stroke: theme.palette.divider }}
+                    />
+                    <RechartsTooltip 
+                      contentStyle={{
+                        backgroundColor: theme.palette.background.paper,
+                        border: `1px solid ${theme.palette.divider}`,
+                        borderRadius: theme.shape.borderRadius,
+                        color: theme.palette.text.primary
+                      }}
+                    />
                   <Legend />
-                  <Line type="monotone" dataKey="sales" stroke="#8884d8" activeDot={{ r: 8 }} name="Sales ($)" />
-                  <Line type="monotone" dataKey="profit" stroke="#82ca9d" name="Profit ($)" />
-                  <Line type="monotone" dataKey="orders" stroke="#ffc658" name="Orders" />
+                    <Line 
+                      type="monotone" 
+                      dataKey="sales" 
+                      stroke={COLORS[0]} 
+                      strokeWidth={2}
+                      activeDot={{ r: 8 }} 
+                      name="Sales ($)" 
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="profit" 
+                      stroke={COLORS[1]} 
+                      strokeWidth={2}
+                      name="Profit ($)" 
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="orders" 
+                      stroke={COLORS[2]} 
+                      strokeWidth={2}
+                      name="Orders" 
+                    />
                 </LineChart>
               </ResponsiveContainer>
-            </div>
-          </div>
+              </Box>
+            </CardContent>
+          </Card>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 3, mb: 3 }}>
             {/* Product Categories */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">Sales by Category</h2>
-              <div className="h-64">
+            <Box>
+              <Card sx={{ height: '100%' }}>
+                <CardContent>
+                  <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                    Sales by Category
+                  </Typography>
+                  <Box sx={{ height: 300 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -208,104 +310,234 @@ export default function Analytics() {
                       labelLine={false}
                       label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
                       outerRadius={80}
-                      fill="#8884d8"
+                          fill={COLORS[0]}
                       dataKey="value"
                     >
                       {categoryData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value) => `${value}%`} />
+                        <RechartsTooltip 
+                          formatter={(value) => `${value}%`}
+                          contentStyle={{
+                            backgroundColor: theme.palette.background.paper,
+                            border: `1px solid ${theme.palette.divider}`,
+                            borderRadius: theme.shape.borderRadius,
+                            color: theme.palette.text.primary
+                          }}
+                        />
                   </PieChart>
                 </ResponsiveContainer>
-              </div>
-            </div>
+                  </Box>
+                </CardContent>
+              </Card>
+            </Box>
 
             {/* Customer Breakdown */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">Customer Breakdown</h2>
-              <div className="h-64">
+            <Box>
+              <Card sx={{ height: '100%' }}>
+                <CardContent>
+                  <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                    Customer Breakdown
+                  </Typography>
+                  <Box sx={{ height: 300 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={customerData}
                     margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip />
+                        <CartesianGrid strokeDasharray="3 3" stroke={theme.palette.divider} />
+                        <XAxis 
+                          dataKey="name" 
+                          tick={{ fill: theme.palette.text.secondary }}
+                          axisLine={{ stroke: theme.palette.divider }}
+                        />
+                        <YAxis 
+                          tick={{ fill: theme.palette.text.secondary }}
+                          axisLine={{ stroke: theme.palette.divider }}
+                        />
+                        <RechartsTooltip 
+                          contentStyle={{
+                            backgroundColor: theme.palette.background.paper,
+                            border: `1px solid ${theme.palette.divider}`,
+                            borderRadius: theme.shape.borderRadius,
+                            color: theme.palette.text.primary
+                          }}
+                        />
                     <Legend />
-                    <Bar dataKey="value" name="Customers (%)" fill="#8884d8">
+                        <Bar dataKey="value" name="Customers (%)" fill={COLORS[0]}>
                       {customerData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
+                  </Box>
+                </CardContent>
+              </Card>
+            </Box>
+          </Box>
 
           {/* Key Metrics */}
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">Key Performance Metrics</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="border rounded-lg p-4">
-                <p className="text-sm text-gray-500">Average Order Value</p>
-                <p className="text-2xl font-bold">
+          <Card>
+            <CardContent>
+              <Typography variant="h6" sx={{ mb: 3, fontWeight: 600 }}>
+                Key Performance Metrics
+              </Typography>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 3 }}>
+                <Box>
+                  <Paper 
+                    elevation={0} 
+                    sx={{ 
+                      p: 2, 
+                      border: `1px solid ${theme.palette.divider}`,
+                      borderRadius: 2,
+                      height: '100%'
+                    }}
+                  >
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                      Average Order Value
+                    </Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
                   ${analyticsData?.metrics?.average_order_value?.toFixed(2) || '0.00'}
-                </p>
-                <div className="flex items-center mt-2">
-                  <TrendingUp className={`h-4 w-4 ${(analyticsData?.metrics?.aov_change || 0) >= 0 ? 'text-green-500' : 'text-red-500 transform rotate-180'}`} />
-                  <span className={`text-xs ml-1 ${(analyticsData?.metrics?.aov_change || 0) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                      <TrendingUp 
+                        sx={{ 
+                          fontSize: 16, 
+                          mr: 0.5,
+                          color: (analyticsData?.metrics?.aov_change || 0) >= 0 ? 'success.main' : 'error.main',
+                          transform: (analyticsData?.metrics?.aov_change || 0) < 0 ? 'rotate(180deg)' : 'none'
+                        }} 
+                      />
+                      <Typography 
+                        variant="caption" 
+                        sx={{ 
+                          color: (analyticsData?.metrics?.aov_change || 0) >= 0 ? 'success.main' : 'error.main'
+                        }}
+                      >
                     {(analyticsData?.metrics?.aov_change || 0) >= 0 ? '+' : ''}{analyticsData?.metrics?.aov_change?.toFixed(1) || '0.0'}% vs last period
-                  </span>
-                </div>
-              </div>
+                      </Typography>
+                    </Box>
+                  </Paper>
+                </Box>
 
-              <div className="border rounded-lg p-4">
-                <p className="text-sm text-gray-500">Conversion Rate</p>
-                <p className="text-2xl font-bold">
+                <Box>
+                  <Paper 
+                    elevation={0} 
+                    sx={{ 
+                      p: 2, 
+                      border: `1px solid ${theme.palette.divider}`,
+                      borderRadius: 2,
+                      height: '100%'
+                    }}
+                  >
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                      Conversion Rate
+                    </Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
                   {analyticsData?.metrics?.conversion_rate?.toFixed(1) || '0.0'}%
-                </p>
-                <div className="flex items-center mt-2">
-                  <TrendingUp className={`h-4 w-4 ${(analyticsData?.metrics?.conversion_change || 0) >= 0 ? 'text-green-500' : 'text-red-500 transform rotate-180'}`} />
-                  <span className={`text-xs ml-1 ${(analyticsData?.metrics?.conversion_change || 0) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                      <TrendingUp 
+                        sx={{ 
+                          fontSize: 16, 
+                          mr: 0.5,
+                          color: (analyticsData?.metrics?.conversion_change || 0) >= 0 ? 'success.main' : 'error.main',
+                          transform: (analyticsData?.metrics?.conversion_change || 0) < 0 ? 'rotate(180deg)' : 'none'
+                        }} 
+                      />
+                      <Typography 
+                        variant="caption" 
+                        sx={{ 
+                          color: (analyticsData?.metrics?.conversion_change || 0) >= 0 ? 'success.main' : 'error.main'
+                        }}
+                      >
                     {(analyticsData?.metrics?.conversion_change || 0) >= 0 ? '+' : ''}{analyticsData?.metrics?.conversion_change?.toFixed(1) || '0.0'}% vs last period
-                  </span>
-                </div>
-              </div>
+                      </Typography>
+                    </Box>
+                  </Paper>
+                </Box>
 
-              <div className="border rounded-lg p-4">
-                <p className="text-sm text-gray-500">Customer Acquisition Cost</p>
-                <p className="text-2xl font-bold">
+                <Box>
+                  <Paper 
+                    elevation={0} 
+                    sx={{ 
+                      p: 2, 
+                      border: `1px solid ${theme.palette.divider}`,
+                      borderRadius: 2,
+                      height: '100%'
+                    }}
+                  >
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                      Customer Acquisition Cost
+                    </Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
                   ${analyticsData?.metrics?.customer_acquisition_cost?.toFixed(2) || '0.00'}
-                </p>
-                <div className="flex items-center mt-2">
-                  <TrendingUp className={`h-4 w-4 ${(analyticsData?.metrics?.cac_change || 0) <= 0 ? 'text-green-500' : 'text-red-500 transform rotate-180'}`} />
-                  <span className={`text-xs ml-1 ${(analyticsData?.metrics?.cac_change || 0) <= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                      <TrendingUp 
+                        sx={{ 
+                          fontSize: 16, 
+                          mr: 0.5,
+                          color: (analyticsData?.metrics?.cac_change || 0) <= 0 ? 'success.main' : 'error.main',
+                          transform: (analyticsData?.metrics?.cac_change || 0) > 0 ? 'rotate(180deg)' : 'none'
+                        }} 
+                      />
+                      <Typography 
+                        variant="caption" 
+                        sx={{ 
+                          color: (analyticsData?.metrics?.cac_change || 0) <= 0 ? 'success.main' : 'error.main'
+                        }}
+                      >
                     {(analyticsData?.metrics?.cac_change || 0) >= 0 ? '+' : ''}{analyticsData?.metrics?.cac_change?.toFixed(1) || '0.0'}% vs last period
-                  </span>
-                </div>
-              </div>
+                      </Typography>
+                    </Box>
+                  </Paper>
+                </Box>
 
-              <div className="border rounded-lg p-4">
-                <p className="text-sm text-gray-500">Customer Lifetime Value</p>
-                <p className="text-2xl font-bold">
+                <Box>
+                  <Paper 
+                    elevation={0} 
+                    sx={{ 
+                      p: 2, 
+                      border: `1px solid ${theme.palette.divider}`,
+                      borderRadius: 2,
+                      height: '100%'
+                    }}
+                  >
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                      Customer Lifetime Value
+                    </Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
                   ${analyticsData?.metrics?.customer_lifetime_value?.toFixed(2) || '0.00'}
-                </p>
-                <div className="flex items-center mt-2">
-                  <TrendingUp className={`h-4 w-4 ${(analyticsData?.metrics?.clv_change || 0) >= 0 ? 'text-green-500' : 'text-red-500 transform rotate-180'}`} />
-                  <span className={`text-xs ml-1 ${(analyticsData?.metrics?.clv_change || 0) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                      <TrendingUp 
+                        sx={{ 
+                          fontSize: 16, 
+                          mr: 0.5,
+                          color: (analyticsData?.metrics?.clv_change || 0) >= 0 ? 'success.main' : 'error.main',
+                          transform: (analyticsData?.metrics?.clv_change || 0) < 0 ? 'rotate(180deg)' : 'none'
+                        }} 
+                      />
+                      <Typography 
+                        variant="caption" 
+                        sx={{ 
+                          color: (analyticsData?.metrics?.clv_change || 0) >= 0 ? 'success.main' : 'error.main'
+                        }}
+                      >
                     {(analyticsData?.metrics?.clv_change || 0) >= 0 ? '+' : ''}{analyticsData?.metrics?.clv_change?.toFixed(1) || '0.0'}% vs last period
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+                      </Typography>
+                    </Box>
+                  </Paper>
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
         </>
       )}
-    </div>
+    </Box>
   );
 }
 

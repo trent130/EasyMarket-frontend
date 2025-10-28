@@ -212,13 +212,13 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
         <Box sx={{ position: 'relative', zIndex: 1, width: '100%' }}>
           {open ? (
             <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                <Avatar
-                  sx={{
+          <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+            <Avatar
+              sx={{
                     bgcolor: 'rgba(255,255,255,0.25)',
                     width: 56,
                     height: 56,
-                    mr: 2,
+                mr: 2,
                     border: '3px solid rgba(255,255,255,0.4)',
                     fontSize: '1.5rem',
                     fontWeight: 700,
@@ -227,8 +227,8 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
                   }}
                 >
                   {user?.first_name?.charAt(0) || user?.username?.charAt(0) || 'U'}
-                </Avatar>
-                <Box sx={{ flex: 1 }}>
+            </Avatar>
+            <Box sx={{ flex: 1 }}>
                   <Typography 
                     variant="h6" 
                     sx={{ 
@@ -251,27 +251,27 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
                     }}
                   >
                     {user?.email || 'user@example.com'}
-                  </Typography>
-                  <Chip
-                    icon={getRoleIcon(userRole)}
-                    label={userRole.charAt(0).toUpperCase() + userRole.slice(1)}
-                    size="small"
-                    sx={{
+              </Typography>
+              <Chip
+                icon={getRoleIcon(userRole)}
+                label={userRole.charAt(0).toUpperCase() + userRole.slice(1)}
+                size="small"
+                sx={{
                       bgcolor: 'rgba(255,255,255,0.25)',
                       backdropFilter: 'blur(10px)',
-                      color: 'white',
-                      fontSize: '0.75rem',
+                  color: 'white',
+                  fontSize: '0.75rem',
                       fontWeight: 600,
                       height: '26px',
                       border: '1px solid rgba(255,255,255,0.3)',
-                      '& .MuiChip-icon': {
-                        color: 'white',
+                  '& .MuiChip-icon': {
+                    color: 'white',
                         fontSize: '1rem',
-                      },
-                    }}
-                  />
-                </Box>
-              </Box>
+                  },
+                }}
+              />
+            </Box>
+          </Box>
             </Box>
           ) : (
             <Tooltip title={`${user?.first_name || user?.username || 'User'} (${userRole})`} placement="right">
@@ -300,50 +300,50 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
           // Expanded navigation
           navigationSections.map((section, sectionIndex) => (
             <Box key={section.title} sx={{ mb: 1 }}>
-              <ListItemButton
-                onClick={() => handleSectionToggle(section.title)}
-                sx={{
+            <ListItemButton
+              onClick={() => handleSectionToggle(section.title)}
+              sx={{
                   px: 3,
-                  py: 1,
+                py: 1,
                   mx: 2,
                   borderRadius: 2,
                   backgroundColor: 'transparent',
-                  '&:hover': {
+                '&:hover': {
                     backgroundColor: alpha(getRoleColor(userRole), 0.08),
-                  },
+                },
                   transition: 'all 0.2s ease',
-                }}
-              >
-                <ListItemText
-                  primary={
-                    <Typography
+              }}
+            >
+              <ListItemText
+                primary={
+                  <Typography
                       variant="overline"
-                      sx={{
+                    sx={{
                         fontWeight: 700,
                         fontSize: '0.7rem',
                         letterSpacing: '1.2px',
                         color: getRoleColor(userRole),
-                      }}
-                    >
-                      {section.title}
-                    </Typography>
-                  }
-                />
+                    }}
+                  >
+                    {section.title}
+                  </Typography>
+                }
+              />
                 {expandedSections[section.title] ? (
                   <ExpandLess sx={{ fontSize: '1.2rem', color: getRoleColor(userRole) }} />
                 ) : (
                   <ExpandMore sx={{ fontSize: '1.2rem', color: getRoleColor(userRole) }} />
                 )}
-              </ListItemButton>
+            </ListItemButton>
 
-              <Collapse in={expandedSections[section.title]} timeout="auto" unmountOnExit>
+            <Collapse in={expandedSections[section.title]} timeout="auto" unmountOnExit>
                 <List component="div" disablePadding sx={{ mt: 0.5 }}>
-                  {section.items.map((item) => {
-                    const IconComponent = iconMap[item.icon] || Dashboard;
-                    const active = isActive(item.path);
+                {section.items.map((item) => {
+                  const IconComponent = iconMap[item.icon] || Dashboard;
+                  const active = isActive(item.path);
                     const isHovered = hoveredItem === item.path;
 
-                    return (
+                  return (
                       <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
                         <ListItemButton
                           component={Link}
@@ -440,11 +440,11 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
                             />
                           )}
                         </ListItemButton>
-                      </ListItem>
-                    );
-                  })}
-                </List>
-              </Collapse>
+                    </ListItem>
+                  );
+                })}
+              </List>
+            </Collapse>
 
               {sectionIndex < navigationSections.length - 1 && (
                 <Divider sx={{ my: 2, mx: 3, opacity: 0.3 }} />
@@ -470,7 +470,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
                             {item.description}
                           </Typography>
                         )}
-                      </Box>
+          </Box>
                     } 
                     placement="right"
                     arrow
@@ -574,7 +574,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
                 }}
               >
                 Version 1.0.0
-              </Typography>
+          </Typography>
             </Box>
           )}
           <Tooltip title={open ? "Collapse sidebar" : "Expand sidebar"} placement="right">
@@ -592,7 +592,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
               }}
             >
               {open ? <ChevronLeft /> : <ChevronRight />}
-            </IconButton>
+          </IconButton>
           </Tooltip>
         </Box>
       </Box>
@@ -601,7 +601,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
 
   return (
     <Drawer
-      variant={isMobile ? 'temporary' : 'permanent'}
+      variant={isMobile ? 'temporary' : 'persistent'}
       anchor="left"
       open={open}
       onClose={onToggle}
