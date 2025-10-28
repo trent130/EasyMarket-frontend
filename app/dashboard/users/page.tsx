@@ -56,7 +56,7 @@ interface UserFilters {
 
 export default function UserManagement() {
   const [users, setUsers] = useState<UserManagementUser[]>([]);
-  const [_loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [totalUsers, setTotalUsers] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -78,13 +78,24 @@ export default function UserManagement() {
         status: filters.status === '' ? undefined : filters.status as 'active' | 'inactive' | 'pending' | 'all'
       };
       const response = await adminApi.getUsers(apiFilters);
-      setUsers(response.results);
-      setTotalUsers(response.total);
-      setCurrentPage(response.page);
-      setTotalPages(response.total_pages);
+      console.log('Users API response:', response);
+      
+      // Handle different response structures
+      const usersData = response?.results || [];
+      const total = response?.total || 0;
+      const page = response?.page || 1;
+      const totalPages = response?.total_pages || 1;
+      
+      setUsers(Array.isArray(usersData) ? usersData : []);
+      setTotalUsers(total);
+      setCurrentPage(page);
+      setTotalPages(totalPages);
     } catch (error) {
       console.error('Failed to fetch users:', error);
       setUsers([]);
+      setTotalUsers(0);
+      setCurrentPage(1);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
@@ -247,7 +258,7 @@ export default function UserManagement() {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {users.map((user) => (
+                  {users && Array.isArray(users) ? users.map((user) => (
                     <TableRow key={user.id}>
                       <TableCell>
                         <Box display="flex" alignItems="center">
@@ -330,7 +341,15 @@ export default function UserManagement() {
                         </Box>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  )) : (
+                    <TableRow>
+                      <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
+                        <Typography variant="body2" color="text.secondary">
+                          {loading ? 'Loading users...' : 'No users found'}
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </TableContainer>
