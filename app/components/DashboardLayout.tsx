@@ -15,6 +15,9 @@ import {
   Notifications,
   AccountCircle,
   Logout,
+  Home,
+  ShoppingCart,
+  Favorite,
 } from '@mui/icons-material';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -67,18 +70,18 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
     <ProtectedRoute>
       <Box sx={{ display: 'flex', minHeight: '100vh' }}>
         {/* Top App Bar - Full Width */}
-        <AppBar
-          position="fixed"
-          sx={{
+          <AppBar
+            position="fixed"
+            sx={{
             width: '100%',
-            backgroundColor: 'background.paper',
-            color: 'text.primary',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-            borderBottom: 1,
-            borderColor: 'divider',
+              backgroundColor: 'background.paper',
+              color: 'text.primary',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+              borderBottom: 1,
+              borderColor: 'divider',
             zIndex: theme.zIndex.drawer + 1,
-          }}
-        >
+            }}
+          >
             <Toolbar sx={{ px: { xs: 2, md: 3 } }}>
               {/* Sidebar Toggle Button - Always Visible */}
               <IconButton
@@ -91,15 +94,81 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                 <MenuIcon />
               </IconButton>
 
-              {/* Page Title */}
+              {/* Logo/Brand */}
               <Box sx={{ flexGrow: 1 }}>
-                <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                  Dashboard
-                </Typography>
+                <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}>
+                  <Typography variant="h6" sx={{ fontWeight: 600, color: 'primary.main' }}>
+                    EasyMarket
+                  </Typography>
+                </Link>
+              </Box>
+
+              {/* Navigation Links */}
+              <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1, mr: 2 }}>
+                <IconButton
+                  color="inherit"
+                  component={Link}
+                  href="/"
+                  sx={{
+                    backgroundColor: 'action.hover',
+                    '&:hover': {
+                      backgroundColor: 'action.selected',
+                    },
+                  }}
+                  title="Home"
+                >
+                  <Home />
+                </IconButton>
+                
+                <IconButton
+                  color="inherit"
+                  component={Link}
+                  href="/product"
+                  sx={{
+                    backgroundColor: 'action.hover',
+                    '&:hover': {
+                      backgroundColor: 'action.selected',
+                    },
+                  }}
+                  title="Products"
+                >
+                  <ShoppingCart />
+                </IconButton>
+                
+                <IconButton
+                  color="inherit"
+                  component={Link}
+                  href="/wishlist"
+                  sx={{
+                    backgroundColor: 'action.hover',
+                    '&:hover': {
+                      backgroundColor: 'action.selected',
+                    },
+                  }}
+                  title="Wishlist"
+                >
+                  <Favorite />
+                </IconButton>
               </Box>
 
               {/* Right Side Actions */}
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                {/* Cart */}
+                <IconButton
+                  color="inherit"
+                  component={Link}
+                  href="/cart"
+                  sx={{
+                    backgroundColor: 'action.hover',
+                    '&:hover': {
+                      backgroundColor: 'action.selected',
+                    },
+                  }}
+                  title="Shopping Cart"
+                >
+                  <ShoppingCart />
+                </IconButton>
+
                 {/* Notifications */}
                 <IconButton
                   color="inherit"
