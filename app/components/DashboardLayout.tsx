@@ -191,7 +191,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                       color: 'text.secondary',
                     }}
                   >
-                    {user?.firstName || user?.username || 'User'}
+                    {user?.first_name || user?.username || 'User'}
                   </Typography>
                   
                   <IconButton

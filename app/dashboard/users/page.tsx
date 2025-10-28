@@ -42,7 +42,7 @@ import { Student } from '@/types/common';
 
 interface UserManagementUser extends Student {
   username?: string;
-  role?: 'admin' | 'customer' | 'student';
+  user_type?: 'admin' | 'customer' | 'student';
   is_active?: boolean;
   date_joined?: string;
 }
@@ -61,7 +61,7 @@ export default function UserManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [filters, setFilters] = useState<UserFilters>({
-    role: '',
+    user_type: '',
     status: '',
     search: '',
     page: 1
@@ -211,7 +211,7 @@ export default function UserManagement() {
                 <Button
                   variant="outlined"
                   startIcon={<FilterList />}
-                  onClick={() => setFilters({ role: '', status: '', search: '', page: 1 })}
+                  onClick={() => setFilters({ user_type: '', status: '', search: '', page: 1 })}
                 >
                   Clear Filters
                 </Button>
