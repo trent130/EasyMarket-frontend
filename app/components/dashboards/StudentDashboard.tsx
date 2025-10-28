@@ -212,11 +212,11 @@ export const StudentDashboard: React.FC = () => {
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
       <Box sx={{ display: 'flex', alignItems: 'center' }}>
         <Avatar sx={{ mr: 2, bgcolor: 'primary.light', color: 'primary.contrastText' }}>
-          {user?.firstName?.charAt(0) || user?.username?.charAt(0) || 'S'}
+          {user?.first_name?.charAt(0) || user?.username?.charAt(0) || 'S'}
         </Avatar>
         <Box>
                     <Typography variant="h6">
-                      {user?.firstName || user?.username}
+                      {user?.first_name || user?.username}
                     </Typography>
           <Typography variant="body2" color="text.secondary">
                       Student ID: {user?.studentId || 'N/A'} | Course: {user?.course || 'N/A'}
@@ -242,7 +242,7 @@ export const StudentDashboard: React.FC = () => {
   return (
     <BaseDashboard
       title="Student Dashboard"
-      subtitle={`Welcome back, ${user?.firstName || user?.username}! Here's your academic overview`}
+      subtitle={`Welcome back, ${user?.first_name || user?.username}! Here's your academic overview`}
       icon={<School sx={{ mr: 2, color: 'primary.main' }} />}
       loading={loading}
       statCards={statCards}

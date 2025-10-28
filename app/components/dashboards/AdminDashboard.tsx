@@ -158,37 +158,36 @@ export const AdminDashboard: React.FC = () => {
   const customContent = (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 1.5, width: '100%' }}>
         {/* System Health */}
-      <Box>
-        <Box sx={{ 
-          p: 3, 
-          borderRadius: 2, 
-          border: '1px solid', 
-          borderColor: 'divider',
-          backgroundColor: 'background.paper'
-        }}>
-          <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
-            <CheckCircle sx={{ mr: 2, color: 'success.main' }} />
+      <Box sx={{ 
+        p: 3, 
+        borderRadius: 2, 
+        border: '1px solid', 
+        borderColor: 'divider',
+        backgroundColor: 'background.paper'
+      }}>
+        <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+          <CheckCircle sx={{ mr: 2, color: 'success.main' }} />
                 System Health
               </Typography>
-          <Box sx={{ mt: 2 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+        <Box sx={{ mt: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                   <Typography variant="body2">Overall Health</Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {stats.systemHealth}%
                   </Typography>
-            </Box>
+          </Box>
                 <LinearProgress 
                   variant="determinate" 
                   value={stats.systemHealth} 
-              sx={{ height: 8, borderRadius: 1 }}
+            sx={{ height: 8, borderRadius: 1 }}
                 />
               </Box>
-          <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="body2">Active Users</Typography>
                   <Chip label={stats.activeUsers} size="small" color="success" />
-            </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                   <Typography variant="body2">Pending Orders</Typography>
                   <Chip 
                     label={stats.pendingOrders} 
@@ -196,6 +195,33 @@ export const AdminDashboard: React.FC = () => {
                     color={stats.pendingOrders > 10 ? "warning" : "default"} 
                   />
           </Box>
+        </Box>
+          </Box>
+
+      {/* System Status */}
+      <Box sx={{ 
+        p: 3, 
+        borderRadius: 2, 
+        border: '1px solid', 
+        borderColor: 'divider',
+        backgroundColor: 'background.paper'
+      }}>
+        <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+          <TrendingUp sx={{ mr: 2, color: 'primary.main' }} />
+          System Status
+                </Typography>
+        <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography variant="body2">Database Status</Typography>
+            <Chip label="Online" size="small" color="success" />
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography variant="body2">API Status</Typography>
+            <Chip label="Healthy" size="small" color="success" />
+          </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography variant="body2">Cache Status</Typography>
+            <Chip label="Active" size="small" color="success" />
           </Box>
         </Box>
       </Box>
