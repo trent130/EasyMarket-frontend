@@ -35,8 +35,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           try {
             const response = await authApiService.getCurrentUser();
             console.log('AuthContext: Raw response from API:', response);
-            // Extract user data from response.user if it exists, otherwise use response directly
-            const userData = (response as any).user || response;
+            // getCurrentUser now returns User directly
+            const userData = response;
             console.log('AuthContext: Extracted user data:', userData);
             setUser(userData);
             setIsAuthenticated(true);
@@ -61,7 +61,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 // If no stored user, try to fetch profile with token
                 try {
                   const userResponse = await authApiService.getCurrentUser();
-                  const userData = (userResponse as any).user || userResponse;
+                  // getCurrentUser now returns User directly
+                  const userData = userResponse;
                   setUser(userData);
                   setIsAuthenticated(true);
                   localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
@@ -138,8 +139,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       try {
         const userResponse = await authApiService.getCurrentUser();
         console.log('AuthContext: User profile fetched:', userResponse);
-        // Extract user data from response.user if it exists, otherwise use response directly
-        const userData = (userResponse as any).user || userResponse;
+        // getCurrentUser now returns User directly
+        const userData = userResponse;
         console.log('AuthContext: Extracted user data from login:', userData);
         setUser(userData);
         setIsAuthenticated(true);
@@ -242,8 +243,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           // Try to get user profile
           const response = await authApiService.getCurrentUser();
           console.log('AuthContext: Raw response from refreshUserData:', response);
-          // Extract user data from response.user if it exists, otherwise use response directly
-          const userData = (response as any).user || response;
+          // getCurrentUser now returns User directly
+          const userData = response;
           console.log('AuthContext: Extracted user data from refreshUserData:', userData);
           setUser(userData);
           setIsAuthenticated(true);

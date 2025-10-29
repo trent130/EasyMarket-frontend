@@ -3,15 +3,12 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { 
   MessageCircle, 
-  User, 
   Clock, 
   Search,
   Trash2,
   CheckCheck,
   Check,
-  Filter,
   MoreVertical,
-  Archive,
   Star,
   StarOff,
   Package
@@ -20,7 +17,7 @@ import type { Conversation } from "@/types/message";
 import { useRouter } from "next/navigation";
 import { messagesApi } from "@/services/api/messages";
 import { LoadingState } from "@/components/LoadingState";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

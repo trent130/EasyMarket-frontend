@@ -108,31 +108,31 @@ export default function MyProducts() {
     switch (status) {
       case 'active':
         return {
-          icon: <CheckCircle className="text-green-500" fontSize="small" />,
+          icon: <CheckCircle className="text-green-600 dark:text-green-400" fontSize="small" />,
           text: 'Active',
-          bgColor: 'bg-green-100',
-          textColor: 'text-green-800'
+          bgColor: 'bg-green-500/20 dark:bg-green-500/30',
+          textColor: 'text-green-700 dark:text-green-300'
         };
       case 'sold':
         return {
-          icon: <CheckCircle className="text-blue-500" fontSize="small" />,
+          icon: <CheckCircle className="text-blue-600 dark:text-blue-400" fontSize="small" />,
           text: 'Sold',
-          bgColor: 'bg-blue-100',
-          textColor: 'text-blue-800'
+          bgColor: 'bg-blue-500/20 dark:bg-blue-500/30',
+          textColor: 'text-blue-700 dark:text-blue-300'
         };
       case 'draft':
         return {
-          icon: <Edit className="text-gray-500" fontSize="small" />,
+          icon: <Edit className="text-muted-foreground" fontSize="small" />,
           text: 'Draft',
-          bgColor: 'bg-gray-100',
-          textColor: 'text-gray-800'
+          bgColor: 'bg-muted',
+          textColor: 'text-muted-foreground'
         };
       default:
         return {
           icon: null,
           text: status,
-          bgColor: 'bg-gray-100',
-          textColor: 'text-gray-800'
+          bgColor: 'bg-muted',
+          textColor: 'text-muted-foreground'
         };
     }
   };
@@ -143,18 +143,18 @@ export default function MyProducts() {
       {/* Header */}
       <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">My Products</h1>
-          <p className="text-gray-600">Manage your product listings</p>
+          <h1 className="text-2xl font-bold text-foreground">My Products</h1>
+          <p className="text-muted-foreground">Manage your product listings</p>
         </div>
         <div className="mt-4 md:mt-0 flex flex-col sm:flex-row gap-2">
           <button
             onClick={() => console.log('Add product modal not implemented')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center justify-center"
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 flex items-center justify-center transition-colors"
           >
             <Add className="mr-2" fontSize="small" />
             Add Product
           </button>
-          <button className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 flex items-center justify-center">
+          <button className="px-4 py-2 bg-muted text-muted-foreground rounded-md hover:bg-muted/80 flex items-center justify-center transition-colors">
             <CloudUpload className="mr-2" fontSize="small" />
             Import
           </button>
@@ -162,15 +162,15 @@ export default function MyProducts() {
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+      <div className="bg-card text-card-foreground rounded-lg shadow-md p-6 mb-6 border border-border">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="text-gray-400" fontSize="small" />
+              <Search className="text-muted-foreground" fontSize="small" />
             </div>
             <input
               type="text"
-              className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+              className="block w-full pl-10 pr-3 py-2 border border-input rounded-md leading-5 bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
               placeholder="Search products..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -178,7 +178,7 @@ export default function MyProducts() {
           </div>
 
           <select
-            className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+            className="block w-full pl-3 pr-10 py-2 text-base border border-input bg-background text-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm rounded-md"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
           >
@@ -191,7 +191,7 @@ export default function MyProducts() {
           </select>
 
           <select
-            className="block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+            className="block w-full pl-3 pr-10 py-2 text-base border border-input bg-background text-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm rounded-md"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'sold' | 'draft')}
           >
@@ -203,7 +203,7 @@ export default function MyProducts() {
 
           <div className="relative">
             <button
-              className="w-full flex items-center justify-between px-4 py-2 border border-gray-300 rounded-md bg-white text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="w-full flex items-center justify-between px-4 py-2 border border-input rounded-md bg-background text-sm font-medium text-foreground hover:bg-accent transition-colors"
             >
               <span className="flex items-center">
                 <Sort className="mr-2" fontSize="small" />
@@ -222,11 +222,11 @@ export default function MyProducts() {
         <LoadingState variant="skeleton" count={6} />
       ) : products.length === 0 ? (
         <div className="text-center py-12">
-          <div className="text-gray-400 mb-4">
+          <div className="text-muted-foreground mb-4">
             <Add className="mx-auto h-12 w-12" />
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No products found</h3>
-          <p className="text-gray-500 mb-4">
+          <h3 className="text-lg font-medium text-foreground mb-2">No products found</h3>
+          <p className="text-muted-foreground mb-4">
             {statusFilter !== 'all'
               ? `No ${statusFilter} products found. Try changing your filters.`
               : 'Get started by adding your first product.'
@@ -234,7 +234,7 @@ export default function MyProducts() {
           </p>
           <button
             onClick={() => console.log('Add product modal not implemented')}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
           >
             Add Your First Product
           </button>
@@ -242,7 +242,7 @@ export default function MyProducts() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map((product) => (
-            <div key={product.id} className="bg-white rounded-lg shadow-md overflow-hidden">
+            <div key={product.id} className="bg-card text-card-foreground rounded-lg shadow-md overflow-hidden border border-border">
               <div className="relative h-48">
                 <Image
                   src={product.imageUrl || '/placeholder-image.jpg'}
@@ -251,23 +251,23 @@ export default function MyProducts() {
                   className="object-cover"
                 />
                 <div className="absolute top-2 right-2">
-                  <button className="p-1 bg-white rounded-full shadow-md hover:bg-gray-100">
-                    <MoreVert className="text-gray-600" />
+                  <button className="p-1 bg-card rounded-full shadow-md hover:bg-accent transition-colors border border-border">
+                    <MoreVert className="text-muted-foreground" />
                   </button>
                 </div>
               </div>
 
               <div className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-lg font-medium text-gray-900">{product.title}</h3>
-                  <span className="text-lg font-bold text-blue-600">${product.price}</span>
+                  <h3 className="text-lg font-medium text-foreground">{product.title}</h3>
+                  <span className="text-lg font-bold text-primary">${product.price}</span>
                 </div>
 
-                <p className="text-sm text-gray-500 mb-4">{product.description}</p>
+                <p className="text-sm text-muted-foreground mb-4">{product.description}</p>
 
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm text-gray-600">Stock: {product.availableStock || 0}</span>
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusInfo(product.condition || 'active').bgColor
+                  <span className="text-sm text-muted-foreground">Stock: {product.availableStock || 0}</span>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusInfo(product.condition || 'active').bgColor
                     } ${getStatusInfo(product.condition || 'active').textColor}`}>
                     {getStatusInfo(product.condition || 'active').icon}
                     <span className="ml-1">{getStatusInfo(product.condition || 'active').text}</span>
@@ -276,21 +276,21 @@ export default function MyProducts() {
 
                 <div className="flex justify-end space-x-2">
                   <button
-                    className="p-2 text-gray-600 hover:text-blue-600"
+                    className="p-2 text-muted-foreground hover:text-primary transition-colors"
                     onClick={() => window.open(`/product/${product.slug}`, '_blank')}
                     title="View Product"
                   >
                     <Visibility fontSize="small" />
                   </button>
                   <button
-                    className="p-2 text-gray-600 hover:text-green-600"
+                    className="p-2 text-muted-foreground hover:text-green-600 dark:hover:text-green-400 transition-colors"
                     onClick={() => window.location.href = `/dashboard/my-product/edit/${product.id}`}
                     title="Edit Product"
                   >
                     <Edit fontSize="small" />
                   </button>
                   <button
-                    className="p-2 text-gray-600 hover:text-red-600"
+                    className="p-2 text-muted-foreground hover:text-destructive transition-colors"
                     onClick={() => handleDeleteProduct(product.id)}
                     title="Delete Product"
                   >

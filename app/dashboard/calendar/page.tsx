@@ -84,24 +84,28 @@ export default function CalendarPage() {
             days.push(
                 <div
                     key={i}
-                    className={`min-h-[120px] border border-gray-200 p-2 ${isCurrentMonth ? 'bg-white' : 'bg-gray-50'
-                        }`}
+                    className={`min-h-[120px] border border-border p-2 ${
+                        isCurrentMonth 
+                            ? 'bg-card text-card-foreground' 
+                            : 'bg-muted/50 text-muted-foreground'
+                    }`}
                 >
                     {isCurrentMonth && (
                         <>
-                            <span className="text-sm text-gray-500">{dayNumber}</span>
+                            <span className="text-sm text-muted-foreground">{dayNumber}</span>
                             <div className="mt-1 space-y-1">
                                 {dayEvents.map(event => (
                                     <div
                                         key={event.id}
-                                        className={`text-xs p-1 rounded truncate ${event.type === 'product_launch'
-                                            ? 'bg-blue-100 text-blue-800'
-                                            : event.type === 'sale'
-                                                ? 'bg-green-100 text-green-800'
-                                                : event.type === 'promotion'
-                                                    ? 'bg-purple-100 text-purple-800'
-                                                    : 'bg-gray-100 text-gray-800'
-                                            }`}
+                                        className={`text-xs p-1 rounded truncate ${
+                                            event.type === 'product_launch'
+                                                ? 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+                                                : event.type === 'sale'
+                                                    ? 'bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30'
+                                                    : event.type === 'promotion'
+                                                        ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30'
+                                                        : 'bg-muted text-muted-foreground border border-border'
+                                        }`}
                                         title={`${event.title}\n${event.description}`}
                                     >
                                         {event.title}
@@ -125,62 +129,62 @@ export default function CalendarPage() {
         <div className="max-w-7xl mx-auto p-6">
             <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center space-x-4">
-                    <Calendar className="w-6 h-6 text-indigo-600" />
-                    <h2 className="text-2xl font-bold text-gray-900">Calendar</h2>
+                    <Calendar className="w-6 h-6 text-primary dark:text-primary" />
+                    <h2 className="text-2xl font-bold text-foreground">Calendar</h2>
                 </div>
                 <div className="flex items-center space-x-4">
                     <button
                         onClick={previousMonth}
-                        className="p-2 hover:bg-gray-100 rounded-full"
+                        className="p-2 hover:bg-accent rounded-full transition-colors"
                     >
-                        <ChevronLeft className="w-5 h-5 text-gray-600" />
+                        <ChevronLeft className="w-5 h-5 text-muted-foreground" />
                     </button>
-                    <h3 className="text-xl font-semibold text-gray-700">
+                    <h3 className="text-xl font-semibold text-foreground">
                         {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
                     </h3>
                     <button
                         onClick={nextMonth}
-                        className="p-2 hover:bg-gray-100 rounded-full"
+                        className="p-2 hover:bg-accent rounded-full transition-colors"
                     >
-                        <ChevronRight className="w-5 h-5 text-gray-600" />
+                        <ChevronRight className="w-5 h-5 text-muted-foreground" />
                     </button>
                 </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-                <div className="grid grid-cols-7 gap-px bg-gray-200">
+            <div className="bg-card text-card-foreground rounded-lg shadow-lg overflow-hidden border border-border">
+                <div className="grid grid-cols-7 gap-px bg-border">
                     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
                         <div
                             key={day}
-                            className="bg-gray-50 py-2 text-center text-sm font-semibold text-gray-700"
+                            className="bg-muted py-2 text-center text-sm font-semibold text-muted-foreground"
                         >
                             {day}
                         </div>
                     ))}
                 </div>
-                <div className="grid grid-cols-7 gap-px bg-gray-200">
+                <div className="grid grid-cols-7 gap-px bg-border">
                     {renderCalendarDays()}
                 </div>
             </div>
 
-            <div className="mt-6 bg-white rounded-lg shadow-lg p-4">
-                <h4 className="text-lg font-semibold text-gray-900 mb-4">Event Types</h4>
+            <div className="mt-6 bg-card text-card-foreground rounded-lg shadow-lg p-4 border border-border">
+                <h4 className="text-lg font-semibold text-foreground mb-4">Event Types</h4>
                 <div className="flex flex-wrap gap-4">
                     <div className="flex items-center space-x-2">
-                        <div className="w-4 h-4 rounded bg-blue-100"></div>
-                        <span className="text-sm text-gray-700">Product Launch</span>
+                        <div className="w-4 h-4 rounded bg-blue-500 dark:bg-blue-400"></div>
+                        <span className="text-sm text-muted-foreground">Product Launch</span>
                     </div>
                     <div className="flex items-center space-x-2">
-                        <div className="w-4 h-4 rounded bg-green-100"></div>
-                        <span className="text-sm text-gray-700">Sale</span>
+                        <div className="w-4 h-4 rounded bg-green-500 dark:bg-green-400"></div>
+                        <span className="text-sm text-muted-foreground">Sale</span>
                     </div>
                     <div className="flex items-center space-x-2">
-                        <div className="w-4 h-4 rounded bg-purple-100"></div>
-                        <span className="text-sm text-gray-700">Promotion</span>
+                        <div className="w-4 h-4 rounded bg-purple-500 dark:bg-purple-400"></div>
+                        <span className="text-sm text-muted-foreground">Promotion</span>
                     </div>
                     <div className="flex items-center space-x-2">
-                        <div className="w-4 h-4 rounded bg-gray-100"></div>
-                        <span className="text-sm text-gray-700">Other</span>
+                        <div className="w-4 h-4 rounded bg-muted-foreground"></div>
+                        <span className="text-sm text-muted-foreground">Other</span>
                     </div>
                 </div>
             </div>

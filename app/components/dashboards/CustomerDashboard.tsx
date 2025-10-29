@@ -2,14 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  Box,
-  Typography,
-  CircularProgress,
-  Button,
-  Chip,
-  Avatar
-} from '@mui/material';
-import {
   ShoppingCart,
   Favorite,
   Store,
@@ -21,7 +13,7 @@ import { useRouter } from 'next/navigation';
 import { ordersApiService } from '@/services/api/orders';
 import { myProductsApi } from '@/services/api/my-products';
 import { marketplaceApiService } from '@/services/api/marketplace';
-import { BaseDashboard, StatCard, QuickAction, RecentItem, DashboardSection } from './BaseDashboard';
+import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDashboard';
 
 interface RecentOrder {
   id?: number;

@@ -11,7 +11,6 @@ import {
   ButtonGroup,
   IconButton,
   Tooltip,
-  Chip,
   Paper,
   CircularProgress,
   FormControl,
@@ -35,9 +34,7 @@ import {
   Cell
 } from 'recharts';
 import {
-  CalendarToday,
   TrendingUp,
-  FilterList,
   Download,
   Sort,
   Refresh

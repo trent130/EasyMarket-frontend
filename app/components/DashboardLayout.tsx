@@ -25,8 +25,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ModernSidebar } from './layout/ModernSidebar';
 import ProtectedRoute from './ProtectedRoute';
 
-const DRAWER_WIDTH = 280;
-const DRAWER_WIDTH_COLLAPSED = 64;
+// const DRAWER_WIDTH = 280;
+// const DRAWER_WIDTH_COLLAPSED = 64;
 
 interface DashboardLayoutProps {
   children: React.ReactNode;

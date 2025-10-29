@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Product } from '@/types/product';
 import { LoadingState } from './LoadingState';
-import { ProductCard } from './ProductCard';
+import UnifiedProductCard from './Product/UnifiedProductCard';
 import { productsApiService } from '@/services/api/products';
 
 export const TrendingProducts = ({ products: initialProducts }: { products?: Product[] }) => {
@@ -46,7 +46,7 @@ export const TrendingProducts = ({ products: initialProducts }: { products?: Pro
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
       {Array.isArray(products) && products.length > 0 ? (
         products.map((product) => (
-          <ProductCard key={product.id || product.slug} product={product} />
+          <UnifiedProductCard key={product.id || product.slug} product={product} variant="simple" />
         ))
       ) : (
         <div className="col-span-full text-center py-8 text-gray-500">

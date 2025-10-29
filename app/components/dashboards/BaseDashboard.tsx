@@ -12,10 +12,7 @@ import {
   Avatar,
   Skeleton,
   Tooltip,
-  IconButton,
 } from '@mui/material';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 // ============================================================================
@@ -391,8 +388,8 @@ export const BaseDashboard: React.FC<BaseDashboardProps> = ({
   error = null,
   onRetry,
 }) => {
-  const router = useRouter();
-  const { user } = useAuth();
+  // const router = useRouter();
+  // const { user } = useAuth();
 
   // Memoize spacing based on compact mode
   const spacing = useMemo(() => compactMode ? 1 : 1.5, [compactMode]);
