@@ -50,7 +50,7 @@ export default function UserProfilePage() {
                     email: userProfile.email || '',
                     phone: userProfile.phone || 0,
                     address: userProfile.address || '',
-                    name: userProfile.firstName || ''
+                    name: userProfile.first_name || ''
                 });
             } catch (e: unknown) {
                 const errorMessage = e instanceof Error ? e.message : 'Failed to fetch profile';

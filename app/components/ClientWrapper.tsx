@@ -4,7 +4,6 @@ import { usePathname } from 'next/navigation';
 import { Providers } from '../providers';
 import Navigation from './Navigation';
 import Layout from './Layout';
-import DashboardLayout from './DashboardLayout';
 
 import { SessionProvider } from 'next-auth/react';
 import { HydrationSafeDiv } from './HydrationSafeDiv';

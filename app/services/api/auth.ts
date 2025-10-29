@@ -102,10 +102,14 @@ export const authApiService = {
     }
   },
 
-  async getCurrentUser(): Promise<AuthResponse> {
+  async getCurrentUser(): Promise<User> {
     try {
       const response = await authApi.getCurrentUser();
-      return response;
+      // Handle both AuthResponse format (with user property) and direct User format
+      if (response && typeof response === 'object' && 'user' in response) {
+        return (response as AuthResponse).user;
+      }
+      return response as User;
     } catch (error) {
       throw handleApiError(error);
     }

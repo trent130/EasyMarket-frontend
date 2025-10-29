@@ -150,7 +150,7 @@ export default function CustomersPage() {
                         <TableCell>
                           <div className="font-medium">{customer.name}</div>
                           {customer.phone && (
-                            <div className="text-sm text-gray-500">{customer.phone}</div>
+                            <div className="text-sm text-muted-foreground">{customer.phone}</div>
                           )}
                         </TableCell>
                         <TableCell>{customer.email}</TableCell>
@@ -175,7 +175,7 @@ export default function CustomersPage() {
               </div>
 
               <div className="mt-4 flex items-center justify-between">
-                <div className="text-sm text-gray-500">
+                <div className="text-sm text-muted-foreground">
                   Showing {customers.length} of {meta.total} customers
                 </div>
                 <div className="flex gap-2">

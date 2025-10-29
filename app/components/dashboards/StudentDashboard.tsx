@@ -4,9 +4,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
-  CircularProgress,
-  Button,
-  Chip,
   Avatar
 } from '@mui/material';
 import {

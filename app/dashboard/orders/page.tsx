@@ -27,16 +27,16 @@ import { useToast } from '@/hooks/use-toast';
 import { OrderFilters, Orders } from '@/types/orders';
 
 const statusColors = {
-  pending: 'bg-yellow-100 text-yellow-800',
-  processing: 'bg-blue-100 text-blue-800',
-  completed: 'bg-green-100 text-green-800',
-  cancelled: 'bg-red-100 text-red-800',
+  pending: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30',
+  processing: 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30',
+  completed: 'bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30',
+  cancelled: 'bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/30',
 };
 
 const paymentStatusColors = {
-  pending: 'bg-yellow-100 text-yellow-800',
-  paid: 'bg-green-100 text-green-800',
-  failed: 'bg-red-100 text-red-800',
+  pending: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30',
+  paid: 'bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30',
+  failed: 'bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/30',
 };
 
 export default function OrdersPage() {
@@ -182,7 +182,7 @@ export default function OrdersPage() {
                         <TableCell>
                           <div>
                             <div className="font-medium">{order.user.username}</div>
-                            <div className="text-sm text-gray-500">{order.user.email}</div>
+                            <div className="text-sm text-muted-foreground">{order.user.email}</div>
                           </div>
                         </TableCell>
                         <TableCell>
@@ -250,7 +250,7 @@ export default function OrdersPage() {
               </div>
 
               <div className="mt-4 flex items-center justify-between">
-                <div className="text-sm text-gray-500">
+                <div className="text-sm text-muted-foreground">
                   Showing {orders.length} of {meta.total} orders
                 </div>
                 <div className="flex gap-2">

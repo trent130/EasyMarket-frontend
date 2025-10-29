@@ -168,10 +168,10 @@ const Navigation = () => {
             <div className="flex items-center ml-2">
               <Link href="/user/profile" className="flex items-center">
                 <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold mr-2 border border-primary/20">
-                  {user?.firstName?.charAt(0) || user?.username?.charAt(0) || "U"}
+                  {user?.first_name?.charAt(0) || user?.username?.charAt(0) || "U"}
                 </div>
                 <span className="hidden lg:inline text-sm font-medium mr-2 text-foreground">
-                  {user?.firstName || user?.username || "User"}
+                  {user?.first_name || user?.username || "User"}
                 </span>
               </Link>
               <Button

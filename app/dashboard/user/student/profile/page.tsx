@@ -57,7 +57,7 @@ export default function StudentProfilePage() {
                     setFormData({
                         username: user.username || '',
                         email: user.email || '',
-                        firstName: user.firstName || '',
+                        firstName: user.first_name || '',
                         phone: user.phone?.toString() || '',
                         address: user.address || '',
                         studentId: user.studentId || '',
