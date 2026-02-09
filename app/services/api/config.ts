@@ -141,14 +141,14 @@ export const API_CONFIG = {
     
     // Textbooks
     TEXTBOOKS: {
-      SEARCH: '/marketplace/textbooks/search/',
-      DETAIL: (isbn: string) => `/marketplace/textbooks/${isbn}/`,
-      IMAGES: (isbn: string) => `/marketplace/textbooks/${isbn}/images/`,
-      COURSE_CODES: '/marketplace/textbooks/course-codes/',
-      ISBN_LOOKUP: (isbn: string) => `/marketplace/textbooks/lookup/${isbn}/`,
-      CREATE: '/marketplace/textbooks/',
-      UPDATE: (isbn: string) => `/marketplace/textbooks/${isbn}/`,
-      DELETE: (isbn: string) => `/marketplace/textbooks/${isbn}/`,
+      SEARCH: '/marketplace/api/textbooks/search/',
+      DETAIL: (isbn: string) => `/marketplace/api/textbooks/${isbn}/`,
+      IMAGES: (isbn: string) => `/marketplace/api/textbooks/${isbn}/images/`,
+      COURSE_CODES: '/marketplace/api/textbooks/course_codes/',
+      ISBN_LOOKUP: (isbn: string) => `/marketplace/api/textbooks/${isbn}/lookup/`,
+      CREATE: '/marketplace/api/textbooks/',
+      UPDATE: (isbn: string) => `/marketplace/api/textbooks/${isbn}/`,
+      DELETE: (isbn: string) => `/marketplace/api/textbooks/${isbn}/`,
     },
     
     // Messaging & Chat
