@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ProductConditionSelect } from "./ProductConditionSelect";
-import { addProductApi } from "@/services/api/add-product";
+import { productsApiService } from "@/services/api/products";
 import { productsApiService } from "@/services/api/products";
 import { toast } from "sonner";
 import { ProductDraft, Category } from "@/types/product";
@@ -95,7 +95,7 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
       };
 
       // Use the actual API service instead of simulation
-      await addProductApi.saveDraft(productData);
+      await productsApiService.saveDraft(productData);
       
       toast.success("Product added successfully");
       form.reset();

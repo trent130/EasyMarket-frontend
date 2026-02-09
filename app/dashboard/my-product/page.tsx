@@ -15,7 +15,7 @@ import {
 
 } from '@mui/icons-material';
 import { Product, Category } from '@/types/product';
-import { myProductsApi } from '@/services/api/my-products';
+import { productsApiService } from '@/services/api/products';
 import { productsApiService } from '@/services/api/products';
 import { LoadingState } from '@/components/LoadingState';
 import Image from 'next/image';
@@ -66,7 +66,7 @@ export default function MyProducts() {
           limit: pagination.limit
         };
 
-        const response = await myProductsApi.getMyProducts(params);
+        const response = await productsApiService.getMyProducts(params);
 
         // Ensure response.results is an array before setting
         if (Array.isArray(response.results)) {
@@ -94,7 +94,7 @@ export default function MyProducts() {
 
   const handleDeleteProduct = async (productId: number) => {
     try {
-      await myProductsApi.deleteProduct(productId);
+      await productsApiService.deleteProduct(productId);
       // Remove from local state
       setProducts(prev => prev.filter(product => product.id !== productId));
     } catch (error) {
