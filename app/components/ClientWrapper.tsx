@@ -4,7 +4,6 @@ import { usePathname } from 'next/navigation';
 import { Providers } from '../providers';
 import Layout from './Layout';
 import Navbar from './Navbar';
-import { SessionProvider } from 'next-auth/react';
 
 export default function ClientWrapper({
   children,
@@ -16,17 +15,15 @@ export default function ClientWrapper({
   const isAuth = pathname.startsWith('/auth');
 
   return (
-    <SessionProvider>
-      <Providers>
-        {!isDashboard && !isAuth && <Navbar />}
-        <main className={`${isDashboard ? '' : 'pt-5'}`}>
-          {isDashboard ? (
-            <>{children}</>
-          ) : (
-            <Layout>{children}</Layout>
-          )}
-        </main>
-      </Providers>
-    </SessionProvider>
+    <Providers>
+      {!isDashboard && !isAuth && <Navbar />}
+      <main className={`${isDashboard ? '' : 'pt-5'}`}>
+        {isDashboard ? (
+          <>{children}</>
+        ) : (
+          <Layout>{children}</Layout>
+        )}
+      </main>
+    </Providers>
   );
 }
