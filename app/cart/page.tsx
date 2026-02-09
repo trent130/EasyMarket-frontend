@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/ui/empty-state';
 import { marketplaceApiService } from '@/services/api/marketplace';
 import { CartItem } from '@/types/marketplace';
 import Link from 'next/link';
@@ -131,17 +132,13 @@ export default function CartPage() {
         return (
             <div className="min-h-screen bg-background pt-24">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-                    <div className="text-center">
-                        <ShoppingCart className="mx-auto h-24 w-24 text-muted-foreground mb-4" />
-                        <h1 className="text-3xl font-bold text-foreground mb-2">Your cart is empty</h1>
-                        <p className="text-muted-foreground mb-8">Looks like you haven't added anything to your cart yet.</p>
-                        <Link href="/product">
-                            <Button className="inline-flex items-center">
-                                <ArrowLeft className="mr-2 h-4 w-4" />
-                                Continue Shopping
-                            </Button>
-                        </Link>
-                    </div>
+                    <EmptyState
+                        icon={ShoppingCart}
+                        title="Your cart is empty"
+                        description="Looks like you haven't added anything to your cart yet. Start shopping to add items!"
+                        actionLabel="Continue Shopping"
+                        actionHref="/product"
+                    />
                 </div>
             </div>
         );
