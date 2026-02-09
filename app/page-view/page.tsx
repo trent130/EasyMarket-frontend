@@ -25,7 +25,7 @@ export default function StaticPage() {
     const fetchPage = async () => {
       try {
         setLoading(true);
-        const data = await staticPagesApi.getPageBySlug(slug);
+        const data = await staticPagesApi.getPage(slug);
         setPage(data);
       } catch (err) {
         setError('Failed to load page');
