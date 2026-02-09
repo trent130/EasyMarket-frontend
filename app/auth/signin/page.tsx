@@ -17,7 +17,6 @@ export default function SignIn() {
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      console.log('User is authenticated, redirecting to dashboard');
       router.replace('/dashboard');
     }
   }, [isAuthenticated, router]);
@@ -33,7 +32,6 @@ export default function SignIn() {
 
       // Add a small delay to ensure state is updated before navigation
       setTimeout(() => {
-        console.log('Login successful, redirecting to dashboard');
         router.replace('/dashboard');
       }, 100);
     } catch (err: unknown) {

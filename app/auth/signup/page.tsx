@@ -88,8 +88,6 @@ export default function SignUp() {
     }
 
     try {
-      console.log('Submitting registration with:', { username, email, firstName, lastName });
-      
       // Include all fields expected by the backend
       const userData: RegisterData = {
         username, 
@@ -100,11 +98,8 @@ export default function SignUp() {
         last_name: lastName
       };
       
-      console.log('Formatted user data for registration:', userData);
-      
       // Use the authcontext register
       const response = await register(userData);
-      console.log('Registration response:', response);
 
       setSuccess("Account created successfully!");
       setTimeout(() => router.push('/auth/signin'), 3000);
