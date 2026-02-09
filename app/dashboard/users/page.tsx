@@ -37,7 +37,6 @@ import {
   FilterList,
   PersonAdd
 } from '@mui/icons-material';
-import { RoleBasedAccess } from '@/components/RoleBasedAccess';
 import { adminApi } from '@/services/api/admin';
 import { Student } from '@/types/common';
 
@@ -156,7 +155,7 @@ export default function UserManagement() {
   };
 
   return (
-    <RoleBasedAccess allowedRoles={['admin']}>
+    <AdminOnly>
       <Box p={3}>
         <Typography variant="h4" gutterBottom display="flex" alignItems="center">
           <People sx={{ mr: 1 }} />

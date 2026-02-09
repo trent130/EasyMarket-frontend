@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/select";
 import { ProductConditionSelect } from "./ProductConditionSelect";
 import { productsApiService } from "@/services/api/products";
-import { productsApiService } from "@/services/api/products";
 import { toast } from "sonner";
 import { ProductDraft, Category } from "@/types/product";
 const formSchema = z.object({
