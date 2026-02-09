@@ -74,7 +74,8 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
         required={required}
         disabled={disabled}
         className={`
-          w-full px-3 py-2 border border-input rounded-md shadow-sm bg-background
+          w-full px-3 py-2 border border-input rounded-md shadow-sm 
+          bg-background text-foreground
           focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary
           disabled:bg-muted disabled:cursor-not-allowed
           appearance-none cursor-pointer
@@ -83,10 +84,10 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
         style={{ minHeight: '42px' }}
       >
         {!required && (
-          <option value="">{placeholder}</option>
+          <option value="" className="bg-background text-foreground">{placeholder}</option>
         )}
         {ensureArray(conditions).map((condition) => (
-          <option key={condition.value} value={condition.value} className="py-2">
+          <option key={condition.value} value={condition.value} className="bg-background text-foreground py-2">
             {condition.label || condition.display_name}
           </option>
         ))}
@@ -97,7 +98,10 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
         </svg>
       </div>
       {error && (
-        <p className="mt-1 text-sm text-destructive">
+        <p className="mt-1 text-sm text-destructive">{error}</p>
+      )}
+    </div>
+  );
           {error}
         </p>
       )}
