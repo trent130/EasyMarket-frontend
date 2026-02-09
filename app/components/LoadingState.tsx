@@ -36,7 +36,7 @@ export const LoadingState = ({
         {skeletons.map((_, idx) => (
           <div
             key={idx}
-            className="animate-pulse bg-gray-200 dark:bg-gray-700 rounded h-4 w-full"
+            className="animate-pulse bg-muted/70 rounded h-4 w-full"
           />
         ))}
       </div>
@@ -47,7 +47,7 @@ export const LoadingState = ({
     return (
       <div
         className={cn(
-          'h-1 w-full bg-gray-200 dark:bg-gray-700 overflow-hidden rounded',
+          'h-1 w-full bg-muted/70 overflow-hidden rounded',
           className
         )}
         {...props}
@@ -73,7 +73,7 @@ export const LoadingState = ({
     >
       <div
         className={cn(
-          'border-4 border-gray-200 dark:border-gray-700 border-t-primary rounded-full animate-spin',
+          'border-4 border-muted/70 border-t-primary rounded-full animate-spin',
           spinnerSizes[size]
         )}
       />

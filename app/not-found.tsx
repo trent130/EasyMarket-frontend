@@ -55,7 +55,7 @@ export default function NotFound() {
           {/* Suggestion Button: Shop Now */}
           <Link
             href="/product"
-            className="inline-flex items-center px-6 py-3 text-lg font-medium text-primary-foreground bg-green-600/80 rounded-full hover:bg-green-600 transition-colors duration-200 backdrop-blur-sm group"
+            className="inline-flex items-center px-6 py-3 text-lg font-medium text-foreground bg-accent/70 rounded-full hover:bg-accent transition-colors duration-200 backdrop-blur-sm group"
           >
             <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-5 w-5 group-hover:animate-spin" />
             Start Shopping

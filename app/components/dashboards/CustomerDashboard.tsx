@@ -135,21 +135,21 @@ export const CustomerDashboard: React.FC = () => {
       description: 'Discover new items',
       icon: <ShoppingCart />,
       action: () => router.push('/product'),
-      color: 'bg-blue-50 text-blue-600'
+      color: 'bg-primary/10 text-primary'
     },
     {
       title: 'Sell Item',
       description: 'List a new product',
       icon: <Add />,
       action: () => router.push('/dashboard/my-product'),
-      color: 'bg-green-50 text-green-600'
+      color: 'bg-accent/20 text-accent-foreground'
     },
     {
       title: 'View Orders',
       description: 'Track your purchases',
       icon: <Visibility />,
       action: () => router.push('/dashboard/orders'),
-      color: 'bg-purple-50 text-purple-600'
+      color: 'bg-secondary text-foreground'
     }
   ];
 

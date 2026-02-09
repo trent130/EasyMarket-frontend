@@ -120,21 +120,21 @@ export const AdminDashboard: React.FC = () => {
       description: 'View and manage user accounts',
       icon: <People />,
       action: () => router.push('/dashboard/admin/users'),
-      color: 'bg-blue-50 text-blue-600'
+      color: 'bg-primary/10 text-primary'
     },
     {
       title: 'System Reports',
       description: 'Generate system analytics reports',
       icon: <TrendingUp />,
       action: () => router.push('/dashboard/admin/reports'),
-      color: 'bg-green-50 text-green-600'
+      color: 'bg-accent/20 text-accent-foreground'
     },
     {
       title: 'Security Logs',
       description: 'Review security events and logs',
       icon: <CheckCircle />,
       action: () => router.push('/dashboard/admin/security'),
-      color: 'bg-purple-50 text-purple-600'
+      color: 'bg-secondary text-foreground'
     }
   ];
 
@@ -157,14 +157,7 @@ export const AdminDashboard: React.FC = () => {
 
   const customContent = (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 1.5, width: '100%' }}>
-        {/* System Health */}
-      <Box sx={{ 
-        p: 3, 
-        borderRadius: 2, 
-        border: '1px solid', 
-        borderColor: 'divider',
-        backgroundColor: 'background.paper'
-      }}>
+      <Box className="card-surface" sx={{ p: 3 }}>
         <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
           <CheckCircle sx={{ mr: 2, color: 'success.main' }} />
                 System Health
@@ -199,13 +192,7 @@ export const AdminDashboard: React.FC = () => {
           </Box>
 
       {/* System Status */}
-      <Box sx={{ 
-        p: 3, 
-        borderRadius: 2, 
-        border: '1px solid', 
-        borderColor: 'divider',
-        backgroundColor: 'background.paper'
-      }}>
+      <Box className="card-surface" sx={{ p: 3 }}>
         <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
           <TrendingUp sx={{ mr: 2, color: 'primary.main' }} />
           System Status

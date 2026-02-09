@@ -41,10 +41,10 @@ function StaticPageContent() {
     return (
       <div className="container mx-auto px-6 py-12">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 w-64 bg-gray-200 rounded"></div>
-          <div className="h-4 w-full bg-gray-200 rounded"></div>
-          <div className="h-4 w-full bg-gray-200 rounded"></div>
-          <div className="h-4 w-3/4 bg-gray-200 rounded"></div>
+          <div className="h-8 w-64 bg-muted/70 rounded"></div>
+          <div className="h-4 w-full bg-muted/70 rounded"></div>
+          <div className="h-4 w-full bg-muted/70 rounded"></div>
+          <div className="h-4 w-3/4 bg-muted/70 rounded"></div>
         </div>
       </div>
     );
@@ -53,7 +53,7 @@ function StaticPageContent() {
   if (error || !page) {
     return (
       <div className="container mx-auto px-6 py-12">
-        <div className="text-center text-red-500">
+        <div className="text-center text-destructive">
           {error || 'Page not found'}
         </div>
       </div>
@@ -62,12 +62,17 @@ function StaticPageContent() {
 
   return (
     <div className="container mx-auto px-6 py-12">
-      <article className="prose prose-lg dark:prose-invert max-w-4xl mx-auto">
-        <h1 className="text-4xl font-bold mb-6">{page.title}</h1>
-        <div className="text-gray-600 dark:text-gray-400 mb-8">
-          Last updated: {new Date(page.updated_at).toLocaleDateString()}
+      <article className="prose prose-lg max-w-4xl mx-auto">
+        <div className="card-surface rounded-3xl p-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            Page
+          </div>
+          <h1 className="mt-4 text-4xl font-semibold text-foreground mb-4">{page.title}</h1>
+          <div className="text-muted-foreground mb-8">
+            Last updated: {new Date(page.updated_at).toLocaleDateString()}
+          </div>
+          <div className="whitespace-pre-wrap text-foreground">{page.content}</div>
         </div>
-        <div className="whitespace-pre-wrap">{page.content}</div>
       </article>
     </div>
   );
@@ -78,10 +83,10 @@ export default function StaticPage() {
     <Suspense fallback={
       <div className="container mx-auto px-6 py-12">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 w-64 bg-gray-200 rounded"></div>
-          <div className="h-4 w-full bg-gray-200 rounded"></div>
-          <div className="h-4 w-full bg-gray-200 rounded"></div>
-          <div className="h-4 w-3/4 bg-gray-200 rounded"></div>
+          <div className="h-8 w-64 bg-muted/70 rounded"></div>
+          <div className="h-4 w-full bg-muted/70 rounded"></div>
+          <div className="h-4 w-full bg-muted/70 rounded"></div>
+          <div className="h-4 w-3/4 bg-muted/70 rounded"></div>
         </div>
       </div>
     }>

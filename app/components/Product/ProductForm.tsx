@@ -227,7 +227,7 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
 
         <Button
           type="submit"
-          className="w-full bg-black hover:bg-gray-900 text-white"
+          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
           disabled={form.formState.isSubmitting || loadingCategories}
         >
           {form.formState.isSubmitting ? "Adding..." : "Add Product"}

@@ -83,39 +83,41 @@ export function PaymentForm({ orderId, amount, onSuccess, onError: _onError }: P
   return (
     <div className="w-full max-w-md mx-auto p-6 space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold">Payment</h2>
-        <p className="text-gray-600">Amount: KES {amount.toFixed(2)}</p>
+        <h2 className="text-2xl font-semibold text-foreground">Payment</h2>
+        <p className="text-muted-foreground">Amount: KES {amount.toFixed(2)}</p>
       </div>
 
       <div className="space-y-4">
-        <label className="block text-sm font-medium text-gray-700">
+        <label className="block text-sm font-medium text-muted-foreground">
           Select Payment Method
         </label>
         <div className="grid grid-cols-1 gap-3">
           {paymentMethods.map((method) => (
             <div
               key={method.id}
-              className={`relative rounded-lg border p-4 cursor-pointer ${selectedMethod === method.id
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-300'
-                }`}
+              className={`relative rounded-2xl border p-4 cursor-pointer ${
+                selectedMethod === method.id
+                  ? 'border-primary/60 bg-primary/10'
+                  : 'border-border bg-background/70'
+              }`}
               onClick={() => setSelectedMethod(method.id)}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <div className="text-sm">
-                    <p className="font-medium text-gray-900">{method.name}</p>
-                    <p className="text-gray-500">{method.description}</p>
+                    <p className="font-medium text-foreground">{method.name}</p>
+                    <p className="text-muted-foreground">{method.description}</p>
                   </div>
                 </div>
                 <div
-                  className={`h-5 w-5 rounded-full border flex items-center justify-center ${selectedMethod === method.id
-                      ? 'border-blue-500 bg-blue-500'
-                      : 'border-gray-300'
-                    }`}
+                  className={`h-5 w-5 rounded-full border flex items-center justify-center ${
+                    selectedMethod === method.id
+                      ? 'border-primary bg-primary'
+                      : 'border-border'
+                  }`}
                 >
                   {selectedMethod === method.id && (
-                    <div className="h-2.5 w-2.5 rounded-full bg-white"></div>
+                    <div className="h-2.5 w-2.5 rounded-full bg-primary-foreground"></div>
                   )}
                 </div>
               </div>
@@ -125,7 +127,7 @@ export function PaymentForm({ orderId, amount, onSuccess, onError: _onError }: P
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-md">
+        <div className="bg-destructive/10 border border-destructive/30 text-destructive p-4 rounded-2xl">
           <p>{error}</p>
         </div>
       )}
@@ -133,13 +135,13 @@ export function PaymentForm({ orderId, amount, onSuccess, onError: _onError }: P
       {selectedMethod === 'mpesa' && (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <label htmlFor="phone_number" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="phone_number" className="block text-sm font-medium text-muted-foreground">
               Phone Number
             </label>
             <input
               id="phone_number"
               type="text"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-input rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary"
               placeholder="254XXXXXXXXX"
               {...register('phone_number', {
                 required: 'Phone number is required',
@@ -150,16 +152,17 @@ export function PaymentForm({ orderId, amount, onSuccess, onError: _onError }: P
               })}
             />
             {errors.phone_number && (
-              <p className="text-sm text-red-500">{errors.phone_number.message}</p>
+              <p className="text-sm text-destructive">{errors.phone_number.message}</p>
             )}
           </div>
 
           <button
             type="submit"
-            className={`w-full py-2 px-4 rounded-md text-white font-medium ${isLoading || isProcessing
-                ? 'bg-blue-400 cursor-not-allowed'
-                : 'bg-blue-600 hover:bg-blue-700'
-              }`}
+            className={`w-full py-2 px-4 rounded-md text-primary-foreground font-medium ${
+              isLoading || isProcessing
+                ? 'bg-primary/60 cursor-not-allowed'
+                : 'bg-primary hover:bg-primary/90'
+            }`}
             disabled={isLoading || isProcessing || selectedMethod !== 'mpesa'}
           >
             {isLoading || isProcessing ? (
@@ -178,7 +181,7 @@ export function PaymentForm({ orderId, amount, onSuccess, onError: _onError }: P
       )}
 
       {selectedMethod === 'cash' && (
-        <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-md">
+        <div className="bg-yellow-500/10 border border-yellow-500/20 p-4 rounded-2xl">
           <p className="text-yellow-700">
             You will pay for your order when it is delivered to you. Please have the exact amount ready.
           </p>
@@ -186,7 +189,7 @@ export function PaymentForm({ orderId, amount, onSuccess, onError: _onError }: P
       )}
 
       {isProcessing && selectedMethod === 'mpesa' && (
-        <div className="text-center text-sm text-gray-600">
+        <div className="text-center text-sm text-muted-foreground">
           <p>Please check your phone for the M-Pesa prompt</p>
           <p>Enter your PIN to complete the payment</p>
         </div>
