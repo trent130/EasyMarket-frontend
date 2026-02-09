@@ -66,7 +66,7 @@ export const CustomerDashboard: React.FC = () => {
         setLoading(true);
         const [orders, products, wishlist, cart] = await Promise.all([
           ordersApiService.getOrders({ per_page: 5 }),
-          productsApiService.getMyProducts({ limit: 5 }),
+          productsApiService.getMyProducts({ page: 1 }),
           marketplaceApiService.getWishlist(),
           marketplaceApiService.getCart()
         ]);
