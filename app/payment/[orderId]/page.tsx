@@ -3,21 +3,16 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PaymentForm } from '@/components/Payment/PaymentForm';
-
-interface Order {
-  id: number;
-  total_amount: number;
-  status: string;
-}
+import { ordersApiService } from '@/services/api/orders';
+import { Orders } from '@/types/orders';
 
 export default function PaymentPage({ params }: { params: Promise<{ orderId: string }> }) {
   const router = useRouter();
-  const [order, setOrder] = useState<Order | null>(null);
+  const [order, setOrder] = useState<Orders | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
 
   useEffect(() => {
-    // Get params first
     const getParams = async () => {
       const resolvedParams = await params;
       setOrderId(resolvedParams.orderId);
@@ -28,14 +23,9 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
   useEffect(() => {
     if (!orderId) return;
 
-    // Fetch order details
     const fetchOrder = async () => {
       try {
-        const response = await fetch(`/orders/${orderId}`);
-        if (!response.ok) {
-          throw new Error('Failed to fetch order details');
-        }
-        const data = await response.json();
+        const data = await ordersApiService.getOrder(Number(orderId));
         setOrder(data);
       } catch {
         setError('Failed to load order details');
@@ -46,7 +36,6 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
   }, [orderId]);
 
   const handlePaymentSuccess = (transactionId: string) => {
-    // Redirect to success page
     router.push(`/payment/success?transactionId=${transactionId}&orderId=${orderId}`);
   };
 
