@@ -66,7 +66,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
 
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+    <Box sx={{ display: 'flex', minHeight: '100vh' }} className="bg-background">
       {/* Top App Bar - Full Width */}
         <AppBar
           position="fixed"
@@ -238,18 +238,17 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
             minHeight: 'calc(100vh - 64px)',
             overflow: 'hidden',
             width: '100%',
-            // No margin-left needed with permanent drawer - it pushes content automatically
           }}
+          className="bg-mesh"
         >
-          {/* Page Content */}
           <Box
             sx={{
-              p: { xs: 1, md: 1.5 },
+              p: { xs: 2, md: 3 },
               width: '100%',
               maxWidth: '100%',
             }}
           >
-            {children}
+            <div className="mx-auto w-full max-w-7xl">{children}</div>
           </Box>
         </Box>
       </Box>

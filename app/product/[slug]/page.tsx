@@ -119,7 +119,7 @@ export default function ProductDetail() {
     );
   }
 
-  const { color: conditionColor, label: conditionLabel } = getConditionInfo(product.condition);
+  const { label: conditionLabel } = getConditionInfo(product.condition);
   const stockStatus = getStockStatus(product.availableStock);
   const stockBadgeClass =
     stockStatus.color === "error"

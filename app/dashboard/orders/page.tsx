@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import { format } from 'date-fns';
+import { useState, useEffect, useCallback } from "react";
+import { format } from "date-fns";
 import {
   Table,
   TableBody,
@@ -19,24 +19,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ordersApiService } from '@/services/api/orders';
-import { LoadingState as LoadingSpinner } from '@/components/LoadingState';
-import { useToast } from '@/hooks/use-toast';
-import { OrderFilters, Orders } from '@/types/orders';
+import { ordersApiService } from "@/services/api/orders";
+import { LoadingState as LoadingSpinner } from "@/components/LoadingState";
+import { useToast } from "@/hooks/use-toast";
+import { OrderFilters, Orders } from "@/types/orders";
 
 const statusColors = {
-  pending: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30',
-  processing: 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30',
-  completed: 'bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30',
-  cancelled: 'bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/30',
+  pending: "bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30",
+  processing: "bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30",
+  completed: "bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30",
+  cancelled: "bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/30",
 };
 
 const paymentStatusColors = {
-  pending: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30',
-  paid: 'bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30',
-  failed: 'bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/30',
+  pending: "bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30",
+  paid: "bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30",
+  failed: "bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/30",
 };
 
 export default function OrdersPage() {
@@ -61,9 +61,7 @@ export default function OrdersPage() {
       setOrders(response.data);
       setMeta(response.meta);
     } catch (error: unknown) {
-      // Log error for debugging but don't show to user
-      console.error('Failed to fetch orders:', error);
-      // Keep empty orders - component will render empty state
+      console.error("Failed to fetch orders:", error);
     } finally {
       setLoading(false);
     }
@@ -73,15 +71,15 @@ export default function OrdersPage() {
     fetchOrders();
   }, [fetchOrders]);
 
-  const handleStatusChange = async (orderId: number, status: Orders['status']) => {
+  const handleStatusChange = async (orderId: number, status: Orders["status"]) => {
     try {
       await ordersApiService.updateOrderStatus(orderId, status);
       await fetchOrders();
       toast({
-        description: 'Order status updated successfully',
+        description: "Order status updated successfully",
       });
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to update order status';
+      const errorMessage = error instanceof Error ? error.message : "Failed to update order status";
       toast({
         variant: "destructive",
         title: "Error updating order status",
@@ -90,15 +88,15 @@ export default function OrdersPage() {
     }
   };
 
-  const handlePaymentStatusChange = async (orderId: number, status: Orders['paymentStatus']) => {
+  const handlePaymentStatusChange = async (orderId: number, status: Orders["paymentStatus"]) => {
     try {
       await ordersApiService.updatePaymentStatus(orderId, status);
       await fetchOrders();
       toast({
-        description: 'Payment status updated successfully',
+        description: "Payment status updated successfully",
       });
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to update payment status';
+      const errorMessage = error instanceof Error ? error.message : "Failed to update payment status";
       toast({
         variant: "destructive",
         title: "Error updating payment status",
@@ -108,22 +106,29 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Orders</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="mb-4 flex items-center gap-4">
+    <div className="space-y-6">
+      <div className="card-surface rounded-3xl p-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          Orders
+        </div>
+        <h1 className="mt-4 text-2xl font-semibold text-foreground">Order management</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Track, update, and manage every marketplace order.
+        </p>
+      </div>
+
+      <Card className="card-surface">
+        <CardContent className="p-6">
+          <div className="mb-4 flex flex-wrap items-center gap-4">
             <Input
               placeholder="Search orders..."
-              value={filters.search || ''}
+              value={filters.search || ""}
               onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })}
               className="max-w-sm"
             />
             <Select
               value={filters.status}
-              onValueChange={(value: Orders['status']) =>
+              onValueChange={(value: Orders["status"]) =>
                 setFilters({ ...filters, status: value, page: 1 })
               }
             >
@@ -140,7 +145,7 @@ export default function OrdersPage() {
             </Select>
             <Select
               value={filters.payment_status}
-              onValueChange={(value: Orders['paymentStatus']) =>
+              onValueChange={(value: Orders["paymentStatus"]) =>
                 setFilters({ ...filters, payment_status: value, page: 1 })
               }
             >
@@ -162,7 +167,7 @@ export default function OrdersPage() {
             </div>
           ) : (
             <>
-              <div className="rounded-md border">
+              <div className="rounded-2xl border border-border overflow-hidden">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -185,21 +190,17 @@ export default function OrdersPage() {
                             <div className="text-sm text-muted-foreground">{order.user.email}</div>
                           </div>
                         </TableCell>
-                        <TableCell>
-                          {format(new Date(order.created_at), 'MMM d, yyyy')}
-                        </TableCell>
+                        <TableCell>{format(new Date(order.created_at), "MMM d, yyyy")}</TableCell>
                         <TableCell>
                           <Select
                             value={order.status}
-                            onValueChange={(value: Orders['status']) =>
+                            onValueChange={(value: Orders["status"]) =>
                               handleStatusChange(order.id, value)
                             }
                           >
                             <SelectTrigger className="w-[130px]">
                               <SelectValue>
-                                <Badge className={statusColors[order.status]}>
-                                  {order.status}
-                                </Badge>
+                                <Badge className={statusColors[order.status]}>{order.status}</Badge>
                               </SelectValue>
                             </SelectTrigger>
                             <SelectContent>
@@ -213,7 +214,7 @@ export default function OrdersPage() {
                         <TableCell>
                           <Select
                             value={order.paymentStatus}
-                            onValueChange={(value: Orders['paymentStatus']) =>
+                            onValueChange={(value: Orders["paymentStatus"]) =>
                               handlePaymentStatusChange(order.id, value)
                             }
                           >
@@ -238,7 +239,7 @@ export default function OrdersPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => window.location.href = `/dashboard/orders/${order.id}`}
+                            onClick={() => (window.location.href = `/dashboard/orders/${order.id}`)}
                           >
                             View Details
                           </Button>
@@ -249,7 +250,7 @@ export default function OrdersPage() {
                 </Table>
               </div>
 
-              <div className="mt-4 flex items-center justify-between">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-sm text-muted-foreground">
                   Showing {orders.length} of {meta.total} orders
                 </div>
