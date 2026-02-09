@@ -141,7 +141,7 @@ export const productsApiService = {
     async getProductConditions(): Promise<ProductConditionsResponse> {
         try {
             const response = await productsApi.getConditions();
-            return response.data || { conditions: [] };
+            return response.data;
         } catch (error) {
             throw handleApiError(error);
         }

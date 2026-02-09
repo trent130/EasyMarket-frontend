@@ -274,7 +274,7 @@ export const marketplaceApiService = {
   async getProductConditions(): Promise<ProductCondition[]> {
     try {
       const response = await productsApi.getConditions();
-      return response.data || [];
+      return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
@@ -283,7 +283,7 @@ export const marketplaceApiService = {
   async getProductReviews(productId: number): Promise<Review[]> {
     try {
       const response = await productsApi.getReviews(productId);
-      return response.data || [];
+      return response.data;
     } catch (error) {
         throw handleApiError(error);
     }
