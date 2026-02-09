@@ -23,6 +23,7 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
   const [conditions, setConditions] = useState<ProductConditionOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const selectId = React.useId();
 
   useEffect(() => {
     const fetchConditions = async () => {
@@ -63,6 +64,7 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
   return (
     <div className="relative">
       <select
+        id={selectId}
         value={value || ''}
         onChange={(e) => onChange(e.target.value)}
         required={required}
