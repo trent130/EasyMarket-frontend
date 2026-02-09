@@ -102,11 +102,6 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
       )}
     </div>
   );
-          {error}
-        </p>
-      )}
-    </div>
-  );
 };
 
 export default ProductConditionSelect;
