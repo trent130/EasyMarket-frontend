@@ -5,7 +5,7 @@ export * from './config';
 // Export services with specific names to avoid conflicts
 export { authApiService as authService } from './auth';
 export { marketplaceApiService as marketplaceService } from './marketplace';
-// export { productsApiService as productsService } from './products';
+export { productsApiService as productsService } from './products';
 export { ordersApiService as ordersService } from './orders';
 export { paymentApiService as paymentService } from './payment';
 
@@ -32,3 +32,6 @@ export * as paymentApi from './payment';
 export * as reviewsApi from './reviews';
 export * as securityApi from './security';
 export * as staticpagesApi from './staticpages';
+
+// Product API exports (consolidated)
+export { productsApiService, addProductApi, myProductsApi } from './products';

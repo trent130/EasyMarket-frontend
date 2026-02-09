@@ -11,7 +11,7 @@ import {
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { ordersApiService } from '@/services/api/orders';
-import { myProductsApi } from '@/services/api/my-products';
+import { productsApiService } from '@/services/api/products';
 import { marketplaceApiService } from '@/services/api/marketplace';
 import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDashboard';
 
@@ -66,7 +66,7 @@ export const CustomerDashboard: React.FC = () => {
         setLoading(true);
         const [orders, products, wishlist, cart] = await Promise.all([
           ordersApiService.getOrders({ per_page: 5 }),
-          myProductsApi.getMyProducts({ limit: 5 }),
+          productsApiService.getMyProducts({ limit: 5 }),
           marketplaceApiService.getWishlist(),
           marketplaceApiService.getCart()
         ]);
