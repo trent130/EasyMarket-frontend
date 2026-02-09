@@ -1,29 +1,68 @@
-'use client';
+"use client";
 
-import React, { Suspense } from 'react';
-import ProductList from '@/components/Product/ProductList';
-import { ProductGridSkeleton } from '@/components/ui/skeletons';
+import React, { Suspense } from "react";
+import Link from "next/link";
+import ProductList from "@/components/Product/ProductList";
+import { ProductGridSkeleton } from "@/components/ui/skeletons";
+import { Button } from "@/components/ui/button";
+import { ArrowUpRight } from "lucide-react";
+import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 
 function ProductListFallback() {
-    return (
-        <div className="md:col-span-3">
-            <div className="mb-4 h-8 bg-gray-200 dark:bg-gray-700 rounded w-1/4 animate-pulse"></div>
-            <ProductGridSkeleton count={9} />
-        </div>
-    );
+  return (
+    <div className="lg:col-span-3">
+      <div className="mb-6 h-8 w-1/3 rounded-full bg-muted/70 animate-pulse" />
+      <ProductGridSkeleton count={9} />
+    </div>
+  );
 }
 
 export default function ProductsPage() {
-    return (
-        <div className="container mx-auto px-4 py-8">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                {/* Products */}
-                <Suspense fallback={<ProductListFallback />}>
-                    <div className="md:col-span-3">
-                        <ProductList />
-                    </div>
-                </Suspense>
+  return (
+    <div className="min-h-screen bg-background">
+      <section className="bg-mesh">
+        <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                Marketplace
+              </div>
+              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl">
+                Browse the campus marketplace
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                Discover verified listings, compare prices, and grab the best student deals.
+              </p>
             </div>
+            <Link href="/category">
+              <Button variant="outline" className="border-border">
+                Explore Categories <ClientSafeIcon icon={ArrowUpRight} className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
         </div>
-    );
+      </section>
+
+      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          <Suspense fallback={<ProductListFallback />}>
+            <div className="lg:col-span-3">
+              <ProductList />
+            </div>
+          </Suspense>
+          <div className="hidden lg:block">
+            <div className="card-surface rounded-3xl p-6">
+              <h3 className="text-lg font-semibold text-foreground">Need something specific?</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Use search and filters to zero in on your exact course materials or gear.
+              </p>
+              <Link href="/search">
+                <Button className="mt-6 w-full">Search listings</Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

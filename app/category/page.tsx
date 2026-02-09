@@ -1,99 +1,126 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { productsApiService } from '@/services/api/products';
-import { Category } from '@/types/product';
-import { Card, CardContent } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Folder, Package } from 'lucide-react';
-import Link from 'next/link';
-import Image from 'next/image';
+import React, { useState, useEffect } from "react";
+import { productsApiService } from "@/services/api/products";
+import { Category } from "@/types/product";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Folder, Package, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 
 const CategoryPage = () => {
-    const [categories, setCategories] = useState<Category[]>([]);
-    const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const fetchCategories = async () => {
-            try {
-                const data = await productsApiService.getCategories();
-                setCategories(data);
-            } catch (error) {
-                console.error('Failed to fetch categories:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchCategories();
-    }, []);
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const data = await productsApiService.getCategories();
+        setCategories(data);
+      } catch (error) {
+        console.error("Failed to fetch categories:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCategories();
+  }, []);
 
-    if (loading) {
-        return (
-            <div className="container mx-auto px-4 py-8">
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    {[...Array(8)].map((_, i) => (
-                        <div key={i} className="h-48 bg-gray-200 dark:bg-gray-700 rounded-lg animate-pulse" />
-                    ))}
-                </div>
-            </div>
-        );
-    }
-
-    if (categories.length === 0) {
-        return (
-            <div className="container mx-auto px-4 py-8">
-                <EmptyState
-                    icon={Folder}
-                    title="No categories found"
-                    description="Categories will appear here once they are added."
-                    actionLabel="Browse Products"
-                    actionHref="/product"
-                />
-            </div>
-        );
-    }
-
+  if (loading) {
     return (
-        <div className="container mx-auto px-4 py-8">
-            <h1 className="text-3xl font-bold mb-8">Browse Categories</h1>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {categories.map((category) => (
-                    <Link key={category.id} href={`/product?category=${category.id}`}>
-                        <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
-                            <CardContent className="p-6">
-                                <div className="flex flex-col items-center text-center">
-                                    {category.image ? (
-                                        <Image
-                                            src={category.image}
-                                            alt={category.name}
-                                            width={80}
-                                            height={80}
-                                            className="rounded-full mb-4"
-                                        />
-                                    ) : (
-                                        <div className="w-20 h-20 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mb-4">
-                                            <Package className="w-10 h-10 text-blue-600 dark:text-blue-400" />
-                                        </div>
-                                    )}
-                                    <h3 className="font-semibold text-lg mb-2">{category.name}</h3>
-                                    {category.description && (
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-                                            {category.description}
-                                        </p>
-                                    )}
-                                    {category.productCount !== undefined && (
-                                        <p className="text-sm text-gray-500 mt-2">
-                                            {category.productCount} products
-                                        </p>
-                                    )}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    </Link>
-                ))}
-            </div>
+      <div className="min-h-screen bg-background">
+        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="h-48 rounded-3xl bg-muted/70 animate-pulse" />
+            ))}
+          </div>
         </div>
+      </div>
     );
+  }
+
+  if (categories.length === 0) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+          <EmptyState
+            icon={Folder}
+            title="No categories found"
+            description="Categories will appear here once they are added."
+            actionLabel="Browse Products"
+            actionHref="/product"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <section className="bg-mesh">
+        <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                Categories
+              </div>
+              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl">
+                Browse by category
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                Jump straight to the gear you need for this semester.
+              </p>
+            </div>
+            <Link href="/product">
+              <Button variant="outline" className="border-border">
+                View all products <ClientSafeIcon icon={ArrowUpRight} className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {categories.map((category) => (
+            <Link key={category.id} href={`/product?category=${category.id}`}>
+              <div className="card-surface group h-full rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1">
+                <div className="flex flex-col items-center text-center">
+                  {category.image ? (
+                    <Image
+                      src={category.image}
+                      alt={category.name}
+                      width={80}
+                      height={80}
+                      className="rounded-full mb-4"
+                    />
+                  ) : (
+                    <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
+                      <Package className="h-10 w-10 text-primary" />
+                    </div>
+                  )}
+                  <h3 className="text-lg font-semibold text-foreground mb-2">{category.name}</h3>
+                  {category.description && (
+                    <p className="text-sm text-muted-foreground line-clamp-2">
+                      {category.description}
+                    </p>
+                  )}
+                  {category.productCount !== undefined && (
+                    <p className="mt-3 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                      {category.productCount} products
+                    </p>
+                  )}
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default CategoryPage;
