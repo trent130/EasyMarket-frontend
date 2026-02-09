@@ -30,22 +30,15 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
       try {
         setLoading(true);
         const response = await productsApiService.getProductConditions();
-        console.log('Conditions response:', response);
-        console.log('Response type:', typeof response);
-        console.log('Response.conditions:', response?.conditions);
-        console.log('Is array?:', Array.isArray(response?.conditions));
         
-        if (!response || !response.conditions || !Array.isArray(response.conditions)) {
-          console.error('Invalid response format:', response);
+        if (!response?.conditions || !Array.isArray(response.conditions)) {
           throw new Error('Invalid response format');
         }
         
         setConditions(response.conditions);
         setError(null);
-        console.log('Conditions set successfully:', response.conditions);
       } catch (err) {
         console.error('Error fetching conditions:', err);
-        console.error('Error details:', JSON.stringify(err, null, 2));
         setError('Failed to load conditions');
         setConditions([]);
       } finally {

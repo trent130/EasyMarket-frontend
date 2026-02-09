@@ -140,8 +140,7 @@ export const productsApiService = {
 
     async getProductConditions(): Promise<ProductConditionsResponse> {
         try {
-            const response = await productsApi.getConditions();
-            return response.data;
+            return await productsApi.getConditions();
         } catch (error) {
             throw handleApiError(error);
         }
