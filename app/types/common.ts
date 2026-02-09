@@ -206,7 +206,7 @@ export interface ContactInfo {
     street: string;
     city: string;
     state: string;
-    postalCode: string;
+    postal_code: string;
     country: string;
   };
   phone: string;
@@ -215,7 +215,7 @@ export interface ContactInfo {
 
 export interface FooterData {
   quickLinks: FooterLink[];
-  categories: FooterLink['category'];
+  categories: FooterLink[];
   contactInfo: ContactInfo;
 }
 
