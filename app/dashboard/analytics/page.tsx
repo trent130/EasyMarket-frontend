@@ -146,17 +146,20 @@ export default function Analytics() {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
-      {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Box>
-          <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: 'text.primary' }}>
-            Analytics
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Detailed insights into your business performance
-          </Typography>
-        </Box>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Box className="card-surface" sx={{ p: 3 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box>
+            <Typography variant="overline" color="text.secondary">
+              Dashboard
+            </Typography>
+            <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: 'text.primary' }}>
+              Analytics
+            </Typography>
+            <Typography variant="body1" color="text.secondary">
+              Detailed insights into your business performance
+            </Typography>
+          </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           {/* Timeframe Selector */}
@@ -221,6 +224,7 @@ export default function Analytics() {
           >
             Export
           </Button>
+        </Box>
         </Box>
       </Box>
 

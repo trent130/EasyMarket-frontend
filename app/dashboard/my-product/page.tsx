@@ -145,15 +145,16 @@ function MyProductsContent() {
   };
 
   return (
-
-    <div className="container mx-auto px-4">
-      {/* Header */}
-      <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between">
+    <div className="container mx-auto px-4 space-y-6">
+      <div className="card-surface rounded-3xl p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">My Products</h1>
-          <p className="text-muted-foreground">Manage your product listings</p>
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            Seller
+          </div>
+          <h1 className="mt-4 text-2xl font-semibold text-foreground">My products</h1>
+          <p className="text-sm text-muted-foreground">Manage your product listings</p>
         </div>
-        <div className="mt-4 md:mt-0 flex flex-col sm:flex-row gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <button
             onClick={() => console.log('Add product modal not implemented')}
             className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 flex items-center justify-center transition-colors"
@@ -168,8 +169,7 @@ function MyProductsContent() {
         </div>
       </div>
 
-      {/* Filters and Search */}
-      <div className="bg-card text-card-foreground rounded-lg shadow-md p-6 mb-6 border border-border">
+      <div className="card-surface rounded-3xl p-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">

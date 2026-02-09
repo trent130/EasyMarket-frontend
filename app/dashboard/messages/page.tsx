@@ -189,17 +189,19 @@ export default function MessageList() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto p-4">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-3">
+    <div className="space-y-6">
+      <div className="card-surface rounded-3xl p-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          Messages
+        </div>
+        <div className="mt-4 flex items-center gap-3">
           <div className="p-2 bg-primary/10 rounded-lg">
             <MessageCircle className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Messages</h1>
+            <h1 className="text-2xl font-semibold text-foreground">Message center</h1>
             <p className="text-sm text-muted-foreground">
-              {conversations.length} conversation{conversations.length !== 1 ? 's' : ''}
+              {conversations.length} conversation{conversations.length !== 1 ? "s" : ""}
               {unreadCount > 0 && ` • ${unreadCount} unread`}
             </p>
           </div>
@@ -207,7 +209,7 @@ export default function MessageList() {
       </div>
 
       {/* Search and Filter Bar */}
-      <Card className="mb-4">
+      <Card className="card-surface">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
@@ -239,7 +241,7 @@ export default function MessageList() {
       {/* Conversations List */}
       <div className="space-y-2">
         {filteredConversations.length === 0 ? (
-          <Card>
+          <Card className="card-surface">
             <CardContent className="p-8 text-center">
               <div className="inline-flex p-3 bg-muted rounded-full mb-3">
                 <MessageCircle className="w-6 h-6 text-muted-foreground" />
@@ -262,9 +264,9 @@ export default function MessageList() {
             const isStarred = starredIds.has(conversation.id);
 
             return (
-              <Card 
+              <Card
                 key={conversation.id} 
-                className={`hover:shadow-md transition-all cursor-pointer border-l-4 ${
+                className={`card-surface hover:shadow-md transition-all cursor-pointer border-l-4 ${
                   isUnread ? 'border-l-primary bg-primary/5' : 'border-l-transparent'
                 }`}
                 onClick={() => handleViewConversation(conversation.id)}
@@ -408,7 +410,7 @@ export default function MessageList() {
 
       {/* Quick Stats Footer */}
       {conversations.length > 0 && (
-        <Card className="mt-4">
+        <Card className="card-surface">
           <CardContent className="p-3">
             <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">

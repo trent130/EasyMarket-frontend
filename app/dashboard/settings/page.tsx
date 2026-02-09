@@ -92,12 +92,20 @@ export default function SettingsPage() {
     }
 
     return (
-        <Box p={3}>
-            <Typography variant="h4" gutterBottom>
-                Settings
-            </Typography>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Box className="card-surface" sx={{ p: 3 }}>
+                <Typography variant="overline" color="text.secondary">
+                    Preferences
+                </Typography>
+                <Typography variant="h4" sx={{ fontWeight: 600, mt: 1 }}>
+                    Settings
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                    Manage your account, notifications, and appearance.
+                </Typography>
+            </Box>
 
-            <Card>
+            <Card className="card-surface">
                 <CardContent>
                     <Tabs value={activeTab} onChange={handleTabChange} sx={{ mb: 3 }}>
                         <Tab label="Account" />

@@ -106,26 +106,24 @@ export default function TextbookExchange() {
   };
 
   return (
-
-    <div className="container mx-auto px-4">
-      {/* Header */}
-      <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between">
+    <div className="container mx-auto px-4 space-y-6">
+      <div className="card-surface rounded-3xl p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Textbook Exchange</h1>
-          <p className="text-muted-foreground">Find, sell, or exchange textbooks with other students</p>
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            Exchange
+          </div>
+          <h1 className="mt-4 text-2xl font-semibold text-foreground">Textbook exchange</h1>
+          <p className="text-sm text-muted-foreground">Find, sell, or exchange textbooks with other students</p>
         </div>
-        <div className="mt-4 md:mt-0">
-          <button
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 flex items-center transition-colors"
-          >
+        <div>
+          <button className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 flex items-center transition-colors">
             <Add className="mr-2" fontSize="small" />
             List a Textbook
           </button>
         </div>
       </div>
 
-      {/* Filters and Search */}
-      <div className="bg-card text-card-foreground rounded-lg shadow-md p-6 mb-6 border border-border">
+      <div className="card-surface rounded-3xl p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <div className="relative col-span-2">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
