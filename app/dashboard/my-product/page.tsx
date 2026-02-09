@@ -224,7 +224,9 @@ function MyProductsContent() {
       ) : products.length === 0 ? (
         <div className="text-center py-12">
           <div className="text-muted-foreground mb-4">
-            <Add className="mx-auto h-12 w-12" />
+            <div className="mx-auto h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+              <span className="text-2xl">📦</span>
+            </div>
           </div>
           <h3 className="text-lg font-medium text-foreground mb-2">No products found</h3>
           <p className="text-muted-foreground mb-4">
