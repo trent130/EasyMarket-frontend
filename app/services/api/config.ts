@@ -99,8 +99,8 @@ export const API_CONFIG = {
     
     // Marketplace & Shopping
     MARKETPLACE: {
-      WISHLIST: '/marketplace/wishlist/',
-      WISHLIST_BY_SELLER: '/marketplace/wishlist/by-seller/',
+      WISHLIST: '/marketplace/api/wishlist/',
+      WISHLIST_BY_SELLER: '/marketplace/api/wishlist/by-seller/',
       CART: '/marketplace/cart/',
       CART_ITEMS: '/marketplace/cart/items/',
       CART_ITEM: (id: number) => `/marketplace/cart/items/${id}/`,
