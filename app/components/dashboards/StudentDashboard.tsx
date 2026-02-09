@@ -95,12 +95,12 @@ export const StudentDashboard: React.FC = () => {
         setStats({
           totalTextbooks: textbookOrders.length,
           totalSpent,
-          activeListings: products.total || 0,
+          activeListings: Array.isArray(products) ? products.length : 0,
           completedAssignments: 12, // This would come from academic API
           upcomingDeadlines: 3, // This would come from academic API
           currentGPA: 3.7, // This would come from academic API
           recentOrders: orders.data?.slice(0, 3) || [],
-          recentListings: products.results?.slice(0, 3) || [],
+          recentListings: Array.isArray(products) ? products.slice(0, 3) : [],
           upcomingEvents: [
             { title: 'Midterm Exam - CS101', date: '2024-02-15', type: 'exam' },
             { title: 'Assignment Due - Math201', date: '2024-02-18', type: 'assignment' },

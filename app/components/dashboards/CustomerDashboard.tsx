@@ -76,11 +76,11 @@ export const CustomerDashboard: React.FC = () => {
         setStats({
           totalOrders: orders.meta?.total || 0,
           totalSpent,
-          activeListings: products.total || 0,
+          activeListings: Array.isArray(products) ? products.length : 0,
           wishlistItems: Array.isArray(wishlist) ? wishlist.length : 0,
           cartItems: Array.isArray(cart) ? cart.length : 0,
           recentOrders: orders.data?.slice(0, 3) || [],
-          recentListings: products.results?.slice(0, 3) || []
+          recentListings: Array.isArray(products) ? products.slice(0, 3) : []
         });
       } catch (error) {
         console.error('Failed to fetch customer dashboard data:', error);
