@@ -156,17 +156,22 @@ export default function UserManagement() {
 
   return (
     <AdminOnly>
-      <Box p={3}>
-        <Typography variant="h4" gutterBottom display="flex" alignItems="center">
-          <People sx={{ mr: 1 }} />
-          User Management
-        </Typography>
-        <Typography variant="body1" color="textSecondary" gutterBottom>
-          Manage user accounts, roles, and permissions
-        </Typography>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <Box className="card-surface" sx={{ p: 3 }}>
+          <Typography variant="overline" color="text.secondary">
+            Admin
+          </Typography>
+          <Typography variant="h4" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', mt: 1 }}>
+            <People sx={{ mr: 1 }} />
+            User Management
+          </Typography>
+          <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
+            Manage user accounts, roles, and permissions
+          </Typography>
+        </Box>
 
         {/* Filters */}
-        <Card sx={{ mb: 4 }}>
+        <Card className="card-surface" sx={{ mb: 0 }}>
           <CardContent>
             <Box
               display="flex"
