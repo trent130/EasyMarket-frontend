@@ -75,12 +75,12 @@ function MyProductsContent() {
 
         const response = await productsApiService.getMyProducts(params);
 
-        // Ensure response.results is an array before setting
-        if (Array.isArray(response.results)) {
-          setProducts(response.results);
+        // Response is already an array
+        if (Array.isArray(response)) {
+          setProducts(response);
           setPagination(prev => ({
             ...prev,
-            total: response.total
+            total: response.length
           }));
         } else {
           console.warn('My Products API returned non-array results:', response);
