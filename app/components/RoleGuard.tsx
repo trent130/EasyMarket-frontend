@@ -1,0 +1,55 @@
+'use client';
+
+import { useAuth } from '@/contexts/AuthContext';
+import { UserRole } from '@/types/common';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { CircularProgress, Box } from '@mui/material';
+
+interface RoleGuardProps {
+  children: React.ReactNode;
+  allowedRoles: UserRole[];
+  redirectTo?: string;
+}
+
+export function RoleGuard({ children, allowedRoles, redirectTo = '/dashboard' }: RoleGuardProps) {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && user) {
+      const userRole = user.user_type as UserRole;
+      if (!allowedRoles.includes(userRole)) {
+        router.push(redirectTo);
+      }
+    }
+  }, [user, loading, allowedRoles, redirectTo, router]);
+
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  const userRole = user?.user_type as UserRole;
+  if (!allowedRoles.includes(userRole)) {
+    return null;
+  }
+
+  return <>{children}</>;
+}
+
+// Convenience components for specific roles
+export function AdminOnly({ children }: { children: React.ReactNode }) {
+  return <RoleGuard allowedRoles={['admin']}>{children}</RoleGuard>;
+}
+
+export function StudentOnly({ children }: { children: React.ReactNode }) {
+  return <RoleGuard allowedRoles={['student']}>{children}</RoleGuard>;
+}
+
+export function SellerOnly({ children }: { children: React.ReactNode }) {
+  return <RoleGuard allowedRoles={['admin', 'student']}>{children}</RoleGuard>;
+}

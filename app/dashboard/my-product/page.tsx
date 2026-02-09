@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-
+import { SellerOnly } from '@/components/RoleGuard';
 import {
   Search,
   Add,
@@ -16,11 +16,18 @@ import {
 } from '@mui/icons-material';
 import { Product, Category } from '@/types/product';
 import { productsApiService } from '@/services/api/products';
-import { productsApiService } from '@/services/api/products';
 import { LoadingState } from '@/components/LoadingState';
 import Image from 'next/image';
 
 export default function MyProducts() {
+  return (
+    <SellerOnly>
+      <MyProductsContent />
+    </SellerOnly>
+  );
+}
+
+function MyProductsContent() {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
