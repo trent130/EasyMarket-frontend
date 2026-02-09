@@ -409,40 +409,28 @@ export default function HomePage() {
       </section>
 
       {!isAuthenticated && (
-        <section className="relative overflow-hidden">
-          <div className="absolute inset-0">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary to-accent" />
-            <div className="absolute inset-0 noise-overlay opacity-60" aria-hidden />
-            <div className="absolute -top-10 right-10 h-48 w-48 rounded-full bg-background/40 blur-3xl" />
-            <div className="absolute bottom-0 left-10 h-40 w-40 rounded-full bg-secondary/30 blur-3xl" />
-          </div>
+        <section className="relative overflow-hidden bg-mesh">
+          <div className="absolute inset-0 noise-overlay opacity-40" aria-hidden />
           <div className="container mx-auto relative z-10 px-4 py-16 sm:px-6 md:px-12">
-            <div className="mx-auto max-w-3xl rounded-[32px] border border-primary/40 bg-[radial-gradient(circle_at_top,_hsl(var(--primary)/0.12),_transparent_55%)] bg-clip-padding p-8 shadow-[0_20px_70px_rgba(15,23,42,0.5)] backdrop-blur">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/40 bg-primary-foreground/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground/80">
+            <div className="mx-auto max-w-3xl card-surface rounded-[32px] p-8 shadow-xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 New? Start here
               </div>
-              <h2 className="mt-5 text-3xl font-semibold text-primary-foreground sm:text-4xl">
+              <h2 className="mt-5 text-3xl font-semibold text-foreground sm:text-4xl">
                 Join thousands of students reshaping campus commerce
               </h2>
-              <p className="mt-3 text-primary-foreground/80">
+              <p className="mt-3 text-muted-foreground">
                 Secure accounts, curated pickup zones, and smart alerts make trading on EasyMarket effortless.
               </p>
               <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
                 <Link href="/auth/signup">
-                  <Button
-                    size="lg"
-                    className="w-full sm:w-auto bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/40"
-                  >
+                  <Button size="lg" className="w-full sm:w-auto">
                     <ClientSafeIcon icon={Users} className="mr-2 h-4 w-4" />
                     Create Account
                   </Button>
                 </Link>
                 <Link href="/product">
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="w-full sm:w-auto border-primary/60 text-primary-foreground hover:bg-primary-foreground/20"
-                  >
+                  <Button size="lg" variant="outline" className="w-full sm:w-auto border-border">
                     <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" />
                     Browse Marketplace
                   </Button>
@@ -454,7 +442,7 @@ export default function HomePage() {
                   'Instant chat offers',
                   'Trustworthy student sellers',
                 ].map((label) => (
-                  <div key={label} className="rounded-2xl border border-primary/30 bg-background/60 px-4 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground">
+                  <div key={label} className="rounded-2xl border border-border bg-background/60 px-4 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                     {label}
                   </div>
                 ))}
