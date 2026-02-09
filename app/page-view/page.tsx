@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { staticPagesApi } from '@/services/api/staticpages';
 
@@ -13,7 +13,7 @@ interface StaticPage {
   updated_at: string;
 }
 
-export default function StaticPage() {
+function StaticPageContent() {
   const searchParams = useSearchParams();
   const slug = searchParams.get('slug') || 'about';
   
@@ -70,5 +70,22 @@ export default function StaticPage() {
         <div className="whitespace-pre-wrap">{page.content}</div>
       </article>
     </div>
+  );
+}
+
+export default function StaticPage() {
+  return (
+    <Suspense fallback={
+      <div className="container mx-auto px-6 py-12">
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 w-64 bg-gray-200 rounded"></div>
+          <div className="h-4 w-full bg-gray-200 rounded"></div>
+          <div className="h-4 w-full bg-gray-200 rounded"></div>
+          <div className="h-4 w-3/4 bg-gray-200 rounded"></div>
+        </div>
+      </div>
+    }>
+      <StaticPageContent />
+    </Suspense>
   );
 }
