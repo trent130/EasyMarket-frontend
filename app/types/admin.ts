@@ -1,5 +1,11 @@
-import { User } from "next-auth";
 import { Orders } from "./orders";
+
+interface User {
+    id: string;
+    name?: string | null;
+    email?: string | null;
+    image?: string | null;
+}
 
 export interface AdminDashboardData {
     totalUsers: number;
