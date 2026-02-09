@@ -10,7 +10,8 @@ export type ProductCondition = 'new' | 'likeNew' | 'good' | 'fair' | 'poor';
  */
 export interface ProductConditionOption {
     value: string;
-    display_name: string;
+    label?: string;
+    display_name?: string;
     description?: string;
 }
 
