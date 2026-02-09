@@ -2,6 +2,19 @@ import './globals.css';
 import { Metadata } from 'next';
 import ClientWrapper from './components/ClientWrapper';
 import Script from 'next/script';
+import localFont from 'next/font/local';
+
+const geistSans = localFont({
+  src: './fonts/GeistVF.woff',
+  variable: '--font-sans',
+  weight: '100 900',
+});
+
+const geistMono = localFont({
+  src: './fonts/GeistMonoVF.woff',
+  variable: '--font-mono',
+  weight: '100 900',
+});
 
 export const metadata: Metadata = {
   title: 'EasyMarket',
@@ -119,7 +132,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
         <a 
           href="#main-content" 
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded-md"
