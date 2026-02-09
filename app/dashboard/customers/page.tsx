@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import { format } from 'date-fns';
+import { useState, useEffect, useCallback } from "react";
+import { format } from "date-fns";
 import {
   Table,
   TableBody,
@@ -12,9 +12,9 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { customersApi, type Customer, type CustomerFilters } from '@/services/api/customersApi';
-import { LoadingState as LoadingSpinner } from '@/components/LoadingState';
+import { Card, CardContent } from "@/components/ui/card";
+import { customersApi, type Customer, type CustomerFilters } from "@/services/api/customersApi";
+import { LoadingState as LoadingSpinner } from "@/components/LoadingState";
 
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -22,8 +22,8 @@ export default function CustomersPage() {
   const [filters, setFilters] = useState<CustomerFilters>({
     page: 1,
     per_page: 10,
-    sort_by: 'created_at',
-    sort_order: 'desc',
+    sort_by: "created_at",
+    sort_order: "desc",
   });
   const [meta, setMeta] = useState({
     current_page: 1,
@@ -39,9 +39,7 @@ export default function CustomersPage() {
       setCustomers(response.data);
       setMeta(response.meta);
     } catch (error: unknown) {
-      // Log error for debugging but don't show to user
-      console.error('Failed to fetch customers:', error);
-      // Keep empty customers - component will render empty state
+      console.error("Failed to fetch customers:", error);
     } finally {
       setLoading(false);
     }
@@ -51,26 +49,33 @@ export default function CustomersPage() {
     fetchCustomers();
   }, [fetchCustomers]);
 
-  const handleSort = (field: CustomerFilters['sort_by']) => {
-    setFilters(prev => ({
+  const handleSort = (field: CustomerFilters["sort_by"]) => {
+    setFilters((prev) => ({
       ...prev,
       sort_by: field,
-      sort_order: prev.sort_by === field && prev.sort_order === 'asc' ? 'desc' : 'asc',
+      sort_order: prev.sort_by === field && prev.sort_order === "asc" ? "desc" : "asc",
       page: 1,
     }));
   };
 
   return (
-    <div className="p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Customers</CardTitle>
-        </CardHeader>
-        <CardContent>
+    <div className="space-y-6">
+      <div className="card-surface rounded-3xl p-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          Customers
+        </div>
+        <h1 className="mt-4 text-2xl font-semibold text-foreground">Customer directory</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Review and manage student buyers across your marketplace.
+        </p>
+      </div>
+
+      <Card className="card-surface">
+        <CardContent className="p-6">
           <div className="mb-4 flex items-center gap-4">
             <Input
               placeholder="Search customers..."
-              value={filters.search || ''}
+              value={filters.search || ""}
               onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })}
               className="max-w-sm"
             />
@@ -82,63 +87,38 @@ export default function CustomersPage() {
             </div>
           ) : (
             <>
-              <div className="rounded-md border">
+              <div className="rounded-2xl border border-border overflow-hidden">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead
-                        className="cursor-pointer"
-                        onClick={() => handleSort('name')}
-                      >
+                      <TableHead className="cursor-pointer" onClick={() => handleSort("name")}>
                         Name
-                        {filters.sort_by === 'name' && (
-                          <span className="ml-2">
-                            {filters.sort_order === 'asc' ? '↑' : '↓'}
-                          </span>
+                        {filters.sort_by === "name" && (
+                          <span className="ml-2">{filters.sort_order === "asc" ? "↑" : "↓"}</span>
                         )}
                       </TableHead>
-                      <TableHead
-                        className="cursor-pointer"
-                        onClick={() => handleSort('email')}
-                      >
+                      <TableHead className="cursor-pointer" onClick={() => handleSort("email")}>
                         Email
-                        {filters.sort_by === 'email' && (
-                          <span className="ml-2">
-                            {filters.sort_order === 'asc' ? '↑' : '↓'}
-                          </span>
+                        {filters.sort_by === "email" && (
+                          <span className="ml-2">{filters.sort_order === "asc" ? "↑" : "↓"}</span>
                         )}
                       </TableHead>
-                      <TableHead
-                        className="cursor-pointer"
-                        onClick={() => handleSort('total_orders')}
-                      >
+                      <TableHead className="cursor-pointer" onClick={() => handleSort("total_orders")}>
                         Orders
-                        {filters.sort_by === 'total_orders' && (
-                          <span className="ml-2">
-                            {filters.sort_order === 'asc' ? '↑' : '↓'}
-                          </span>
+                        {filters.sort_by === "total_orders" && (
+                          <span className="ml-2">{filters.sort_order === "asc" ? "↑" : "↓"}</span>
                         )}
                       </TableHead>
-                      <TableHead
-                        className="cursor-pointer"
-                        onClick={() => handleSort('total_spent')}
-                      >
+                      <TableHead className="cursor-pointer" onClick={() => handleSort("total_spent")}>
                         Total Spent
-                        {filters.sort_by === 'total_spent' && (
-                          <span className="ml-2">
-                            {filters.sort_order === 'asc' ? '↑' : '↓'}
-                          </span>
+                        {filters.sort_by === "total_spent" && (
+                          <span className="ml-2">{filters.sort_order === "asc" ? "↑" : "↓"}</span>
                         )}
                       </TableHead>
-                      <TableHead
-                        className="cursor-pointer"
-                        onClick={() => handleSort('created_at')}
-                      >
+                      <TableHead className="cursor-pointer" onClick={() => handleSort("created_at")}>
                         Joined
-                        {filters.sort_by === 'created_at' && (
-                          <span className="ml-2">
-                            {filters.sort_order === 'asc' ? '↑' : '↓'}
-                          </span>
+                        {filters.sort_by === "created_at" && (
+                          <span className="ml-2">{filters.sort_order === "asc" ? "↑" : "↓"}</span>
                         )}
                       </TableHead>
                       <TableHead>Actions</TableHead>
@@ -156,14 +136,12 @@ export default function CustomersPage() {
                         <TableCell>{customer.email}</TableCell>
                         <TableCell>{customer.total_orders}</TableCell>
                         <TableCell>${customer.total_spent.toFixed(2)}</TableCell>
-                        <TableCell>
-                          {format(new Date(customer.created_at), 'MMM d, yyyy')}
-                        </TableCell>
+                        <TableCell>{format(new Date(customer.created_at), "MMM d, yyyy")}</TableCell>
                         <TableCell>
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => window.location.href = `/dashboard/customers/${customer.id}`}
+                            onClick={() => (window.location.href = `/dashboard/customers/${customer.id}`)}
                           >
                             View Details
                           </Button>
@@ -174,7 +152,7 @@ export default function CustomersPage() {
                 </Table>
               </div>
 
-              <div className="mt-4 flex items-center justify-between">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-sm text-muted-foreground">
                   Showing {customers.length} of {meta.total} customers
                 </div>

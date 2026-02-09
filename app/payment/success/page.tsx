@@ -1,9 +1,11 @@
-'use client';
+"use client";
 
-import { useEffect, useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { paymentApiService } from '@/services/api/payment';
-import type { PaymentReceipt } from '@/types/payment';
+import { useEffect, useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { paymentApiService } from "@/services/api/payment";
+import type { PaymentReceipt } from "@/types/payment";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2 } from "lucide-react";
 
 function PaymentSuccessContent() {
   const router = useRouter();
@@ -11,12 +13,12 @@ function PaymentSuccessContent() {
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const transactionId = searchParams?.get('transactionId');
-  const orderId = searchParams?.get('orderId');
+  const transactionId = searchParams?.get("transactionId");
+  const orderId = searchParams?.get("orderId");
 
   useEffect(() => {
     if (!transactionId || !orderId) {
-      setError('Invalid payment information');
+      setError("Invalid payment information");
       return;
     }
 
@@ -25,7 +27,7 @@ function PaymentSuccessContent() {
         const receiptData = await paymentApiService.getPaymentReceipt(transactionId);
         setReceipt(receiptData);
       } catch {
-        setError('Failed to load payment receipt');
+        setError("Failed to load payment receipt");
       }
     };
 
@@ -34,16 +36,13 @@ function PaymentSuccessContent() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
-        <div className="bg-white rounded-lg shadow-md p-6 w-full max-w-md">
-          <h1 className="text-red-600 text-xl font-semibold mb-4">Error</h1>
-          <p className="text-gray-600">{error}</p>
-          <button
-            onClick={() => router.push('/')}
-            className="mt-4 w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700"
-          >
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div className="card-surface w-full max-w-md rounded-3xl p-8 text-center">
+          <h1 className="text-xl font-semibold text-destructive">Payment error</h1>
+          <p className="mt-3 text-sm text-muted-foreground">{error}</p>
+          <Button onClick={() => router.push("/")} className="mt-6 w-full">
             Return to Home
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -51,94 +50,72 @@ function PaymentSuccessContent() {
 
   if (!receipt) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
-      <div className="max-w-3xl mx-auto px-4">
-        <div className="bg-white rounded-lg shadow-md overflow-hidden">
-          <div className="p-6">
-            <div className="text-center mb-8">
-              <div className="mb-4">
-                <svg
-                  className="mx-auto h-12 w-12 text-green-500"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
+    <div className="min-h-screen bg-background">
+      <section className="bg-mesh">
+        <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
+          <div className="card-surface rounded-3xl p-8">
+            <div className="text-center">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-500/10">
+                <CheckCircle2 className="h-8 w-8 text-green-500" />
               </div>
-              <h1 className="text-2xl font-bold text-gray-900">Payment Successful!</h1>
-              <p className="text-gray-600 mt-2">
+              <h1 className="text-2xl font-semibold text-foreground">Payment successful</h1>
+              <p className="mt-2 text-sm text-muted-foreground">
                 Thank you for your payment. Your transaction has been completed.
               </p>
             </div>
 
-            <div className="border-t border-gray-200 pt-8">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Payment Receipt</h2>
-              <div className="space-y-4">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Transaction ID</span>
-                  <span className="font-medium">{receipt.transaction_id}</span>
+            <div className="mt-8 border-t border-border pt-8">
+              <h2 className="text-lg font-semibold text-foreground mb-4">Payment receipt</h2>
+              <div className="space-y-4 text-sm">
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Transaction ID</span>
+                  <span className="font-medium text-foreground">{receipt.transaction_id}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Order ID</span>
-                  <span className="font-medium">#{receipt.order_id}</span>
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Order ID</span>
+                  <span className="font-medium text-foreground">#{receipt.order_id}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Amount Paid</span>
-                  <span className="font-medium">KES {receipt.amount.toFixed(2)}</span>
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Amount paid</span>
+                  <span className="font-medium text-foreground">KES {receipt.amount.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Payment Method</span>
-                  <span className="font-medium">{receipt.payment_method}</span>
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Payment method</span>
+                  <span className="font-medium text-foreground">{receipt.payment_method}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Date</span>
-                  <span className="font-medium">
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Date</span>
+                  <span className="font-medium text-foreground">
                     {new Date(receipt.date).toLocaleDateString()}
                   </span>
                 </div>
               </div>
             </div>
 
-
-
-            <div className="mt-8 space-y-4">
-              <button
-                onClick={() => router.push('/orders')}
-                className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700"
-              >
-                View Orders
-              </button>
-              <button
-                onClick={() => router.push('/products')}
-                className="w-full bg-gray-100 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-200"
-              >
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <Button onClick={() => router.push("/orders")}>View Orders</Button>
+              <Button variant="outline" onClick={() => router.push("/product")}>
                 Continue Shopping
-              </button>
+              </Button>
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
 
 function LoadingFallback() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
     </div>
   );
 }
