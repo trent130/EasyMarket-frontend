@@ -1,58 +1,34 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
-import {
-  Typography,
-  Card,
-  CardContent,
-  CardMedia,
-  Button,
-  Box,
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Slider,
-  SelectChangeEvent
-} from '@mui/material';
-import {
-  ShoppingCart,
-  Favorite,
-  Search,
-  FilterList
-} from '@mui/icons-material';
-import Layout from '../components/Layout';
-import Link from 'next/link';
+import React, { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { marketplaceApiService } from '@/services/api/marketplace';
-import { productsApiService } from '@/services/api/products';
-import {
-  Category,
-  Product,
-  ProductSearchFilters
-} from '@/types/product';
+import { marketplaceApiService } from "@/services/api/marketplace";
+import { productsApiService } from "@/services/api/products";
+import { Category, Product, ProductSearchFilters } from "@/types/product";
+import { Button } from "@/components/ui/button";
+import { ClientSafeIcon } from "@/components/ClientSafeIcon";
+import { Filter, Heart, Search, ShoppingCart } from "lucide-react";
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
-  const query = searchParams.get('q');
+  const query = searchParams.get("q");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<Category[]>([]);
   const [filters, setFilters] = useState<ProductSearchFilters>({
-    query: query || '',
+    query: query || "",
     category: undefined,
     min_price: 0,
     max_price: 1000,
     page: 1,
     page_size: 12,
-    sort_by: 'popularity',
+    sort_by: "popularity",
   });
   const [showFilters, setShowFilters] = useState(false);
   const { toast } = useToast();
 
-  // Fetch categories
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -63,14 +39,13 @@ function SearchPageContent() {
           setCategories([]);
         }
       } catch (error) {
-        console.error('Failed to fetch categories:', error);
+        console.error("Failed to fetch categories:", error);
         setCategories([]);
       }
     };
     fetchCategories();
   }, []);
 
-  // Perform search
   useEffect(() => {
     const performSearch = async () => {
       if (!filters.query && !filters.category) {
@@ -83,26 +58,30 @@ function SearchPageContent() {
       try {
         const mapSortOption = (sortBy?: string) => {
           switch (sortBy) {
-            case 'priceAsc': return 'price_asc';
-            case 'priceDesc': return 'price_desc';
-            case 'newest': return 'newest';
-            case 'rating':
-            case 'popularity':
-            default: return 'relevance';
+            case "priceAsc":
+              return "price_asc";
+            case "priceDesc":
+              return "price_desc";
+            case "newest":
+              return "newest";
+            case "rating":
+            case "popularity":
+            default:
+              return "relevance";
           }
         };
 
         const searchResults = await marketplaceApiService.search({
-          query: filters.query || '',
+          query: filters.query || "",
           category: filters.category ? String(filters.category) : undefined,
           min_price: filters.min_price,
           max_price: filters.max_price,
           sort_by: mapSortOption(filters.sort_by),
-          page: filters.page
+          page: filters.page,
         });
         setProducts(searchResults);
       } catch (e: unknown) {
-        console.error('Failed to fetch search results:', e);
+        console.error("Failed to fetch search results:", e);
         setProducts([]);
       } finally {
         setLoading(false);
@@ -113,9 +92,9 @@ function SearchPageContent() {
   }, [filters]);
 
   const handleFilterChange = (field: keyof ProductSearchFilters, value: string | number | boolean | undefined) => {
-    setFilters(prev => ({
+    setFilters((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
@@ -127,10 +106,10 @@ function SearchPageContent() {
     try {
       await marketplaceApiService.addToCart({ product: product.id, quantity: 1 });
       toast({
-        description: 'Product added to cart successfully.'
+        description: "Product added to cart successfully.",
       });
     } catch (e: unknown) {
-      const errorMessage = e instanceof Error ? e.message : 'Failed to add to cart';
+      const errorMessage = e instanceof Error ? e.message : "Failed to add to cart";
       toast({
         variant: "destructive",
         title: "Uh oh! Something went wrong.",
@@ -143,10 +122,10 @@ function SearchPageContent() {
     try {
       await marketplaceApiService.addToWishlist(product.id);
       toast({
-        description: 'Product added to wishlist successfully.'
+        description: "Product added to wishlist successfully.",
       });
     } catch (e: unknown) {
-      const errorMessage = e instanceof Error ? e.message : 'Failed to add to wishlist';
+      const errorMessage = e instanceof Error ? e.message : "Failed to add to wishlist";
       toast({
         variant: "destructive",
         title: "Uh oh! Something went wrong.",
@@ -156,211 +135,181 @@ function SearchPageContent() {
   };
 
   return (
-    <Layout>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" gutterBottom>
-          Search Results {query && `for "${query}"`}
-        </Typography>
-
-        {/* Search Field */}
-        <Box component="form" onSubmit={handleSearch} sx={{ mb: 2 }}>
-          <TextField
-            fullWidth
-            variant="outlined"
-            placeholder="Search products..."
-            value={filters.query}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleFilterChange('query', e.target.value)}
-            InputProps={{
-              startAdornment: <Search sx={{ mr: 1, color: 'text.secondary' }} />
-            }}
-          />
-        </Box>
-
-        {/* Filters Toggle */}
-        <Button
-          startIcon={<FilterList />}
-          onClick={() => setShowFilters(!showFilters)}
-          sx={{ mb: 2 }}
-        >
-          {showFilters ? 'Hide Filters' : 'Show Filters'}
-        </Button>
-
-        {/* Filters Section */}
-        {showFilters && (
-          <Box
-            sx={{
-              mb: 3,
-              p: 2,
-              border: '1px solid #e0e0e0',
-              borderRadius: 1,
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: '1fr',
-                md: 'repeat(3, 1fr)'
-              },
-              gap: 2
-            }}
-          >
-            {/* Category */}
-            <FormControl fullWidth>
-              <InputLabel>Category</InputLabel>
-              <Select
-                value={filters.category || ''}
-                label="Category"
-                onChange={(e: SelectChangeEvent<number>) =>
-                  handleFilterChange('category', e.target.value)
-                }
-              >
-                <MenuItem value="">All Categories</MenuItem>
-                {categories.map((category: Category) => (
-                  <MenuItem key={category.id} value={category.id}>
-                    {category.name}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
-            {/* Sort By */}
-            <FormControl fullWidth>
-              <InputLabel>Sort By</InputLabel>
-              <Select
-                value={filters.sort_by || 'popularity'}
-                label="Sort By"
-                onChange={(e: SelectChangeEvent<string>) =>
-                  handleFilterChange('sort_by', e.target.value)
-                }
-              >
-                <MenuItem value="priceAsc">Price: Low to High</MenuItem>
-                <MenuItem value="priceDesc">Price: High to Low</MenuItem>
-                <MenuItem value="newest">Newest First</MenuItem>
-                <MenuItem value="rating">Highest Rated</MenuItem>
-                <MenuItem value="popularity">Most Popular</MenuItem>
-              </Select>
-            </FormControl>
-
-            {/* Price Range */}
-            <Box>
-              <Typography gutterBottom>Price Range</Typography>
-              <Slider
-                value={[filters.min_price || 0, filters.max_price || 1000]}
-                onChange={(_: Event, newValue: number | number[]) => {
-                  if (Array.isArray(newValue)) {
-                    handleFilterChange('min_price', newValue[0]);
-                    handleFilterChange('max_price', newValue[1]);
-                  }
-                }}
-                valueLabelDisplay="auto"
-                min={0}
-                max={1000}
-                step={10}
+    <div className="min-h-screen bg-background">
+      <section className="bg-mesh">
+        <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                Search
+              </div>
+              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl">
+                Search results {query && `for "${query}"`}
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+                Find verified listings from students across your campus.
+              </p>
+            </div>
+            <Button variant="outline" className="border-border" onClick={() => setShowFilters(!showFilters)}>
+              <ClientSafeIcon icon={Filter} className="mr-2 h-4 w-4" />
+              {showFilters ? "Hide Filters" : "Show Filters"}
+            </Button>
+          </div>
+          <form onSubmit={handleSearch} className="mt-8">
+            <div className="relative">
+              <ClientSafeIcon icon={Search} className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Search products..."
+                value={filters.query}
+                onChange={(e) => handleFilterChange("query", e.target.value)}
+                className="w-full rounded-2xl border border-input bg-background/80 py-3 pl-11 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               />
-            </Box>
-          </Box>
-        )}
+            </div>
+          </form>
+        </div>
+      </section>
 
-        {/* Products Section */}
-        {loading && <Typography>Loading products...</Typography>}
-
-        {!loading && products.length === 0 ? (
-          <Typography>No products found matching your search.</Typography>
-        ) : (
-          <Box
-            display="grid"
-            gridTemplateColumns={{
-              xs: '1fr',
-              sm: '1fr 1fr',
-              md: '1fr 1fr 1fr'
-            }}
-            gap={3}
-          >
-            {products.map((product: Product) => (
-              <Box key={product.id}>
-                <Card
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    height: '100%',
-                    transition: '0.3s',
-                    '&:hover': {
-                      boxShadow: 6,
-                      transform: 'translateY(-4px)',
-                    },
-                  }}
+      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+        {showFilters && (
+          <div className="card-surface rounded-3xl p-6">
+            <div className="grid gap-4 md:grid-cols-3">
+              <div>
+                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  Category
+                </label>
+                <select
+                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground"
+                  value={filters.category || ""}
+                  onChange={(e) => handleFilterChange("category", e.target.value ? Number(e.target.value) : undefined)}
                 >
-                  <CardMedia
-                    component="img"
-                    height="200"
-                    image={product.imageUrl || '/placeholder.png'}
-                    alt={product.title}
-                    sx={{ objectFit: 'cover' }}
-                  />
-                  <CardContent sx={{ flexGrow: 1 }}>
-                    <Typography gutterBottom variant="h6" component="div">
-                      {product.title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" paragraph>
-                      {product.description?.slice(0, 100)}...
-                    </Typography>
-                    <Typography variant="h6" color="primary">
-                      ${product.price.toFixed(2)}
-                    </Typography>
-                  </CardContent>
-                  <Box sx={{ p: 2 }}>
-                    <Button
-                      variant="contained"
-                      color="primary"
-                      fullWidth
-                      startIcon={<ShoppingCart />}
-                      onClick={() => handleAddToCart(product)}
-                      sx={{ mb: 1 }}
-                    >
-                      Add to Cart
-                    </Button>
-                    <Button
-                      variant="outlined"
-                      color="secondary"
-                      fullWidth
-                      startIcon={<Favorite />}
-                      onClick={() => handleAddToWishlist(product)}
-                    >
-                      Wishlist
-                    </Button>
-                    <Button
-                      component={Link}
-                      href={`/product/${product.slug}`}
-                      fullWidth
-                      sx={{ mt: 1 }}
-                    >
-                      View Details
-                    </Button>
-                  </Box>
-                </Card>
-              </Box>
-            ))}
-          </Box>
+                  <option value="">All Categories</option>
+                  {categories.map((category: Category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  Sort by
+                </label>
+                <select
+                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground"
+                  value={filters.sort_by || "popularity"}
+                  onChange={(e) => handleFilterChange("sort_by", e.target.value)}
+                >
+                  <option value="priceAsc">Price: Low to High</option>
+                  <option value="priceDesc">Price: High to Low</option>
+                  <option value="newest">Newest First</option>
+                  <option value="rating">Highest Rated</option>
+                  <option value="popularity">Most Popular</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  Price range
+                </label>
+                <div className="mt-3 grid gap-2">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>${filters.min_price ?? 0}</span>
+                    <span>${filters.max_price ?? 1000}</span>
+                  </div>
+                  <div className="grid gap-2">
+                    <input
+                      type="range"
+                      min={0}
+                      max={1000}
+                      step={10}
+                      value={filters.min_price ?? 0}
+                      onChange={(e) => handleFilterChange("min_price", Number(e.target.value))}
+                      className="w-full"
+                    />
+                    <input
+                      type="range"
+                      min={0}
+                      max={1000}
+                      step={10}
+                      value={filters.max_price ?? 1000}
+                      onChange={(e) => handleFilterChange("max_price", Number(e.target.value))}
+                      className="w-full"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
-      </Box>
-    </Layout>
+
+        <div className="mt-10">
+          {loading && <p className="text-sm text-muted-foreground">Loading products...</p>}
+
+          {!loading && products.length === 0 ? (
+            <div className="card-surface rounded-3xl p-10 text-center">
+              <p className="text-sm text-muted-foreground">No products found matching your search.</p>
+            </div>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {products.map((product: Product) => (
+                <div key={product.id} className="card-surface rounded-3xl overflow-hidden">
+                  <div className="h-48 w-full overflow-hidden">
+                    <img
+                      src={product.imageUrl || "/placeholder.png"}
+                      alt={product.title}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="p-5">
+                    <h3 className="text-lg font-semibold text-foreground line-clamp-2">{product.title}</h3>
+                    <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
+                      {product.description?.slice(0, 100)}...
+                    </p>
+                    <p className="mt-4 text-xl font-semibold text-primary">
+                      ${product.price.toFixed(2)}
+                    </p>
+                    <div className="mt-5 grid gap-2">
+                      <Button onClick={() => handleAddToCart(product)}>
+                        <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" /> Add to Cart
+                      </Button>
+                      <Button variant="outline" onClick={() => handleAddToWishlist(product)}>
+                        <ClientSafeIcon icon={Heart} className="mr-2 h-4 w-4" /> Wishlist
+                      </Button>
+                      <Button variant="ghost" asChild>
+                        <Link href={`/product/${product.slug}`}>
+                          View details
+                        </Link>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
 function SearchPageFallback() {
   return (
-    <Layout>
-      <Box sx={{ mb: 4 }}>
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
         <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-gray-300 rounded w-1/3"></div>
-          <div className="h-12 bg-gray-300 rounded"></div>
-          <div className="h-8 bg-gray-300 rounded w-1/4"></div>
+          <div className="h-8 bg-muted/70 rounded w-1/3"></div>
+          <div className="h-12 bg-muted/70 rounded"></div>
+          <div className="h-8 bg-muted/70 rounded w-1/4"></div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="bg-gray-300 rounded-lg h-64"></div>
+              <div key={i} className="bg-muted/70 rounded-3xl h-64"></div>
             ))}
           </div>
         </div>
-      </Box>
-    </Layout>
+      </div>
+    </div>
   );
 }
 
