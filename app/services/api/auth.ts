@@ -30,20 +30,9 @@ export const authApiService = {
   // Authentication
   async login(credentials: LoginCredentials): Promise<AuthTokens> {
     try {
-      console.log('Making login request with:', {
-        url: '/users/signin/',
-        credentials: { ...credentials, password: '[REDACTED]' }
-      });
-
       const response = await authApi.login({
         username: credentials.username_or_email,
         password: credentials.password
-      });
-
-      console.log('Login response data:', {
-        ...response,
-        access: response.access ? '[TOKEN]' : undefined,
-        refresh: response.refresh ? '[TOKEN]' : undefined
       });
 
       const token = response.access;
