@@ -38,13 +38,6 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
       } catch (err) {
         console.error('Error fetching conditions:', err);
         setError('Failed to load conditions');
-        // Use fallback conditions
-        setConditions([
-          { value: 'new', label: 'New' },
-          { value: 'like_new', label: 'Like New' },
-          { value: 'good', label: 'Good' },
-          { value: 'fair', label: 'Fair' },
-        ]);
       } finally {
         setLoading(false);
       }
@@ -102,7 +95,7 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
       </div>
       {error && (
         <p className="mt-1 text-sm text-destructive">
-          {error} (using fallback options)
+          {error}
         </p>
       )}
     </div>
