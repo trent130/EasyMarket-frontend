@@ -7,6 +7,7 @@ import { WishlistItem } from '@/types/api';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Heart, ShoppingCart, Trash2, ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -94,17 +95,13 @@ export default function WishlistPage() {
                 </div>
 
                 {wishlistItems.length === 0 ? (
-                    <div className="text-center py-16">
-                        <Heart className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
-                        <h2 className="text-2xl font-semibold text-foreground mb-2">Your wishlist is empty</h2>
-                        <p className="text-muted-foreground mb-6">Save items you love to your wishlist and shop them later.</p>
-                        <Link href="/product">
-                            <Button>
-                                <ShoppingCart className="mr-2 h-4 w-4" />
-                                Browse Products
-                            </Button>
-                        </Link>
-                    </div>
+                    <EmptyState
+                        icon={Heart}
+                        title="Your wishlist is empty"
+                        description="Save items you love to your wishlist and shop them later."
+                        actionLabel="Browse Products"
+                        actionHref="/product"
+                    />
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {wishlistItems.map((item: WishlistItem) => (
