@@ -30,7 +30,7 @@ const sidebarLinks = [
 export function DashboardSidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
-  const isAdmin = user?.userType === 'admin';
+  const isAdmin = user?.user_type === 'admin';
 
   return (
     <aside className="hidden md:flex w-64 border-r border-border bg-background/50 backdrop-blur">
