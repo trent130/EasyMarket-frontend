@@ -171,14 +171,17 @@ export default function MessageList() {
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto p-4">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-3">
+      <div className="space-y-6">
+        <div className="card-surface rounded-3xl p-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            Messages
+          </div>
+          <div className="mt-4 flex items-center gap-3">
             <div className="p-2 bg-primary/10 rounded-lg">
               <MessageCircle className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-foreground">Messages</h1>
+              <h1 className="text-2xl font-semibold text-foreground">Message center</h1>
               <p className="text-sm text-muted-foreground">Manage your conversations</p>
             </div>
           </div>
