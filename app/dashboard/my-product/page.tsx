@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { SellerOnly } from '@/components/RoleGuard';
 import {
   Search,
-  Add,
   Edit,
   Delete,
   Visibility,
@@ -18,6 +17,7 @@ import { Product, Category } from '@/types/product';
 import { productsApiService } from '@/services/api/products';
 import { LoadingState } from '@/components/LoadingState';
 import Image from 'next/image';
+import { AddProductButton } from '@/components/Product/addProductButton';
 
 export default function MyProducts() {
   return (
@@ -155,13 +155,7 @@ function MyProductsContent() {
           <p className="text-sm text-muted-foreground">Manage your product listings</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
-          <button
-            onClick={() => console.log('Add product modal not implemented')}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 flex items-center justify-center transition-colors"
-          >
-            <Add className="mr-2" fontSize="small" />
-            Add Product
-          </button>
+          <AddProductButton />
           <button className="px-4 py-2 bg-muted text-muted-foreground rounded-md hover:bg-muted/80 flex items-center justify-center transition-colors">
             <CloudUpload className="mr-2" fontSize="small" />
             Import
