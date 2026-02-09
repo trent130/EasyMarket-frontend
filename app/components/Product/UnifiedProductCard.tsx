@@ -385,7 +385,7 @@ function SimpleProductCard({ product }: { product: Product }) {
 
   return (
     <Link href={`/product/${productSlug}`}>
-      <div className="group relative bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden transition-transform hover:scale-[1.02] h-full">
+      <div className="group relative card-surface rounded-3xl overflow-hidden transition-transform hover:scale-[1.02] h-full">
         <div className="aspect-square w-full overflow-hidden">
           <Image
             src={productImage}
@@ -396,10 +396,10 @@ function SimpleProductCard({ product }: { product: Product }) {
           />
         </div>
         <div className="p-4 flex flex-col h-full">
-          <h3 className="text-base sm:text-lg font-medium text-gray-900 dark:text-gray-100 line-clamp-2">
+          <h3 className="text-base sm:text-lg font-medium text-foreground line-clamp-2">
             {product.title || 'Untitled Product'}
           </h3>
-          <p className="mt-1 text-xs sm:text-sm text-gray-500 dark:text-gray-400 line-clamp-2 flex-grow">
+          <p className="mt-1 text-xs sm:text-sm text-muted-foreground line-clamp-2 flex-grow">
             {product.description || 'No description available'}
           </p>
           <div className="mt-3 flex items-center justify-between">
@@ -407,9 +407,9 @@ function SimpleProductCard({ product }: { product: Product }) {
               ksh {productPrice.toFixed(2)}
             </p>
             {productStock > 0 ? (
-              <span className="text-xs sm:text-sm text-green-600 dark:text-green-400">In Stock</span>
+              <span className="text-xs sm:text-sm text-emerald-600">In Stock</span>
             ) : (
-              <span className="text-xs sm:text-sm text-red-600 dark:text-red-400">Out of Stock</span>
+              <span className="text-xs sm:text-sm text-destructive">Out of Stock</span>
             )}
           </div>
         </div>

@@ -28,15 +28,15 @@ const Footer = () => {
 
   if (isLoading) {
     return (
-      <footer className="bg-white dark:bg-gray-900 mt-auto">
+      <footer className="bg-background mt-auto border-t border-border">
         <div className="container mx-auto px-6 py-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 animate-pulse">
             {[1, 2, 3].map((i) => (
               <div key={i} className="space-y-8">
-                <div className="h-6 w-32 bg-gray-200 rounded"></div>
+                <div className="h-6 w-32 bg-muted/70 rounded"></div>
                 <div className="space-y-4">
                   {[1, 2, 3, 4].map((j) => (
-                    <div key={j} className="h-4 w-48 bg-gray-200 rounded"></div>
+                    <div key={j} className="h-4 w-48 bg-muted/70 rounded"></div>
                   ))}
                 </div>
               </div>
@@ -49,8 +49,8 @@ const Footer = () => {
 
   if (error) {
     return (
-      <footer className="bg-white dark:bg-gray-900 mt-auto">
-        <div className="container mx-auto px-6 py-12 text-center text-red-500">
+      <footer className="bg-background mt-auto border-t border-border">
+        <div className="container mx-auto px-6 py-12 text-center text-destructive">
           {error}
         </div>
       </footer>
@@ -58,18 +58,18 @@ const Footer = () => {
   }
 
   return (
-    <footer className="bg-white dark:bg-gray-900 mt-auto">
+    <footer className="bg-background mt-auto border-t border-border">
       <div className="container mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Quick Links */}
           <div className="space-y-8">
-            <h4 className="text-xl font-semibold text-gray-900 dark:text-white">Quick Links</h4>
+            <h4 className="text-xl font-semibold text-foreground">Quick Links</h4>
             <ul className="space-y-4">
               {footerData?.quickLinks?.map((link) => (
                 <li key={link.id}>
                   <a
                     href={link.url}
-                    className="text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors text-lg"
+                    className="text-muted-foreground hover:text-foreground transition-colors text-lg"
                   >
                     {link.title}
                   </a>
@@ -80,13 +80,13 @@ const Footer = () => {
 
           {/* Categories */}
           <div className="space-y-8">
-            <h4 className="text-xl font-semibold text-gray-900 dark:text-white">Categories</h4>
+            <h4 className="text-xl font-semibold text-foreground">Categories</h4>
             <ul className="space-y-4">
               {footerData?.categories?.map((category) => (
                 <li key={category.id}>
                   <a
                     href={category.url}
-                    className="text-gray-600 dark:text-gray-400 hover:text-black dark:hover:text-white transition-colors text-lg"
+                    className="text-muted-foreground hover:text-foreground transition-colors text-lg"
                   >
                     {category.title}
                   </a>
@@ -97,12 +97,12 @@ const Footer = () => {
 
           {/* Contact Us */}
           <div className="space-y-8">
-            <h4 className="text-xl font-semibold text-gray-900 dark:text-white">Contact Us</h4>
+            <h4 className="text-xl font-semibold text-foreground">Contact Us</h4>
             <ul className="space-y-6">
               {footerData?.contactInfo?.address && (
                 <li className="flex items-start space-x-4">
-                  <MapPin className="h-6 w-6 text-gray-400 flex-shrink-0 mt-1" />
-                  <span className="text-gray-600 dark:text-gray-400 text-lg">
+                  <MapPin className="h-6 w-6 text-muted-foreground flex-shrink-0 mt-1" />
+                  <span className="text-muted-foreground text-lg">
                     {footerData.contactInfo.address.street},
                     <br />
                     {footerData.contactInfo.address.city}, {footerData.contactInfo.address.state} {footerData.contactInfo.address.postal_code}
@@ -111,16 +111,16 @@ const Footer = () => {
               )}
               {footerData?.contactInfo?.phone && (
                 <li className="flex items-center space-x-4">
-                  <Phone className="h-6 w-6 text-gray-400 flex-shrink-0" />
-                  <span className="text-gray-600 dark:text-gray-400 text-lg">
+                  <Phone className="h-6 w-6 text-muted-foreground flex-shrink-0" />
+                  <span className="text-muted-foreground text-lg">
                     {footerData.contactInfo.phone}
                   </span>
                 </li>
               )}
               {footerData?.contactInfo?.email && (
                 <li className="flex items-center space-x-4">
-                  <Mail className="h-6 w-6 text-gray-400 flex-shrink-0" />
-                  <span className="text-gray-600 dark:text-gray-400 text-lg">
+                  <Mail className="h-6 w-6 text-muted-foreground flex-shrink-0" />
+                  <span className="text-muted-foreground text-lg">
                     {footerData.contactInfo.email}
                   </span>
                 </li>
@@ -129,8 +129,8 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="border-t border-gray-200 dark:border-gray-700 pt-8 mt-12">
-          <p className="text-center text-gray-600 dark:text-gray-400 text-lg">
+        <div className="border-t border-border pt-8 mt-12">
+          <p className="text-center text-muted-foreground text-lg">
             © {new Date().getFullYear()} EasyMarket. All rights reserved.
           </p>
         </div>

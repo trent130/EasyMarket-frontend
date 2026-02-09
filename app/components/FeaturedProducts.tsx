@@ -36,7 +36,7 @@ export const FeaturedProducts = ({ products: initialProducts }: { products?: Pro
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {[...Array(6)].map((_, index) => (
-          <LoadingState key={index} variant="skeleton" className="h-[300px] rounded-lg" />
+          <LoadingState key={index} variant="skeleton" className="h-[300px] rounded-3xl" />
         ))}
       </div>
     );
@@ -49,7 +49,7 @@ export const FeaturedProducts = ({ products: initialProducts }: { products?: Pro
           <UnifiedProductCard key={product.id || product.slug} product={product} variant="simple" />
         ))
       ) : (
-        <div className="col-span-full text-center py-8 text-gray-500">
+        <div className="col-span-full text-center py-8 text-muted-foreground">
           No featured products available at the moment.
         </div>
       )}

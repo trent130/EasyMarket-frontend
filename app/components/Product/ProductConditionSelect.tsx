@@ -54,7 +54,7 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
 
   if (error && conditions.length === 0) {
     return (
-      <select disabled className={`${className} border-red-300`}>
+      <select disabled className={`${className} border-destructive`}>
         <option>Error loading conditions</option>
       </select>
     );
@@ -68,9 +68,9 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
         required={required}
         disabled={disabled}
         className={`
-          w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm
-          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
-          disabled:bg-gray-100 disabled:cursor-not-allowed
+          w-full px-3 py-2 border border-input rounded-md shadow-sm bg-background
+          focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary
+          disabled:bg-muted disabled:cursor-not-allowed
           ${className}
         `}
       >
@@ -84,7 +84,7 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
         ))}
       </select>
       {error && (
-        <p className="mt-1 text-sm text-red-600">
+        <p className="mt-1 text-sm text-destructive">
           {error} (using fallback options)
         </p>
       )}

@@ -107,7 +107,7 @@ export interface BaseDashboardProps {
 // ============================================================================
 
 const StatCardSkeleton = memo(() => (
-  <Card sx={{ height: '100%', boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+  <Card className="card-surface" sx={{ height: '100%' }}>
     <CardContent sx={{ p: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <Box sx={{ flex: 1 }}>
@@ -145,14 +145,13 @@ const StatCardComponent = memo<StatCard>(({
   if (loading) return <StatCardSkeleton />;
 
   return (
-    <Card 
-      sx={{ 
+    <Card
+      className="card-surface"
+      sx={{
         height: '100%',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
         transition: 'all 0.3s ease-in-out',
         cursor: onClick ? 'pointer' : 'default',
         '&:hover': {
-          boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
           transform: onClick ? 'translateY(-2px)' : 'none',
         },
       }}
@@ -235,10 +234,10 @@ const QuickActionComponent = memo<QuickAction>(({
   <button
     onClick={action}
     disabled={disabled}
-    className={`w-full p-6 text-left border border-border rounded-lg transition-all duration-200 bg-card relative
-      ${disabled 
-        ? 'opacity-50 cursor-not-allowed' 
-        : 'hover:shadow-md hover:border-primary/50 hover:bg-accent cursor-pointer'
+    className={`w-full p-6 text-left border border-border rounded-2xl transition-all duration-200 bg-card relative
+      ${disabled
+        ? 'opacity-50 cursor-not-allowed'
+        : 'hover:border-primary/40 hover:bg-accent/40 cursor-pointer'
       }`}
   >
     {badge && (
@@ -286,9 +285,9 @@ const RecentItemComponent = memo<RecentItem>(({
   type,
   onClick 
 }) => (
-  <div 
-    className={`flex items-center p-3 border border-border rounded-lg bg-card transition-all duration-200 
-      ${onClick ? 'hover:border-primary/50 hover:shadow-sm cursor-pointer' : ''}`}
+  <div
+    className={`flex items-center p-3 border border-border rounded-2xl bg-background/70 transition-all duration-200 
+      ${onClick ? 'hover:border-primary/40 cursor-pointer' : ''}`}
     onClick={onClick}
   >
     {imageUrl && (
@@ -345,7 +344,7 @@ const RecentItemComponent = memo<RecentItem>(({
 RecentItemComponent.displayName = 'RecentItemComponent';
 
 const SectionSkeleton = memo(() => (
-  <Card className="shadow-sm h-full">
+  <Card className="card-surface h-full">
     <CardContent className="p-6">
       <Skeleton variant="text" width="40%" height={32} sx={{ mb: 3 }} />
       <div className="space-y-3">
@@ -427,37 +426,35 @@ export const BaseDashboard: React.FC<BaseDashboardProps> = ({
 
   return (
     <Box sx={{ width: '100%', maxWidth, px: 0 }}>
-      {/* Header */}
-      <Box sx={{ mb: compactMode ? 2 : 3, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <Box>
-          <Typography 
-            variant={compactMode ? 'h5' : 'h4'} 
-            gutterBottom 
-            sx={{ display: 'flex', alignItems: 'center', fontWeight: 600 }}
-          >
-            {icon}
-            <Box component="span" sx={{ ml: 2 }}>
-              {title}
-            </Box>
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            {subtitle}
-          </Typography>
-        </Box>
-        {headerActions && (
+      <Box className="card-surface" sx={{ mb: compactMode ? 2 : 3, p: 3 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <Box>
-            {headerActions}
+            <Typography variant="overline" color="text.secondary">
+              Dashboard
+            </Typography>
+            <Typography
+              variant={compactMode ? 'h5' : 'h4'}
+              gutterBottom
+              sx={{ display: 'flex', alignItems: 'center', fontWeight: 600 }}
+            >
+              {icon}
+              <Box component="span" sx={{ ml: 2 }}>
+                {title}
+              </Box>
+            </Typography>
+            <Typography variant="body1" color="text.secondary">
+              {subtitle}
+            </Typography>
           </Box>
-        )}
+          {headerActions && <Box>{headerActions}</Box>}
+        </Box>
       </Box>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: spacing }}>
         {/* User Info Card */}
         {showUserInfo && userInfoContent && (
-          <Card sx={{ boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
-            <CardContent sx={{ p: cardPadding }}>
-              {userInfoContent}
-            </CardContent>
+          <Card className="card-surface">
+            <CardContent sx={{ p: cardPadding }}>{userInfoContent}</CardContent>
           </Card>
         )}
 
@@ -485,7 +482,7 @@ export const BaseDashboard: React.FC<BaseDashboardProps> = ({
 
         {/* Quick Actions */}
         {showQuickActions && quickActions.length > 0 && (
-          <Card sx={{ boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
+          <Card className="card-surface">
             <CardContent sx={{ p: cardPadding }}>
               <Typography 
                 variant="h6" 
@@ -533,7 +530,7 @@ export const BaseDashboard: React.FC<BaseDashboardProps> = ({
                 : section.items;
 
               return (
-                <Card key={sectionIndex} sx={{ boxShadow: '0 2px 8px rgba(0,0,0,0.1)', height: '100%' }}>
+                <Card key={sectionIndex} className="card-surface" sx={{ height: '100%' }}>
                   <CardContent sx={{ p: cardPadding }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

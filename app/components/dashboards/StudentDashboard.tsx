@@ -157,21 +157,21 @@ export const StudentDashboard: React.FC = () => {
       description: 'List your used books',
       icon: <Store />,
       action: () => router.push('/dashboard/my-product'),
-      color: 'bg-green-50 text-green-600'
+      color: 'bg-secondary text-foreground'
     },
     {
       title: 'View Assignments',
       description: 'Check due dates',
       icon: <Assignment />,
       action: () => router.push('/dashboard/assignments'),
-      color: 'bg-purple-50 text-purple-600'
+      color: 'bg-accent/20 text-accent-foreground'
     },
     {
       title: 'Academic Calendar',
       description: 'Important dates',
       icon: <CalendarToday />,
       action: () => router.push('/dashboard/calendar'),
-      color: 'bg-orange-50 text-orange-600'
+      color: 'bg-muted text-foreground'
     }
   ];
 

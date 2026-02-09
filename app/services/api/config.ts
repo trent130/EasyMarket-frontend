@@ -186,7 +186,7 @@ export const API_CONFIG = {
     
     // Static Pages & Content
     PAGES: {
-      FOOTER: '/footer/',
+      FOOTER: '/api/footer/',
       STATIC_PAGES: '/staticpages/',
       STATIC_PAGE: (slug: string) => `/staticpages/${slug}/`,
       FAQ: '/staticpages/faq/',
