@@ -27,9 +27,8 @@ export default function StaticPage() {
         setLoading(true);
         const data = await staticPagesApi.getPage(slug);
         setPage(data);
-      } catch (err) {
+      } catch {
         setError('Failed to load page');
-        console.error(err);
       } finally {
         setLoading(false);
       }

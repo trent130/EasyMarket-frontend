@@ -126,11 +126,16 @@ export default function CalendarPage() {
     }
 
     return (
-        <div className="max-w-7xl mx-auto p-6">
-            <div className="flex items-center justify-between mb-8">
+        <div className="space-y-6">
+            <div className="card-surface rounded-3xl p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-center space-x-4">
                     <Calendar className="w-6 h-6 text-primary dark:text-primary" />
-                    <h2 className="text-2xl font-bold text-foreground">Calendar</h2>
+                    <div>
+                        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                            Calendar
+                        </div>
+                        <h2 className="mt-3 text-2xl font-semibold text-foreground">Events overview</h2>
+                    </div>
                 </div>
                 <div className="flex items-center space-x-4">
                     <button
@@ -151,7 +156,7 @@ export default function CalendarPage() {
                 </div>
             </div>
 
-            <div className="bg-card text-card-foreground rounded-lg shadow-lg overflow-hidden border border-border">
+            <div className="card-surface rounded-3xl overflow-hidden">
                 <div className="grid grid-cols-7 gap-px bg-border">
                     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
                         <div
@@ -167,7 +172,7 @@ export default function CalendarPage() {
                 </div>
             </div>
 
-            <div className="mt-6 bg-card text-card-foreground rounded-lg shadow-lg p-4 border border-border">
+            <div className="card-surface rounded-3xl p-4">
                 <h4 className="text-lg font-semibold text-foreground mb-4">Event Types</h4>
                 <div className="flex flex-wrap gap-4">
                     <div className="flex items-center space-x-2">

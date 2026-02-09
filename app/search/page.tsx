@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { marketplaceApiService } from "@/services/api/marketplace";
 import { productsApiService } from "@/services/api/products";
@@ -255,11 +256,12 @@ function SearchPageContent() {
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((product: Product) => (
                 <div key={product.id} className="card-surface rounded-3xl overflow-hidden">
-                  <div className="h-48 w-full overflow-hidden">
-                    <img
+                  <div className="h-48 w-full overflow-hidden relative">
+                    <Image
                       src={product.imageUrl || "/placeholder.png"}
                       alt={product.title}
-                      className="h-full w-full object-cover"
+                      fill
+                      className="object-cover"
                     />
                   </div>
                   <div className="p-5">
