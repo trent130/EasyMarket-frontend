@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { AdminOnly } from '@/components/RoleGuard';
 import {
   Box,
   Card,
@@ -396,6 +397,6 @@ export default function UserManagement() {
           </DialogActions>
         </Dialog>
       </Box>
-    </RoleBasedAccess>
+    </AdminOnly>
   );
 }
