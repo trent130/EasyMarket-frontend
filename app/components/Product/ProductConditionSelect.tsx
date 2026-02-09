@@ -30,13 +30,21 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
       try {
         setLoading(true);
         const response = await productsApiService.getProductConditions();
-        setConditions(ensureArray(response.conditions));
+        console.log('Conditions response:', response);
+        const conditionsArray = ensureArray(response.conditions);
+        console.log('Conditions array:', conditionsArray);
+        setConditions(conditionsArray);
         setError(null);
-      } catch {
+      } catch (err) {
+        console.error('Error fetching conditions:', err);
         setError('Failed to load conditions');
         // Use fallback conditions
-        const fallback = await productsApiService.getProductConditions();
-        setConditions(ensureArray(fallback.conditions));
+        setConditions([
+          { value: 'new', label: 'New' },
+          { value: 'like_new', label: 'Like New' },
+          { value: 'good', label: 'Good' },
+          { value: 'fair', label: 'Fair' },
+        ]);
       } finally {
         setLoading(false);
       }
@@ -73,18 +81,25 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
           w-full px-3 py-2 border border-input rounded-md shadow-sm bg-background
           focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary
           disabled:bg-muted disabled:cursor-not-allowed
+          appearance-none cursor-pointer
           ${className}
         `}
+        style={{ minHeight: '42px' }}
       >
         {!required && (
           <option value="">{placeholder}</option>
         )}
         {ensureArray(conditions).map((condition) => (
-          <option key={condition.value} value={condition.value}>
+          <option key={condition.value} value={condition.value} className="py-2">
             {condition.label || condition.display_name}
           </option>
         ))}
       </select>
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted-foreground">
+        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
       {error && (
         <p className="mt-1 text-sm text-destructive">
           {error} (using fallback options)
