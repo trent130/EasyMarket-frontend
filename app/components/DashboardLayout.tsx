@@ -23,7 +23,6 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { ModernSidebar } from './layout/ModernSidebar';
-import ProtectedRoute from './ProtectedRoute';
 
 // const DRAWER_WIDTH = 280;
 // const DRAWER_WIDTH_COLLAPSED = 64;
@@ -67,13 +66,12 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
 
 
   return (
-    <ProtectedRoute>
-      <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-        {/* Top App Bar - Full Width */}
-          <AppBar
-            position="fixed"
-            sx={{
-            width: '100%',
+    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+      {/* Top App Bar - Full Width */}
+        <AppBar
+          position="fixed"
+          sx={{
+          width: '100%',
               backgroundColor: 'background.paper',
               color: 'text.primary',
               boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
@@ -255,7 +253,6 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
           </Box>
         </Box>
       </Box>
-    </ProtectedRoute>
   );
 };
 
