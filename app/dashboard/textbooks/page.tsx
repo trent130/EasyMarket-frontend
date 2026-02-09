@@ -7,12 +7,12 @@ import {
   SwapHoriz, 
   BookmarkBorder, 
   Share, 
-  Message, 
-  Add 
+  Message 
 } from '@mui/icons-material'; //FilterList, Sort, School, LocalOffer, Book,
 import { textbookExchangeApi } from '@/services/api/textbook-exchange';
 import { Product, Textbook } from '@/types/product';
 import Image from 'next/image';
+import { AddProductButton } from '@/components/Product/addProductButton';
 
 // Interface for textbook API response that extends Product with textbook-specific fields
 interface TextbookApiResponse extends Product {
@@ -116,10 +116,7 @@ export default function TextbookExchange() {
           <p className="text-sm text-muted-foreground">Find, sell, or exchange textbooks with other students</p>
         </div>
         <div>
-          <button className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 flex items-center transition-colors">
-            <Add className="mr-2" fontSize="small" />
-            List a Textbook
-          </button>
+          <AddProductButton />
         </div>
       </div>
 
