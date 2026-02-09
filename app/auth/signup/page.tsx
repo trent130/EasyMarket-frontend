@@ -99,7 +99,7 @@ export default function SignUp() {
       };
       
       // Use the authcontext register
-      const response = await register(userData);
+      await register(userData);
 
       setSuccess("Account created successfully!");
       setTimeout(() => router.push('/auth/signin'), 3000);
