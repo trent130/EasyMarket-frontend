@@ -184,7 +184,7 @@ export const productsApiService = {
     },
 
     // ========== MY PRODUCTS ==========
-    async getMyProducts(params?: { status?: string; page?: number }): Promise<Product[]> {
+    async getMyProducts(_params?: { status?: string; page?: number }): Promise<Product[]> {
         try {
             const response = await productsApi.getMyProducts();
             const products = ensureArray(response.data);

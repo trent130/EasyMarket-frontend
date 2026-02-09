@@ -84,7 +84,7 @@ export const StudentDashboard: React.FC = () => {
         setLoading(true);
         const [orders, products] = await Promise.all([
           ordersApiService.getOrders({ per_page: 5 }),
-          productsApiService.getMyProducts({ limit: 5 })
+          productsApiService.getMyProducts({ page: 1 })
         ]);
 
         const totalSpent = orders.data?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
