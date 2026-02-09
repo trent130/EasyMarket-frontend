@@ -259,7 +259,7 @@ function SearchPageContent() {
                   <div className="h-48 w-full overflow-hidden relative">
                     <Image
                       src={product.imageUrl || "/placeholder.png"}
-                      alt={product.title}
+                      alt={product.title || 'Product image'}
                       fill
                       className="object-cover"
                     />
