@@ -79,7 +79,7 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
         )}
         {ensureArray(conditions).map((condition) => (
           <option key={condition.value} value={condition.value}>
-            {condition.display_name}
+            {condition.label || condition.display_name}
           </option>
         ))}
       </select>
