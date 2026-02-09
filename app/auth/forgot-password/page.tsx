@@ -1,63 +1,90 @@
 "use client";
 
-import { useState } from 'react';
-import { authApiService } from '@/services/api/auth';
+import { useState } from "react";
+import { authApiService } from "@/services/api/auth";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage('');
-    setError('');
+    setMessage("");
+    setError("");
 
     if (!email) {
-      setError('Please enter your email address');
+      setError("Please enter your email address");
       return;
     }
 
     try {
-      // Use the authApi to trigger forgotPassword
       await authApiService.forgotPassword(email);
-      setMessage('Password reset email sent successfully. Please check your inbox.');
+      setMessage("Password reset email sent successfully. Please check your inbox.");
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'An error occurred';
+      const errorMessage = error instanceof Error ? error.message : "An error occurred";
       setError(errorMessage);
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-80px)] py-12 px-4 sm:px-6 lg:px-8 bg-background">
-      <div className="w-full max-w-md space-y-8 rounded-xl bg-card p-10 shadow-md border border-border">
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-foreground">Forgot Password</h2>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div>
-            <label htmlFor="email" className="sr-only">Email address</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              className="appearance-none rounded relative block w-full px-3 py-2 border border-input placeholder-muted-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary focus:z-10 sm:text-sm bg-background"
-              placeholder="Email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+    <div className="relative min-h-[calc(100vh-80px)] overflow-hidden bg-mesh">
+      <div className="absolute inset-0 noise-overlay" aria-hidden="true" />
+      <div className="container mx-auto flex min-h-[calc(100vh-80px)] items-center justify-center px-4 py-16 sm:px-6">
+        <div className="w-full max-w-lg card-surface rounded-3xl p-8 shadow-xl sm:p-10">
+          <div className="text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Reset access
+            </div>
+            <h2 className="mt-5 text-3xl font-semibold text-foreground">Forgot your password?</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              We&apos;ll send a reset link to your campus email.
+            </p>
           </div>
-          {error && <p className="text-destructive text-sm">{error}</p>}
-          {message && <p className="text-green-500 text-sm">{message}</p>}
-          <div>
-            <button
-              type="submit"
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
-            >
+
+          <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+            <div>
+              <label htmlFor="email" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                Email address
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                placeholder="you@campus.edu"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            {error && (
+              <p className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            {message && (
+              <p className="rounded-2xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-600">
+                {message}
+              </p>
+            )}
+
+            <Button type="submit" className="w-full">
               Reset Password
-            </button>
+            </Button>
+          </form>
+
+          <div className="mt-6 text-center text-sm text-muted-foreground">
+            Remembered your password?
+            <Link href="/auth/signin" className="ml-2 font-semibold text-primary hover:text-primary/80">
+              Sign in
+            </Link>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   );

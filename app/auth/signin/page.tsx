@@ -1,42 +1,38 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
-import Link from 'next/link';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export default function SignIn() {
-  const [username_or_email, setUsernameOrEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [username_or_email, setUsernameOrEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { login, isAuthenticated } = useAuth();
 
-  // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      router.replace('/dashboard');
+      router.replace("/dashboard");
     }
   }, [isAuthenticated, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
-      // Login and wait for the authentication to complete
       await login(username_or_email, password);
-
-      // Add a small delay to ensure state is updated before navigation
       setTimeout(() => {
-        router.replace('/dashboard');
+        router.replace("/dashboard");
       }, 100);
     } catch (err: unknown) {
-      console.error('Login error:', err);
-      const errorMessage = err instanceof Error ? err.message : 'Failed to sign in';
+      console.error("Login error:", err);
+      const errorMessage = err instanceof Error ? err.message : "Failed to sign in";
       setError(errorMessage);
     } finally {
       setLoading(false);
@@ -44,40 +40,48 @@ export default function SignIn() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-80px)] py-12 px-4 sm:px-6 lg:px-8 bg-background">
-      <div className="w-full max-w-md space-y-8 rounded-xl bg-card p-10 shadow-md border border-border">
-        <div className="text-center">
-          <h2 className="mt-6 text-3xl font-extrabold text-foreground">
-            Sign in to your account
-          </h2>
-        </div>
-
-        {error && (
-          <div className="bg-destructive/10 border border-destructive text-destructive px-4 py-3 rounded relative" role="alert">
-            <span className="block sm:inline">{error}</span>
+    <div className="relative min-h-[calc(100vh-80px)] overflow-hidden bg-mesh">
+      <div className="absolute inset-0 noise-overlay" aria-hidden="true" />
+      <div className="container mx-auto flex min-h-[calc(100vh-80px)] items-center justify-center px-4 py-16 sm:px-6">
+        <div className="w-full max-w-lg card-surface rounded-3xl p-8 shadow-xl sm:p-10">
+          <div className="text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Welcome back
+            </div>
+            <h2 className="mt-5 text-3xl font-semibold text-foreground">Sign in to EasyMarket</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Access your dashboard, orders, and campus listings.
+            </p>
           </div>
-        )}
 
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div className="space-y-4 rounded-md shadow-sm">
+          {error && (
+            <div
+              className="mt-6 rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              role="alert"
+            >
+              {error}
+            </div>
+          )}
+
+          <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
             <div>
-              <label htmlFor="username_or_email" className="sr-only">
-                Email or Username
+              <label htmlFor="username_or_email" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                Email or username
               </label>
               <input
                 id="username_or_email"
                 name="username_or_email"
                 type="text"
                 required
-                className="appearance-none rounded relative block w-full px-3 py-2 border border-input placeholder-muted-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary focus:z-10 sm:text-sm bg-background"
-                placeholder="Email or Username"
+                className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                placeholder="you@campus.edu"
                 value={username_or_email}
                 onChange={(e) => setUsernameOrEmail(e.target.value)}
                 disabled={loading}
               />
             </div>
             <div>
-              <label htmlFor="password" className="sr-only">
+              <label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Password
               </label>
               <input
@@ -85,44 +89,29 @@ export default function SignIn() {
                 name="password"
                 type="password"
                 required
-                className="appearance-none rounded relative block w-full px-3 py-2 border border-input placeholder-muted-foreground text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary focus:z-10 sm:text-sm bg-background"
-                placeholder="Password"
+                className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading}
               />
             </div>
-          </div>
 
-          <div>
-            <Button
-              type="submit"
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
-              disabled={loading}
-            >
-              {loading ? 'Signing in...' : 'Sign in'}
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Signing in..." : "Sign in"}
             </Button>
-          </div>
 
-          <div className="flex items-center justify-between">
-            <div className="text-sm">
-              <Link href="/auth/forgot-password" className="font-medium text-primary hover:text-primary/80">
+            <div className="flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+              <Link href="/auth/forgot-password" className="font-semibold text-primary hover:text-primary/80">
                 Forgot your password?
               </Link>
-            </div>
-            <div className="text-sm">
-              <Link href="/auth/signup" className="font-medium text-primary hover:text-primary/80">
-                Don't have an account?
+              <Link href="/auth/signup" className="font-semibold text-primary hover:text-primary/80">
+                Don&apos;t have an account?
               </Link>
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );
 }
-
-/**TODO
- * Handle the social signin properly functionalities in the backend and interction point in the frontend
- * optimize the ui
- */
