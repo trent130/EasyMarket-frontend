@@ -75,19 +75,19 @@ export const ProductConditionSelect: React.FC<ProductConditionSelectProps> = ({
         disabled={disabled}
         className={`
           w-full px-3 py-2 border border-input rounded-md shadow-sm 
-          bg-background text-foreground
+          bg-white text-gray-900
           focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary
           disabled:bg-muted disabled:cursor-not-allowed
           appearance-none cursor-pointer
           ${className}
         `}
-        style={{ minHeight: '42px' }}
+        style={{ minHeight: '42px', color: '#000' }}
       >
         {!required && (
-          <option value="" className="bg-background text-foreground">{placeholder}</option>
+          <option value="" style={{ backgroundColor: '#fff', color: '#000' }}>{placeholder}</option>
         )}
         {ensureArray(conditions).map((condition) => (
-          <option key={condition.value} value={condition.value} className="bg-background text-foreground py-2">
+          <option key={condition.value} value={condition.value} style={{ backgroundColor: '#fff', color: '#000' }}>
             {condition.label || condition.display_name}
           </option>
         ))}
