@@ -47,39 +47,13 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
           icon: 'ShoppingCart',
           roles: ['admin'],
           description: 'Monitor all platform orders'
-        }
-      ]
-    },
-    {
-      title: 'Platform Management',
-      items: [
-        {
-          path: '/dashboard/products',
-          label: 'Product Oversight',
-          icon: 'Inventory',
-          roles: ['admin'],
-          description: 'Monitor all products'
         },
         {
-          path: '/dashboard/categories',
-          label: 'Categories',
-          icon: 'LocalLibrary',
+          path: '/dashboard/customers',
+          label: 'Customers',
+          icon: 'People',
           roles: ['admin'],
-          description: 'Manage product categories'
-        },
-        {
-          path: '/dashboard/reports',
-          label: 'Reports',
-          icon: 'Assignment',
-          roles: ['admin'],
-          description: 'Generate system reports'
-        },
-        {
-          path: '/dashboard/security',
-          label: 'Security',
-          icon: 'Security',
-          roles: ['admin'],
-          description: 'Security settings and logs'
+          description: 'Customer management'
         }
       ]
     },
@@ -87,39 +61,18 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
       title: 'System',
       items: [
         {
-          path: '/dashboard/user/admin/profile',
-          label: 'Admin Profile',
-          icon: 'AdminPanelSettings',
+          path: '/dashboard/messages',
+          label: 'Messages',
+          icon: 'Message',
           roles: ['admin'],
-          description: 'Manage admin profile'
-        },
-        {
-          path: '/dashboard/user/admin/activity',
-          label: 'Admin Activity',
-          icon: 'TrendingUp',
-          roles: ['admin'],
-          description: 'View admin activity logs'
+          description: 'Platform messages'
         },
         {
           path: '/dashboard/settings',
-          label: 'System Settings',
+          label: 'Settings',
           icon: 'Settings',
           roles: ['admin'],
-          description: 'Configure system settings'
-        },
-        {
-          path: '/dashboard/notifications',
-          label: 'Notifications',
-          icon: 'Notifications',
-          roles: ['admin'],
-          description: 'System notifications'
-        },
-        {
-          path: '/dashboard/support',
-          label: 'Support Center',
-          icon: 'Help',
-          roles: ['admin'],
-          description: 'Help and support'
+          description: 'System settings'
         }
       ]
     }
@@ -144,39 +97,6 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
           description: 'Track your orders'
         },
         {
-          path: '/dashboard/wishlist',
-          label: 'Wishlist',
-          icon: 'Favorite',
-          roles: ['customer'],
-          description: 'Your saved items'
-        },
-        {
-          path: '/dashboard/cart',
-          label: 'Shopping Cart',
-          icon: 'ShoppingBag',
-          roles: ['customer'],
-          description: 'Items ready to purchase'
-        }
-      ]
-    },
-    {
-      title: 'Selling',
-      items: [
-        // {
-        //   path: '/dashboard/my-product',
-        //   label: 'My Products',
-        //   icon: 'Store',
-        //   roles: ['customer'],
-        //   description: 'Manage your listings'
-        // },
-        // {
-        //   path: '/dashboard/sales',
-        //   label: 'Sales Analytics',
-        //   icon: 'TrendingUp',
-        //   roles: ['customer'],
-        //   description: 'Track your sales'
-        // },
-        {
           path: '/dashboard/messages',
           label: 'Messages',
           icon: 'Message',
@@ -188,27 +108,6 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
     {
       title: 'Account',
       items: [
-        {
-          path: '/dashboard/user/customer/profile',
-          label: 'Profile',
-          icon: 'Person',
-          roles: ['customer'],
-          description: 'Manage your profile'
-        },
-        {
-          path: '/dashboard/user/customer/activity',
-          label: 'Activity Log',
-          icon: 'TrendingUp',
-          roles: ['customer'],
-          description: 'View your account activity'
-        },
-        {
-          path: '/dashboard/payments',
-          label: 'Payment Methods',
-          icon: 'CreditCard',
-          roles: ['customer'],
-          description: 'Manage payment options'
-        },
         {
           path: '/dashboard/settings',
           label: 'Settings',
@@ -239,18 +138,11 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
           description: 'Find and manage textbooks'
         },
         {
-          path: '/dashboard/courses',
-          label: 'My Courses',
-          icon: 'Class',
+          path: '/dashboard/calendar',
+          label: 'Academic Calendar',
+          icon: 'CalendarToday',
           roles: ['student'],
-          description: 'Course materials and resources'
-        },
-        {
-          path: '/dashboard/assignments',
-          label: 'Assignments',
-          icon: 'Assignment',
-          roles: ['student'],
-          description: 'Track your assignments'
+          description: 'Important dates and events'
         }
       ]
     },
@@ -272,13 +164,6 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
           description: 'Sell your textbooks'
         },
         {
-          path: '/dashboard/wishlist',
-          label: 'Wishlist',
-          icon: 'Favorite',
-          roles: ['student'],
-          description: 'Saved textbooks'
-        },
-        {
           path: '/dashboard/messages',
           label: 'Messages',
           icon: 'Message',
@@ -288,36 +173,8 @@ export const navigationConfig: Record<UserRole, NavSection[]> = {
       ]
     },
     {
-      title: 'Student Life',
+      title: 'Account',
       items: [
-        {
-          path: '/dashboard/calendar',
-          label: 'Academic Calendar',
-          icon: 'CalendarToday',
-          roles: ['student'],
-          description: 'Important dates and events'
-        },
-        {
-          path: '/dashboard/grades',
-          label: 'Grades',
-          icon: 'Grade',
-          roles: ['student'],
-          description: 'View your grades'
-        },
-        {
-          path: '/dashboard/user/student/profile',
-          label: 'Student Profile',
-          icon: 'School',
-          roles: ['student'],
-          description: 'Manage your student info'
-        },
-        {
-          path: '/dashboard/user/student/activity',
-          label: 'Activity Log',
-          icon: 'TrendingUp',
-          roles: ['student'],
-          description: 'View your account activity'
-        },
         {
           path: '/dashboard/settings',
           label: 'Settings',
