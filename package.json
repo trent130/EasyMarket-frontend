@@ -106,7 +106,7 @@
     "@types/react-dom": "^19.0.0",
     "@types/uuid": "^10.0.0",
     "@types/zxcvbn": "^4.4.5",
-    "axios": "^1.8.2",
+    "axios": "^1.13.5",
     "eslint-config-next": "15.1.6",
     "pako": "^2.1.0",
     "postcss": "^8",
