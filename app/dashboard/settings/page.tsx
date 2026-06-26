@@ -31,8 +31,9 @@ export default function SettingsPage() {
         push_notifications: true,
         dark_mode: false,
         language: 'en',
-        currency: 'USD',
+        currency: 'KES',
         timezone: 'UTC',
+        email: '',
         user: {
             id: 0,
             username: '',
@@ -151,7 +152,7 @@ export default function SettingsPage() {
                                     <TextField
                                         fullWidth
                                         label="Email"
-                                        value={settings.email_notifications}
+                                        value={settings.email}
                                         disabled
                                         sx={{
                                             '& .MuiOutlinedInput-root': {
@@ -271,6 +272,7 @@ export default function SettingsPage() {
                                                 label="Currency"
                                                 onChange={(e) => handleSettingChange('currency', e.target.value)}
                                             >
+                                                <MenuItem value="KES">KES — Kenyan Shilling</MenuItem>
                                                 <MenuItem value="USD">USD</MenuItem>
                                                 <MenuItem value="EUR">EUR</MenuItem>
                                                 <MenuItem value="GBP">GBP</MenuItem>

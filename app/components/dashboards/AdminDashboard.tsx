@@ -100,7 +100,7 @@ export const AdminDashboard: React.FC = () => {
     },
     {
       title: 'Total Revenue',
-      value: `$${stats.totalRevenue.toFixed(2)}`,
+      value: `Ksh ${stats.totalRevenue.toLocaleString()}`,
       icon: <TrendingUp sx={{ fontSize: 24 }} />,
       color: 'secondary.light',
       change: '+15%'

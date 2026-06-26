@@ -135,7 +135,7 @@ export default function CustomersPage() {
                         </TableCell>
                         <TableCell>{customer.email}</TableCell>
                         <TableCell>{customer.total_orders}</TableCell>
-                        <TableCell>${customer.total_spent.toFixed(2)}</TableCell>
+                        <TableCell>{`Ksh ${customer.total_spent.toLocaleString()}`}</TableCell>
                         <TableCell>{format(new Date(customer.created_at), "MMM d, yyyy")}</TableCell>
                         <TableCell>
                           <Button

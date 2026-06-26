@@ -400,7 +400,7 @@ export default function Analytics() {
                       Average Order Value
                     </Typography>
                     <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
-                  ${analyticsData?.metrics?.average_order_value?.toFixed(2) || '0.00'}
+                  {`Ksh ${(analyticsData?.metrics?.average_order_value ?? 0).toLocaleString()}`}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                       <TrendingUp 
@@ -474,7 +474,7 @@ export default function Analytics() {
                       Customer Acquisition Cost
                     </Typography>
                     <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
-                  ${analyticsData?.metrics?.customer_acquisition_cost?.toFixed(2) || '0.00'}
+                  {`Ksh ${(analyticsData?.metrics?.customer_acquisition_cost ?? 0).toLocaleString()}`}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                       <TrendingUp 
@@ -511,7 +511,7 @@ export default function Analytics() {
                       Customer Lifetime Value
                     </Typography>
                     <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
-                  ${analyticsData?.metrics?.customer_lifetime_value?.toFixed(2) || '0.00'}
+                  {`Ksh ${(analyticsData?.metrics?.customer_lifetime_value ?? 0).toLocaleString()}`}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                       <TrendingUp 

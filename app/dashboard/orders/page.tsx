@@ -183,7 +183,7 @@ export default function OrdersPage() {
                   <TableBody>
                     {orders.map((order) => (
                       <TableRow key={order.id}>
-                        <TableCell>{order.user.id}</TableCell>
+                        <TableCell>{order.id}</TableCell>
                         <TableCell>
                           <div>
                             <div className="font-medium">{order.user.username}</div>
@@ -233,7 +233,7 @@ export default function OrdersPage() {
                           </Select>
                         </TableCell>
                         <TableCell className="text-right">
-                          ${order.total_amount.toFixed(2)}
+                          {`Ksh ${order.total_amount.toLocaleString()}`}
                         </TableCell>
                         <TableCell>
                           <Button
@@ -246,6 +246,13 @@ export default function OrdersPage() {
                         </TableCell>
                       </TableRow>
                     ))}
+                    {orders.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                          No orders found. Try adjusting your filters.
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </div>

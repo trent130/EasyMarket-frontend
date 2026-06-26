@@ -209,7 +209,7 @@ export default function TextbookExchange() {
                     <h3 className="text-lg font-medium text-foreground mb-1">{textbook.title}</h3>
                     <p className="text-sm text-muted-foreground">{textbook.author}</p>
                   </div>
-                  <span className="text-lg font-bold text-primary">${textbook.price}</span>
+                  <span className="text-lg font-bold text-primary">{`Ksh ${textbook.price?.toLocaleString()}`}</span>
                 </div>
 
                 <div className="flex flex-wrap gap-2 mb-4">

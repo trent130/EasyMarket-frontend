@@ -6,16 +6,15 @@ import { UserRole } from '@/types/common';
 import { AdminDashboard } from '@/components/dashboards/AdminDashboard';
 import { CustomerDashboard } from '@/components/dashboards/CustomerDashboard';
 import { StudentDashboard } from '@/components/dashboards/StudentDashboard';
-import { CircularProgress, Box } from '@mui/material';
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-        <CircularProgress />
-      </Box>
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
+      </div>
     );
   }
 

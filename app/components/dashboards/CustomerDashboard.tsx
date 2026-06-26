@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import {
-  ShoppingCart,
-  Favorite,
-  Store,
-  TrendingUp,
-  Add,
-  Visibility
-} from '@mui/icons-material';
+import { ShoppingCart, Heart, Store, TrendingUp, Plus, Eye } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { ordersApiService } from '@/services/api/orders';
 import { productsApiService } from '@/services/api/products';
@@ -106,25 +99,25 @@ export const CustomerDashboard: React.FC = () => {
     {
       title: 'Total Orders',
       value: stats.totalOrders,
-      icon: <ShoppingCart sx={{ fontSize: 24 }} />,
+      icon: <ShoppingCart size={24} />,
       color: 'primary.light'
     },
     {
       title: 'Total Spent',
-      value: `$${stats.totalSpent.toFixed(2)}`,
-      icon: <TrendingUp sx={{ fontSize: 24 }} />,
+      value: `Ksh ${stats.totalSpent.toLocaleString()}`,
+      icon: <TrendingUp size={24} />,
       color: 'success.light'
     },
     {
       title: 'Active Listings',
       value: stats.activeListings,
-      icon: <Store sx={{ fontSize: 24 }} />,
+      icon: <Store size={24} />,
       color: 'secondary.light'
     },
     {
       title: 'Wishlist Items',
       value: stats.wishlistItems,
-      icon: <Favorite sx={{ fontSize: 24 }} />,
+      icon: <Heart size={24} />,
       color: 'error.light'
     }
   ];
@@ -140,14 +133,14 @@ export const CustomerDashboard: React.FC = () => {
     {
       title: 'Sell Item',
       description: 'List a new product',
-      icon: <Add />,
+      icon: <Plus />,
       action: () => router.push('/dashboard/my-product'),
       color: 'bg-accent/20 text-accent-foreground'
     },
     {
       title: 'View Orders',
       description: 'Track your purchases',
-      icon: <Visibility />,
+      icon: <Eye />,
       action: () => router.push('/dashboard/orders'),
       color: 'bg-secondary text-foreground'
     }
@@ -173,7 +166,7 @@ export const CustomerDashboard: React.FC = () => {
       items: stats.recentListings.map(listing => ({
         id: listing.id,
         title: listing.title,
-        subtitle: `$${listing.price}`,
+        subtitle: `Ksh ${listing.price?.toLocaleString()}`,
         date: listing.created_at,
         status: listing.condition || 'active',
         imageUrl: listing.imageUrl
@@ -188,7 +181,7 @@ export const CustomerDashboard: React.FC = () => {
     <BaseDashboard
       title="My Dashboard"
       subtitle="Welcome back! Here's your marketplace overview"
-      icon={<Store sx={{ mr: 2, color: 'primary.main' }} />}
+      icon={<Store className="mr-2 text-primary" />}
       loading={loading}
       statCards={statCards}
       quickActions={quickActions}

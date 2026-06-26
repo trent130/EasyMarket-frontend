@@ -263,7 +263,7 @@ function MyProductsContent() {
               <div className="p-4">
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-lg font-medium text-foreground">{product.title}</h3>
-                  <span className="text-lg font-bold text-primary">${product.price}</span>
+                  <span className="text-lg font-bold text-primary">{`Ksh ${product.price?.toLocaleString()}`}</span>
                 </div>
 
                 <p className="text-sm text-muted-foreground mb-4">{product.description}</p>
