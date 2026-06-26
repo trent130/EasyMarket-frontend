@@ -96,19 +96,18 @@ export const paymentApiService = {
     }
   },
 
-  async getReceipt(): Promise<PaymentReceipt> {
+  async getReceipt(transactionId: string | number): Promise<PaymentReceipt> {
     try {
-      const response = await paymentsApi.getReceipt();
+      const response = await paymentsApi.getReceipt(transactionId);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
   },
 
-  async getPaymentReceipt(_transactionId: string): Promise<PaymentReceipt> {
+  async getPaymentReceipt(transactionId: string): Promise<PaymentReceipt> {
     try {
-      const response = await paymentsApi.getReceipt();
-      // Filter or modify the response based on transactionId if needed
+      const response = await paymentsApi.getReceipt(transactionId);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -117,7 +116,8 @@ export const paymentApiService = {
 
   async refund(data: RefundRequest): Promise<Transaction> {
     try {
-      const response = await paymentsApi.refund(data);
+      const id = (data as any).id ?? (data as any).transaction_id;
+      const response = await paymentsApi.refund(id, data);
       return response.data;
     } catch (error) {
       throw handleApiError(error);

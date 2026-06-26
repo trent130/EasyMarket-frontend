@@ -405,18 +405,18 @@ export class PaymentsApiService extends ApiService<any> {
     }
   }
 
-  async getReceipt() {
+  async getReceipt(transactionId: string | number) {
     try {
-      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PAYMENTS.RECEIPT);
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PAYMENTS.RECEIPT(transactionId));
       return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
   }
 
-  async refund(data: any) {
+  async refund(transactionId: string | number, data?: any) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.REFUND, data);
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.REFUND(transactionId), data);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -493,7 +493,7 @@ export class MarketplaceApiService {
 
   async addToCart(data: any) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_ITEMS, data);
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_ADD, data);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -502,7 +502,7 @@ export class MarketplaceApiService {
 
   async updateCartItem(id: number, data: any) {
     try {
-      const response = await apiClient.patch(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_ITEM(id), data);
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_UPDATE_QUANTITY, { cart_item_id: id, ...data });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -511,7 +511,7 @@ export class MarketplaceApiService {
 
   async removeFromCart(id: number) {
     try {
-      const response = await apiClient.delete(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_ITEM(id));
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_REMOVE(id));
       return response.data;
     } catch (error) {
       throw handleApiError(error);
