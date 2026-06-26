@@ -3,21 +3,17 @@
 import React, { useState, useEffect } from 'react';
 import { ShoppingCart, Heart, Store, TrendingUp, Plus, Eye } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { ordersApiService } from '@/services/api/orders';
+import ordersApiService from '@/services/api/orders';
 import { productsApiService } from '@/services/api/products';
 import { marketplaceApiService } from '@/services/api/marketplace';
 import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDashboard';
 
 interface RecentOrder {
   id?: number;
-  total_amount?: number;
+  total_amount?: number | string;
   status?: string;
   created_at?: string;
-  items?: Array<{
-    product?: {
-      title?: string;
-    };
-  }>;
+  items?: Array<{ product_name?: string }>;
 }
 
 interface RecentListing {
@@ -64,7 +60,7 @@ export const CustomerDashboard: React.FC = () => {
           marketplaceApiService.getCart()
         ]);
 
-        const totalSpent = orders.data?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
+        const totalSpent = orders.data?.reduce((sum, order) => sum + Number(order.total_amount || 0), 0) || 0;
 
         setStats({
           totalOrders: orders.meta?.total || 0,
@@ -152,10 +148,10 @@ export const CustomerDashboard: React.FC = () => {
       items: stats.recentOrders.map(order => ({
         id: order.id,
         title: `Order #${order.id}`,
-        subtitle: order.items?.[0]?.product?.title || 'Multiple items',
+        subtitle: order.items?.[0]?.product_name || 'Multiple items',
         date: order.created_at,
         status: order.status,
-        amount: order.total_amount
+        amount: Number(order.total_amount)
       })),
       emptyMessage: 'No orders yet. Start shopping!',
       viewAllAction: () => router.push('/dashboard/orders'),

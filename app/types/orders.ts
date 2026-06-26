@@ -1,58 +1,88 @@
 import { Product } from "./product";
 
-export interface Orders {
+export type OrderStatus =
+    | 'pending'
+    | 'processing'
+    | 'shipped'
+    | 'delivered'
+    | 'canceled'
+    | 'refunded'
+    | 'returned';
+
+export type PaymentMethod = 'MPESA' | 'CASH';
+
+export interface OrderUser {
     id: number;
-    user: {
-        id: number;
-        username: string;
-        email: string;
-    };
-    items: OrderItem[];
-    total_amount: number;
-    status: OrderStatus;
-    shipping_address: {
-        street: string;
-        city: string;
-        state: string;
-        postal_code: string;
-        country: string;
-    };
-    paymentStatus: PaymentStatus;
-    created_at: string;
-    updated_at: string;
+    username: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+}
+
+export interface ShippingAddress {
+    id: number;
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone: string;
+    address: string;
+    city: string;
+    postal_code: string;
+    is_default: boolean;
 }
 
 export interface OrderItem {
     id: number;
-    product: Product;
+    product_id: number;
+    product_name: string;
+    product_image: string | null;
     quantity: number;
-    price: number;
+    price: string;
+    total: string;
 }
 
-export type OrderStatus =
-    | 'pending'
-    | 'confirmed'
-    | 'shipped'
-    | 'delivered'
-    | 'cancelled';
+export interface Order {
+    id: number;
+    reference: string;
+    user: OrderUser;
+    items: OrderItem[];
+    total_amount: string;
+    status: OrderStatus;
+    status_display: string;
+    cancellation_reason: string;
+    payment_method: PaymentMethod;
+    payment_status: boolean;
+    payment_date: string | null;
+    is_paid: boolean;
+    can_request_refund: boolean;
+    shipping_address: ShippingAddress | null;
+    notes: string;
+    created_at: string;
+    updated_at: string;
+}
 
-export type PaymentStatus =
-    | 'pending'
-    | 'paid'
-    | 'failed'
-    | 'refunded';
+export interface OrderStats {
+    total: number;
+    pending: number;
+    processing: number;
+    shipped: number;
+    delivered: number;
+    canceled: number;
+    refunded: number;
+    returned: number;
+}
 
-export interface OrderQueryParams {
+export interface OrderFilters {
     page?: number;
-    pageSize?: number;
+    per_page?: number;
     status?: OrderStatus;
-    startDate?: string;
-    endDate?: string;
-    userId?: number;
+    search?: string;
+    start_date?: string;
+    end_date?: string;
 }
 
 export interface OrdersResponse {
-    data: Orders[];
+    data: Order[];
     meta: {
         current_page: number;
         last_page: number;
@@ -61,12 +91,17 @@ export interface OrdersResponse {
     };
 }
 
-export interface OrderFilters {
-    page?: number;
-    per_page?: number;
-    status?: Orders['status'];
-    payment_status?: Orders['paymentStatus'];
-    search?: string;
-    start_date?: string;
-    end_date?: string;
+export interface CreateOrderItem {
+    product_id: number;
+    quantity: number;
 }
+
+export interface CreateOrderInput {
+    items: CreateOrderItem[];
+    payment_method: PaymentMethod;
+    notes?: string;
+    shipping_address?: Omit<ShippingAddress, 'id' | 'is_default'>;
+}
+
+/** @deprecated use Order instead */
+export type Orders = Order;

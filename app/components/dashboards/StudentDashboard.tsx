@@ -16,20 +16,16 @@ import {
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { ordersApiService } from '@/services/api/orders';
+import ordersApiService from '@/services/api/orders';
 import { productsApiService } from '@/services/api/products';
 import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDashboard';
 
 interface StudentOrder {
   id?: number;
-  total_amount?: number;
+  total_amount?: number | string;
   status?: string;
   created_at?: string;
-  items?: Array<{
-    product?: {
-      title?: string;
-    };
-  }>;
+  items?: Array<{ product_name?: string }>;
 }
 
 interface StudentListing {
@@ -87,9 +83,9 @@ export const StudentDashboard: React.FC = () => {
           productsApiService.getMyProducts({ page: 1 })
         ]);
 
-        const totalSpent = orders.data?.reduce((sum, order) => sum + (order.total_amount || 0), 0) || 0;
+        const totalSpent = orders.data?.reduce((sum, order) => sum + Number(order.total_amount || 0), 0) || 0;
         const textbookOrders = orders.data?.filter(order =>
-          order.items?.some(item => item.product?.categoryName?.toLowerCase().includes('textbook'))
+          order.items?.some(item => item.product_name?.toLowerCase().includes('textbook'))
         ) || [];
 
         setStats({
@@ -194,10 +190,10 @@ export const StudentDashboard: React.FC = () => {
       items: stats.recentOrders.map(order => ({
         id: order.id,
         title: `Order #${order.id}`,
-        subtitle: order.items?.[0]?.product?.title || 'Multiple items',
+        subtitle: order.items?.[0]?.product_name || 'Multiple items',
         date: order.created_at,
         status: order.status,
-        amount: order.total_amount
+        amount: Number(order.total_amount)
       })),
       emptyMessage: 'No orders yet. Start shopping for textbooks!',
       viewAllAction: () => router.push('/dashboard/orders'),

@@ -3,287 +3,306 @@
 import { useState, useEffect, useCallback } from "react";
 import { format } from "date-fns";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+    Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+    Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
+import {
+    Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ordersApiService } from "@/services/api/orders";
+import ordersApiService from "@/services/api/orders";
 import { LoadingState as LoadingSpinner } from "@/components/LoadingState";
 import { useToast } from "@/hooks/use-toast";
-import { OrderFilters, Orders } from "@/types/orders";
+import { formatPrice } from "@/lib/utils";
+import type { Order, OrderFilters, OrderStatus } from "@/types/orders";
 
-const statusColors = {
-  pending: "bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30",
-  processing: "bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30",
-  completed: "bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30",
-  cancelled: "bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/30",
-};
+const STATUS_OPTIONS: { value: OrderStatus; label: string }[] = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'processing', label: 'Processing' },
+    { value: 'shipped', label: 'Shipped' },
+    { value: 'delivered', label: 'Delivered' },
+    { value: 'canceled', label: 'Canceled' },
+    { value: 'refunded', label: 'Refunded' },
+    { value: 'returned', label: 'Returned' },
+];
 
-const paymentStatusColors = {
-  pending: "bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30",
-  paid: "bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30",
-  failed: "bg-red-500/20 text-red-700 dark:text-red-300 border border-red-500/30",
+const statusStyles: Record<OrderStatus, string> = {
+    pending: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30',
+    processing: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30',
+    shipped: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30',
+    delivered: 'bg-green-500/15 text-green-700 dark:text-green-300 border border-green-500/30',
+    canceled: 'bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30',
+    refunded: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/30',
+    returned: 'bg-gray-500/15 text-gray-700 dark:text-gray-300 border border-gray-500/30',
 };
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState<Orders[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState<OrderFilters>({
-    page: 1,
-    per_page: 10,
-  });
-  const [meta, setMeta] = useState({
-    current_page: 1,
-    last_page: 1,
-    per_page: 10,
-    total: 0,
-  });
-  const { toast } = useToast();
+    const [orders, setOrders] = useState<Order[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [filters, setFilters] = useState<OrderFilters>({ page: 1, per_page: 10 });
+    const [meta, setMeta] = useState({ current_page: 1, last_page: 1, per_page: 10, total: 0 });
+    const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+    const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
+    const [cancelReason, setCancelReason] = useState('');
+    const [cancelling, setCancelling] = useState(false);
+    const { toast } = useToast();
 
-  const fetchOrders = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await ordersApiService.getOrders(filters);
-      setOrders(response.data);
-      setMeta(response.meta);
-    } catch (error: unknown) {
-      console.error("Failed to fetch orders:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters]);
+    const fetchOrders = useCallback(async () => {
+        setLoading(true);
+        try {
+            const res = await ordersApiService.getOrders(filters);
+            setOrders(res.data);
+            setMeta(res.meta);
+        } catch {
+            toast({ variant: 'destructive', description: 'Failed to load orders.' });
+        } finally {
+            setLoading(false);
+        }
+    }, [filters]);
 
-  useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+    useEffect(() => { fetchOrders(); }, [fetchOrders]);
 
-  const handleStatusChange = async (orderId: number, status: Orders["status"]) => {
-    try {
-      await ordersApiService.updateOrderStatus(orderId, status);
-      await fetchOrders();
-      toast({
-        description: "Order status updated successfully",
-      });
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to update order status";
-      toast({
-        variant: "destructive",
-        title: "Error updating order status",
-        description: errorMessage,
-      });
-    }
-  };
+    const openCancelDialog = (order: Order) => {
+        setCancelTarget(order);
+        setCancelReason('');
+        setCancelDialogOpen(true);
+    };
 
-  const handlePaymentStatusChange = async (orderId: number, status: Orders["paymentStatus"]) => {
-    try {
-      await ordersApiService.updatePaymentStatus(orderId, status);
-      await fetchOrders();
-      toast({
-        description: "Payment status updated successfully",
-      });
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to update payment status";
-      toast({
-        variant: "destructive",
-        title: "Error updating payment status",
-        description: errorMessage,
-      });
-    }
-  };
+    const handleCancel = async () => {
+        if (!cancelTarget || cancelReason.trim().length < 5) return;
+        setCancelling(true);
+        try {
+            await ordersApiService.cancelOrder(cancelTarget.id, cancelReason.trim());
+            toast({ description: 'Order canceled.' });
+            setCancelDialogOpen(false);
+            fetchOrders();
+        } catch {
+            toast({ variant: 'destructive', description: 'Failed to cancel order.' });
+        } finally {
+            setCancelling(false);
+        }
+    };
 
-  return (
-    <div className="space-y-6">
-      <div className="card-surface rounded-3xl p-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          Orders
-        </div>
-        <h1 className="mt-4 text-2xl font-semibold text-foreground">Order management</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Track, update, and manage every marketplace order.
-        </p>
-      </div>
+    const handleConfirmDelivery = async (order: Order) => {
+        try {
+            await ordersApiService.confirmDelivery(order.id);
+            toast({ description: 'Delivery confirmed.' });
+            fetchOrders();
+        } catch {
+            toast({ variant: 'destructive', description: 'Failed to confirm delivery.' });
+        }
+    };
 
-      <Card className="card-surface">
-        <CardContent className="p-6">
-          <div className="mb-4 flex flex-wrap items-center gap-4">
-            <Input
-              placeholder="Search orders..."
-              value={filters.search || ""}
-              onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })}
-              className="max-w-sm"
-            />
-            <Select
-              value={filters.status}
-              onValueChange={(value: Orders["status"]) =>
-                setFilters({ ...filters, status: value, page: 1 })
-              }
-            >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="processing">Processing</SelectItem>
-                <SelectItem value="completed">Completed</SelectItem>
-                <SelectItem value="cancelled">Cancelled</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select
-              value={filters.payment_status}
-              onValueChange={(value: Orders["paymentStatus"]) =>
-                setFilters({ ...filters, payment_status: value, page: 1 })
-              }
-            >
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filter by payment" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Payments</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="paid">Paid</SelectItem>
-                <SelectItem value="failed">Failed</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {loading ? (
-            <div className="flex justify-center items-center h-64">
-              <LoadingSpinner />
+    return (
+        <div className="space-y-6">
+            <div className="card-surface rounded-3xl p-6">
+                <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    Orders
+                </div>
+                <h1
+                    className="mt-4 text-2xl font-semibold text-foreground"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                >
+                    Order management
+                </h1>
+                <p className="mt-2 text-sm text-muted-foreground">
+                    Track, update, and manage every marketplace order.
+                </p>
             </div>
-          ) : (
-            <>
-              <div className="rounded-2xl border border-border overflow-hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Order ID</TableHead>
-                      <TableHead>Customer</TableHead>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Payment</TableHead>
-                      <TableHead className="text-right">Amount</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {orders.map((order) => (
-                      <TableRow key={order.id}>
-                        <TableCell>{order.id}</TableCell>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium">{order.user.username}</div>
-                            <div className="text-sm text-muted-foreground">{order.user.email}</div>
-                          </div>
-                        </TableCell>
-                        <TableCell>{format(new Date(order.created_at), "MMM d, yyyy")}</TableCell>
-                        <TableCell>
-                          <Select
-                            value={order.status}
-                            onValueChange={(value: Orders["status"]) =>
-                              handleStatusChange(order.id, value)
-                            }
-                          >
-                            <SelectTrigger className="w-[130px]">
-                              <SelectValue>
-                                <Badge className={statusColors[order.status]}>{order.status}</Badge>
-                              </SelectValue>
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="pending">Pending</SelectItem>
-                              <SelectItem value="processing">Processing</SelectItem>
-                              <SelectItem value="completed">Completed</SelectItem>
-                              <SelectItem value="cancelled">Cancelled</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </TableCell>
-                        <TableCell>
-                          <Select
-                            value={order.paymentStatus}
-                            onValueChange={(value: Orders["paymentStatus"]) =>
-                              handlePaymentStatusChange(order.id, value)
-                            }
-                          >
-                            <SelectTrigger className="w-[130px]">
-                              <SelectValue>
-                                <Badge className={paymentStatusColors[order.paymentStatus]}>
-                                  {order.paymentStatus}
-                                </Badge>
-                              </SelectValue>
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="pending">Pending</SelectItem>
-                              <SelectItem value="paid">Paid</SelectItem>
-                              <SelectItem value="failed">Failed</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {`Ksh ${order.total_amount.toLocaleString()}`}
-                        </TableCell>
-                        <TableCell>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => (window.location.href = `/dashboard/orders/${order.id}`)}
-                          >
-                            View Details
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                    {orders.length === 0 && (
-                      <TableRow>
-                        <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
-                          No orders found. Try adjusting your filters.
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-sm text-muted-foreground">
-                  Showing {orders.length} of {meta.total} orders
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={filters.page === 1}
-                    onClick={() => setFilters({ ...filters, page: filters.page! - 1 })}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={filters.page === meta.last_page}
-                    onClick={() => setFilters({ ...filters, page: filters.page! + 1 })}
-                  >
-                    Next
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
+            <Card className="card-surface">
+                <CardContent className="p-6">
+                    <div className="mb-4 flex flex-wrap items-center gap-3">
+                        <Input
+                            placeholder="Search by reference or customer…"
+                            value={filters.search ?? ''}
+                            onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })}
+                            className="max-w-xs"
+                        />
+                        <Select
+                            value={filters.status ?? 'all'}
+                            onValueChange={(v) =>
+                                setFilters({ ...filters, status: v === 'all' ? undefined : (v as OrderStatus), page: 1 })
+                            }
+                        >
+                            <SelectTrigger className="w-44">
+                                <SelectValue placeholder="All statuses" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All statuses</SelectItem>
+                                {STATUS_OPTIONS.map((s) => (
+                                    <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {loading ? (
+                        <div className="flex justify-center items-center h-64">
+                            <LoadingSpinner />
+                        </div>
+                    ) : (
+                        <>
+                            <div className="rounded-2xl border border-border overflow-hidden">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Reference</TableHead>
+                                            <TableHead>Customer</TableHead>
+                                            <TableHead>Date</TableHead>
+                                            <TableHead>Status</TableHead>
+                                            <TableHead>Payment</TableHead>
+                                            <TableHead className="text-right">Amount</TableHead>
+                                            <TableHead>Actions</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {orders.map((order) => (
+                                            <TableRow key={order.id}>
+                                                <TableCell className="font-mono text-xs">
+                                                    #{order.reference || order.id}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div>
+                                                        <div className="font-medium text-sm">
+                                                            {order.user?.first_name
+                                                                ? `${order.user.first_name} ${order.user.last_name}`.trim()
+                                                                : order.user?.username ?? '—'}
+                                                        </div>
+                                                        <div className="text-xs text-muted-foreground">
+                                                            {order.user?.email}
+                                                        </div>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="text-sm">
+                                                    {format(new Date(order.created_at), 'MMM d, yyyy')}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Badge className={statusStyles[order.status]}>
+                                                        {order.status_display ?? order.status}
+                                                    </Badge>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Badge
+                                                        className={
+                                                            order.payment_status
+                                                                ? 'bg-green-500/15 text-green-700 dark:text-green-300 border border-green-500/30'
+                                                                : 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30'
+                                                        }
+                                                    >
+                                                        {order.payment_status ? 'Paid' : 'Unpaid'}
+                                                    </Badge>
+                                                </TableCell>
+                                                <TableCell className="text-right font-medium">
+                                                    {formatPrice(Number(order.total_amount))}
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-1.5">
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => (window.location.href = `/dashboard/orders/${order.id}`)}
+                                                        >
+                                                            View
+                                                        </Button>
+                                                        {order.status === 'shipped' && (
+                                                            <Button
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={() => handleConfirmDelivery(order)}
+                                                            >
+                                                                Delivered
+                                                            </Button>
+                                                        )}
+                                                        {['pending', 'processing'].includes(order.status) && (
+                                                            <Button
+                                                                variant="outline"
+                                                                size="sm"
+                                                                className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30"
+                                                                onClick={() => openCancelDialog(order)}
+                                                            >
+                                                                Cancel
+                                                            </Button>
+                                                        )}
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                        {orders.length === 0 && (
+                                            <TableRow>
+                                                <TableCell
+                                                    colSpan={7}
+                                                    className="text-center py-12 text-muted-foreground"
+                                                >
+                                                    No orders found. Try adjusting your filters.
+                                                </TableCell>
+                                            </TableRow>
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                                <p className="text-sm text-muted-foreground">
+                                    Showing {orders.length} of {meta.total} orders
+                                </p>
+                                <div className="flex gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={filters.page === 1}
+                                        onClick={() => setFilters({ ...filters, page: (filters.page ?? 1) - 1 })}
+                                    >
+                                        Previous
+                                    </Button>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={filters.page === meta.last_page}
+                                        onClick={() => setFilters({ ...filters, page: (filters.page ?? 1) + 1 })}
+                                    >
+                                        Next
+                                    </Button>
+                                </div>
+                            </div>
+                        </>
+                    )}
+                </CardContent>
+            </Card>
+
+            <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Cancel order #{cancelTarget?.reference || cancelTarget?.id}</DialogTitle>
+                    </DialogHeader>
+                    <p className="text-sm text-muted-foreground">
+                        Please provide a reason for canceling this order. The customer will be notified.
+                    </p>
+                    <textarea
+                        className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 min-h-[80px] resize-none"
+                        placeholder="Reason for cancellation (min. 5 characters)…"
+                        value={cancelReason}
+                        onChange={(e) => setCancelReason(e.target.value)}
+                    />
+                    <DialogFooter className="mt-2">
+                        <Button variant="outline" onClick={() => setCancelDialogOpen(false)}>
+                            Back
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            disabled={cancelReason.trim().length < 5 || cancelling}
+                            onClick={handleCancel}
+                        >
+                            {cancelling ? 'Canceling…' : 'Confirm cancel'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </div>
+    );
 }

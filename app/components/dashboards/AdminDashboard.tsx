@@ -21,12 +21,10 @@ import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDa
 
 interface RecentActivityItem {
   id?: number;
-  user?: {
-    username?: string;
-  };
+  user?: { username?: string; email?: string };
   created_at?: string;
   status?: string;
-  total_amount?: number;
+  total_amount?: number | string;
 }
 
 interface AdminStats {
@@ -147,7 +145,7 @@ export const AdminDashboard: React.FC = () => {
         subtitle: activity.user?.username || 'Unknown',
         date: activity.created_at,
         status: activity.status,
-        amount: activity.total_amount
+        amount: Number(activity.total_amount)
       })),
       emptyMessage: 'No recent activity',
       viewAllAction: () => router.push('/dashboard/admin/activity'),

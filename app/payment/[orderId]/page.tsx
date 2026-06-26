@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PaymentForm } from "@/components/Payment/PaymentForm";
-import { ordersApiService } from "@/services/api/orders";
-import { Orders } from "@/types/orders";
+import ordersApiService from "@/services/api/orders";
+import type { Order } from "@/types/orders";
 import { Button } from "@/components/ui/button";
+import { formatPrice } from "@/lib/utils";
 
 export default function PaymentPage({ params }: { params: Promise<{ orderId: string }> }) {
   const router = useRouter();
-  const [order, setOrder] = useState<Orders | null>(null);
+  const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
 
@@ -87,14 +88,14 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
                 <div className="rounded-2xl border border-border bg-background/70 p-4">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Order total</span>
-                    <span className="font-semibold text-foreground">KES {order.total_amount.toFixed(2)}</span>
+                    <span className="font-semibold text-foreground">{formatPrice(Number(order.total_amount))}</span>
                   </div>
                 </div>
               </div>
 
               <PaymentForm
                 orderId={order.id}
-                amount={order.total_amount}
+                amount={Number(order.total_amount)}
                 onSuccess={handlePaymentSuccess}
                 onError={handlePaymentError}
               />

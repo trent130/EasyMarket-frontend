@@ -1,198 +1,158 @@
-// Simplified Orders API using unified service
-import { ordersApi } from './unified';
-import {
-  OrderFilters,
-  Orders,
-  OrdersResponse,
-} from "@/types/orders";
-import { CreateOrderInput } from "@/types/common";
-import { handleApiError } from "@/utils/errorHandling";
+import apiClient from '@/services/api-client';
+import { API_CONFIG } from './config';
+import { handleApiError } from '@/utils/errorHandling';
+import type {
+    Order,
+    OrderFilters,
+    OrdersResponse,
+    OrderStats,
+    CreateOrderInput,
+} from '@/types/orders';
 
-// Simplified Orders API service
-export const ordersApiService = {
-  /**
-   * Get a paginated list of orders with optional filters
-   */
-  async getOrders(filters: OrderFilters = {}): Promise<OrdersResponse> {
-    try {
-      const response = await ordersApi.list(filters);
-      // Ensure response has the correct structure
-      if ('meta' in response) {
-        return response as OrdersResponse;
-      } else {
-        // Transform ApiResponse to OrdersResponse
+function toDRFParams(filters: OrderFilters): Record<string, any> {
+    const params: Record<string, any> = {};
+    if (filters.page) params['page'] = filters.page;
+    if (filters.per_page) params['page_size'] = filters.per_page;
+    if (filters.status) params['status'] = filters.status;
+    if (filters.search) params['search'] = filters.search;
+    if (filters.start_date) params['start_date'] = filters.start_date;
+    if (filters.end_date) params['end_date'] = filters.end_date;
+    return params;
+}
+
+function normaliseDRFList(raw: any, perPage: number): OrdersResponse {
+    if (Array.isArray(raw)) {
         return {
-          data: Array.isArray(response.data) ? response.data : [],
-          meta: {
-            current_page: 1,
-            last_page: 1,
-            per_page: 10,
-            total: Array.isArray(response.data) ? response.data.length : 0
-          }
+            data: raw,
+            meta: { current_page: 1, last_page: 1, per_page: raw.length, total: raw.length },
         };
-      }
-    } catch (error) {
-      console.error('Orders API Error:', error);
-      // Return empty response instead of throwing error to prevent dashboard crashes
-      return {
-        data: [],
-        meta: {
-          current_page: 1,
-          last_page: 1,
-          per_page: 10,
-          total: 0
+    }
+    // DRF PageNumberPagination: { count, next, previous, results }
+    if (raw && 'results' in raw) {
+        const total: number = raw.count ?? raw.results.length;
+        return {
+            data: raw.results,
+            meta: {
+                current_page: 1,
+                last_page: Math.ceil(total / perPage) || 1,
+                per_page: perPage,
+                total,
+            },
+        };
+    }
+    return { data: [], meta: { current_page: 1, last_page: 1, per_page: perPage, total: 0 } };
+}
+
+const ordersApiService = {
+    async getOrders(filters: OrderFilters = {}): Promise<OrdersResponse> {
+        try {
+            const { data } = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.LIST, {
+                params: toDRFParams(filters),
+            });
+            return normaliseDRFList(data, filters.per_page ?? 10);
+        } catch (error) {
+            console.error('Orders fetch error:', error);
+            return {
+                data: [],
+                meta: { current_page: 1, last_page: 1, per_page: 10, total: 0 },
+            };
         }
-      };
-    }
-  },
+    },
 
-  /**
-   * Get all orders for current user (legacy endpoint)
-   * @deprecated Use getOrders() instead
-   */
-  async getAll(): Promise<Orders[]> {
-    try {
-      const response = await ordersApi.list();
-      return Array.isArray(response.data) ? response.data : [];
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  },
+    async getOrder(id: number): Promise<Order> {
+        try {
+            const { data } = await apiClient.get(`${API_CONFIG.ENDPOINTS.ORDERS.LIST}${id}/`);
+            return data;
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 
-  /**
-   * Get a specific order by ID
-   */
-  async getOrder(id: number): Promise<Orders> {
-    try {
-      const response = await ordersApi.get(id);
-      return response.data;
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  },
+    async createOrder(input: CreateOrderInput): Promise<Order> {
+        try {
+            const { data } = await apiClient.post(API_CONFIG.ENDPOINTS.ORDERS.CREATE, input);
+            return data;
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 
-  /**
-   * Create a new order
-   */
-  async createOrder(data: CreateOrderInput): Promise<Orders> {
-    try {
-      const response = await ordersApi.create(data);
-      return response.data;
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  },
+    async updateOrder(id: number, payload: Partial<Pick<Order, 'notes'>>): Promise<Order> {
+        try {
+            const { data } = await apiClient.patch(`${API_CONFIG.ENDPOINTS.ORDERS.LIST}${id}/`, payload);
+            return data;
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 
-  /**
-   * Update an existing order
-   */
-  async updateOrder(id: number, data: Partial<Orders>): Promise<Orders> {
-    try {
-      const response = await ordersApi.update(id, data);
-      return response.data;
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  },
+    async cancelOrder(id: number, reason: string): Promise<Order> {
+        try {
+            const { data } = await apiClient.post(API_CONFIG.ENDPOINTS.ORDERS.CANCEL(id), { reason });
+            return data;
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 
-  /**
-   * Cancel an order
-   */
-  async cancelOrder(id: number): Promise<void> {
-    try {
-      await ordersApi.cancel(id);
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  },
+    async trackOrder(id: number): Promise<Order> {
+        try {
+            const { data } = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.TRACK(id));
+            return data;
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 
-  /**
-   * Track an order
-   */
-  async trackOrder(id: number): Promise<any> {
-    try {
-      const response = await ordersApi.track(id);
-      return response.data;
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  },
+    async getOrderHistory(): Promise<Order[]> {
+        try {
+            const { data } = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.HISTORY);
+            return Array.isArray(data) ? data : (data.results ?? []);
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 
-  /**
-   * Get order history
-   */
-  async getOrderHistory(): Promise<Orders[]> {
-    try {
-      const response = await ordersApi.getHistory();
-      return Array.isArray(response.data) ? response.data : [];
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  },
+    async getOrderStats(): Promise<OrderStats> {
+        try {
+            const { data } = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.STATS);
+            return data;
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 
-  /**
-   * Get order statistics
-   */
-  async getOrderStats(): Promise<any> {
-    try {
-      const response = await ordersApi.getStats();
-      return response.data;
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  },
+    async confirmDelivery(id: number): Promise<Order> {
+        try {
+            const { data } = await apiClient.post(
+                `${API_CONFIG.ENDPOINTS.ORDERS.LIST}${id}/confirm_delivery/`,
+            );
+            return data;
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 
-  /**
-   * Update order status
-   */
-  async updateOrderStatus(id: number, status: Orders['status']): Promise<Orders> {
-    try {
-      const response = await ordersApi.update(id, { status });
-      return response.data;
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  },
+    async requestRefund(id: number, reason: string): Promise<{ status: string; refund_id: number }> {
+        try {
+            const { data } = await apiClient.post(
+                `${API_CONFIG.ENDPOINTS.ORDERS.LIST}${id}/request_refund/`,
+                { reason },
+            );
+            return data;
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 
-  /**
-   * Update payment status
-   */
-  async updatePaymentStatus(id: number, paymentStatus: Orders['paymentStatus']): Promise<Orders> {
-    try {
-      const response = await ordersApi.update(id, { paymentStatus });
-      return response.data;
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  },
-
-  /**
-   * Delete an order
-   */
-  async deleteOrder(id: number): Promise<void> {
-    try {
-      await ordersApi.delete(id);
-    } catch (error) {
-        throw handleApiError(error);
-    }
-  }
+    async deleteOrder(id: number): Promise<void> {
+        try {
+            await apiClient.delete(`${API_CONFIG.ENDPOINTS.ORDERS.LIST}${id}/`);
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 };
 
-// Export individual functions for backward compatibility
-export const {
-  getOrders,
-  getAll,
-  getOrder,
-  createOrder,
-  updateOrder,
-  updateOrderStatus,
-  updatePaymentStatus,
-  cancelOrder,
-  trackOrder,
-  getOrderHistory,
-  getOrderStats,
-  deleteOrder
-} = ordersApiService;
-
-// Export the service as default
+export { ordersApiService };
 export default ordersApiService;
