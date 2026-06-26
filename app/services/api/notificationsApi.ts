@@ -2,11 +2,11 @@
 // All methods are stubbed to return empty data so the UI does not crash.
 
 export const notificationsApi = {
-    getNotifications(params?: any) {
+    getNotifications(_params?: any) {
         return Promise.resolve({ data: { results: [], count: 0 } });
     },
 
-    markAsRead(id: number) {
+    markAsRead(_id: number) {
         return Promise.resolve({ data: {} });
     },
 
@@ -14,7 +14,7 @@ export const notificationsApi = {
         return Promise.resolve({ data: {} });
     },
 
-    deleteNotification(id: number) {
+    deleteNotification(_id: number) {
         return Promise.resolve({ data: {} });
     },
 };

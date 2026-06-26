@@ -4,20 +4,20 @@ import { CalendarEvent } from '@/types/calendar';
 // All methods are stubbed to return empty data so the UI does not crash.
 
 export const calendarApi = {
-  getEvents(): Promise<{ data: CalendarEvent[] }> {
-    return Promise.resolve({ data: [] });
+  getEvents(): Promise<CalendarEvent[]> {
+    return Promise.resolve([]);
   },
 
-  createEvent(event: any): Promise<{ data: any }> {
-    return Promise.resolve({ data: event });
+  createEvent(event: any): Promise<any> {
+    return Promise.resolve(event);
   },
 
-  updateEvent(id: any, event: any): Promise<{ data: any }> {
-    return Promise.resolve({ data: event });
+  updateEvent(_id: any, event: any): Promise<any> {
+    return Promise.resolve(event);
   },
 
-  deleteEvent(id: any): Promise<{ data: {} }> {
-    return Promise.resolve({ data: {} });
+  deleteEvent(_id: any): Promise<unknown> {
+    return Promise.resolve({});
   },
 };
 
