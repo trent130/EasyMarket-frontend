@@ -84,10 +84,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setWishlist([]);
+      return;
+    }
     const initializeWishlist = async () => {
       try {
         const wishlistData = await marketplaceApiService.getWishlist();
-        // Extract products from wishlist items
         const products = wishlistData.map(item => item.product);
         setWishlist(products);
       } catch (error) {
@@ -96,7 +99,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
     };
     initializeWishlist();
-  }, []);
+  }, [isAuthenticated]);
 
   const addToCart = async (product: Product) => {
     try {
