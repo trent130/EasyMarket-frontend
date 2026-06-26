@@ -1,21 +1,21 @@
 "use client";
 
-import React from 'react';
-import Navbar from '@/components/Navbar';
 import { DashboardSidebar } from '@/components/DashboardSidebar';
+import { DashboardHeader } from '@/components/DashboardHeader';
 
-export default function Layout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <div className="flex pt-16">
-        <DashboardSidebar />
-        <main className="flex-1 p-6">
-          {children}
+    <div className="flex h-screen bg-background overflow-hidden">
+      {/* Static sidebar — sticks while content scrolls */}
+      <DashboardSidebar />
+
+      {/* Right column: header + scrollable content */}
+      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+        <DashboardHeader />
+        <main className="flex-1 overflow-y-auto">
+          <div className="p-6 max-w-7xl mx-auto">
+            {children}
+          </div>
         </main>
       </div>
     </div>

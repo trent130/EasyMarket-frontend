@@ -2,154 +2,186 @@
 
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { useRouter } from 'next/navigation';
-import { ShoppingCart, User, LogOut, Menu } from 'lucide-react';
-import { useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import { ShoppingCart, LogOut, User, Menu, X, Search } from 'lucide-react';
+import { useState, useEffect } from 'react';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => { setMobileMenuOpen(false); }, [pathname]);
 
   const handleLogout = async () => {
     await logout();
     router.push('/');
   };
 
+  const navLinks = [
+    { href: '/product', label: 'Browse' },
+    { href: '/category', label: 'Categories' },
+  ];
+
   return (
-    <nav className="bg-background/90 backdrop-blur border-b border-border sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          {/* Logo */}
-          <div className="flex items-center">
-            <Link href="/" className="flex items-center space-x-2">
-              <ShoppingCart className="h-8 w-8 text-primary" />
-              <span className="text-xl font-bold text-foreground">
-                EasyMarket
-              </span>
-            </Link>
-          </div>
+    <header
+      className={`sticky top-0 z-50 w-full transition-shadow duration-200 ${
+        scrolled ? 'shadow-sm' : ''
+      } bg-background border-b border-border`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center gap-6">
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            <Link href="/product" className="text-muted-foreground hover:text-primary">
-              Products
-            </Link>
-            <Link href="/category" className="text-muted-foreground hover:text-primary">
-              Categories
-            </Link>
-            {isAuthenticated && (
-              <Link href="/dashboard" className="text-muted-foreground hover:text-primary">
-                Dashboard
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2 shrink-0 group">
+          <span
+            className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shrink-0 transition-transform duration-150 group-hover:scale-105"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            EM
+          </span>
+          <span
+            className="font-bold text-foreground text-base tracking-tight hidden sm:block"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            EasyMarket
+          </span>
+        </Link>
+
+        {/* Nav links — desktop */}
+        <nav className="hidden md:flex items-center gap-1">
+          {navLinks.map(({ href, label }) => {
+            const active = pathname === href || pathname.startsWith(href + '/');
+            return (
+              <Link
+                key={href}
+                href={href}
+                className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+                  active
+                    ? 'text-primary bg-primary/8'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
+                }`}
+              >
+                {label}
               </Link>
-            )}
-          </div>
+            );
+          })}
+        </nav>
 
-          {/* Right Side */}
-          <div className="hidden md:flex items-center space-x-4">
-            {isAuthenticated ? (
-              <>
-                <Link href="/cart" className="text-muted-foreground hover:text-primary">
-                  <ShoppingCart className="h-6 w-6" />
-                </Link>
-                <Link href="/dashboard" className="flex items-center space-x-2 text-muted-foreground hover:text-primary">
-                  <User className="h-6 w-6" />
-                  <span>{user?.first_name || user?.username}</span>
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center space-x-1 text-muted-foreground hover:text-destructive"
-                >
-                  <LogOut className="h-5 w-5" />
-                  <span>Logout</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/auth/signin"
-                  className="text-muted-foreground hover:text-primary"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/auth/signup"
-                  className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90"
-                >
-                  Sign Up
-                </Link>
-              </>
-            )}
-          </div>
+        {/* Spacer */}
+        <div className="flex-1" />
 
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="text-muted-foreground"
-            >
-              <Menu className="h-6 w-6" />
-            </button>
-          </div>
+        {/* Search hint — desktop */}
+        <button className="hidden lg:flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground bg-muted/50 hover:bg-muted rounded-lg border border-border transition-colors w-48">
+          <Search className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Search listings…</span>
+        </button>
+
+        {/* Right actions — desktop */}
+        <div className="hidden md:flex items-center gap-1">
+          {isAuthenticated ? (
+            <>
+              <Link
+                href="/cart"
+                className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+                title="Cart"
+              >
+                <ShoppingCart className="h-5 w-5" />
+              </Link>
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              >
+                <User className="h-4 w-4 shrink-0" />
+                <span className="max-w-[96px] truncate">{user?.first_name || user?.username}</span>
+              </Link>
+              <button
+                onClick={handleLogout}
+                title="Sign out"
+                className="p-2 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/auth/signin"
+                className="px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/auth/signup"
+                className="px-4 py-1.5 text-sm font-semibold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+              >
+                Get started
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {/* Mobile right */}
+        <div className="md:hidden flex items-center gap-1">
+          {isAuthenticated && (
+            <Link href="/cart" className="p-2 rounded-md text-muted-foreground hover:text-foreground">
+              <ShoppingCart className="h-5 w-5" />
+            </Link>
+          )}
+          <button
+            onClick={() => setMobileMenuOpen(v => !v)}
+            className="p-2 rounded-md text-muted-foreground hover:text-foreground"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border">
-          <div className="px-2 pt-2 pb-3 space-y-1">
-            <Link
-              href="/product"
-              className="block px-3 py-2 text-muted-foreground hover:bg-accent/50 rounded-md"
-            >
-              Products
-            </Link>
-            <Link
-              href="/category"
-              className="block px-3 py-2 text-muted-foreground hover:bg-accent/50 rounded-md"
-            >
-              Categories
-            </Link>
-            {isAuthenticated ? (
-              <>
+        <div className="md:hidden border-t border-border bg-background">
+          <div className="px-4 py-3 space-y-1">
+            {navLinks.map(({ href, label }) => {
+              const active = pathname === href;
+              return (
                 <Link
-                  href="/dashboard"
-                  className="block px-3 py-2 text-muted-foreground hover:bg-accent/50 rounded-md"
+                  key={href}
+                  href={href}
+                  className={`flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${
+                    active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                  }`}
                 >
-                  Dashboard
+                  {label}
                 </Link>
-                <Link
-                  href="/cart"
-                  className="block px-3 py-2 text-muted-foreground hover:bg-accent/50 rounded-md"
-                >
-                  Cart
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="block w-full text-left px-3 py-2 text-muted-foreground hover:bg-accent/50 rounded-md"
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/auth/signin"
-                  className="block px-3 py-2 text-muted-foreground hover:bg-accent/50 rounded-md"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/auth/signup"
-                  className="block px-3 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md"
-                >
-                  Sign Up
-                </Link>
-              </>
-            )}
+              );
+            })}
+            <div className="pt-2 border-t border-border space-y-1">
+              {isAuthenticated ? (
+                <>
+                  <Link href="/dashboard" className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted/60 rounded-lg">
+                    <User className="h-4 w-4" /> Dashboard
+                  </Link>
+                  <button onClick={handleLogout} className="flex items-center gap-2 w-full px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10 rounded-lg">
+                    <LogOut className="h-4 w-4" /> Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link href="/auth/signin" className="block px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted/60 rounded-lg">Sign in</Link>
+                  <Link href="/auth/signup" className="block px-3 py-2.5 text-sm font-semibold bg-primary text-primary-foreground rounded-lg text-center">Get started</Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
-    </nav>
+    </header>
   );
 }

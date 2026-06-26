@@ -1,19 +1,13 @@
-"use client";
+'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  MessageSquare,
-  Users,
-  Settings,
-  BookOpen,
-  TrendingUp,
-  Calendar,
+  LayoutDashboard, Package, ShoppingCart, MessageSquare,
+  Users, Settings, BookOpen, TrendingUp, Calendar, LogOut,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 const sidebarLinks = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -29,36 +23,80 @@ const sidebarLinks = [
 
 export function DashboardSidebar() {
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const router = useRouter();
   const isAdmin = user?.user_type === 'admin';
 
-  return (
-    <aside className="hidden md:flex w-64 border-r border-border bg-background/50 backdrop-blur">
-      <nav className="flex-1 p-4 space-y-1">
-        {sidebarLinks.map((link) => {
-          if (link.adminOnly && !isAdmin) return null;
-          
-          const Icon = link.icon;
-          const isActive = pathname === link.href;
+  const handleLogout = async () => {
+    await logout();
+    router.push('/');
+  };
 
+  const initials = user?.first_name
+    ? user.first_name[0] + (user.last_name?.[0] ?? '')
+    : (user?.username?.[0] ?? 'U');
+
+  return (
+    <aside className="hidden md:flex flex-col w-60 shrink-0 h-screen sticky top-0 bg-background border-r border-border overflow-y-auto">
+      {/* Brand */}
+      <div className="flex items-center gap-2.5 h-16 px-4 border-b border-border shrink-0">
+        <Link href="/" className="flex items-center gap-2 group">
+          <span
+            className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shrink-0"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            EM
+          </span>
+          <span
+            className="font-bold text-foreground text-base tracking-tight"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            EasyMarket
+          </span>
+        </Link>
+      </div>
+
+      {/* Nav */}
+      <nav className="flex-1 px-3 py-4 space-y-0.5">
+        {sidebarLinks.map(({ href, label, icon: Icon, adminOnly }) => {
+          if (adminOnly && !isAdmin) return null;
+          const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href));
           return (
             <Link
-              key={link.href}
-              href={link.href}
-              className={`
-                flex items-center gap-3 px-3 py-2 rounded-lg transition-colors
-                ${isActive 
-                  ? 'bg-primary text-primary-foreground' 
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                }
-              `}
+              key={href}
+              href={href}
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                active
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+              }`}
             >
-              <Icon className="h-5 w-5" />
-              <span className="font-medium">{link.label}</span>
+              <Icon className="h-4 w-4 shrink-0" />
+              {label}
             </Link>
           );
         })}
       </nav>
+
+      {/* User */}
+      <div className="px-3 py-4 border-t border-border shrink-0 space-y-1">
+        <div className="flex items-center gap-3 px-3 py-2 rounded-lg">
+          <div className="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center text-xs font-bold shrink-0 uppercase">
+            {initials}
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-foreground truncate">{user?.first_name || user?.username}</p>
+            <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+          </div>
+        </div>
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+        >
+          <LogOut className="h-4 w-4 shrink-0" />
+          Sign out
+        </button>
+      </div>
     </aside>
   );
 }
