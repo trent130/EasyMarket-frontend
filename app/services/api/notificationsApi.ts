@@ -1,21 +1,22 @@
-import apiClient from '@/services/api-client';
+// Notifications backend is not yet implemented.
+// All methods are stubbed to return empty data so the UI does not crash.
 
 export const notificationsApi = {
-    getNotifications: (params?: Record<string, string | number>): Promise<Notification[]> =>
-        apiClient.get<Notification[]>('/notifications', { params })
-        .then(response => response.data),
+    getNotifications(params?: any) {
+        return Promise.resolve({ data: { results: [], count: 0 } });
+    },
 
-    markAsRead: (id: number): Promise<void> =>
-        apiClient.put<void>(`/notifications/${id}/read`)
-        .then(() => { }),
+    markAsRead(id: number) {
+        return Promise.resolve({ data: {} });
+    },
 
-    markAllAsRead: (): Promise<void> =>
-        apiClient.put<void>('/notifications/mark-all-read')
-        .then(() => { }),
+    markAllAsRead() {
+        return Promise.resolve({ data: {} });
+    },
 
-    deleteNotification: (id: number): Promise<void> =>
-        apiClient.delete<void>(`/notifications/${id}`)
-        .then(() => { })
+    deleteNotification(id: number) {
+        return Promise.resolve({ data: {} });
+    },
 };
 
 export type NotificationsApi = typeof notificationsApi;

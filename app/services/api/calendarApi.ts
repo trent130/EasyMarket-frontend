@@ -1,25 +1,23 @@
 import { CalendarEvent } from '@/types/calendar';
-import apiClient from '@/services/api-client';
 
+// Calendar backend is not yet implemented.
+// All methods are stubbed to return empty data so the UI does not crash.
 
 export const calendarApi = {
-  getEvents: async (): Promise<CalendarEvent[]> => {
-    const response = await apiClient.get('/pages/calendar/events');
-    return response.data;
+  getEvents(): Promise<{ data: CalendarEvent[] }> {
+    return Promise.resolve({ data: [] });
   },
 
-  createEvent: async (event: Omit<CalendarEvent, 'id'>): Promise<CalendarEvent> => {
-    const response = await apiClient.post('/pages/calendar/events', event);
-    return response.data;
+  createEvent(event: any): Promise<{ data: any }> {
+    return Promise.resolve({ data: event });
   },
 
-  updateEvent: async (id: string, event: Partial<CalendarEvent>): Promise<CalendarEvent> => {
-    const response = await apiClient.put(`/pages/calendar/events/${id}`, event);
-    return response.data;
+  updateEvent(id: any, event: any): Promise<{ data: any }> {
+    return Promise.resolve({ data: event });
   },
 
-  deleteEvent: async (id: string): Promise<void> => {
-    await apiClient.delete(`/pages/calendar/events/${id}`);
+  deleteEvent(id: any): Promise<{ data: {} }> {
+    return Promise.resolve({ data: {} });
   },
 };
 

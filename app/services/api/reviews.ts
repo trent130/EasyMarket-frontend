@@ -6,7 +6,7 @@ import { handleApiError } from '@/utils/errorHandling';
 // Reviews
 export const fetchReviews = async (params?: ReviewQueryParams): Promise<Review[]> => {
   try {
-    const response = await apiClient.get<Review[]>('/products/reviews/', { params });
+    const response = await apiClient.get<Review[]>('/marketplace/reviews/', { params });
     return response.data;
   } catch (error) {
     throw handleApiError(error)
@@ -16,7 +16,7 @@ export const fetchReviews = async (params?: ReviewQueryParams): Promise<Review[]
 // Create Review
 export const createReview = async (data: Partial<Review>): Promise<Review> => {
   try {
-    const response = await apiClient.post<Review>('/products/reviews/', data);
+    const response = await apiClient.post<Review>('/marketplace/reviews/', data);
     return response.data;
   } catch (error) {
     throw handleApiError(error)
@@ -26,7 +26,7 @@ export const createReview = async (data: Partial<Review>): Promise<Review> => {
 // Update Review
 export const updateReview = async (id: number, data: Partial<Review>): Promise<Review> => {
   try {
-    const response = await apiClient.put<Review>(`/products/reviews/${id}`, data);
+    const response = await apiClient.put<Review>(`/marketplace/reviews/${id}/`, data);
     return response.data;
   } catch (error) {
     throw handleApiError(error)
@@ -36,7 +36,7 @@ export const updateReview = async (id: number, data: Partial<Review>): Promise<R
 // Delete Review
 export const deleteReview = async (id: number): Promise<void> => {
   try {
-    await apiClient.delete<void>(`/products/reviews/${id}`);
+    await apiClient.delete<void>(`/marketplace/reviews/${id}/`);
   } catch (error) {
     throw handleApiError(error)
   }

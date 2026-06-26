@@ -6,7 +6,7 @@ import { handleApiError } from '@/utils/errorHandling';
 export const messagesApi = {
   getConversations: async (): Promise<Conversation[]> => {
     try {
-      const response = await apiClient.get<Conversation[]>(API_CONFIG.ENDPOINTS.CHAT.MESSAGES);
+      const response = await apiClient.get<Conversation[]>(API_CONFIG.ENDPOINTS.CHAT.CONVERSATIONS);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
