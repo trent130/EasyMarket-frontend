@@ -134,7 +134,7 @@ export const authApiService = {
   // Additional auth methods
   async verifyEmail(token: string): Promise<void> {
     try {
-      await apiClient.post('/users/verify-email/', { token });
+      await apiClient.post('/users/auth/verify-email/', { token });
     } catch (error) {
       throw handleApiError(error);
     }
@@ -142,7 +142,7 @@ export const authApiService = {
 
   async resendVerification(): Promise<void> {
     try {
-      await apiClient.post('/users/resend-verification/');
+      await apiClient.post('/users/auth/resend-verification/');
     } catch (error) {
       throw handleApiError(error);
     }
@@ -150,7 +150,7 @@ export const authApiService = {
 
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
     try {
-      await apiClient.post('/users/change-password/', {
+      await apiClient.post('/users/auth/change-password/', {
         current_password: currentPassword,
         new_password: newPassword
       });
@@ -161,7 +161,7 @@ export const authApiService = {
 
   async deleteAccount(password: string): Promise<void> {
     try {
-      await apiClient.delete('/users/me/', {
+      await apiClient.delete('/users/auth/me/', {
         data: { password }
       });
     } catch (error) {
@@ -171,7 +171,7 @@ export const authApiService = {
 
   async checkSecurityQuestions(): Promise<{ hasSecurityQuestions: boolean }> {
     try {
-      const response = await apiClient.get('/users/security-questions');
+      const response = await apiClient.get('/users/auth/security-questions/');
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -180,7 +180,7 @@ export const authApiService = {
 
   async setSecurityQuestions(questions: SecurityQuestion[]): Promise<void> {
     try {
-      await apiClient.post('/users/security-questions', { securityQuestions: questions });
+      await apiClient.post('/users/auth/security-questions/', { securityQuestions: questions });
     } catch (error) {
       throw handleApiError(error);
     }
@@ -188,7 +188,7 @@ export const authApiService = {
 
   async verifySecurityQuestions(answers: SecurityQuestion[]): Promise<boolean> {
     try {
-      const response = await apiClient.post('/users/security-questions/verify', { answers });
+      const response = await apiClient.post('/users/auth/security-questions/verify/', { answers });
       return response.data.verified;
     } catch (error) {
       throw handleApiError(error);
@@ -197,7 +197,7 @@ export const authApiService = {
 
   async getSessions(): Promise<Session[]> {
     try {
-      const response = await apiClient.get('/users/sessions');
+      const response = await apiClient.get('/users/auth/sessions/');
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -206,7 +206,7 @@ export const authApiService = {
 
   async terminateSession(sessionId: string): Promise<void> {
     try {
-      await apiClient.delete(`/users/sessions/${sessionId}`);
+      await apiClient.delete(`/users/auth/sessions/${sessionId}/`);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -214,7 +214,7 @@ export const authApiService = {
 
   async terminateAllSessions(): Promise<void> {
     try {
-      await apiClient.delete('/users/sessions');
+      await apiClient.delete('/users/auth/sessions/');
     } catch (error) {
       throw handleApiError(error);
     }
@@ -222,7 +222,7 @@ export const authApiService = {
 
   async updatePreferences(data: UpdatePreferencesData): Promise<AuthResponse['user']> {
     try {
-      const response = await apiClient.patch('/users/preferences/', data);
+      const response = await apiClient.patch('/users/auth/preferences/', data);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -231,12 +231,12 @@ export const authApiService = {
 
   async getSettings(): Promise<UserSettings> {
     try {
-      const response = await apiClient.get('/users/settings/');
+      const response = await apiClient.get('/users/auth/settings/');
       return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
-  }, 
+  },
 
   async updateSettings(data: UpdateSettingsData): Promise<UserSettings> {
     try {
@@ -256,7 +256,7 @@ export const authApiService = {
         }
       });
 
-      const response = await apiClient.patch('/users/settings/', formData, {
+      const response = await apiClient.patch('/users/auth/settings/', formData, {
           headers: {
             'Content-Type': 'multipart/form-data'
         }

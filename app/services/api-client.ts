@@ -40,9 +40,7 @@ const getCacheKey = (config: AxiosRequestConfig): string => {
   return `${method}:${url}:${JSON.stringify(params)}:${JSON.stringify(data)}`;
 };
 
-const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
-
-console.log('API Client baseURL:', baseURL);
+const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api';
 
 export const apiClient = axios.create({
   baseURL,
@@ -62,12 +60,20 @@ if (typeof window !== 'undefined') {
 
 // Request interceptor for caching and deduplication
 apiClient.interceptors.request.use(async (config) => {
-  const cacheKey = getCacheKey(config);
+  // Always inject the latest token first, regardless of cache path
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+    if (token) {
+      config.headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+    }
+  }
 
   // Skip cache for non-GET requests
   if (config.method?.toLowerCase() !== 'get') {
     return config;
   }
+
+  const cacheKey = getCacheKey(config);
 
   // Check cache first
   const cachedResponse = apiCache.get<AxiosResponse>(cacheKey);
@@ -89,15 +95,6 @@ apiClient.interceptors.request.use(async (config) => {
     });
   }
 
-  // Always get the latest token for each request
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
-    if (token) {
-      // Ensure Bearer prefix is used consistently
-      config.headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
-    }
-  }
-
   return config;
 });
 
@@ -116,9 +113,10 @@ apiClient.interceptors.response.use(
   },
   async (error: AxiosError) => {
     if (error.response?.status === 401) {
-      // Clear auth data and redirect to login
-      clearAuthData();
-      // window.location.href = '/auth/signin';
+      // Only clear auth data if a token existed (i.e. it was rejected, not just missing)
+      if (typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEYS.TOKEN)) {
+        clearAuthData();
+      }
       return Promise.reject(error);
     }
 

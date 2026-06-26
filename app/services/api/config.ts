@@ -1,68 +1,52 @@
 // Centralized API Configuration
-const getEnvVar = (key: string, defaultValue: string): string => {
-  if (typeof window !== 'undefined') {
-    // Client-side: use window.location or other client-side logic
-    return defaultValue;
-  }
-  // Server-side: try to access process.env
-  try {
-    return (globalThis as any).process?.env?.[key] || defaultValue;
-  } catch {
-    return defaultValue;
-  }
-};
-
 export const API_CONFIG = {
-  BASE_URL: getEnvVar('NEXT_PUBLIC_API_BASE_URL', 'http://localhost:8000'),
-  WS_URL: getEnvVar('NEXT_PUBLIC_WS_URL', 'ws://localhost:8000/ws'),
-  
-  // Common headers for all requests
+  BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api',
+  WS_URL: process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/ws',
+
   HEADERS: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
   },
-  
-  // Request configuration
-  TIMEOUT: 10000, // 10 seconds
+
+  TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3,
-  RETRY_DELAY: 1000, // 1 second
-  
-  // All API endpoints centralized
+  RETRY_DELAY: 1000,
+
   ENDPOINTS: {
-    // Authentication & User Management
+    // Authentication — all under /api/users/auth/
     AUTH: {
-      TOKEN: '/users/token/',
-      REFRESH: '/users/token/refresh/',
-      LOGOUT: '/users/logout/',
-      REGISTER: '/users/signup/',
-      SIGNIN: '/users/signin/',
-      ME: '/users/me/',
-      PROFILE: '/users/student-profile/',
-      FORGOT_PASSWORD: '/users/forgot_password/',
-      RESET_PASSWORD: '/users/reset_password/',
-      VERIFY_EMAIL: '/users/verify-email/',
-      RESEND_VERIFICATION: '/users/resend-verification/',
-      CHANGE_PASSWORD: '/users/change-password/',
-      DELETE_ACCOUNT: '/users/delete-account/',
-      SECURITY_QUESTIONS: '/users/security-questions/',
-      SESSIONS: '/users/sessions/',
-      TERMINATE_SESSION: (id: string) => `/users/sessions/${id}/`,
-      TERMINATE_ALL_SESSIONS: '/users/sessions/',
-      SETTINGS: '/users/settings/',
-      PREFERENCES: '/users/preferences/',
+      TOKEN: '/users/auth/token/',
+      REFRESH: '/users/auth/token/refresh/',
+      LOGOUT: '/users/auth/logout/',
+      REGISTER: '/users/auth/signup/',
+      SIGNIN: '/users/auth/signin/',
+      ME: '/users/auth/me/',
+      PROFILE: '/users/profile/',
+      FORGOT_PASSWORD: '/users/auth/forgot-password/',
+      RESET_PASSWORD: '/users/auth/reset-password/',
+      VERIFY_EMAIL: '/users/auth/verify-email/',
+      RESEND_VERIFICATION: '/users/auth/resend-verification/',
+      CHANGE_PASSWORD: '/users/auth/change-password/',
+      DELETE_ACCOUNT: '/users/auth/me/',
+      SECURITY_QUESTIONS: '/users/auth/security-questions/',
+      SESSIONS: '/users/auth/sessions/',
+      TERMINATE_SESSION: (id: string) => `/users/auth/sessions/${id}/`,
+      TERMINATE_ALL_SESSIONS: '/users/auth/sessions/',
+      SETTINGS: '/users/auth/settings/',
+      PREFERENCES: '/users/auth/preferences/',
     },
-    
-    // Two-Factor Authentication
+
+    // Two-Factor Authentication — /api/users/auth/2fa/
     TWO_FA: {
-      ENABLE: '/users/enable-2fa/',
-      VERIFY: '/users/verify-2fa/',
-      DISABLE: '/users/disable-2fa/',
-      STATUS: '/users/2fa-status/',
-      VALIDATE: '/users/validate-2fa/',
-      REGENERATE_BACKUP: '/users/regenerate-2-fa/',
+      ENABLE: '/users/auth/2fa/enable/',
+      VERIFY: '/users/auth/2fa/verify/',
+      DISABLE: '/users/auth/2fa/disable/',
+      STATUS: '/users/auth/2fa/status/',
+      VALIDATE: '/users/auth/2fa/validate/',
+      REGENERATE_BACKUP: '/users/auth/2fa/regenerate/',
     },
-    
-    // Products & Categories
+
+    // Products — /api/products/
     PRODUCTS: {
       LIST: '/products/products/',
       DETAIL: (slug: string) => `/products/products/${slug}/`,
@@ -71,7 +55,7 @@ export const API_CONFIG = {
       DELETE: (id: number) => `/products/products/${id}/`,
       SEARCH: '/products/products/search/',
       CONDITIONS: '/products/products/conditions/',
-      REVIEWS: (productId: number) => `/products/products/${productId}/reviews/`,
+      REVIEWS: (slug: string) => `/products/products/${slug}/reviews/`,
       MY_PRODUCTS: '/products/products/my-products/',
       MY_PRODUCT_DETAIL: (id: number) => `/products/products/my-products/${id}/`,
       MY_PRODUCT_STATUS: (id: number) => `/products/products/my-products/${id}/status/`,
@@ -84,10 +68,11 @@ export const API_CONFIG = {
         PUBLISH: (id: number) => `/products/products/my-products/draft/${id}/publish/`,
         VALIDATE: '/products/products/my-products/validate/',
         UPLOAD_IMAGE: '/products/products/my-products/upload-image/',
-        DELETE_IMAGE: '/products/products/my-products/delete-image/'
-      }
+        DELETE_IMAGE: '/products/products/my-products/delete-image/',
+      },
     },
-    
+
+    // Categories — /api/products/categories/
     CATEGORIES: {
       LIST: '/products/categories/',
       DETAIL: (slug: string) => `/products/categories/${slug}/`,
@@ -96,11 +81,11 @@ export const API_CONFIG = {
       DELETE: (id: number) => `/products/categories/${id}/`,
       STATS: '/products/categories/stats/',
     },
-    
-    // Marketplace & Shopping
+
+    // Marketplace — /api/marketplace/
     MARKETPLACE: {
-      WISHLIST: '/marketplace/api/wishlist/',
-      WISHLIST_BY_SELLER: '/marketplace/api/wishlist/by-seller/',
+      WISHLIST: '/marketplace/wishlist/',
+      WISHLIST_BY_SELLER: '/marketplace/wishlist/by-seller/',
       CART: '/marketplace/cart/',
       CART_ITEMS: '/marketplace/cart/items/',
       CART_ITEM: (id: number) => `/marketplace/cart/items/${id}/`,
@@ -109,8 +94,8 @@ export const API_CONFIG = {
       REVIEWS: '/marketplace/reviews/',
       REVIEW: (id: number) => `/marketplace/reviews/${id}/`,
     },
-    
-    // Orders & Payments
+
+    // Orders — /api/orders/
     ORDERS: {
       LIST: '/orders/orders/',
       DETAIL: (id: number) => `/orders/orders/${id}/`,
@@ -121,37 +106,38 @@ export const API_CONFIG = {
       HISTORY: '/orders/orders/history/',
       STATS: '/orders/orders/stats/',
     },
-    
+
+    // Payments — /api/payment/
     PAYMENTS: {
       METHODS: '/payment/methods/',
       ADD_METHOD: '/payment/methods/',
       REMOVE_METHOD: (id: number) => `/payment/methods/${id}/`,
-      INITIATE: '/payment/initiate/',
+      INITIATE: '/payment/mpesa/',
       VERIFY: '/payment/verify/',
-      STATUS: '/payment/status/',
-      RECEIPT: '/payment/receipt/',
-      REFUND: '/payment/refund/',
+      STATUS: '/payment/system-status/',
+      RECEIPT: (id: string) => `/payment/transactions/${id}/receipt/`,
+      REFUND: (id: string) => `/payment/transactions/${id}/refund/`,
       HISTORY: '/payment/history/',
       MPESA: {
-        STK_PUSH: '/payment/mpesa/stk-push/',
-        CALLBACK: '/payment/mpesa/callback/',
-        QUERY: '/payment/mpesa/query/',
-      }
+        STK_PUSH: '/payment/mpesa/',
+        CALLBACK: '/payment/mpesa-callback/',
+        QUERY: '/payment/verify/',
+      },
     },
-    
-    // Textbooks
+
+    // Textbooks — /api/marketplace/textbooks/
     TEXTBOOKS: {
-      SEARCH: '/marketplace/api/textbooks/search/',
-      DETAIL: (isbn: string) => `/marketplace/api/textbooks/${isbn}/`,
-      IMAGES: (isbn: string) => `/marketplace/api/textbooks/${isbn}/images/`,
-      COURSE_CODES: '/marketplace/api/textbooks/course_codes/',
-      ISBN_LOOKUP: (isbn: string) => `/marketplace/api/textbooks/${isbn}/lookup/`,
-      CREATE: '/marketplace/api/textbooks/',
-      UPDATE: (isbn: string) => `/marketplace/api/textbooks/${isbn}/`,
-      DELETE: (isbn: string) => `/marketplace/api/textbooks/${isbn}/`,
+      SEARCH: '/marketplace/textbooks/search/',
+      DETAIL: (isbn: string) => `/marketplace/textbooks/${isbn}/`,
+      IMAGES: (isbn: string) => `/marketplace/textbooks/${isbn}/images/`,
+      COURSE_CODES: '/marketplace/textbooks/course_codes/',
+      ISBN_LOOKUP: (isbn: string) => `/marketplace/textbooks/${isbn}/lookup/`,
+      CREATE: '/marketplace/textbooks/',
+      UPDATE: (isbn: string) => `/marketplace/textbooks/${isbn}/`,
+      DELETE: (isbn: string) => `/marketplace/textbooks/${isbn}/`,
     },
-    
-    // Messaging & Chat
+
+    // Messaging — /api/chat/ (not yet wired in backend)
     CHAT: {
       MESSAGES: '/chat/messages/',
       MESSAGE_DETAIL: (id: number) => `/chat/messages/${id}/`,
@@ -162,41 +148,42 @@ export const API_CONFIG = {
       SEND_MESSAGE: '/chat/messages/send/',
       MARK_READ: '/chat/messages/mark-read/',
     },
-    
-    // Admin & Analytics
+
+    // Admin — /api/admin/
     ADMIN: {
       USERS: '/admin/users/',
       USER_DETAIL: (id: number) => `/admin/users/${id}/`,
       USER_UPDATE: (id: number) => `/admin/users/${id}/`,
       USER_DELETE: (id: number) => `/admin/users/${id}/`,
-      STATS: '/admin/stats/',
+      STATS: '/admin/dashboard/',
       ANALYTICS: '/admin/analytics/',
       REPORTS: '/admin/reports/',
       SETTINGS: '/admin/settings/',
     },
-    
+
+    // Analytics — /api/admin/analytics/
     ANALYTICS: {
-      DASHBOARD: '/analytics/dashboard/',
-      SALES: '/analytics/sales/',
-      PRODUCTS: '/analytics/products/',
-      USERS: '/analytics/users/',
-      ORDERS: '/analytics/orders/',
-      REVENUE: '/analytics/revenue/',
+      DASHBOARD: '/admin/analytics/',
+      SALES: '/admin/analytics/',
+      PRODUCTS: '/admin/analytics/',
+      USERS: '/admin/analytics/',
+      ORDERS: '/admin/analytics/',
+      REVENUE: '/admin/analytics/',
     },
-    
-    // Static Pages & Content
+
+    // Static Pages — /api/pages/
     PAGES: {
-      FOOTER: '/api/footer/',
-      STATIC_PAGES: '/staticpages/',
-      STATIC_PAGE: (slug: string) => `/staticpages/${slug}/`,
-      FAQ: '/staticpages/faq/',
-      CONTACT: '/staticpages/contact/',
-      ABOUT: '/staticpages/about/',
-      TERMS: '/staticpages/terms/',
-      PRIVACY: '/staticpages/privacy/',
+      FOOTER: '/footer/',
+      STATIC_PAGES: '/pages/',
+      STATIC_PAGE: (slug: string) => `/pages/${slug}/`,
+      FAQ: '/faqs/',
+      CONTACT: '/contact/',
+      ABOUT: '/pages/about/',
+      TERMS: '/pages/terms/',
+      PRIVACY: '/pages/privacy/',
     },
-    
-    // Notifications
+
+    // Notifications (not yet wired in backend)
     NOTIFICATIONS: {
       LIST: '/notifications/',
       MARK_READ: (id: number) => `/notifications/${id}/read/`,
@@ -204,15 +191,14 @@ export const API_CONFIG = {
       DELETE: (id: number) => `/notifications/${id}/`,
       SETTINGS: '/notifications/settings/',
     },
-    
+
     // WebSocket endpoints
     WEBSOCKET: {
       NOTIFICATIONS: '/ws/notifications/',
-      CHAT: '/ws/chat/',
+      CHAT: '/ws/marketplace/',
       ORDERS: '/ws/orders/',
-    }
-  }
+    },
+  },
 } as const;
 
-export type ApiEndpoint = typeof API_CONFIG.ENDPOINTS; 
-
+export type ApiEndpoint = typeof API_CONFIG.ENDPOINTS;
