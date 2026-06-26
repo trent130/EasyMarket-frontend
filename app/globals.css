@@ -27,7 +27,7 @@ body {
     --card-foreground: 228 15% 12%;
     --popover: 30 33% 99%;
     --popover-foreground: 228 15% 12%;
-    --primary: 222 65% 42%;
+    --primary: 143 55% 23%;
     --primary-foreground: 30 33% 98%;
     --secondary: 24 33% 92%;
     --secondary-foreground: 228 15% 15%;
@@ -39,21 +39,21 @@ body {
     --destructive-foreground: 0 0% 98%;
     --border: 24 20% 86%;
     --input: 24 20% 86%;
-    --ring: 222 65% 42%;
-    --chart-1: 222 65% 42%;
-    --chart-2: 168 64% 36%;
-    --chart-3: 38 88% 58%;
+    --ring: 143 55% 23%;
+    --chart-1: 143 55% 23%;
+    --chart-2: 38 88% 58%;
+    --chart-3: 168 64% 36%;
     --chart-4: 300 68% 52%;
     --chart-5: 12 68% 60%;
     --radius: 1rem;
     --sidebar-background: 30 33% 97%;
     --sidebar-foreground: 228 15% 20%;
-    --sidebar-primary: 222 65% 42%;
+    --sidebar-primary: 143 55% 23%;
     --sidebar-primary-foreground: 30 33% 98%;
     --sidebar-accent: 24 33% 92%;
     --sidebar-accent-foreground: 228 15% 15%;
     --sidebar-border: 24 20% 86%;
-    --sidebar-ring: 222 65% 42%;
+    --sidebar-ring: 143 55% 23%;
   }
   .dark {
     --background: 222 39% 6%;
@@ -62,7 +62,7 @@ body {
     --card-foreground: 210 40% 98%;
     --popover: 222 33% 10%;
     --popover-foreground: 210 40% 98%;
-    --primary: 198 86% 56%;
+    --primary: 143 55% 52%;
     --primary-foreground: 222 39% 6%;
     --secondary: 220 24% 16%;
     --secondary-foreground: 210 40% 98%;
@@ -74,20 +74,20 @@ body {
     --destructive-foreground: 210 40% 98%;
     --border: 220 18% 22%;
     --input: 220 18% 22%;
-    --ring: 198 86% 56%;
-    --chart-1: 198 86% 56%;
-    --chart-2: 150 68% 42%;
-    --chart-3: 38 88% 58%;
+    --ring: 143 55% 52%;
+    --chart-1: 143 55% 52%;
+    --chart-2: 38 88% 58%;
+    --chart-3: 168 64% 36%;
     --chart-4: 284 74% 62%;
     --chart-5: 12 70% 62%;
     --sidebar-background: 222 39% 6%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 198 86% 56%;
+    --sidebar-primary: 143 55% 52%;
     --sidebar-primary-foreground: 222 39% 6%;
     --sidebar-accent: 220 24% 16%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 220 18% 22%;
-    --sidebar-ring: 198 86% 56%;
+    --sidebar-ring: 143 55% 52%;
   }
 }
 
@@ -100,11 +100,42 @@ body {
   }
 }
 
+/* Display typography — Bitter slab serif for h1/h2 gives academic authority */
+h1, h2 {
+  font-family: var(--font-display, var(--font-sans)), "Georgia", serif;
+}
+
+/* Listing ticker animation — signature element on homepage hero */
+@keyframes ticker-up {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+
+.listing-ticker-container {
+  overflow: hidden;
+  position: relative;
+}
+
+.listing-ticker-track {
+  animation: ticker-up 30s linear infinite;
+  will-change: transform;
+}
+
+.listing-ticker-container:hover .listing-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listing-ticker-track {
+    animation: none;
+  }
+}
+
 .title {
-  max-height: 40px; /* Adjust based on your design */
+  max-height: 40px;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap; /* Use this to keep it on one line */
+  white-space: nowrap;
 }
 
 /* Dark theme enhancements */

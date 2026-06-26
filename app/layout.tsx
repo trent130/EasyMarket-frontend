@@ -3,6 +3,15 @@ import { Metadata } from 'next';
 import ClientWrapper from './components/ClientWrapper';
 import Script from 'next/script';
 import localFont from 'next/font/local';
+import { Bitter } from 'next/font/google';
+
+const bitter = Bitter({
+  subsets: ['latin'],
+  variable: '--font-display',
+  weight: ['400', '700'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+});
 
 const geistSans = localFont({
   src: './fonts/GeistVF.woff',
@@ -132,7 +141,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${bitter.variable}`} suppressHydrationWarning>
         <a 
           href="#main-content" 
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md"

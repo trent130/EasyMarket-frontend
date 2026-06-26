@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -33,6 +32,25 @@ import { TrendingProducts } from "@/components/TrendingProducts";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { useAuth } from "@/contexts/AuthContext";
 
+const listings = [
+  { title: "Engineering Mathematics I", course: "MAT 101", price: "Ksh 850", condition: "Good", campus: "UoN Main" },
+  { title: "Organic Chemistry, 8th Ed.", course: "CHE 201", price: "Ksh 1,200", condition: "Like New", campus: "KU Science" },
+  { title: "Introduction to Economics", course: "ECO 101", price: "Ksh 600", condition: "Fair", campus: "Strathmore" },
+  { title: "African History & Politics", course: "HIS 301", price: "Ksh 450", condition: "Good", campus: "UoN Chiromo" },
+  { title: "Computer Science Fundamentals", course: "CCS 101", price: "Ksh 950", condition: "Like New", campus: "JKUAT" },
+  { title: "Business Statistics", course: "STA 102", price: "Ksh 700", condition: "Good", campus: "KU Business" },
+  { title: "Medical Biochemistry", course: "MED 201", price: "Ksh 1,400", condition: "Good", campus: "UoN Medicine" },
+  { title: "Principles of Management", course: "MGT 101", price: "Ksh 550", condition: "Fair", campus: "Strathmore CBD" },
+  { title: "Cell Biology & Genetics", course: "BIO 211", price: "Ksh 800", condition: "Like New", campus: "KU Kitui" },
+  { title: "Financial Accounting I", course: "ACC 201", price: "Ksh 650", condition: "Good", campus: "Strathmore" },
+];
+
+const conditionStyle: Record<string, string> = {
+  "Like New": "bg-primary/10 text-primary",
+  "Good": "bg-accent/10 text-accent-foreground",
+  "Fair": "bg-muted text-muted-foreground",
+};
+
 const ProductsSection = () => {
   return (
     <>
@@ -43,10 +61,10 @@ const ProductsSection = () => {
               Curated picks
             </div>
             <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl">
-              Featured products, ready to move
+              Featured listings, ready to go
             </h2>
             <p className="mt-2 text-muted-foreground md:max-w-2xl">
-              Handpicked listings with clean photos, verified sellers, and fast pickup options.
+              Handpicked course materials with verified sellers and fast campus pickup.
             </p>
           </div>
           <Link href="/product">
@@ -70,7 +88,7 @@ const ProductsSection = () => {
               What the campus is buying
             </h2>
             <p className="mt-2 text-muted-foreground md:max-w-2xl">
-              The most in-demand gear this week, filtered by your campus community.
+              The most in-demand materials this week across Kenyan campuses.
             </p>
           </div>
           <Link href="/product">
@@ -92,9 +110,9 @@ export default function HomePage() {
 
   const stats = [
     { label: "Active listings", value: "18k+", icon: Package },
-    { label: "Campus pickup spots", value: "140+", icon: MapPin },
+    { label: "Universities", value: "7", icon: MapPin },
     { label: "Avg. sell time", value: "2.4 days", icon: Zap },
-    { label: "Student savings", value: "$1.3M", icon: Wallet },
+    { label: "Student savings", value: "Ksh 24M+", icon: Wallet },
   ];
 
   const steps = [
@@ -105,12 +123,12 @@ export default function HomePage() {
     },
     {
       title: "Meet safely on campus",
-      description: "We guide you to verified locations and provide seller ratings.",
+      description: "Connect with verified student sellers at familiar campus locations.",
       icon: ShieldCheck,
     },
     {
-      title: "Swap or sell fast",
-      description: "Get paid or exchange items with instant chat and offers.",
+      title: "Pay with M-Pesa instantly",
+      description: "Send or receive payment via M-Pesa the moment you agree on a price.",
       icon: Repeat,
     },
   ];
@@ -118,7 +136,7 @@ export default function HomePage() {
   const categories = [
     {
       title: "Textbooks & readers",
-      description: "Latest editions, highlights, and bundles.",
+      description: "Latest editions, highlighted copies, and course bundles.",
       icon: Book,
     },
     {
@@ -128,12 +146,12 @@ export default function HomePage() {
     },
     {
       title: "Calculators & tech",
-      description: "Graphing calculators and course gadgets.",
+      description: "Scientific and graphing calculators for every course.",
       icon: Calculator,
     },
     {
       title: "Student gear",
-      description: "Backpacks, headphones, and daily essentials.",
+      description: "Backpacks, headphones, and campus essentials.",
       icon: Backpack,
     },
   ];
@@ -141,21 +159,21 @@ export default function HomePage() {
   const testimonials = [
     {
       quote:
-        "I sold my stats book in one day and met the buyer at the library. Super smooth.",
-      name: "Alyssa R.",
-      detail: "Economics, NYU",
+        "Sold my calculus textbook the same afternoon. Buyer was also at UoN — we met at the main gate. Easy.",
+      name: "Brian O.",
+      detail: "Engineering, University of Nairobi",
     },
     {
       quote:
-        "The pickup spots and verified listings make it feel safe and legit.",
-      name: "Jordan M.",
-      detail: "Computer Science, UT Austin",
+        "Paid with M-Pesa and picked up the book from Chiromo campus the next day. Way cheaper than the bookstore.",
+      name: "Amina K.",
+      detail: "Medicine, University of Nairobi",
     },
     {
       quote:
-        "Saved over $120 on lab equipment this semester. I'm not going back to the bookstore.",
-      name: "Sana K.",
-      detail: "Biology, UCLA",
+        "Listed my second-year notes and sold them in three days. Used the Ksh to buy lab equipment for third year.",
+      name: "Daniel M.",
+      detail: "Biology, Kenyatta University",
     },
   ];
 
@@ -172,11 +190,11 @@ export default function HomePage() {
                 <ClientSafeIcon icon={BadgeCheck} className="h-4 w-4 text-primary" />
               </div>
               <h1 className="mt-6 text-4xl font-semibold leading-tight text-foreground sm:text-5xl lg:text-6xl">
-                The campus marketplace for faster, safer exchanges.
+                Buy, sell, and study for less.
               </h1>
               <p className="mt-4 text-lg text-muted-foreground sm:text-xl">
-                Buy, sell, or trade textbooks and gear with students nearby. Verified listings, smart pickup spots,
-                and real-time offers keep the market moving.
+                Trade textbooks and study materials with students at your university.
+                Verified listings, campus pickup, and instant M-Pesa payments.
               </p>
               <div className="mt-8 flex flex-col gap-4 sm:flex-row">
                 <Link href="/product">
@@ -186,7 +204,7 @@ export default function HomePage() {
                 </Link>
                 <Link href="/auth/signup">
                   <Button size="lg" variant="outline" className="w-full sm:w-auto border-border">
-                    <ClientSafeIcon icon={Users} className="mr-2 h-5 w-5" /> Sell your items
+                    <ClientSafeIcon icon={Users} className="mr-2 h-5 w-5" /> List for free
                   </Button>
                 </Link>
               </div>
@@ -205,36 +223,63 @@ export default function HomePage() {
                 ))}
               </div>
             </div>
+
+            {/* Hero right panel — animated listing ticker */}
             <div className="relative">
               <div className="card-surface relative rounded-3xl p-6 lg:p-8">
-                <div className="absolute -right-10 -top-12 hidden h-32 w-32 rounded-full bg-primary/20 blur-3xl lg:block" />
-                <div className="absolute -left-16 bottom-0 hidden h-24 w-24 rounded-full bg-accent/30 blur-3xl lg:block" />
-                <div className="overflow-hidden rounded-2xl border border-border bg-background/60">
-                  <Image
-                    src="/hero.jpg"
-                    alt="Students exchanging academic resources"
-                    width={900}
-                    height={650}
-                    className="h-[360px] w-full object-cover sm:h-[420px]"
-                    priority
-                  />
+                <div className="absolute -right-10 -top-12 hidden h-32 w-32 rounded-full bg-primary/20 blur-3xl lg:block" aria-hidden="true" />
+                <div className="absolute -left-16 bottom-0 hidden h-24 w-24 rounded-full bg-accent/30 blur-3xl lg:block" aria-hidden="true" />
+
+                <div
+                  className="listing-ticker-container rounded-2xl border border-border bg-background/60 h-[360px] sm:h-[420px]"
+                  aria-label="Sample listings preview"
+                  role="presentation"
+                >
+                  <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-background/90 to-transparent z-10 pointer-events-none rounded-t-2xl" />
+                  <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background/90 to-transparent z-10 pointer-events-none rounded-b-2xl" />
+                  <div className="listing-ticker-track flex flex-col gap-2 p-3" aria-hidden="true">
+                    {[...listings, ...listings].map((item, i) => (
+                      <div
+                        key={i}
+                        className="glass-sheen rounded-xl px-3 py-2.5 flex items-center gap-3 shrink-0"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-foreground truncate leading-tight">
+                            {item.title}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {item.course} · {item.campus}
+                          </p>
+                        </div>
+                        <div className="flex flex-col items-end gap-1 shrink-0">
+                          <span className="font-mono text-sm font-bold text-primary">{item.price}</span>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${conditionStyle[item.condition] ?? "bg-muted text-muted-foreground"}`}>
+                            {item.condition}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
+
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   <div className="glass-sheen rounded-2xl p-4">
                     <div className="flex items-center gap-3">
-                      <ClientSafeIcon icon={ShieldCheck} className="h-6 w-6 text-primary" />
+                      <div className="h-6 w-6 rounded bg-[#00A550] flex items-center justify-center flex-shrink-0">
+                        <span className="text-white text-[10px] font-bold leading-none">M</span>
+                      </div>
                       <div>
-                        <p className="text-sm font-semibold text-foreground">Verified sellers</p>
-                        <p className="text-xs text-muted-foreground">Campus ID + reviews</p>
+                        <p className="text-sm font-semibold text-foreground">M-Pesa payments</p>
+                        <p className="text-xs text-muted-foreground">Instant, secure, trusted</p>
                       </div>
                     </div>
                   </div>
                   <div className="glass-sheen rounded-2xl p-4">
                     <div className="flex items-center gap-3">
-                      <ClientSafeIcon icon={Star} className="h-6 w-6 text-accent" />
+                      <ClientSafeIcon icon={MapPin} className="h-6 w-6 text-primary flex-shrink-0" />
                       <div>
-                        <p className="text-sm font-semibold text-foreground">Top-rated deals</p>
-                        <p className="text-xs text-muted-foreground">Updated hourly</p>
+                        <p className="text-sm font-semibold text-foreground">Campus pickup</p>
+                        <p className="text-xs text-muted-foreground">Meet at your university</p>
                       </div>
                     </div>
                   </div>
@@ -256,32 +301,32 @@ export default function HomePage() {
               Why EasyMarket
             </div>
             <h2 className="mt-5 text-3xl font-semibold text-foreground md:text-4xl">
-              A marketplace built around student life.
+              Built for Kenyan campus life.
             </h2>
             <p className="mt-4 text-muted-foreground">
-              We connect you with verified classmates, curated pickup zones, and pricing insights so you never
-              overpay for academic essentials.
+              Connect with verified classmates at your university, pay with M-Pesa, and never overpay
+              for the materials you need to get through the semester.
             </p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {[
                 {
                   title: "Campus verified",
-                  description: "Listings checked by student moderators.",
+                  description: "Sellers confirmed as students at your university.",
                   icon: BadgeCheck,
                 },
                 {
                   title: "Smart pricing",
-                  description: "Know when a deal is truly a steal.",
+                  description: "Know the fair price before you negotiate.",
                   icon: TrendingUp,
                 },
                 {
                   title: "Secure meetups",
-                  description: "Suggested pickup zones and time windows.",
+                  description: "Suggested pickup spots at campus landmarks.",
                   icon: ShieldCheck,
                 },
                 {
                   title: "Fast payouts",
-                  description: "Get paid instantly when the deal closes.",
+                  description: "Get paid to your M-Pesa the moment the deal closes.",
                   icon: Wallet,
                 },
               ].map((item) => (
@@ -352,13 +397,13 @@ export default function HomePage() {
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    Community wishlist
+                    Save your searches
                   </p>
                   <h3 className="mt-2 text-2xl font-semibold text-foreground">
                     Get notified when new items drop
                   </h3>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Track your saved searches and get real-time alerts for restocks.
+                    Track saved searches and get alerts when matching listings appear.
                   </p>
                 </div>
                 <Link href="/wishlist">
@@ -385,7 +430,7 @@ export default function HomePage() {
               Student proof
             </div>
             <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl">
-              Built on real campus stories
+              Real students, real campuses
             </h2>
           </div>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -395,7 +440,7 @@ export default function HomePage() {
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {testimonials.map((item, index) => (
             <div key={item.name} className={`card-surface rounded-3xl p-6 animate-rise stagger-${index + 1}`}>
-              <p className="text-sm text-muted-foreground">“{item.quote}”</p>
+              <p className="text-sm text-muted-foreground">"{item.quote}"</p>
               <div className="mt-6 flex items-center justify-between">
                 <div>
                   <p className="text-base font-semibold text-foreground">{item.name}</p>
@@ -417,10 +462,10 @@ export default function HomePage() {
                 New? Start here
               </div>
               <h2 className="mt-5 text-3xl font-semibold text-foreground sm:text-4xl">
-                Join thousands of students reshaping campus commerce
+                Join students across Kenya saving on study materials
               </h2>
               <p className="mt-3 text-muted-foreground">
-                Secure accounts, curated pickup zones, and smart alerts make trading on EasyMarket effortless.
+                Verified sellers, campus pickup points, and M-Pesa payments make trading on EasyMarket effortless.
               </p>
               <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
                 <Link href="/auth/signup">
@@ -438,9 +483,9 @@ export default function HomePage() {
               </div>
               <div className="mt-8 grid gap-3 md:grid-cols-3">
                 {[
-                  'Verified pickups',
-                  'Instant chat offers',
-                  'Trustworthy student sellers',
+                  'M-Pesa verified',
+                  'Campus pickup points',
+                  'Student-rated sellers',
                 ].map((label) => (
                   <div key={label} className="rounded-2xl border border-border bg-background/60 px-4 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                     {label}
