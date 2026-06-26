@@ -262,6 +262,7 @@ export interface UserSettings {
   currency: string;
   timezone: string;
   user: ProductSeller;
+  email: string;
 }
 
 

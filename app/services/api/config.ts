@@ -1,7 +1,7 @@
 // Centralized API Configuration
 export const API_CONFIG = {
   BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api',
-  WS_URL: process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/ws',
+  WS_URL: process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/ws/marketplace/',
 
   HEADERS: {
     'Content-Type': 'application/json',

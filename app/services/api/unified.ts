@@ -121,7 +121,10 @@ export class AuthApiService extends ApiService<any> {
 
   async login(credentials: { username: string; password: string }) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.SIGNIN, credentials);
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.SIGNIN, {
+        username_or_email: credentials.username,
+        password: credentials.password,
+      });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
