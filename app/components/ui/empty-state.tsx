@@ -21,10 +21,10 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-      <div className="rounded-full bg-muted/60 p-6 mb-4">
-        <Icon className="h-12 w-12 text-muted-foreground" />
+      <div className="rounded-full bg-primary/10 p-6 mb-4">
+        <Icon className="h-12 w-12 text-primary" />
       </div>
-      <h3 className="text-lg font-semibold text-foreground mb-2">
+      <h3 className="text-lg font-semibold text-foreground mb-2" style={{ fontFamily: 'var(--font-display)' }}>
         {title}
       </h3>
       <p className="text-muted-foreground mb-6 max-w-sm">

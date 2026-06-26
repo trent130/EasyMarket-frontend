@@ -73,7 +73,7 @@ export default function WishlistPage() {
     return (
       <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
-          <LoadingState variant="skeleton" count={6} />
+          <LoadingState variant="skeleton" count={6} className="h-[280px]" />
         </div>
       </div>
     );
@@ -121,9 +121,11 @@ export default function WishlistPage() {
                   />
                 </div>
                 <div className="p-5">
-                  <h3 className="text-lg font-semibold text-foreground mb-2 line-clamp-2">
-                    {item.product.title}
-                  </h3>
+                  <Link href={`/product/${item.product.slug || item.product.id}`} className="hover:underline">
+                    <h3 className="text-lg font-semibold text-foreground mb-2 line-clamp-2">
+                      {item.product.title}
+                    </h3>
+                  </Link>
                   <div className="flex items-center gap-2 mb-2">
                     {item.product.condition && (
                       <Badge variant="secondary" className="text-xs">
@@ -137,7 +139,7 @@ export default function WishlistPage() {
                     )}
                   </div>
                   <p className="text-2xl font-semibold text-primary mb-2">
-                    ${item.product.price.toFixed(2)}
+                    Ksh {item.product.price?.toLocaleString()}
                   </p>
                   <p className="text-sm text-muted-foreground mb-4">
                     Seller: {item.product.student?.username || "Unknown"}

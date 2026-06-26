@@ -26,32 +26,50 @@ const Footer = () => {
     fetchFooterData();
   }, []);
 
-  if (isLoading) {
+  const staticQuickLinks = [
+    { id: 'browse', title: 'Browse', url: '/product' },
+    { id: 'categories', title: 'Categories', url: '/categories' },
+    { id: 'about', title: 'About', url: '/about' },
+  ];
+
+  if (isLoading || error) {
     return (
       <footer className="bg-background mt-auto border-t border-border">
         <div className="container mx-auto px-6 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 animate-pulse">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="space-y-8">
-                <div className="h-6 w-32 bg-muted/70 rounded"></div>
-                <div className="space-y-4">
-                  {[1, 2, 3, 4].map((j) => (
-                    <div key={j} className="h-4 w-48 bg-muted/70 rounded"></div>
-                  ))}
-                </div>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="space-y-8">
+              <h4 className="text-xl font-semibold text-foreground">Quick Links</h4>
+              <ul className="space-y-4">
+                {staticQuickLinks.map((link) => (
+                  <li key={link.id}>
+                    <a href={link.url} className="text-muted-foreground hover:text-foreground transition-colors text-lg">
+                      {link.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="space-y-8">
+              <h4 className="text-xl font-semibold text-foreground">Categories</h4>
+              <ul className="space-y-4">
+                <li><a href="/categories" className="text-muted-foreground hover:text-foreground transition-colors text-lg">Browse all</a></li>
+              </ul>
+            </div>
+            <div className="space-y-8">
+              <h4 className="text-xl font-semibold text-foreground">Contact Us</h4>
+              <ul className="space-y-6">
+                <li className="flex items-start space-x-4">
+                  <MapPin className="h-6 w-6 text-muted-foreground flex-shrink-0 mt-1" />
+                  <span className="text-muted-foreground text-lg">Nairobi, Kenya</span>
+                </li>
+              </ul>
+            </div>
           </div>
-        </div>
-      </footer>
-    );
-  }
-
-  if (error) {
-    return (
-      <footer className="bg-background mt-auto border-t border-border">
-        <div className="container mx-auto px-6 py-12 text-center text-destructive">
-          {error}
+          <div className="border-t border-border pt-8 mt-12">
+            <p className="text-center text-muted-foreground text-lg">
+              © {new Date().getFullYear()} EasyMarket. All rights reserved.
+            </p>
+          </div>
         </div>
       </footer>
     );
@@ -103,9 +121,10 @@ const Footer = () => {
                 <li className="flex items-start space-x-4">
                   <MapPin className="h-6 w-6 text-muted-foreground flex-shrink-0 mt-1" />
                   <span className="text-muted-foreground text-lg">
-                    {footerData.contactInfo.address.street},
-                    <br />
-                    {footerData.contactInfo.address.city}, {footerData.contactInfo.address.state} {footerData.contactInfo.address.postal_code}
+                    {footerData.contactInfo.address.street && (
+                      <>{footerData.contactInfo.address.street},<br /></>
+                    )}
+                    Nairobi, Kenya
                   </span>
                 </li>
               )}

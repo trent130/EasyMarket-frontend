@@ -232,12 +232,11 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
           component="main"
           sx={{
             flexGrow: 1,
-            mt: '64px', // Height of AppBar
-            transition: 'all 0.3s ease-in-out',
+            mt: '64px',
+            transition: 'margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
             backgroundColor: 'background.default',
             minHeight: 'calc(100vh - 64px)',
-            overflow: 'hidden',
-            width: '100%',
+            minWidth: 0,
           }}
           className="bg-mesh"
         >

@@ -97,8 +97,8 @@ export default function CartPage() {
         return sum + price * quantity;
       }, 0)
     : 0;
-  const tax = subtotal * 0.08;
-  const total = subtotal + tax;
+  const serviceFee = Math.round(subtotal * 0.02);
+  const total = subtotal + serviceFee;
 
   if (loading) {
     return (
@@ -202,8 +202,8 @@ export default function CartPage() {
                           </div>
 
                           <div className="text-right">
-                            <p className="text-lg font-semibold text-foreground">${(price * quantity).toFixed(2)}</p>
-                            <p className="text-sm text-muted-foreground">${price.toFixed(2)} each</p>
+                            <p className="text-lg font-semibold text-foreground">Ksh {(price * quantity).toLocaleString()}</p>
+                            <p className="text-sm text-muted-foreground">Ksh {price.toLocaleString()} each</p>
                           </div>
 
                           <Button
@@ -228,29 +228,29 @@ export default function CartPage() {
             <div className="space-y-3 text-sm">
               <div className="flex justify-between text-muted-foreground">
                 <span>Subtotal</span>
-                <span className="font-medium text-foreground">${subtotal.toFixed(2)}</span>
+                <span className="font-medium text-foreground">Ksh {subtotal.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Tax (8%)</span>
-                <span className="font-medium text-foreground">${tax.toFixed(2)}</span>
+                <span>Service fee (2%)</span>
+                <span className="font-medium text-foreground">Ksh {serviceFee.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
-                <span>Shipping</span>
-                <span className="font-medium text-green-600">Free</span>
+                <span>Delivery</span>
+                <span className="font-medium text-primary">Campus pickup</span>
               </div>
               <Separator />
               <div className="flex justify-between text-lg font-semibold text-foreground">
                 <span>Total</span>
-                <span>${total.toFixed(2)}</span>
+                <span>Ksh {total.toLocaleString()}</span>
               </div>
             </div>
 
             <Button className="w-full mt-6" size="lg">
-              <ClientSafeIcon icon={CreditCard} className="mr-2 h-4 w-4" /> Proceed to Checkout
+              <ClientSafeIcon icon={CreditCard} className="mr-2 h-4 w-4" /> Pay with M-Pesa
             </Button>
 
             <div className="mt-4 text-center text-xs text-muted-foreground">
-              Secure checkout powered by Mpesa and PayPal
+              Secured by Safaricom M-Pesa · Campus pickup arranged with seller
             </div>
           </div>
         </div>

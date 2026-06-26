@@ -80,7 +80,8 @@ export default function SignUp() {
   };
 
   function handleSocialSignup(_provider: string): void {
-    throw new Error("Function not implemented.");
+    console.warn("Social sign-up is not yet available.");
+    setError("Coming soon — social sign-up will be available shortly.");
   }
 
   return (
@@ -92,7 +93,7 @@ export default function SignUp() {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Join EasyMarket
             </div>
-            <h2 className="mt-5 text-3xl font-semibold text-foreground">Create your account</h2>
+            <h2 className="mt-5 text-3xl font-semibold text-foreground" style={{ fontFamily: 'var(--font-display)' }}>Create your account</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               Start listing, trading, and saving with your campus community.
             </p>
@@ -206,7 +207,7 @@ export default function SignUp() {
               <div className="rounded-2xl border border-border bg-background/70 p-4 text-sm">
                 <p
                   className={`font-semibold ${
-                    passwordStrength.score < 3 ? "text-destructive" : "text-green-500"
+                    passwordStrength.score < 3 ? "text-destructive" : passwordStrength.score < 4 ? "text-amber-500" : "text-primary"
                   }`}
                 >
                   Password strength: {[
@@ -218,7 +219,7 @@ export default function SignUp() {
                   ][passwordStrength.score]}
                 </p>
                 {passwordStrength.feedback.warning && (
-                  <p className="text-yellow-500">{passwordStrength.feedback.warning}</p>
+                  <p className="text-amber-500">{passwordStrength.feedback.warning}</p>
                 )}
                 {passwordStrength.feedback.suggestions.map((suggestion, index) => (
                   <p key={index} className="text-muted-foreground">

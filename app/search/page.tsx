@@ -10,6 +10,7 @@ import { productsApiService } from "@/services/api/products";
 import { Category, Product, ProductSearchFilters } from "@/types/product";
 import { Button } from "@/components/ui/button";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Filter, Heart, Search, ShoppingCart } from "lucide-react";
 
 function SearchPageContent() {
@@ -22,7 +23,7 @@ function SearchPageContent() {
     query: query || "",
     category: undefined,
     min_price: 0,
-    max_price: 1000,
+    max_price: 50000,
     page: 1,
     page_size: 12,
     sort_by: "popularity",
@@ -216,15 +217,15 @@ function SearchPageContent() {
                 </label>
                 <div className="mt-3 grid gap-2">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>${filters.min_price ?? 0}</span>
-                    <span>${filters.max_price ?? 1000}</span>
+                    <span>Ksh {filters.min_price ?? 0}</span>
+                    <span>Ksh {filters.max_price ?? 50000}</span>
                   </div>
                   <div className="grid gap-2">
                     <input
                       type="range"
                       min={0}
-                      max={1000}
-                      step={10}
+                      max={50000}
+                      step={100}
                       value={filters.min_price ?? 0}
                       onChange={(e) => handleFilterChange("min_price", Number(e.target.value))}
                       className="w-full"
@@ -232,9 +233,9 @@ function SearchPageContent() {
                     <input
                       type="range"
                       min={0}
-                      max={1000}
-                      step={10}
-                      value={filters.max_price ?? 1000}
+                      max={50000}
+                      step={100}
+                      value={filters.max_price ?? 50000}
                       onChange={(e) => handleFilterChange("max_price", Number(e.target.value))}
                       className="w-full"
                     />
@@ -249,8 +250,12 @@ function SearchPageContent() {
           {loading && <p className="text-sm text-muted-foreground">Loading products...</p>}
 
           {!loading && products.length === 0 ? (
-            <div className="card-surface rounded-3xl p-10 text-center">
-              <p className="text-sm text-muted-foreground">No products found matching your search.</p>
+            <div className="card-surface rounded-3xl p-10">
+              <EmptyState
+                icon={Search}
+                title="No results found"
+                description="Try different keywords or adjust your filters"
+              />
             </div>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -270,7 +275,7 @@ function SearchPageContent() {
                       {product.description?.slice(0, 100)}...
                     </p>
                     <p className="mt-4 text-xl font-semibold text-primary">
-                      ${product.price.toFixed(2)}
+                      Ksh {product.price.toLocaleString()}
                     </p>
                     <div className="mt-5 grid gap-2">
                       <Button onClick={() => handleAddToCart(product)}>

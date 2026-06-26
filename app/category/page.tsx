@@ -67,7 +67,7 @@ const CategoryPage = () => {
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Categories
               </div>
-              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl">
+              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
                 Browse by category
               </h1>
               <p className="mt-2 text-sm text-muted-foreground sm:text-base">
@@ -95,7 +95,7 @@ const CategoryPage = () => {
                       alt={category.name}
                       width={80}
                       height={80}
-                      className="rounded-full mb-4"
+                      className="rounded-full mb-4 object-cover"
                     />
                   ) : (
                     <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">

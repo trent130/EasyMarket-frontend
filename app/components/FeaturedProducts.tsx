@@ -5,6 +5,8 @@ import { Product } from '@/types/product';
 import { LoadingState } from './LoadingState';
 import UnifiedProductCard from './Product/UnifiedProductCard';
 import { productsApiService } from '@/services/api/products';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ShoppingBag } from 'lucide-react';
 
 export const FeaturedProducts = ({ products: initialProducts }: { products?: Product[] }) => {
   const [products, setProducts] = useState<Product[]>(initialProducts || []);
@@ -34,7 +36,7 @@ export const FeaturedProducts = ({ products: initialProducts }: { products?: Pro
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
         {[...Array(6)].map((_, index) => (
           <LoadingState key={index} variant="skeleton" className="h-[300px] rounded-3xl" />
         ))}
@@ -49,8 +51,12 @@ export const FeaturedProducts = ({ products: initialProducts }: { products?: Pro
           <UnifiedProductCard key={product.id || product.slug} product={product} variant="simple" />
         ))
       ) : (
-        <div className="col-span-full text-center py-8 text-muted-foreground">
-          No featured products available at the moment.
+        <div className="col-span-full">
+          <EmptyState
+            icon={ShoppingBag}
+            title="No featured listings yet"
+            description="Check back soon for curated picks from student sellers"
+          />
         </div>
       )}
     </div>

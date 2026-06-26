@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from 'next/image';
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ShoppingCart } from "lucide-react";
 import { Button } from "../ui/button";
 import { useAppContext } from "../../AppContext";
@@ -52,6 +53,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   const [message, setMessage] = useState('');
   const { addToCart } = useAppContext();
   const { toast } = useToast();
+  const router = useRouter();
 
   // Simple variant for TrendingProducts/FeaturedProducts - render after hooks
   if (variant === 'simple') {
@@ -62,17 +64,8 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
     e.preventDefault();
     e.stopPropagation();
 
-    // Debug logging to see what's happening
-    console.log('🛒 Add to cart clicked for product:', {
-      id: product.id,
-      title: product.title,
-      availableStock: product.availableStock,
-      stock: stock
-    });
-
     if (product.availableStock && product.availableStock > 0) {
       try {
-        console.log('✅ Stock available, adding to cart...');
         // Use context's addToCart which now calls the API
         await addToCart(product);
         toast({
@@ -80,7 +73,6 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
           description: `${product.title} has been added to your cart.`,
         });
       } catch (error) {
-        console.error('❌ Failed to add to cart:', error);
         toast({
           title: "Error",
           description: "Failed to add product to cart. Please try again.",
@@ -88,10 +80,6 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
         });
       }
     } else {
-      console.log('❌ No stock available:', {
-        availableStock: product.availableStock,
-        stockCheck: product.availableStock && product.availableStock > 0
-      });
       toast({
         title: "Out of Stock",
         description: "This product is currently out of stock.",
@@ -135,7 +123,6 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   };
 
   const handleSendMessage = () => {
-    console.log('Sending message:', message);
     setShowChat(false);
     setMessage('');
     toast({
@@ -150,20 +137,8 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   const stock = product.availableStock ?? 0;
   const productSlug = product.slug || product.id?.toString() || '';
 
-  // Debug logging to see product data
-  console.log('🔍 Product data in UnifiedProductCard:', {
-    id: product.id,
-    title: product.title,
-    availableStock: product.availableStock,
-    stock: stock,
-    buttonDisabled: !stock,
-    imageUrl: product.imageUrl,
-    hasImage: !!product.imageUrl && product.imageUrl !== '/placeholder.jpg'
-  });
-
   // Don't render if essential data is missing
   if (!product.id && !product.slug) {
-    console.warn('Product missing essential identifiers:', product);
     return null;
   }
 
@@ -300,7 +275,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
           <Box sx={{ mt: 'auto' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <Typography variant="h6" color="primary" sx={{ fontWeight: 600 }}>
-                ksh {typeof product.price === 'string' ? product.price : (product.price || 0).toFixed(2)}
+                Ksh {typeof product.price === 'string' ? product.price : (product.price || 0).toLocaleString()}
               </Typography>
               <Typography
                 variant="caption"
@@ -331,7 +306,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  window.location.href = `/product/${productSlug}`;
+                  router.push(`/product/${productSlug}`);
                 }}
                 className="flex-1"
               >
@@ -404,7 +379,7 @@ function SimpleProductCard({ product }: { product: Product }) {
           </p>
           <div className="mt-3 flex items-center justify-between">
             <p className="text-base sm:text-lg font-semibold text-primary">
-              ksh {productPrice.toFixed(2)}
+              Ksh {productPrice.toLocaleString()}
             </p>
             {productStock > 0 ? (
               <span className="text-xs sm:text-sm text-emerald-600">In Stock</span>

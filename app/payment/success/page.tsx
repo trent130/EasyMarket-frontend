@@ -51,14 +51,14 @@ function PaymentSuccessContent() {
   if (!receipt) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-background">
-      <section className="bg-mesh">
+      <section className="bg-background">
         <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
           <div className="card-surface rounded-3xl p-8">
             <div className="text-center">
@@ -75,7 +75,7 @@ function PaymentSuccessContent() {
               <h2 className="text-lg font-semibold text-foreground mb-4">Payment receipt</h2>
               <div className="space-y-4 text-sm">
                 <div className="flex justify-between text-muted-foreground">
-                  <span>Transaction ID</span>
+                  <span>M-Pesa Reference</span>
                   <span className="font-medium text-foreground">{receipt.transaction_id}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
@@ -115,7 +115,7 @@ function PaymentSuccessContent() {
 function LoadingFallback() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
+      <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
     </div>
   );
 }

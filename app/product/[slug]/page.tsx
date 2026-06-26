@@ -96,8 +96,22 @@ export default function ProductDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
+      <div className="min-h-screen bg-background">
+        <section className="bg-mesh">
+          <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+            <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr,0.9fr]">
+              <div className="animate-pulse bg-muted rounded-2xl aspect-square w-full" />
+              <div className="animate-pulse flex flex-col gap-4 p-8">
+                <div className="bg-muted rounded-2xl h-4 w-24" />
+                <div className="bg-muted rounded-2xl h-10 w-3/4" />
+                <div className="bg-muted rounded-2xl h-6 w-1/3" />
+                <div className="bg-muted rounded-2xl h-8 w-1/4 mt-2" />
+                <div className="bg-muted rounded-2xl h-20 w-full mt-4" />
+                <div className="bg-muted rounded-2xl h-24 w-full mt-4" />
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     );
   }
@@ -149,7 +163,7 @@ export default function ProductDetail() {
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Listing details
               </div>
-              <h1 className="mt-5 text-3xl font-semibold text-foreground sm:text-4xl">
+              <h1 className="mt-5 text-3xl font-semibold text-foreground sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
                 {product.title}
               </h1>
               <div className="mt-4 flex flex-wrap items-center gap-3">

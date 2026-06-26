@@ -114,30 +114,14 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
     return pathname === path;
   };
 
-  const getRoleGradient = (role: UserRole) => {
-    switch (role) {
-      case 'admin':
-        return 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
-      case 'student':
-        return 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
-      case 'customer':
-        return 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)';
-      default:
-        return 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
-    }
+  const getRoleGradient = (_role: UserRole) => {
+    return theme.palette.mode === 'dark'
+      ? 'linear-gradient(160deg, hsl(143,50%,22%) 0%, hsl(143,55%,30%) 100%)'
+      : 'linear-gradient(160deg, hsl(143,55%,18%) 0%, hsl(143,50%,28%) 100%)';
   };
 
-  const getRoleColor = (role: UserRole) => {
-    switch (role) {
-      case 'admin':
-        return '#667eea';
-      case 'student':
-        return '#f5576c';
-      case 'customer':
-        return '#00f2fe';
-      default:
-        return '#667eea';
-    }
+  const getRoleColor = (_role: UserRole) => {
+    return theme.palette.mode === 'dark' ? 'hsl(143,55%,52%)' : 'hsl(143,55%,23%)';
   };
 
   const getRoleIcon = (role: UserRole) => {
@@ -336,7 +320,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
                 )}
             </ListItemButton>
 
-            <Collapse in={expandedSections[section.title]} timeout="auto" unmountOnExit>
+            <Collapse in={expandedSections[section.title] !== false} timeout="auto" unmountOnExit>
                 <List component="div" disablePadding sx={{ mt: 0.5 }}>
                 {section.items.map((item) => {
                   const IconComponent = iconMap[item.icon] || Dashboard;
@@ -608,6 +592,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
       sx={{
         width: open ? DRAWER_WIDTH : DRAWER_WIDTH_COLLAPSED,
         flexShrink: 0,
+        transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
         '& .MuiDrawer-paper': {
           width: open ? DRAWER_WIDTH : DRAWER_WIDTH_COLLAPSED,
           boxSizing: 'border-box',

@@ -34,12 +34,12 @@ export default function NotFound() {
           <ClientSafeIcon icon={ShoppingCart} className="h-24 w-24 text-primary animate-pulse" />
         </div>
         {/* Main Title */}
-        <h1 className="text-7xl font-bold text-foreground mb-4">404</h1>
+        <h1 className="text-7xl font-bold text-foreground mb-4" style={{ fontFamily: 'var(--font-display)' }}>404</h1>
         {/* Subheading */}
-        <h2 className="text-3xl font-semibold text-foreground/80 mb-6">Oops! Lost in the Store</h2>
+        <h2 className="text-3xl font-semibold text-foreground/80 mb-6" style={{ fontFamily: 'var(--font-display)' }}>Oops! Lost in the Store</h2>
         {/* Description Text */}
         <p className="text-muted-foreground max-w-md mx-auto mb-8">
-        Oops! It seems the page you're looking for is out of stock. Let's help you continue shopping.
+        It seems the page you&apos;re looking for is out of stock. Let&apos;s help you continue shopping.
         </p>
 
         {/* Navigation Button: Go Home */}
@@ -48,7 +48,7 @@ export default function NotFound() {
             href="/"
             className="inline-flex items-center px-6 py-3 text-lg font-medium text-primary-foreground bg-primary/80 rounded-full hover:bg-primary transition-colors duration-200 backdrop-blur-sm group"
           >
-            <ClientSafeIcon icon={Home} className="mr-2 h-5 w-5 group-hover:animate-spin" />
+            <ClientSafeIcon icon={Home} className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform" />
             Go to Homepage
           </Link>
 

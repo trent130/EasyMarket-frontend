@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import apiClient from '@/services/api-client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -38,7 +41,7 @@ export default function ContactPage() {
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Contact
           </div>
-          <h1 className="mt-4 text-3xl font-semibold text-foreground">Contact Us</h1>
+          <h1 className="mt-4 text-3xl font-semibold text-foreground" style={{ fontFamily: 'var(--font-display)' }}>Contact Us</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             We respond quickly to student inquiries.
           </p>
@@ -56,7 +59,7 @@ export default function ContactPage() {
             )}
             
             {error && (
-              <div className="mb-4 p-4 bg-destructive/10 text-destructive rounded-2xl">
+              <div role="alert" className="mb-4 p-4 bg-destructive/10 text-destructive rounded-2xl">
                 {error}
               </div>
             )}
@@ -64,44 +67,41 @@ export default function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium mb-2 text-muted-foreground">Name</label>
-                <input
+                <Input
                   type="text"
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2 border border-input rounded-md bg-background focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-2 text-muted-foreground">Email</label>
-                <input
+                <Input
                   type="email"
                   required
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-2 border border-input rounded-md bg-background focus:ring-2 focus:ring-primary"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-2 text-muted-foreground">Message</label>
-                <textarea
+                <Textarea
                   required
                   rows={5}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full px-4 py-2 border border-input rounded-md bg-background focus:ring-2 focus:ring-primary"
                 />
               </div>
 
-              <button
+              <Button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-primary text-primary-foreground py-3 rounded-md hover:bg-primary/90 disabled:opacity-50"
+                className="w-full"
               >
                 {loading ? 'Sending...' : 'Send Message'}
-              </button>
+              </Button>
             </form>
           </div>
 
@@ -120,9 +120,8 @@ export default function ContactPage() {
                 <div>
                   <h3 className="font-semibold mb-1 text-foreground">Address</h3>
                   <p className="text-muted-foreground">
-                    123 Campus Drive<br />
-                    University City, CA 90210<br />
-                    USA
+                    University Way<br />
+                    Nairobi, Kenya
                   </p>
                 </div>
               </div>
@@ -132,7 +131,7 @@ export default function ContactPage() {
                 <div>
                   <h3 className="font-semibold mb-1 text-foreground">Phone</h3>
                   <p className="text-muted-foreground">
-                    +1 (555) 123-4567
+                    +254 700 000000
                   </p>
                 </div>
               </div>
@@ -142,7 +141,7 @@ export default function ContactPage() {
                 <div>
                   <h3 className="font-semibold mb-1 text-foreground">Email</h3>
                   <p className="text-muted-foreground">
-                    support@easymarket.com
+                    hello@easymarket.co.ke
                   </p>
                 </div>
               </div>

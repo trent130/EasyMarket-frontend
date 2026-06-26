@@ -9,6 +9,8 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,12 +22,16 @@ export default function ForgotPassword() {
       return;
     }
 
+    setLoading(true);
     try {
       await authApiService.forgotPassword(email);
       setMessage("Password reset email sent successfully. Please check your inbox.");
+      setEmailSent(true);
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "An error occurred";
       setError(errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -38,32 +44,38 @@ export default function ForgotPassword() {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Reset access
             </div>
-            <h2 className="mt-5 text-3xl font-semibold text-foreground">Forgot your password?</h2>
+            <h2 className="mt-5 text-3xl font-semibold text-foreground" style={{ fontFamily: 'var(--font-display)' }}>Forgot your password?</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               We&apos;ll send a reset link to your campus email.
             </p>
           </div>
 
           <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
-            <div>
-              <label htmlFor="email" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Email address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                placeholder="you@campus.edu"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
+            {!emailSent && (
+              <div>
+                <label htmlFor="email" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  Email address
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  placeholder="you@campus.edu"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={loading}
+                />
+              </div>
+            )}
 
             {error && (
-              <p className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <p
+                role="alert"
+                className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              >
                 {error}
               </p>
             )}
@@ -73,9 +85,14 @@ export default function ForgotPassword() {
               </p>
             )}
 
-            <Button type="submit" className="w-full">
-              Reset Password
-            </Button>
+            {!emailSent && (
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading && (
+                  <div className="mr-2 animate-spin rounded-full h-4 w-4 border-2 border-primary-foreground border-t-transparent" />
+                )}
+                {loading ? "Sending..." : "Reset Password"}
+              </Button>
+            )}
           </form>
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
