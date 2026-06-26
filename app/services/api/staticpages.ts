@@ -15,7 +15,7 @@ export const staticPagesApi = {
   // Static Pages
   getPage: async (slug: string): Promise<StaticPage> => {
     try {
-      const response = await apiClient.get<StaticPage>(`/api/pages/${slug}/`);
+      const response = await apiClient.get<StaticPage>(`/pages/${slug}/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -24,7 +24,7 @@ export const staticPagesApi = {
 
   getHomePage: async (): Promise<StaticPage> => {
     try {
-      const response = await apiClient.get<StaticPage>('/api/pages/home/');
+      const response = await apiClient.get<StaticPage>('/pages/home/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -33,7 +33,7 @@ export const staticPagesApi = {
 
   getPageMeta: async (slug: string): Promise<MetaTags> => {
     try {
-      const response = await apiClient.get<MetaTags>(`/api/pages/${slug}/meta/`);
+      const response = await apiClient.get<MetaTags>(`/pages/${slug}/meta/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -43,7 +43,7 @@ export const staticPagesApi = {
   // FAQs
   getAllFAQs: async (): Promise<FAQ[]> => {
     try {
-      const response = await apiClient.get<FAQ[]>('/api/faqs/');
+      const response = await apiClient.get<FAQ[]>('/faqs/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -52,7 +52,7 @@ export const staticPagesApi = {
 
   getFAQsByCategory: async (): Promise<FAQCategory[]> => {
     try {
-      const response = await apiClient.get<FAQCategory[]>('/api/faqs/categories/');
+      const response = await apiClient.get<FAQCategory[]>('/faqs/categories/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -61,7 +61,7 @@ export const staticPagesApi = {
 
   searchFAQs: async (query: string): Promise<FAQ[]> => {
     try {
-      const response = await apiClient.get<FAQ[]>('/api/faqs/search/', {
+      const response = await apiClient.get<FAQ[]>('/faqs/search/', {
         params: { q: query }
       });
       return response.data;
@@ -73,7 +73,7 @@ export const staticPagesApi = {
   // Contact
   sendContactMessage: async (data: ContactMessage): Promise<any> => {
     try {
-      const response = await apiClient.post('/api/contact/', data);
+      const response = await apiClient.post('/contact/', data);
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -83,7 +83,7 @@ export const staticPagesApi = {
   // Testimonials
   getTestimonials: async (): Promise<Testimonial[]> => {
     try {
-      const response = await apiClient.get<Testimonial[]>('/api/testimonials/');
+      const response = await apiClient.get<Testimonial[]>('/testimonials/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -92,7 +92,7 @@ export const staticPagesApi = {
 
   getFeaturedTestimonials: async (): Promise<Testimonial[]> => {
     try {
-      const response = await apiClient.get<Testimonial[]>('/api/testimonials/featured/');
+      const response = await apiClient.get<Testimonial[]>('/testimonials/featured/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -101,7 +101,7 @@ export const staticPagesApi = {
 
   addTestimonial: async (data: Omit<Testimonial, 'id' | 'student' | 'created_at' | 'is_featured'>): Promise<Testimonial> => {
     try {
-      const response = await apiClient.post<Testimonial>('/api/testimonials/', data);
+      const response = await apiClient.post<Testimonial>('/testimonials/', data);
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -111,7 +111,7 @@ export const staticPagesApi = {
   // Site Settings
   getSiteSettings: async (): Promise<SiteSettings> => {
     try {
-      const response = await apiClient.get<SiteSettings>('/api/settings/');
+      const response = await apiClient.get<SiteSettings>('/settings/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -121,7 +121,7 @@ export const staticPagesApi = {
   // Newsletter
   subscribeNewsletter: async (email: string, name?: string): Promise<any> => {
     try {
-      const response = await apiClient.post('/api/newsletter/subscribe/', {
+      const response = await apiClient.post('/newsletter/subscribe/', {
         email,
         name
       });
@@ -146,7 +146,7 @@ export const staticPagesApi = {
         }
       });
   
-      const response = await apiClient.post('/api/feedback/', formData, {
+      const response = await apiClient.post('/feedback/', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -160,7 +160,7 @@ export const staticPagesApi = {
   // SEO
   getSitemap: async (): Promise<any> => {
     try {
-      const response = await apiClient.get('/api/seo/sitemap/');
+      const response = await apiClient.get('/seo/sitemap/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -169,7 +169,7 @@ export const staticPagesApi = {
 
   getRobots: async (): Promise<any> => {
     try {
-      const response = await apiClient.get('/api/seo/robots/');
+      const response = await apiClient.get('/seo/robots/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -178,7 +178,7 @@ export const staticPagesApi = {
 
   getMetaTags: async (): Promise<MetaTags> => {
     try {
-      const response = await apiClient.get<MetaTags>('/api/seo/meta-tags/');
+      const response = await apiClient.get<MetaTags>('/seo/meta-tags/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -188,7 +188,7 @@ export const staticPagesApi = {
   // Analytics
   getPageViews: async (slug: string): Promise<any> => {
     try {
-      const response = await apiClient.get(`/api/analytics/page-views/`, {
+      const response = await apiClient.get(`/admin/analytics/`, {
         params: { slug }
       });
       return response.data;
@@ -199,7 +199,7 @@ export const staticPagesApi = {
 
   getPopularPages: async (): Promise<any> => {
     try {
-      const response = await apiClient.get('/api/analytics/popular-pages/');
+      const response = await apiClient.get('/pages/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)

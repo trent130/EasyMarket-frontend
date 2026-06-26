@@ -9,7 +9,7 @@ import { handleApiError } from "@/utils/errorHandling";
 export const adminApi = {
   // Dashboard Statistics
   getDashboardData: (): Promise<AdminDashboardData> =>
-    apiClient.get<AdminDashboardData>('/api/admin/dashboard').then(response => response.data),
+    apiClient.get<AdminDashboardData>('/admin/dashboard/').then(response => response.data),
 
   // User Management
   getUsers: async (filters?: UserManagementFilters): Promise<{
@@ -28,7 +28,7 @@ export const adminApi = {
   },
 
   updateUserStatus: (userId: number, status: string): Promise<void> =>
-    apiClient.put<void>(`/api/admin/users/${userId}/status`, { status }).then(() => { }),
+    apiClient.put<void>(`/admin/users/${userId}/status/`, { status }).then(() => { }),
 
   suspendUser: async (userId: number, reason: string): Promise<any> => {
     const response = await apiClient.post(`/admin/users/${userId}/suspend/`, {

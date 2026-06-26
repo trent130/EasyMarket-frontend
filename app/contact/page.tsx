@@ -21,7 +21,7 @@ export default function ContactPage() {
     setSuccess(false);
 
     try {
-      await apiClient.post('/api/contact/', formData);
+      await apiClient.post('/contact/', formData);
       setSuccess(true);
       setFormData({ name: '', email: '', message: '' });
     } catch {

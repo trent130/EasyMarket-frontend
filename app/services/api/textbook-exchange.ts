@@ -19,7 +19,7 @@ export const textbookExchangeApi = {
         results: Product[];
         total: number;
         page: number;
-      }>('/marketplace/api/textbooks/search/', { params });
+      }>('/marketplace/textbooks/search/', { params });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -28,7 +28,7 @@ export const textbookExchangeApi = {
 
   getTextbookDetails: async (isbn: string): Promise<Product> => {
     try {
-      const response = await apiClient.get<Product>(`/marketplace/api/textbooks/${isbn}/`);
+      const response = await apiClient.get<Product>(`/marketplace/textbooks/${isbn}/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -37,7 +37,7 @@ export const textbookExchangeApi = {
 
   listTextbook: async (data: TextbookData): Promise<Product> => {
     try {
-      const response = await apiClient.post<Product>('/marketplace/api/textbooks/', data);
+      const response = await apiClient.post<Product>('/marketplace/textbooks/', data);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -46,7 +46,7 @@ export const textbookExchangeApi = {
 
   updateTextbook: async (isbn: string, data: Partial<TextbookData>): Promise<Product> => {
     try {
-      const response = await apiClient.patch<Product>(`/marketplace/api/textbooks/${isbn}/`, data);
+      const response = await apiClient.patch<Product>(`/marketplace/textbooks/${isbn}/`, data);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -55,7 +55,7 @@ export const textbookExchangeApi = {
 
   deleteTextbook: async (isbn: string): Promise<void> => {
     try {
-      await apiClient.delete(`/marketplace/api/textbooks/${isbn}/`);
+      await apiClient.delete(`/marketplace/textbooks/${isbn}/`);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -67,7 +67,7 @@ export const textbookExchangeApi = {
       formData.append('image', imageFile);
 
       const response = await apiClient.post<{ url: string }>(
-        `/marketplace/api/textbooks/${isbn}/images/`,
+        `/marketplace/textbooks/${isbn}/images/`,
         formData,
         {
           headers: {
@@ -83,7 +83,7 @@ export const textbookExchangeApi = {
 
   deleteTextbookImage: async (isbn: string, imageUrl: string): Promise<void> => {
     try {
-      await apiClient.delete(`/marketplace/api/textbooks/${isbn}/images/`, {
+      await apiClient.delete(`/marketplace/textbooks/${isbn}/images/`, {
         data: { image_url: imageUrl }
       });
     } catch (error) {
@@ -108,7 +108,7 @@ export const textbookExchangeApi = {
     published_date?: string;
   }> => {
     try {
-      const response = await apiClient.get(`/marketplace/api/textbooks/${isbn}/lookup/`);
+      const response = await apiClient.get(`/marketplace/textbooks/${isbn}/lookup/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
