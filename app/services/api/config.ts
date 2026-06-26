@@ -85,6 +85,8 @@ export const API_CONFIG = {
     // Marketplace — /api/marketplace/
     MARKETPLACE: {
       WISHLIST: '/marketplace/wishlist/',
+      WISHLIST_ADD: '/marketplace/wishlist/add/',
+      WISHLIST_REMOVE: '/marketplace/wishlist/remove/',
       WISHLIST_BY_SELLER: '/marketplace/wishlist/by-seller/',
       CART: '/marketplace/cart/',
       CART_ADD: '/marketplace/cart/add/',

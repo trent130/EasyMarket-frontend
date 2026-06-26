@@ -51,13 +51,21 @@ const transformProduct = (apiProduct: any): Product => {
         imageUrl: apiProduct.image_url || apiProduct.image || '/placeholder.jpg',
     image: apiProduct.image || apiProduct.image_url,
         isActive: apiProduct.is_active ?? true,
-        student: {
-            id: apiProduct.student,
-            username: apiProduct.student_name || 'Unknown',
-            rating: 0,
-            products_count: 0,
-            joined_date: ''
-        },
+        student: apiProduct.seller
+            ? {
+                id: apiProduct.seller.id ?? 0,
+                username: apiProduct.seller.username || 'Unknown',
+                rating: apiProduct.seller.average_rating || 0,
+                products_count: apiProduct.seller.products_count || 0,
+                joined_date: apiProduct.seller.date_joined || ''
+              }
+            : {
+                id: typeof apiProduct.student === 'number' ? apiProduct.student : (apiProduct.student?.id ?? 0),
+                username: apiProduct.student_name || 'Unknown',
+                rating: 0,
+                products_count: 0,
+                joined_date: ''
+              },
         isWishlisted: apiProduct.is_wishlisted || false,
         availableStock: apiProduct.available_stock || 0,
         condition: mapCondition(apiProduct.condition || 'good'),
@@ -87,13 +95,14 @@ const transformProduct = (apiProduct: any): Product => {
 };
 
 /**
- * Transform wishlist item API response
+ * Transform a WishListItemSerializer product (has "seller" object) into a WishlistItem.
+ * The product's id is used as the wishlist item id for removal operations.
  */
-const transformWishlistItem = (apiItem: any): WishlistItem => {
+const transformWishlistProduct = (apiProduct: any): WishlistItem => {
   return {
-    id: apiItem.id,
-    product: transformProduct(apiItem.product),
-    added_at: apiItem.added_at || new Date().toISOString()
+    id: apiProduct.id,
+    product: transformProduct(apiProduct),
+    added_at: apiProduct.created_at || new Date().toISOString()
   };
 };
 
@@ -105,7 +114,7 @@ const transformCartItem = (apiItem: any): CartItem => {
         id: apiItem.id,
         product: transformProduct(apiItem.product),
         quantity: apiItem.quantity || 1,
-        price: parseFloat(apiItem.price) || 0,
+        price: parseFloat(apiItem.product?.price) || 0,
         added_at: apiItem.added_at || new Date().toISOString()
     };
 };
@@ -119,10 +128,11 @@ export const marketplaceApiService = {
       const cached = wishlistCache.get(cacheKey);
       if (cached && Array.isArray(cached)) return cached;
 
-      const response = await marketplaceApi.getWishlist();
-      const items = Array.isArray(response.data) ? response.data : [];
-      const transformedItems = items.map(transformWishlistItem);
-      
+      // Backend returns a single WishList object: { id, user, products: [...], total_items }
+      const raw = await marketplaceApi.getWishlist();
+      const products: any[] = raw?.products ?? [];
+      const transformedItems = products.map(transformWishlistProduct);
+
       wishlistCache.set(cacheKey, transformedItems);
       return transformedItems;
     } catch (error) {
@@ -155,10 +165,11 @@ export const marketplaceApiService = {
       const cached = cartCache.get(cacheKey);
       if (cached && Array.isArray(cached)) return cached;
 
-      const response = await marketplaceApi.getCart();
-      const items = Array.isArray(response.data) ? response.data : [];
+      // Backend returns a single Cart object: { id, user, items: [...CartItem], total_items, total_price }
+      const raw = await marketplaceApi.getCart();
+      const items: any[] = raw?.items ?? [];
       const transformedItems = items.map(transformCartItem);
-      
+
       cartCache.set(cacheKey, transformedItems);
       return transformedItems;
     } catch (error) {
@@ -168,7 +179,8 @@ export const marketplaceApiService = {
 
   async addToCart(data: { product: number; quantity?: number }): Promise<void> {
     try {
-      await marketplaceApi.addToCart(data);
+      // Backend expects product_id, not product
+      await marketplaceApi.addToCart({ product_id: data.product, quantity: data.quantity ?? 1 });
       cartCache.clear();
     } catch (error) {
       throw handleApiError(error);

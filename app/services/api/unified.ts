@@ -467,8 +467,8 @@ export class MarketplaceApiService {
 
   async addToWishlist(productId: number) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST, {
-        product: productId
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST_ADD, {
+        product_id: productId
       });
       return response.data;
     } catch (error) {
@@ -478,7 +478,9 @@ export class MarketplaceApiService {
 
   async removeFromWishlist(productId: number) {
     try {
-      const response = await apiClient.delete(`${API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST}${productId}/`);
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.WISHLIST_REMOVE, {
+        product_id: productId
+      });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -505,7 +507,7 @@ export class MarketplaceApiService {
 
   async updateCartItem(id: number, data: any) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_UPDATE_QUANTITY, { cart_item_id: id, ...data });
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_UPDATE_QUANTITY, { product_id: id, ...data });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -514,7 +516,11 @@ export class MarketplaceApiService {
 
   async removeFromCart(id: number) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_REMOVE(id));
+      // Use update_quantity with quantity=0; backend deletes the item when quantity reaches 0.
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_UPDATE_QUANTITY, {
+        product_id: id,
+        quantity: 0
+      });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
