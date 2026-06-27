@@ -44,16 +44,24 @@ export interface User {
   full_name?: string;
   is_active?: boolean;
   date_joined?: string;
+  email_verified?: boolean;
   token?: string;
   image?: UserImage;
   phone?: number;
   requires2FA?: boolean;
-  // Additional role-specific fields
-  studentId?: string; // For student role
-  course?: string; // For student role
-  year?: number; // For student role
-  department?: string; // For admin role
-  permissions?: string[]; // For admin role
+  // Flattened student profile fields
+  avatar?: string | null;
+  bio?: string;
+  phone_number?: string;
+  university?: string;
+  student_id?: string | null;
+  two_factor_enabled?: boolean;
+  // Legacy / role-specific
+  studentId?: string;
+  course?: string;
+  year?: number;
+  department?: string;
+  permissions?: string[];
 }
 
 export interface Session {

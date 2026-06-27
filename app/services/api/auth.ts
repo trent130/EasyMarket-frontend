@@ -94,8 +94,8 @@ export const authApiService = {
   async getCurrentUser(): Promise<User> {
     try {
       const response = await authApi.getCurrentUser();
-      // Handle both AuthResponse format (with user property) and direct User format
-      if (response && typeof response === 'object' && 'user' in response) {
+      // Backend returns flat User object; support legacy nested {user: ...} shape too
+      if (response && typeof response === 'object' && 'user' in response && !('username' in response)) {
         return (response as AuthResponse).user;
       }
       return response as User;

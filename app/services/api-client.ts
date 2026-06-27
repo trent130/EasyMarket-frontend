@@ -159,6 +159,7 @@ export const clearAuthData = () => {
 
   // Clear auth headers
   delete apiClient.defaults.headers.common['Authorization'];
+  delete apiClient.defaults.headers.common['X-Refresh-Token'];
 
   // Dispatch auth change event
   window.dispatchEvent(new Event('authChange'));

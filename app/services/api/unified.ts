@@ -142,7 +142,8 @@ export class AuthApiService extends ApiService<any> {
 
   async logout() {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT);
+      const refresh = apiClient.defaults.headers.common['X-Refresh-Token'] as string | undefined;
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT, refresh ? { refresh } : {});
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -191,7 +192,7 @@ export class AuthApiService extends ApiService<any> {
     try {
       const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.RESET_PASSWORD, {
         token,
-        password
+        new_password: password
       });
       return response.data;
     } catch (error) {
