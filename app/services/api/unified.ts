@@ -547,11 +547,7 @@ export class MarketplaceApiService {
   }
 }
 
-export class ChatApiService extends ApiService<any> {
-  constructor() {
-    super(API_CONFIG.ENDPOINTS.CHAT.MESSAGES);
-  }
-
+export class ChatApiService {
   async getConversations() {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.CHAT.CONVERSATIONS);
@@ -570,18 +566,27 @@ export class ChatApiService extends ApiService<any> {
     }
   }
 
-  async sendMessage(data: any) {
+  async getMessages(conversationId: number) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.CHAT.SEND_MESSAGE, data);
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.CHAT.MESSAGES(conversationId));
       return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
   }
 
-  async markAsRead(data: any) {
+  async sendMessage(conversationId: number, content: string) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.CHAT.MARK_READ, data);
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.CHAT.MESSAGES(conversationId), { content });
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
+  async markAsRead(conversationId: number) {
+    try {
+      const response = await apiClient.patch(API_CONFIG.ENDPOINTS.CHAT.READ(conversationId));
       return response.data;
     } catch (error) {
       throw handleApiError(error);

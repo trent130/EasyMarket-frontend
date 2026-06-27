@@ -1,42 +1,33 @@
 import { Conversation, Message } from '@/types/message';
 import apiClient from '@/services/api-client';
-import { API_CONFIG } from './config';
 import { handleApiError } from '@/utils/errorHandling';
 
+const BASE = '/chat/conversations/';
+
 export const messagesApi = {
-  getConversations: async (): Promise<Conversation[]> => {
+  async getConversations(): Promise<Conversation[]> {
     try {
-      const response = await apiClient.get<Conversation[]>(API_CONFIG.ENDPOINTS.CHAT.CONVERSATIONS);
+      const response = await apiClient.get<Conversation[]>(BASE);
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async getConversation(conversationId: number): Promise<Conversation> {
+    try {
+      const response = await apiClient.get<Conversation>(`${BASE}${conversationId}/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
   },
 
-  getMessages: async (conversationId: number, params?: {
-    page?: number;
-    limit?: number;
-  }): Promise<{
-    results: Message[];
-    total: number;
-    page: number;
-  }> => {
+  async startConversation(userId: number | string, productId?: number): Promise<Conversation> {
     try {
-      const response = await apiClient.get<{
-        results: Message[];
-        total: number;
-        page: number;
-      }>(`${API_CONFIG.ENDPOINTS.CHAT.MESSAGES}${conversationId}/messages/`, { params });
-      return response.data;
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
-  sendMessage: async (conversationId: number, content: string): Promise<Message> => {
-    try {
-      const response = await apiClient.post<Message>(`${API_CONFIG.ENDPOINTS.CHAT.MESSAGES}${conversationId}/messages/`, {
-        content
+      const response = await apiClient.post<Conversation>(BASE, {
+        user_id: userId,
+        ...(productId ? { product_id: productId } : {}),
       });
       return response.data;
     } catch (error) {
@@ -44,31 +35,37 @@ export const messagesApi = {
     }
   },
 
-  markAsRead: async (conversationId: number): Promise<void> => {
+  async getMessages(conversationId: number): Promise<Message[]> {
     try {
-      await apiClient.post<void>(`${API_CONFIG.ENDPOINTS.CHAT.MESSAGES}${conversationId}/read/`);
+      const response = await apiClient.get<Message[]>(`${BASE}${conversationId}/messages/`);
+      return Array.isArray(response.data) ? response.data : [];
     } catch (error) {
       throw handleApiError(error);
     }
   },
 
-  deleteMessage: async (conversationId: number, messageId: number): Promise<void> => {
+  async sendMessage(conversationId: number, content: string): Promise<Message> {
     try {
-      await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.CHAT.MESSAGES}${conversationId}/messages/${messageId}/`);
+      const response = await apiClient.post<Message>(`${BASE}${conversationId}/messages/`, { content });
+      return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
   },
 
-  deleteConversation: async (conversationId: number): Promise<void> => {
+  async markAsRead(conversationId: number): Promise<void> {
     try {
-      await apiClient.delete<void>(`${API_CONFIG.ENDPOINTS.CHAT.MESSAGES}${conversationId}/`);
+      await apiClient.patch(`${BASE}${conversationId}/read/`);
     } catch (error) {
       throw handleApiError(error);
     }
-  }
+  },
+
+  async deleteConversation(conversationId: number): Promise<void> {
+    try {
+      await apiClient.delete(`${BASE}${conversationId}/`);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
 };
-
-/**
- * TODO: look at the types here and the integration to avoid repetions between the groupChatAPI, and chatApi and this one messages
- */

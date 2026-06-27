@@ -141,16 +141,12 @@ export const API_CONFIG = {
       DELETE: (isbn: string) => `/marketplace/textbooks/${isbn}/`,
     },
 
-    // Messaging — /api/chat/ (not yet wired in backend)
+    // Messaging — /api/chat/
     CHAT: {
-      MESSAGES: '/chat/messages/',
-      MESSAGE_DETAIL: (id: number) => `/chat/messages/${id}/`,
-      MESSAGE_MESSAGES: (id: number) => `/chat/messages/${id}/messages/`,
-      MESSAGE_READ: (id: number) => `/chat/messages/${id}/read/`,
       CONVERSATIONS: '/chat/conversations/',
       CONVERSATION: (id: number) => `/chat/conversations/${id}/`,
-      SEND_MESSAGE: '/chat/messages/send/',
-      MARK_READ: '/chat/messages/mark-read/',
+      MESSAGES: (id: number) => `/chat/conversations/${id}/messages/`,
+      READ: (id: number) => `/chat/conversations/${id}/read/`,
     },
 
     // Admin — /api/admin/
