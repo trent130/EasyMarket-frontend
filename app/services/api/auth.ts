@@ -1,14 +1,13 @@
 // Simplified Auth API using unified service
 import { authApi, twoFactorApi } from './unified';
 import { SecurityQuestion } from '@/types/security';
-import { 
+import {
   AuthResponse,
-  AuthTokens, 
-  LoginCredentials, 
-  RegisterData, 
-  Session, 
+  AuthTokens,
+  LoginCredentials,
+  RegisterData,
+  Session,
   User,
-  AdminUser
 } from '@/types/api';
 import { handleApiError } from '@/utils/errorHandling';
 import { 
@@ -267,14 +266,6 @@ export const authApiService = {
     }
   },
 
-  async getUsers(): Promise<{ data: AdminUser[] }> {
-    try {
-      const response = await apiClient.get('/admin/users/');
-      return response.data;
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  }
 };
 
 // Export individual functions for backward compatibility
@@ -300,7 +291,6 @@ export const {
   updatePreferences,
   getSettings,
   updateSettings,
-  getUsers
 } = authApiService;
 
 // Export the service as default

@@ -1,5 +1,6 @@
 import { Student } from "./common";
 import { Product } from "./product";
+import { AdminUser } from "./admin";
 
 export interface WishlistItem {
   id: number;
@@ -192,14 +193,7 @@ export interface StudentQueryParams {
   status?: Student['status'];
 }
 
-export interface AdminUser {
-  id: number;
-  email: string;
-  is_verified: boolean;
-  requires2FA: boolean;
-  user_type: 'admin' | 'customer' | 'student';
-}
-
+export type { AdminUser };
 
 export interface UpdateProfileData extends Omit<Partial<User>, 'avatar'> {
   avatar?: File | string | null;

@@ -21,7 +21,7 @@ export const API_CONFIG = {
       REGISTER: '/users/auth/signup/',
       SIGNIN: '/users/auth/signin/',
       ME: '/users/auth/me/',
-      PROFILE: '/users/profile/',
+      PROFILE: '/users/auth/me/',
       FORGOT_PASSWORD: '/users/auth/forgot-password/',
       RESET_PASSWORD: '/users/auth/reset-password/',
       VERIFY_EMAIL: '/users/auth/verify-email/',
