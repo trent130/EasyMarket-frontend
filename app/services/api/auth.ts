@@ -168,7 +168,7 @@ export const authApiService = {
     }
   },
 
-  async checkSecurityQuestions(): Promise<{ hasSecurityQuestions: boolean }> {
+  async checkSecurityQuestions(): Promise<{ has_security_questions: boolean; questions: Array<{ id: string; question: string }> }> {
     try {
       const response = await apiClient.get('/users/auth/security-questions/');
       return response.data;
@@ -194,7 +194,7 @@ export const authApiService = {
     }
   },
 
-  async getSessions(): Promise<Session[]> {
+  async getSessions(): Promise<Array<{ id: string; ip_address: string; device: string; last_active: string; created_at: string; is_current: boolean }>> {
     try {
       const response = await apiClient.get('/users/auth/sessions/');
       return response.data;

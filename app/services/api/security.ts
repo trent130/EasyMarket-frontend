@@ -46,19 +46,19 @@ export const securityApi = {
     // Session Management
     getActiveSessions: (): Promise<Array<{
         id: string;
-        ipAddress: string;
-        location: string;
+        ip_address: string;
         device: string;
-        lastActive: string;
-        isCurrent: boolean;
+        last_active: string;
+        created_at: string;
+        is_current: boolean;
     }>> =>
         apiClient.get<Array<{
             id: string;
-            ipAddress: string;
-            location: string;
+            ip_address: string;
             device: string;
-            lastActive: string;
-            isCurrent: boolean;
+            last_active: string;
+            created_at: string;
+            is_current: boolean;
         }>>('/users/auth/sessions/').then(response => response.data),
 
     terminateSession: (sessionId: string): Promise<any> =>
