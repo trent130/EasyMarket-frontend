@@ -1,26 +1,30 @@
 import { AnalyticsData } from '@/types/common';
 import apiClient from '@/services/api-client';
+import { handleApiError } from '@/utils/errorHandling';
 
 export const analyticsApi = {
-    getDashboardMetrics: (params: Record<string, string | number>): Promise<AnalyticsData> =>
-        apiClient.get<AnalyticsData>('/admin/analytics/', { params }).then(response => response.data),
+    getDashboardMetrics: async (params: { period?: string }): Promise<AnalyticsData> => {
+        try {
+            const response = await apiClient.get<AnalyticsData>('/admin/analytics/dashboard/', { params });
+            return response.data;
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 
-    getProductMetrics: (productId: number, params: Record<string, string | number>): Promise<AnalyticsData> =>
-        apiClient.get<AnalyticsData>('/admin/analytics/', { params: { ...params, productId } }).then(response => response.data),
-
-    getUserBehavior: (params: Record<string, string | number>): Promise<AnalyticsData> =>
-        apiClient.get<AnalyticsData>('/admin/analytics/', { params }).then(response => response.data),
-
-    exportReport: (params: Record<string, string | number>): Promise<Blob> =>
-        apiClient.get('/admin/analytics/', {
-            params,
-            responseType: 'blob' // Important for binary data!
-        }).then(response => response.data),
+    getMetricTimeSeries: async (params: {
+        metric: 'users' | 'orders' | 'revenue';
+        period?: 'day' | 'week' | 'month';
+        start_date?: string;
+        end_date?: string;
+    }): Promise<{ metric: string; period: string; data: Array<{ date: string; value: number }>; total: number; growth_rate: number }> => {
+        try {
+            const response = await apiClient.get('/admin/analytics/', { params });
+            return response.data;
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
 };
 
 export type AnalyticsApi = typeof analyticsApi;
-
-/**
- * TODO: implement the way for this to be fixed
- * add the endpoints to the backend, still figuring it out
- */

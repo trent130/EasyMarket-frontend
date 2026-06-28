@@ -27,20 +27,14 @@ export default function SettingsPage() {
     const [activeTab, setActiveTab] = useState(0);
     const [loading, setLoading] = useState(true);
     const [settings, setSettings] = useState<UserSettings>({
+        username: '',
+        email: '',
         email_notifications: true,
         push_notifications: true,
         dark_mode: false,
         language: 'en',
         currency: 'KES',
         timezone: 'UTC',
-        email: '',
-        user: {
-            id: 0,
-            username: '',
-            rating: 0,
-            products_count: 0,
-            joined_date: '',
-        },
     });
 
 
@@ -75,11 +69,15 @@ export default function SettingsPage() {
 
     const handleSave = async () => {
         try {
-            await authApiService.updateSettings(settings);
-            // Could show success message, but keeping it minimal
-            console.log('Settings saved successfully');
+            await authApiService.updateSettings({
+                email_notifications: settings.email_notifications,
+                push_notifications: settings.push_notifications,
+                dark_mode: settings.dark_mode,
+                language: settings.language,
+                currency: settings.currency,
+                timezone: settings.timezone,
+            });
         } catch (e: unknown) {
-            // Log error for debugging but don't show to user
             console.error('Failed to save settings:', e);
         }
     };
@@ -125,7 +123,7 @@ export default function SettingsPage() {
                                         <TextField
                                             fullWidth
                                             label="Username"
-                                            value={settings.user.username}
+                                            value={settings.username}
                                             disabled
                                             sx={{
                                                 '& .MuiOutlinedInput-root': {

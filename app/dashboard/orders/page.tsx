@@ -63,7 +63,7 @@ export default function OrdersPage() {
         } finally {
             setLoading(false);
         }
-    }, [filters]);
+    }, [filters, toast]);
 
     useEffect(() => { fetchOrders(); }, [fetchOrders]);
 

@@ -38,17 +38,12 @@ import {
   PersonAdd
 } from '@mui/icons-material';
 import { adminApi } from '@/services/api/admin';
-import { Student } from '@/types/common';
+import { AdminUser } from '@/types/admin';
 
-interface UserManagementUser extends Student {
-  username?: string;
-  user_type?: 'admin' | 'customer' | 'student';
-  is_active?: boolean;
-  date_joined?: string;
-}
+type UserManagementUser = AdminUser;
 
 interface UserFilters {
-  user_type?: 'admin' | 'customer' | 'student' | '';
+  user_type?: 'admin' | 'student' | '';
   status?: 'active' | 'inactive' | 'pending' | 'all' | '';
   search?: string;
   page?: number;
@@ -68,7 +63,7 @@ export default function UserManagement() {
   });
   const [selectedUser, setSelectedUser] = useState<UserManagementUser | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [newRole, setNewRole] = useState<'admin' | 'customer' | 'student'>('customer');
+  const [newRole, setNewRole] = useState<'admin' | 'student'>('student');
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -105,11 +100,11 @@ export default function UserManagement() {
     fetchUsers();
   }, [fetchUsers]);
 
-  const handleRoleChange = async (userId: number, newRole: 'admin' | 'customer' | 'student') => {
+  const handleRoleChange = async (userId: number, _newRole: 'admin' | 'student') => {
     try {
       await adminApi.updateUserStatus(userId, 'active');
-      setUsers(prev => prev.map(user => user.id === userId ? { ...user, role: newRole } : user));
       setEditDialogOpen(false);
+      fetchUsers();
     } catch (error) {
       console.error('Failed to update user role:', error);
     }
@@ -285,11 +280,9 @@ export default function UserManagement() {
                             <Typography variant="body2" fontWeight={500}>
                               {user.username}
                             </Typography>
-                            {user.studentId && (
-                              <Typography variant="caption" color="text.secondary">
-                                ID: {user.studentId}
-                              </Typography>
-                            )}
+                            <Typography variant="caption" color="text.secondary">
+                              {user.full_name}
+                            </Typography>
                           </Box>
                         </Box>
                       </TableCell>
@@ -320,7 +313,7 @@ export default function UserManagement() {
                             size="small"
                             onClick={() => {
                               setSelectedUser(user);
-                              setNewRole(user.user_type as 'admin' | 'customer' | 'student' || 'customer');
+                              setNewRole((user.user_type === 'admin' ? 'admin' : 'student'));
                               setEditDialogOpen(true);
                             }}
                           >
@@ -382,9 +375,8 @@ export default function UserManagement() {
               <InputLabel>Role</InputLabel>
               <Select
                 value={newRole}
-                onChange={(e) => setNewRole(e.target.value as 'admin' | 'customer' | 'student')}
+                onChange={(e) => setNewRole(e.target.value as 'admin' | 'student')}
               >
-                <MenuItem value="customer">Customer</MenuItem>
                 <MenuItem value="student">Student</MenuItem>
                 <MenuItem value="admin">Admin</MenuItem>
               </Select>

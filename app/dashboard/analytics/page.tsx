@@ -69,10 +69,7 @@ export default function Analytics() {
       setLoading(true);
       try {
         // Fetch analytics data from API
-        const params = {
-          timeframe,
-          period: timeframe === 'week' ? 'day' : timeframe === 'month' ? 'week' : 'month'
-        };
+        const params = { period: timeframe };
 
         const data = await analyticsApi.getDashboardMetrics(params);
         setAnalyticsData(data);
@@ -122,27 +119,19 @@ export default function Analytics() {
     ? ['#4FC3F7', '#66BB6A', '#FFCA28', '#FF7043', '#AB47BC', '#26A69A']
     : ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
 
-  const handleExport = async () => {
-    try {
-      const params = {
-        timeframe,
-        format: 'pdf' // or 'csv', 'xlsx'
-      };
-
-      const blob = await analyticsApi.exportReport(params);
-
-      // Create download link
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `analytics-report-${timeframe}-${new Date().toISOString().split('T')[0]}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Failed to export report:', error);
-    }
+  const handleExport = () => {
+    const rows = [
+      ['Period', 'Sales (KES)', 'Profit (KES)', 'Orders'],
+      ...salesData.map(d => [d.name, d.sales, d.profit, d.orders]),
+    ];
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `analytics-${timeframe}-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (

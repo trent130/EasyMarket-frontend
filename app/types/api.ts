@@ -201,8 +201,8 @@ export interface AdminUser {
 }
 
 
-export interface UpdateProfileData extends Partial<User> {
-  avatar?: File;
+export interface UpdateProfileData extends Omit<Partial<User>, 'avatar'> {
+  avatar?: File | string | null;
 }
 
 export interface ChangePasswordData {

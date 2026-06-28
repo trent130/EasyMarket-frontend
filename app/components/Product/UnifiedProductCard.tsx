@@ -72,7 +72,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
           title: "Added to cart",
           description: `${product.title} has been added to your cart.`,
         });
-      } catch (error) {
+      } catch {
         toast({
           title: "Error",
           description: "Failed to add product to cart. Please try again.",

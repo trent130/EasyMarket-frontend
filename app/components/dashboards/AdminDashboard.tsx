@@ -62,14 +62,14 @@ export const AdminDashboard: React.FC = () => {
         ]);
 
         setStats({
-          totalUsers: adminData.totalUsers || 0,
-          totalOrders: adminData.totalOrders || 0,
-          totalRevenue: adminData.totalRevenue || 0,
-          totalProducts: analytics.topProducts?.length || 0,
-          activeUsers: adminData.userStats?.activeUsers || 0,
-          pendingOrders: adminData.recentOrders?.filter(order => order.status === 'pending').length || 0,
-          systemHealth: 95, // This would come from system monitoring
-          recentActivity: adminData.recentOrders?.slice(0, 5) || []
+          totalUsers: adminData.total_users || 0,
+          totalOrders: adminData.total_orders || 0,
+          totalRevenue: adminData.total_revenue || 0,
+          totalProducts: analytics.sales_data?.length || 0,
+          activeUsers: 0,
+          pendingOrders: adminData.recent_orders?.filter(order => order.status === 'pending').length || 0,
+          systemHealth: 95,
+          recentActivity: adminData.recent_orders?.slice(0, 5) || []
         });
       } catch (error) {
         console.error('Failed to fetch admin dashboard data:', error);

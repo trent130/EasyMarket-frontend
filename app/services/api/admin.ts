@@ -1,7 +1,6 @@
 import apiClient from "@/services/api-client";
 import { Product } from "../../types/product";
-import { AdminDashboardData, UserManagementFilters } from '@/types/admin';
-import { Student } from "@/types/common";
+import { AdminDashboardData, AdminUser, UserManagementFilters } from '@/types/admin';
 import { Orders } from "@/types/orders";
 import { handleApiError } from "@/utils/errorHandling";
 
@@ -13,13 +12,13 @@ export const adminApi = {
 
   // User Management
   getUsers: async (filters?: UserManagementFilters): Promise<{
-    results: Student[];
+    results: AdminUser[];
     total: number;
     page: number;
     total_pages: number;
   }> => {
     const response = await apiClient.get<{
-      results: Student[];
+      results: AdminUser[];
       total: number;
       page: number;
       total_pages: number;

@@ -115,45 +115,29 @@ export interface CategoryStats {
 }
 
 export interface AnalyticsData {
-  views: number;
-  uniqueVisitors: number;
-  averageTime: number;
-  bounceRate: number;
-  topProducts: Array<{
-    productId: number;
-    name: string;
-    views: number;
-    conversions: number;
-  }>;
-  salesTrends: Array<{
-    date: string;
-    revenue: number;
-    orders: number;
-  }>;
-  // Additional properties for analytics dashboard
-  sales_data?: Array<{
+  sales_data: Array<{
     name: string;
     sales: number;
     profit: number;
     orders: number;
   }>;
-  category_data?: Array<{
+  category_data: Array<{
     name: string;
     value: number;
   }>;
-  customer_data?: Array<{
+  customer_data: Array<{
     name: string;
     value: number;
   }>;
-  metrics?: {
-    average_order_value?: number;
-    aov_change?: number;
-    conversion_rate?: number;
-    conversion_change?: number;
-    customer_acquisition_cost?: number;
-    cac_change?: number;
-    customer_lifetime_value?: number;
-    clv_change?: number;
+  metrics: {
+    average_order_value: number;
+    aov_change: number;
+    conversion_rate: number;
+    conversion_change: number;
+    customer_acquisition_cost: number;
+    cac_change: number;
+    customer_lifetime_value: number;
+    clv_change: number;
   };
 }
 
@@ -255,22 +239,25 @@ export interface TextbookSearchParams {
 }
 
 export interface UserSettings {
+  username: string;
+  email: string;
   email_notifications: boolean;
   push_notifications: boolean;
   dark_mode: boolean;
   language: string;
   currency: string;
   timezone: string;
-  user: ProductSeller;
-  email: string;
+  avatar?: string | null;
 }
 
 
-export interface UpdateSettingsData extends Partial<UserSettings> {
+export interface UpdateSettingsData {
   email_notifications?: boolean;
   push_notifications?: boolean;
   dark_mode?: boolean;
   language?: string;
+  currency?: string;
+  timezone?: string;
   avatar?: File;
 }
 
