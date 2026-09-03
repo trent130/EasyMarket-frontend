@@ -17,10 +17,17 @@ import type {
 import { handleApiError } from '@/utils/errorHandling';
 import { CategoryStats } from '@/types/common';
 
-const ensureArray = <T>(data: T | T[] | null | undefined): T[] => {
-    if (!data) return [];
-    if (Array.isArray(data)) return data;
-    return [data];
+const ensureArray = <T>(data: unknown): T[] => {
+    if (Array.isArray(data)) return data as T[];
+    if (data && typeof data === 'object' && 'results' in data) {
+        const results = (data as { results?: unknown }).results;
+        return Array.isArray(results) ? results as T[] : [];
+    }
+    if (data && typeof data === 'object' && 'products' in data) {
+        const products = (data as { products?: unknown }).products;
+        return Array.isArray(products) ? products as T[] : [];
+    }
+    return [];
 };
 
 const transformCategory = (apiCategory: any): Category => {
@@ -98,7 +105,7 @@ export const productsApiService = {
     async getProducts(params?: Record<string, any>): Promise<Product[]> {
         try {
             const response = await productsApi.list(params);
-            const products = ensureArray(response.data);
+            const products = ensureArray(response);
             return products.map(transformProduct);
         } catch (error) {
             throw handleApiError(error);
@@ -108,7 +115,7 @@ export const productsApiService = {
     async getProduct(id: number): Promise<Product> {
         try {
             const response = await productsApi.get(id);
-            return transformProduct(response.data);
+            return transformProduct(response);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -117,7 +124,7 @@ export const productsApiService = {
     async getProductBySlug(slug: string): Promise<Product> {
         try {
             const response = await productsApi.getBySlug(slug);
-            return transformProduct(response.data);
+            return transformProduct(response);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -126,7 +133,7 @@ export const productsApiService = {
     async searchProducts(filters: ProductSearchFilters): Promise<ProductSearchResponse> {
         try {
             const response = await productsApi.search(filters);
-            const products = ensureArray(response.data);
+            const products = ensureArray(response);
             return {
                 results: products.map(transformProduct),
                 count: products.length,
@@ -149,7 +156,7 @@ export const productsApiService = {
     async getProductReviews(productId: number): Promise<any[]> {
         try {
             const response = await productsApi.getReviews(productId);
-            return ensureArray(response.data);
+            return ensureArray(response);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -159,7 +166,7 @@ export const productsApiService = {
     async createProduct(data: CreateProductData): Promise<Product> {
         try {
             const response = await productsApi.create(data);
-            return transformProduct(response.data);
+            return transformProduct(response);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -168,7 +175,7 @@ export const productsApiService = {
     async updateProduct(id: number, data: UpdateProductData): Promise<Product> {
         try {
             const response = await productsApi.update(id, data);
-            return transformProduct(response.data);
+            return transformProduct(response);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -186,7 +193,7 @@ export const productsApiService = {
     async getMyProducts(_params?: { status?: string; page?: number }): Promise<Product[]> {
         try {
             const response = await productsApi.getMyProducts();
-            const products = ensureArray(response.data);
+            const products = ensureArray(response);
             return products.map(transformProduct);
         } catch (error) {
             throw handleApiError(error);
@@ -331,7 +338,7 @@ export const productsApiService = {
     async getCategories(): Promise<Category[]> {
         try {
             const response = await categoriesApi.list();
-            const categories = ensureArray(response.data);
+            const categories = ensureArray(response);
             return categories.map(transformCategory);
         } catch (error) {
             throw handleApiError(error);
@@ -341,7 +348,7 @@ export const productsApiService = {
     async getCategory(id: number): Promise<Category> {
         try {
             const response = await categoriesApi.get(id);
-            return transformCategory(response.data);
+            return transformCategory(response);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -350,7 +357,7 @@ export const productsApiService = {
     async getCategoryBySlug(slug: string): Promise<Category> {
         try {
             const response = await categoriesApi.getBySlug(slug);
-            return transformCategory(response.data);
+            return transformCategory(response);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -359,7 +366,7 @@ export const productsApiService = {
     async createCategory(data: Partial<Category>): Promise<Category> {
         try {
             const response = await categoriesApi.create(data);
-            return transformCategory(response.data);
+            return transformCategory(response);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -368,7 +375,7 @@ export const productsApiService = {
     async updateCategory(id: number, data: Partial<Category>): Promise<Category> {
         try {
             const response = await categoriesApi.update(id, data);
-            return transformCategory(response.data);
+            return transformCategory(response);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -385,7 +392,12 @@ export const productsApiService = {
     async getCategoryStats(): Promise<CategoryStats[]> {
         try {
             const response = await categoriesApi.getStats();
-            return ensureArray(response.data);
+            const categories = (
+                response && typeof response === 'object' && 'categories' in response
+                    ? (response as { categories?: unknown }).categories
+                    : response
+            );
+            return ensureArray(categories);
         } catch (error) {
             throw handleApiError(error);
         }

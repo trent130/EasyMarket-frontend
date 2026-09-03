@@ -1,51 +1,36 @@
-// Simplified Payment API using unified service
+// Payment API service using the unified service layer.
 import { paymentsApi } from './unified';
-import {
+import type {
   InitiatePaymentInput,
   MpesaPaymentRequest,
-  Payment,
-  PaymentIntent,
   PaymentMethod,
   PaymentReceipt,
-  PaymentStatus,
+  PaymentVerificationStatus,
   PaymentVerification,
+  PaymentVerificationResponse,
+  PaymentResponse,
   RefundRequest,
-  StatusCacheEntry,
-  Transaction
+  Transaction,
 } from '@/types/payment';
 import { handleApiError } from '@/utils/errorHandling';
-import { PaymentResponse } from '@/types/payment';
 
-// Constants for configuration
-const POLL_MAX_ATTEMPTS = 24; // 2 minutes total with exponential backoff
-const POLL_MAX_DELAY = 10000; // 10 seconds
-const POLL_BASE_DELAY = 1000; // 1 second
-const CACHE_TTL = 5000; // Cache valid for 5 seconds
+const POLL_MAX_ATTEMPTS = 24;
+const POLL_MAX_DELAY = 10000;
+const POLL_BASE_DELAY = 1000;
 
-// Error messages
 const ERROR_MESSAGES = {
   PAYMENT_TIMEOUT: 'Payment timeout. Please try again.',
-  PAYMENT_FAILED: 'Payment failed. Please try again.',
-  VERIFICATION_FAILED: 'Failed to verify payment status',
-  RECEIPT_FAILED: 'Failed to fetch receipt',
-  REFUND_FAILED: 'Refund request failed',
-  HISTORY_FAILED: 'Failed to fetch payment history',
 } as const;
 
-// Create a singleton cache instance
-const statusCache = new Map<string, StatusCacheEntry>();
-
-// Helper function to check if status is final
-const isFinalStatus = (status: PaymentStatus): boolean =>
+const isFinalStatus = (status: PaymentVerificationStatus): boolean =>
   status === 'completed' || status === 'failed';
 
-// Simplified Payment API service
 export const paymentApiService = {
   // Payment methods
   async getPaymentMethods(): Promise<PaymentMethod[]> {
     try {
       const response = await paymentsApi.list();
-      return Array.isArray(response.data) ? response.data : [];
+      return Array.isArray(response) ? response : [];
     } catch (error) {
       throw handleApiError(error);
     }
@@ -53,8 +38,8 @@ export const paymentApiService = {
 
   async addPaymentMethod(data: any): Promise<PaymentMethod> {
     try {
-      const response = await paymentsApi.create(data);
-      return response.data;
+      // The unified service has already unwrapped Axios' response.
+      return (await paymentsApi.create(data)) as unknown as PaymentMethod;
     } catch (error) {
       throw handleApiError(error);
     }
@@ -69,28 +54,19 @@ export const paymentApiService = {
   },
 
   // Payment operations
-  async initiatePayment(data: InitiatePaymentInput): Promise<PaymentIntent> {
+  async initiatePayment(data: InitiatePaymentInput): Promise<PaymentResponse> {
     try {
-      const response = await paymentsApi.initiate(data);
-      return response.data;
+      // paymentsApi.initiate() already returns response.data.
+      return await paymentsApi.initiate(data);
     } catch (error) {
       throw handleApiError(error);
     }
   },
 
-  async verifyPayment(data: PaymentVerification): Promise<Payment> {
+  async verifyPayment(data: PaymentVerification): Promise<PaymentVerificationResponse> {
     try {
-      const response = await paymentsApi.verify(data);
-      return response.data;
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
-  async getPaymentStatus(): Promise<PaymentStatus> {
-    try {
-      const response = await paymentsApi.getStatus();
-      return response.data;
+      // paymentsApi.verify() already returns response.data.
+      return await paymentsApi.verify(data);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -98,8 +74,7 @@ export const paymentApiService = {
 
   async getReceipt(transactionId: string | number): Promise<PaymentReceipt> {
     try {
-      const response = await paymentsApi.getReceipt(transactionId);
-      return response.data;
+      return await paymentsApi.getReceipt(transactionId);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -107,8 +82,7 @@ export const paymentApiService = {
 
   async getPaymentReceipt(transactionId: string): Promise<PaymentReceipt> {
     try {
-      const response = await paymentsApi.getReceipt(transactionId);
-      return response.data;
+      return await paymentsApi.getReceipt(transactionId);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -117,8 +91,7 @@ export const paymentApiService = {
   async refund(data: RefundRequest): Promise<Transaction> {
     try {
       const id = (data as any).id ?? (data as any).transaction_id;
-      const response = await paymentsApi.refund(id, data);
-      return response.data;
+      return await paymentsApi.refund(id, data);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -127,7 +100,7 @@ export const paymentApiService = {
   async getPaymentHistory(): Promise<Transaction[]> {
     try {
       const response = await paymentsApi.getHistory();
-      return Array.isArray(response.data) ? response.data : [];
+      return Array.isArray(response) ? response : [];
     } catch (error) {
       throw handleApiError(error);
     }
@@ -136,80 +109,54 @@ export const paymentApiService = {
   // M-Pesa specific operations
   async mpesaStkPush(data: MpesaPaymentRequest): Promise<PaymentResponse> {
     try {
-      const response = await paymentsApi.mpesaStkPush(data);
-      return response.data;
+      return await paymentsApi.mpesaStkPush(data);
     } catch (error) {
       throw handleApiError(error);
     }
   },
 
-  async mpesaQuery(data: any): Promise<PaymentResponse> {
+  async mpesaQuery(data: PaymentVerification): Promise<PaymentVerificationResponse> {
     try {
-      const response = await paymentsApi.mpesaQuery(data);
-      return response.data;
+      return await paymentsApi.mpesaQuery(data);
     } catch (error) {
       throw handleApiError(error);
     }
   },
 
-  // Utility methods
-  async pollPaymentStatus(paymentId: string, maxAttempts: number = POLL_MAX_ATTEMPTS): Promise<PaymentStatus> {
-    let attempts = 0;
+  /**
+   * Poll the transaction-specific verification endpoint.
+   * The attempt limit is intentionally fixed; orderId is request data only.
+   */
+  async pollPaymentStatus(transactionId: string, orderId: number): Promise<PaymentVerificationStatus> {
     let delay = POLL_BASE_DELAY;
 
-    while (attempts < maxAttempts) {
-      try {
-        const status = await this.getPaymentStatus();
-        
-        if (isFinalStatus(status)) {
-          return status;
-        }
+    for (let attempt = 0; attempt < POLL_MAX_ATTEMPTS; attempt += 1) {
+      const response = await paymentApiService.verifyPayment({
+        transaction_id: transactionId,
+        order_id: orderId,
+      });
 
-        // Exponential backoff
-        await new Promise(resolve => setTimeout(resolve, delay));
-        delay = Math.min(delay * 2, POLL_MAX_DELAY);
-        attempts++;
-      } catch {
-        if (attempts === maxAttempts - 1) {
-          throw new Error(ERROR_MESSAGES.PAYMENT_TIMEOUT);
-        }
-        attempts++;
+      if (isFinalStatus(response.status)) {
+        return response.status;
+      }
+
+      if (attempt < POLL_MAX_ATTEMPTS - 1) {
+        await new Promise((resolve) => setTimeout(resolve, delay));
         delay = Math.min(delay * 2, POLL_MAX_DELAY);
       }
     }
 
     throw new Error(ERROR_MESSAGES.PAYMENT_TIMEOUT);
   },
-
-  // Cache management
-  getCachedStatus(paymentId: string): PaymentStatus | null {
-    const cached = statusCache.get(paymentId);
-    if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
-      return cached.status;
-    }
-    return null;
-  },
-
-  setCachedStatus(paymentId: string, status: PaymentStatus): void {
-    statusCache.set(paymentId, {
-      status,
-      timestamp: Date.now()
-    });
-  },
-
-  clearCache(): void {
-    statusCache.clear();
-  }
 };
 
-// Export individual functions for backward compatibility
+// Export individual functions for backward compatibility.
 export const {
   getPaymentMethods,
   addPaymentMethod,
   removePaymentMethod,
   initiatePayment,
   verifyPayment,
-  getPaymentStatus,
   getReceipt,
   getPaymentReceipt,
   refund,
@@ -217,10 +164,6 @@ export const {
   mpesaStkPush,
   mpesaQuery,
   pollPaymentStatus,
-  getCachedStatus,
-  setCachedStatus,
-  clearCache
 } = paymentApiService;
 
-// Export the service as default
 export default paymentApiService;

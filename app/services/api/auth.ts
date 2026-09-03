@@ -6,7 +6,6 @@ import {
   AuthTokens,
   LoginCredentials,
   RegisterData,
-  Session,
   User,
 } from '@/types/api';
 import { handleApiError } from '@/utils/errorHandling';
@@ -16,7 +15,6 @@ import {
   UserSettings 
 } from '@/types/common';
 import apiClient, { 
-  STORAGE_KEYS, 
   clearAuthData, 
   setAuthToken 
 } from '@/services/api-client';
@@ -37,23 +35,17 @@ export const authApiService = {
       const token = response.access;
       if (token) {
         setAuthToken(token);
-        localStorage.setItem(STORAGE_KEYS.TOKEN, token);
         if (response.refresh) {
           apiClient.defaults.headers.common['X-Refresh-Token'] = response.refresh;
+        } else {
+          delete apiClient.defaults.headers.common['X-Refresh-Token'];
         }
       } else {
-        console.error('No access token in response');
         throw new Error('No access token received');
       }
 
       return response;
     } catch (error: any) {
-      console.error('Login error:', {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message
-      });
-
       if (error.response?.data?.error) {
         throw new Error(error.response.data.error);
       }

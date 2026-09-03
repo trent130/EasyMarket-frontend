@@ -2,6 +2,14 @@
 import apiClient from '@/services/api-client';
 import { API_CONFIG } from './config';
 import { handleApiError } from '@/utils/errorHandling';
+import type {
+  InitiatePaymentInput,
+  PaymentReceipt,
+  PaymentResponse,
+  PaymentVerification,
+  PaymentVerificationResponse,
+  Transaction,
+} from '@/types/payment';
 
 // Generic API response types
 export interface ApiResponse<T = any> {
@@ -243,7 +251,7 @@ export class TwoFactorApiService {
 
   async validateToken(token: string) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.TWO_FA.VALIDATE, { token });
+      const response = await apiClient.post(API_CONFIG.ENDPOINTS.TWO_FA.VALIDATE, { code: token });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -382,7 +390,7 @@ export class PaymentsApiService extends ApiService<any> {
     super(API_CONFIG.ENDPOINTS.PAYMENTS.METHODS);
   }
 
-  async initiate(data: any) {
+  async initiate(data: InitiatePaymentInput): Promise<PaymentResponse> {
     try {
       const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.INITIATE, data);
       return response.data;
@@ -391,7 +399,7 @@ export class PaymentsApiService extends ApiService<any> {
     }
   }
 
-  async verify(data: any) {
+  async verify(data: PaymentVerification): Promise<PaymentVerificationResponse> {
     try {
       const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.VERIFY, data);
       return response.data;
@@ -400,16 +408,7 @@ export class PaymentsApiService extends ApiService<any> {
     }
   }
 
-  async getStatus() {
-    try {
-      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PAYMENTS.STATUS);
-      return response.data;
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  }
-
-  async getReceipt(transactionId: string | number) {
+  async getReceipt(transactionId: string | number): Promise<PaymentReceipt> {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.PAYMENTS.RECEIPT(transactionId));
       return response.data;
@@ -427,7 +426,7 @@ export class PaymentsApiService extends ApiService<any> {
     }
   }
 
-  async getHistory() {
+  async getHistory(): Promise<Transaction[]> {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.PAYMENTS.HISTORY);
       return response.data;
@@ -437,7 +436,7 @@ export class PaymentsApiService extends ApiService<any> {
   }
 
   // M-Pesa specific methods
-  async mpesaStkPush(data: any) {
+  async mpesaStkPush(data: InitiatePaymentInput): Promise<PaymentResponse> {
     try {
       const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.MPESA.STK_PUSH, data);
       return response.data;
@@ -446,7 +445,7 @@ export class PaymentsApiService extends ApiService<any> {
     }
   }
 
-  async mpesaQuery(data: any) {
+  async mpesaQuery(data: PaymentVerification): Promise<PaymentVerificationResponse> {
     try {
       const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.MPESA.QUERY, data);
       return response.data;

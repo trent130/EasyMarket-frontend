@@ -76,14 +76,30 @@ export const cartCache = new ApiCache({ ttl: 1 * 60 * 1000 }); // 1 minute
 export const wishlistCache = new ApiCache({ ttl: 1 * 60 * 1000 }); // 1 minute
 export const sellerCache = new ApiCache({ ttl: 10 * 60 * 1000 }); // 10 minutes
 
+// Cache keys are versioned so an in-flight response from an earlier auth
+// session cannot repopulate a cache that a later user will read.
+let privateCacheVersion = 0;
+
+/**
+ * Clear caches that may contain user-specific data on every auth transition.
+ */
+export const clearPrivateCaches = (): void => {
+  productCache.clear();
+  cartCache.clear();
+  wishlistCache.clear();
+  sellerCache.clear();
+  privateCacheVersion += 1;
+};
+
 // Helper function to generate cache keys
 export const generateCacheKey = (prefix: string, params?: Record<string, any>): string => {
-  if (!params) return prefix;
+  const versionedPrefix = `${prefix}:auth-${privateCacheVersion}`;
+  if (!params) return versionedPrefix;
   const sortedParams = Object.keys(params)
     .sort()
     .reduce((acc, key) => {
       acc[key] = params[key];
       return acc;
     }, {} as Record<string, any>);
-  return `${prefix}:${JSON.stringify(sortedParams)}`;
-}; 
+  return `${versionedPrefix}:${JSON.stringify(sortedParams)}`;
+};

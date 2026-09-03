@@ -5,6 +5,7 @@ import axios, {
   InternalAxiosRequestConfig
 } from 'axios';
 import { Cache } from '@/utils/cache';
+import { clearPrivateCaches } from '@/services/api/cache';
 
 // Storage keys for consistency
 export const STORAGE_KEYS = {
@@ -12,9 +13,12 @@ export const STORAGE_KEYS = {
   USER: 'user'
 };
 
+export const AUTH_CHANGE_EVENT = 'authChange';
+
 // Extend AxiosRequestConfig to include retry property
 interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
   retried?: boolean;
+  authTokenAtRequest?: string | null;
 }
 
 // Interface for extended error with cache/pending flags
@@ -34,10 +38,35 @@ const apiCache = new Cache<AxiosResponse>({
 // Request deduplication map
 const pendingRequests = new Map<string, Promise<AxiosResponse>>();
 
+const RETRYABLE_METHODS = new Set(['get', 'head', 'options']);
+
 // Generate a cache key from request config
 const getCacheKey = (config: AxiosRequestConfig): string => {
   const { method = 'get', url = '', params = {}, data = {} } = config;
   return `${method}:${url}:${JSON.stringify(params)}:${JSON.stringify(data)}`;
+};
+
+const getStoredToken = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(STORAGE_KEYS.TOKEN);
+};
+
+const isPrivateRequest = (config: AxiosRequestConfig): boolean => {
+  const headers = config.headers;
+  return Boolean(
+    getStoredToken() ||
+    headers?.Authorization ||
+    headers?.authorization
+  );
+};
+
+const isRetryableMethod = (method?: string): boolean =>
+  RETRYABLE_METHODS.has((method || '').toLowerCase());
+
+const clearRequestCaches = (): void => {
+  apiCache.clear();
+  pendingRequests.clear();
+  clearPrivateCaches();
 };
 
 const baseURL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api';
@@ -61,15 +90,21 @@ if (typeof window !== 'undefined') {
 // Request interceptor for caching and deduplication
 apiClient.interceptors.request.use(async (config) => {
   // Always inject the latest token first, regardless of cache path
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
-    if (token) {
-      config.headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
-    }
+  const token = getStoredToken();
+  const extendedConfig = config as ExtendedAxiosRequestConfig;
+  if (extendedConfig.authTokenAtRequest === undefined) {
+    extendedConfig.authTokenAtRequest = token;
   }
 
-  // Skip cache for non-GET requests
-  if (config.method?.toLowerCase() !== 'get') {
+  if (token) {
+    config.headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+  } else if (typeof window !== 'undefined') {
+    delete config.headers['Authorization'];
+    delete config.headers['authorization'];
+  }
+
+  // Never share authenticated responses between users.
+  if (config.method?.toLowerCase() !== 'get' || isPrivateRequest(config)) {
     return config;
   }
 
@@ -103,8 +138,8 @@ apiClient.interceptors.response.use(
   (response) => {
     const cacheKey = getCacheKey(response.config);
 
-    // Cache GET responses
-    if (response.config.method?.toLowerCase() === 'get') {
+    // Cache only unauthenticated GET responses.
+    if (response.config.method?.toLowerCase() === 'get' && !isPrivateRequest(response.config)) {
       apiCache.set(cacheKey, response);
       pendingRequests.delete(cacheKey);
     }
@@ -132,7 +167,8 @@ apiClient.interceptors.response.use(
 
     // Implement retry logic for failed requests
     const config = error.config as ExtendedAxiosRequestConfig;
-    if (config && !config.retried) {
+    const authStateUnchanged = config?.authTokenAtRequest === getStoredToken();
+    if (config && !config.retried && isRetryableMethod(config.method) && authStateUnchanged) {
       config.retried = true;
       config.timeout = config.timeout ? config.timeout * 2 : 5000;
 
@@ -157,17 +193,20 @@ export const clearAuthData = () => {
   localStorage.removeItem(STORAGE_KEYS.TOKEN);
   localStorage.removeItem(STORAGE_KEYS.USER);
 
+  clearRequestCaches();
+
   // Clear auth headers
   delete apiClient.defaults.headers.common['Authorization'];
   delete apiClient.defaults.headers.common['X-Refresh-Token'];
 
   // Dispatch auth change event
-  window.dispatchEvent(new Event('authChange'));
+  window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
 };
 
 // Export a function to set the auth token programmatically
 export const setAuthToken = (token: string) => {
   if (typeof window !== 'undefined') {
+    clearRequestCaches();
     localStorage.setItem(STORAGE_KEYS.TOKEN, token);
     apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
   }

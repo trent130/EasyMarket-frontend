@@ -71,8 +71,8 @@ export const securityApi = {
     requestLoginVerification: (email: string): Promise<any> =>
         apiClient.post('/users/auth/forgot-password/', { email }).then(response => response.data),
 
-    verifyLoginCode: (email: string, code: string): Promise<any> =>
-        apiClient.post('/users/auth/2fa/validate/', { email, token: code }).then(response => response.data)
+    verifyLoginCode: (_email: string, code: string): Promise<any> =>
+        apiClient.post('/users/auth/2fa/validate/', { code }).then(response => response.data)
 };
 
 export type SecurityApi = typeof securityApi;

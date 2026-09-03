@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   ShoppingCart,
   Trash2,
@@ -14,14 +14,20 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { marketplaceApiService } from "@/services/api/marketplace";
+import ordersApiService from "@/services/api/orders";
 import { CartItem } from "@/types/marketplace";
 import Link from "next/link";
 import Image from "next/image";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
+import { useRouter } from "next/navigation";
 
 export default function CartPage() {
+  const router = useRouter();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const checkoutInProgress = useRef(false);
 
   useEffect(() => {
     loadCart();
@@ -99,6 +105,33 @@ export default function CartPage() {
     : 0;
   const serviceFee = Math.round(subtotal * 0.02);
   const total = subtotal + serviceFee;
+
+  const handleCheckout = async () => {
+    if (checkoutInProgress.current) return;
+
+    checkoutInProgress.current = true;
+    setCheckoutLoading(true);
+    setCheckoutError(null);
+
+    try {
+      const order = await ordersApiService.createOrder({
+        items: cart.map((item) => ({
+          product_id: item.product.id,
+          quantity: item.quantity,
+        })),
+        payment_method: "MPESA",
+      });
+
+      router.push(`/payment/${order.id}`);
+    } catch (error: unknown) {
+      setCheckoutError(
+        error instanceof Error ? error.message : "Unable to create your order. Please try again.",
+      );
+    } finally {
+      checkoutInProgress.current = false;
+      setCheckoutLoading(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -245,8 +278,32 @@ export default function CartPage() {
               </div>
             </div>
 
-            <Button className="w-full mt-6" size="lg">
-              <ClientSafeIcon icon={CreditCard} className="mr-2 h-4 w-4" /> Pay with M-Pesa
+            {checkoutError && (
+              <div role="alert" className="mt-6 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+                <p>{checkoutError}</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  onClick={handleCheckout}
+                  disabled={checkoutLoading}
+                >
+                  Try again
+                </Button>
+              </div>
+            )}
+
+            <Button
+              type="button"
+              className="w-full mt-6"
+              size="lg"
+              onClick={handleCheckout}
+              disabled={checkoutLoading}
+              aria-busy={checkoutLoading}
+            >
+              <ClientSafeIcon icon={CreditCard} className="mr-2 h-4 w-4" />
+              {checkoutLoading ? "Creating order..." : "Pay with M-Pesa"}
             </Button>
 
             <div className="mt-4 text-center text-xs text-muted-foreground">

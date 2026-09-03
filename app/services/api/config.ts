@@ -55,7 +55,8 @@ export const API_CONFIG = {
       DELETE: (id: number) => `/products/products/${id}/`,
       SEARCH: '/products/products/search/',
       CONDITIONS: '/products/products/conditions/',
-      REVIEWS: (slugOrId: string | number) => `/products/products/${slugOrId}/reviews/`,
+      // Reviews are served by the marketplace app, not the products viewset.
+      REVIEWS: (productId: number) => `/marketplace/products/${productId}/reviews/`,
       MY_PRODUCTS: '/products/products/my-products/',
       MY_PRODUCT_DETAIL: (id: number) => `/products/products/my-products/${id}/`,
       MY_PRODUCT_STATUS: (id: number) => `/products/products/my-products/${id}/status/`,
@@ -118,7 +119,6 @@ export const API_CONFIG = {
       REMOVE_METHOD: (id: number) => `/payment/methods/${id}/`,
       INITIATE: '/payment/mpesa/',
       VERIFY: '/payment/verify/',
-      STATUS: '/payment/system-status/',
       RECEIPT: (id: string | number) => `/payment/transactions/${id}/receipt/`,
       REFUND: (id: string | number) => `/payment/transactions/${id}/refund/`,
       HISTORY: '/payment/history/',

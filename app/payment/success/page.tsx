@@ -80,11 +80,13 @@ function PaymentSuccessContent() {
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Order ID</span>
-                  <span className="font-medium text-foreground">#{receipt.order_id}</span>
+                  <span className="font-medium text-foreground">#{orderId}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Amount paid</span>
-                  <span className="font-medium text-foreground">KES {receipt.amount.toFixed(2)}</span>
+                  <span className="font-medium text-foreground">
+                    KES {Number(receipt.amount).toFixed(2)}
+                  </span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Payment method</span>
@@ -93,7 +95,7 @@ function PaymentSuccessContent() {
                 <div className="flex justify-between text-muted-foreground">
                   <span>Date</span>
                   <span className="font-medium text-foreground">
-                    {new Date(receipt.date).toLocaleDateString()}
+                    {new Date(receipt.timestamp).toLocaleDateString()}
                   </span>
                 </div>
               </div>

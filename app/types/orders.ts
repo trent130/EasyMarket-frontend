@@ -9,7 +9,7 @@ export type OrderStatus =
     | 'refunded'
     | 'returned';
 
-export type PaymentMethod = 'MPESA' | 'CASH';
+export type PaymentMethod = 'MPESA';
 
 export interface OrderUser {
     id: number;

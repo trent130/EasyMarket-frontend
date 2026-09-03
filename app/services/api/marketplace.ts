@@ -36,6 +36,19 @@ const transformCategory = (apiCategory: any): Category => {
     };
 };
 
+const extractList = <T>(data: unknown): T[] => {
+  if (Array.isArray(data)) return data as T[];
+  if (data && typeof data === 'object' && 'results' in data) {
+    const results = (data as { results?: unknown }).results;
+    return Array.isArray(results) ? results as T[] : [];
+  }
+  if (data && typeof data === 'object' && 'products' in data) {
+    const products = (data as { products?: unknown }).products;
+    return Array.isArray(products) ? products as T[] : [];
+  }
+  return [];
+};
+
 /**
  * Transform API response to match frontend interface
  */
@@ -209,7 +222,7 @@ export const marketplaceApiService = {
   async search(params: Record<string, any>): Promise<Product[]> {
     try {
       const response = await marketplaceApi.search(params);
-      const products = Array.isArray(response.data) ? response.data : [];
+      const products = extractList(response);
       return products.map(transformProduct);
     } catch (error) {
       throw handleApiError(error);
@@ -219,7 +232,7 @@ export const marketplaceApiService = {
   async getRecommendations(): Promise<Product[]> {
     try {
       const response = await marketplaceApi.getRecommendations();
-      const products = Array.isArray(response.data) ? response.data : [];
+      const products = extractList(response);
       return products.map(transformProduct);
     } catch (error) {
       throw handleApiError(error);
@@ -234,7 +247,7 @@ export const marketplaceApiService = {
       if (cached && Array.isArray(cached)) return cached;
 
       const response = await categoriesApi.list();
-      const categories = Array.isArray(response.data) ? response.data : [];
+      const categories = extractList(response);
       const transformedCategories = categories.map(transformCategory);
       
       categoryCache.set(cacheKey, transformedCategories);
@@ -247,7 +260,7 @@ export const marketplaceApiService = {
   async getCategoryBySlug(slug: string): Promise<Category> {
     try {
       const response = await categoriesApi.getBySlug(slug);
-      return transformCategory(response.data);
+      return transformCategory(response);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -257,7 +270,7 @@ export const marketplaceApiService = {
   async getProducts(params?: Record<string, any>): Promise<Product[]> {
     try {
       const response = await productsApi.list(params);
-      const products = Array.isArray(response.data) ? response.data : [];
+      const products = extractList(response);
       return products.map(transformProduct);
     } catch (error) {
       throw handleApiError(error);
@@ -267,7 +280,7 @@ export const marketplaceApiService = {
   async getProductBySlug(slug: string): Promise<Product> {
     try {
       const response = await productsApi.getBySlug(slug);
-      return transformProduct(response.data);
+      return transformProduct(response);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -276,7 +289,7 @@ export const marketplaceApiService = {
   async searchProducts(params: Record<string, any>): Promise<Product[]> {
     try {
       const response = await productsApi.search(params);
-      const products = Array.isArray(response.data) ? response.data : [];
+      const products = extractList(response);
       return products.map(transformProduct);
     } catch (error) {
       throw handleApiError(error);
@@ -286,7 +299,7 @@ export const marketplaceApiService = {
   async getProductConditions(): Promise<ProductCondition[]> {
     try {
       const response = await productsApi.getConditions();
-      return response.data;
+      return response.conditions;
     } catch (error) {
       throw handleApiError(error);
     }
@@ -295,7 +308,7 @@ export const marketplaceApiService = {
   async getProductReviews(productId: number): Promise<Review[]> {
     try {
       const response = await productsApi.getReviews(productId);
-      return response.data;
+      return extractList(response);
     } catch (error) {
         throw handleApiError(error);
     }
