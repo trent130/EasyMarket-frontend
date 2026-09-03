@@ -34,11 +34,11 @@ export default function ProductsPage() {
                 Discover verified listings, compare prices, and grab the best student deals.
               </p>
             </div>
-            <Link href="/category">
-              <Button variant="outline" className="border-border">
+            <Button variant="outline" className="border-border" asChild>
+              <Link href="/category">
                 Explore Categories <ClientSafeIcon icon={ArrowUpRight} className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
@@ -56,9 +56,9 @@ export default function ProductsPage() {
               <p className="mt-2 text-sm text-muted-foreground">
                 Use search and filters to zero in on your exact course materials or gear.
               </p>
-              <Link href="/search">
-                <Button className="mt-6 w-full">Search listings</Button>
-              </Link>
+              <Button className="mt-6 w-full" asChild>
+                <Link href="/search">Search listings</Link>
+              </Button>
             </div>
           </div>
         </div>

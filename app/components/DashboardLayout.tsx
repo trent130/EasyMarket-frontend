@@ -66,7 +66,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
 
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh' }} className="bg-background">
+    <Box sx={{ display: 'flex', minHeight: '100dvh' }} className="bg-background">
       {/* Top App Bar - Full Width */}
         <AppBar
           position="fixed"
@@ -85,6 +85,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
               <IconButton
                 color="inherit"
                 aria-label="toggle sidebar"
+                aria-expanded={sidebarOpen}
                 edge="start"
                 onClick={handleSidebarToggle}
                 sx={{ mr: 2 }}
@@ -113,7 +114,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                       backgroundColor: 'action.selected',
                     },
                   }}
-                  title="Home"
+                  aria-label="Home"
                 >
                   <Home />
                 </IconButton>
@@ -128,7 +129,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                       backgroundColor: 'action.selected',
                     },
                   }}
-                  title="Products"
+                  aria-label="Products"
                 >
                   <ShoppingCart />
                 </IconButton>
@@ -143,7 +144,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                       backgroundColor: 'action.selected',
                     },
                   }}
-                  title="Wishlist"
+                  aria-label="Wishlist"
                 >
                   <Favorite />
                 </IconButton>
@@ -162,7 +163,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                       backgroundColor: 'action.selected',
                     },
                   }}
-                  title="Shopping Cart"
+                  aria-label="Shopping cart"
                 >
                   <ShoppingCart />
                 </IconButton>
@@ -170,6 +171,9 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                 {/* Notifications */}
                 <IconButton
                   color="inherit"
+                  component={Link}
+                  href="/dashboard/settings"
+                  aria-label="Notification settings"
                   sx={{
                     backgroundColor: 'action.hover',
                     '&:hover': {
@@ -195,7 +199,8 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                   <IconButton
                     color="inherit"
                     component={Link}
-              href="/dashboard/user/profile"
+                    href="/dashboard/user/profile"
+                    aria-label="Profile"
                     sx={{
                       backgroundColor: 'action.hover',
                       '&:hover': {
@@ -209,6 +214,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
                   <IconButton
                     color="inherit"
                     onClick={handleLogout}
+                    aria-label="Sign out"
                     sx={{
                       backgroundColor: 'error.light',
                       color: 'error.contrastText',

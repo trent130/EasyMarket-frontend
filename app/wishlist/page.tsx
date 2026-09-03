@@ -151,6 +151,7 @@ export default function WishlistPage() {
                     <Button
                       variant="outline"
                       size="icon"
+                      aria-label={`Remove ${item.product.title || 'item'} from wishlist`}
                       onClick={() => handleRemoveFromWishlist(item.id)}
                       className="text-destructive hover:text-destructive/80 hover:bg-destructive/10"
                     >

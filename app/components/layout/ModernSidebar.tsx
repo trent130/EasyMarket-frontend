@@ -111,7 +111,9 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
   };
 
   const isActive = (path: string) => {
-    return pathname === path;
+    return path === '/dashboard'
+      ? pathname === path
+      : pathname === path || pathname.startsWith(`${path}/`);
   };
 
   const getRoleGradient = (_role: UserRole) => {
@@ -284,8 +286,14 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
           // Expanded navigation
           navigationSections.map((section, sectionIndex) => (
             <Box key={section.title} sx={{ mb: 1 }}>
+            {(() => {
+              const sectionId = `dashboard-section-${section.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+              return (
+                <React.Fragment>
             <ListItemButton
               onClick={() => handleSectionToggle(section.title)}
+              aria-expanded={expandedSections[section.title] !== false}
+              aria-controls={sectionId}
               sx={{
                   px: 3,
                 py: 1,
@@ -320,7 +328,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
                 )}
             </ListItemButton>
 
-            <Collapse in={expandedSections[section.title] !== false} timeout="auto" unmountOnExit>
+            <Collapse id={sectionId} in={expandedSections[section.title] !== false} timeout="auto" unmountOnExit>
                 <List component="div" disablePadding sx={{ mt: 0.5 }}>
                 {section.items.map((item) => {
                   const IconComponent = iconMap[item.icon] || Dashboard;
@@ -433,6 +441,9 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
               {sectionIndex < navigationSections.length - 1 && (
                 <Divider sx={{ my: 2, mx: 3, opacity: 0.3 }} />
               )}
+                </React.Fragment>
+              );
+            })()}
             </Box>
           ))
         ) : (
@@ -565,6 +576,7 @@ export const ModernSidebar: React.FC<ModernSidebarProps> = ({ open, onToggle }) 
             <IconButton 
               size="small" 
               onClick={onToggle}
+              aria-label={open ? 'Collapse dashboard navigation' : 'Expand dashboard navigation'}
               sx={{
                 bgcolor: alpha(getRoleColor(userRole), 0.1),
                 color: getRoleColor(userRole),

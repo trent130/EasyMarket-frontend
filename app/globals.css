@@ -2,17 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #f7f4ef;
-  --foreground: #12131a;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-sans), "Segoe UI", system-ui, sans-serif;
-}
-
 @layer utilities {
   .text-balance {
     text-wrap: balance;
@@ -54,6 +43,12 @@ body {
     --sidebar-accent-foreground: 228 15% 15%;
     --sidebar-border: 24 20% 86%;
     --sidebar-ring: 143 55% 23%;
+    --motion-fast: 150ms;
+    --motion-standard: 200ms;
+    --motion-slow: 300ms;
+    --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-decelerate: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-accelerate: cubic-bezier(0.7, 0, 0.84, 0);
   }
   .dark {
     --background: 222 39% 6%;
@@ -97,6 +92,11 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans), "Segoe UI", system-ui, sans-serif;
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 }
 
@@ -118,10 +118,11 @@ h1, h2 {
 
 .listing-ticker-track {
   animation: ticker-up 30s linear infinite;
-  will-change: transform;
 }
 
-.listing-ticker-container:hover .listing-ticker-track {
+.listing-ticker-container:hover .listing-ticker-track,
+.listing-ticker-container:focus-within .listing-ticker-track,
+.listing-ticker-track.is-paused {
   animation-play-state: paused;
 }
 
@@ -143,11 +144,6 @@ h1, h2 {
   color-scheme: dark;
 }
 
-/* Smooth transitions for theme changes */
-* {
-  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, color 0.2s ease-in-out;
-}
-
 /* Cross-browser compatibility fixes */
 /* Ensure consistent aspect ratio support */
 @supports not (aspect-ratio: 1 / 1) {
@@ -166,15 +162,6 @@ h1, h2 {
   }
 }
 
-/* Fix for Firefox flexbox issues */
-@-moz-document url-prefix() {
-  .group {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-  }
-}
-
 /* Ensure consistent line clamping across browsers */
 .line-clamp-2 {
   display: -webkit-box;
@@ -184,13 +171,6 @@ h1, h2 {
   /* Fallback for browsers that don't support line-clamp */
   max-height: 3em;
   line-height: 1.5;
-}
-
-/* Fix for Safari image rendering */
-@media screen and (-webkit-min-device-pixel-ratio: 0) {
-  img {
-    image-rendering: -webkit-optimize-contrast;
-  }
 }
 
 /* Ensure consistent grid behavior */
@@ -384,16 +364,6 @@ h1, h2 {
   outline-offset: 2px;
 }
 
-/* Image optimization for dark theme */
-.dark img {
-  opacity: 0.9;
-  transition: opacity 0.2s ease-in-out;
-}
-
-.dark img:hover {
-  opacity: 1;
-}
-
 /* 404 page animations */
 @keyframes float {
   0% {
@@ -444,11 +414,11 @@ h1, h2 {
 }
 
 .animate-rise {
-  animation: rise 0.8s ease-out both;
+  animation: rise var(--motion-slow) var(--ease-decelerate) both;
 }
 
 .animate-slide {
-  animation: slide-in 0.9s ease-out both;
+  animation: slide-in var(--motion-slow) var(--ease-decelerate) both;
 }
 
 .animate-glow {
@@ -456,19 +426,19 @@ h1, h2 {
 }
 
 .stagger-1 {
-  animation-delay: 0.08s;
+  animation-delay: 0.06s;
 }
 
 .stagger-2 {
-  animation-delay: 0.16s;
+  animation-delay: 0.12s;
 }
 
 .stagger-3 {
-  animation-delay: 0.24s;
+  animation-delay: 0.18s;
 }
 
 .stagger-4 {
-  animation-delay: 0.32s;
+  animation-delay: 0.24s;
 }
 
 .bg-hero {
@@ -550,7 +520,8 @@ h1, h2 {
 
 /* Search Bar Responsive Enhancements */
 .search-container {
-  transition: all 0.3s ease-in-out;
+  transition: opacity var(--motion-standard) var(--ease-standard),
+    transform var(--motion-standard) var(--ease-standard);
 }
 
 /* Prevent zoom on iOS when focusing search input */
@@ -562,7 +533,7 @@ h1, h2 {
 
 /* Smooth transitions for search toggle */
 .search-overlay {
-  animation: slideDown 0.2s ease-out;
+  animation: slideDown var(--motion-standard) var(--ease-decelerate);
 }
 
 @keyframes slideDown {
@@ -589,6 +560,21 @@ h1, h2 {
     background: hsl(var(--background));
     border-radius: 0.5rem;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

@@ -1,8 +1,12 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { Bell, Search } from 'lucide-react';
+import { Bell, Menu, Search } from 'lucide-react';
 import Link from 'next/link';
+
+interface DashboardHeaderProps {
+  onMenuOpen: () => void;
+}
 
 const pageTitles: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -17,13 +21,21 @@ const pageTitles: Record<string, string> = {
   '/dashboard/customers': 'Customers',
 };
 
-export function DashboardHeader() {
+export function DashboardHeader({ onMenuOpen }: DashboardHeaderProps) {
   const pathname = usePathname();
   const title = pageTitles[pathname] ?? 'Dashboard';
 
   return (
     <header className="sticky top-0 z-40 h-16 flex items-center gap-4 px-6 bg-background/95 backdrop-blur border-b border-border shrink-0">
       {/* Page title */}
+      <button
+        type="button"
+        aria-label="Open dashboard navigation"
+        onClick={onMenuOpen}
+        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:hidden"
+      >
+        <Menu className="h-5 w-5" aria-hidden="true" />
+      </button>
       <h1
         className="text-lg font-semibold text-foreground tracking-tight"
         style={{ fontFamily: 'var(--font-display)' }}
@@ -43,10 +55,14 @@ export function DashboardHeader() {
       </Link>
 
       {/* Notifications */}
-      <button className="relative p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
+      <Link
+        href="/dashboard/settings"
+        aria-label="Notification settings"
+        className="relative flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+      >
         <Bell className="h-5 w-5" />
-        <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-primary rounded-full" />
-      </button>
+        <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
+      </Link>
     </header>
   );
 }

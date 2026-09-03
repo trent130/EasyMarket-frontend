@@ -74,11 +74,11 @@ const CategoryPage = () => {
                 Jump straight to the gear you need for this semester.
               </p>
             </div>
-            <Link href="/product">
-              <Button variant="outline" className="border-border">
+            <Button variant="outline" className="border-border" asChild>
+              <Link href="/product">
                 View all products <ClientSafeIcon icon={ArrowUpRight} className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </section>

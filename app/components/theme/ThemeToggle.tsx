@@ -18,7 +18,8 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
   }, []);
 
   const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
+    const currentTheme = resolvedTheme || theme;
+    setTheme(currentTheme === 'dark' ? 'light' : 'dark');
   };
 
   // Don't render until mounted to prevent hydration mismatch
@@ -28,9 +29,10 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
         className={className}
         color="inherit"
         size="medium"
+        aria-label="Toggle color theme"
         disabled
         sx={{
-          transition: 'all 0.2s ease-in-out',
+          transition: 'transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1)',
           opacity: 0.5,
         }}
       >
@@ -48,10 +50,11 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
         className={className}
         color="inherit"
         size="medium"
+        aria-label={`Switch to ${currentTheme === 'dark' ? 'light' : 'dark'} mode`}
         sx={{
-          transition: 'all 0.2s ease-in-out',
+          transition: 'transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1)',
           '&:hover': {
-            transform: 'scale(1.1)',
+            transform: 'scale(1.05)',
           },
         }}
       >

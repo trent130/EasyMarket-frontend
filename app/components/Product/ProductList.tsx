@@ -1,16 +1,15 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Box, Typography, Pagination, CircularProgress } from '@mui/material';
 import { Product, ProductSearchFilters, Category, ProductCondition, ProductSortOption } from '@/types/product';
-import { marketplaceApiService } from '@/services/api/marketplace';
 import { productsApiService } from '@/services/api/products';
+import { Button } from '@/components/ui/button';
 
 import ResponsiveProductGrid from './ResponsiveProductGrid';
 import ProductFilter from './ProductFilter';
 import debounce from 'lodash/debounce';
-import { useContainerWidth } from '@/hooks/use-container-width';
 
 interface ProductListProps {
     initialProducts?: Product[];
@@ -28,29 +27,35 @@ interface ProductListProps {
  * @returns A React component that displays a list of products with filters and pagination.
  */
 export default function ProductList({ initialProducts = [], initialCategories = [] }: ProductListProps) {
-    console.log('ProductList component rendering with:', {
-        initialProducts: initialProducts.length,
-        initialCategories: initialCategories.length
-    });
-
     const router = useRouter();
     const searchParams = useSearchParams();
     const [products, setProducts] = useState<Product[]>(initialProducts);
     const [categories, setCategories] = useState<Category[]>(initialCategories);
     const [loading, setLoading] = useState(false);
+    const [productsError, setProductsError] = useState<string | null>(null);
+    const requestVersion = useRef(0);
 
     const [totalPages, setTotalPages] = useState(0);
-    const { containerRef } = useContainerWidth(280, 4);
+    const conditionFromQuery = (condition: string | null): ProductCondition | undefined => {
+        switch (condition) {
+            case 'like_new': return 'likeNew';
+            case 'new':
+            case 'good':
+            case 'fair':
+            case 'poor': return condition;
+            default: return undefined;
+        }
+    };
     const [filters, setFilters] = useState<ProductSearchFilters>({
         query: searchParams.get('q') || '',
         category: searchParams.get('category') ? Number(searchParams.get('category')) : undefined,
         min_price: Number(searchParams.get('min_price')) || 0,
         max_price: Number(searchParams.get('max_price')) || 1000,
-        condition: searchParams.get('condition') as ProductCondition || undefined,
+        condition: conditionFromQuery(searchParams.get('condition')),
         inStock: searchParams.get('in_stock') === 'true',
-        sort_by: (searchParams.get('sort_by') as ProductSortOption) || 'relevance',
+        sort_by: (searchParams.get('sort_by') as ProductSortOption) || 'newest',
         page: Number(searchParams.get('page')) || 1,
-        page_size: 12
+        page_size: 10
     });
 
     // Load categories if not provided
@@ -73,108 +78,57 @@ export default function ProductList({ initialProducts = [], initialCategories = 
         }
     }, [categories.length]); // Include categories.length dependency
 
-    // Client-side filtering function
-    const applyClientSideFilters = (products: Product[], filters: ProductSearchFilters): Product[] => {
-        return products.filter(product => {
-            // Category filter
-            if (filters.category && product.categoryId !== filters.category) {
-                return false;
-            }
-
-            // Price range filter
-            if (filters.min_price && product.price < filters.min_price) {
-                return false;
-            }
-            if (filters.max_price && product.price > filters.max_price) {
-                return false;
-            }
-
-            // Condition filter
-            if (filters.condition && product.condition !== filters.condition) {
-                return false;
-            }
-
-            // In stock filter
-            if (filters.inStock && (!product.availableStock || product.availableStock <= 0)) {
-                return false;
-            }
-
-            // Search query filter
-            if (filters.query && filters.query.trim() !== '') {
-                const query = filters.query.toLowerCase();
-                const title = product.title?.toLowerCase() || '';
-                const description = product.description?.toLowerCase() || '';
-                const categoryName = product.categoryName?.toLowerCase() || '';
-
-                if (!title.includes(query) && !description.includes(query) && !categoryName.includes(query)) {
-                    return false;
-                }
-            }
-
-            return true;
-        });
+    const conditionForApi = (condition?: ProductCondition) => {
+        if (condition === 'likeNew') return 'like_new';
+        return condition;
     };
 
-    // Sort products based on sort_by option
-    const applySorting = (products: Product[], sortBy: ProductSortOption): Product[] => {
-        const sorted = [...products];
-
-        switch (sortBy) {
-            case 'priceAsc':
-                return sorted.sort((a, b) => a.price - b.price);
-            case 'priceDesc':
-                return sorted.sort((a, b) => b.price - a.price);
-            case 'newest':
-                return sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-            case 'rating':
-                return sorted.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
-            case 'popularity':
-                // Sort by views or sales if available, fallback to rating
-                return sorted.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
-            default:
-                return sorted;
+    const sortForApi = (sort?: ProductSortOption) => {
+        switch (sort) {
+            case 'priceAsc': return 'price_asc';
+            case 'priceDesc': return 'price_desc';
+            default: return sort;
         }
     };
 
-    // Debounced search handler with client-side filtering
+    // Debounce input changes, then use the backend's filtered and paginated query.
     const debouncedSearch = useMemo(
         () => debounce(async (searchFilters: ProductSearchFilters) => {
+            const currentRequest = ++requestVersion.current;
             setLoading(true);
+            setProductsError(null);
             try {
-                // Always fetch all products first (since backend filtering doesn't work)
-                const productsResults = await marketplaceApiService.getProducts({});
+                const pageSize = searchFilters.page_size || 10;
+                const response = await productsApiService.searchProducts({
+                    query: searchFilters.query?.trim() || undefined,
+                    category: searchFilters.category,
+                    min_price: searchFilters.min_price && searchFilters.min_price > 0
+                        ? searchFilters.min_price
+                        : undefined,
+                    max_price: searchFilters.max_price,
+                    condition: conditionForApi(searchFilters.condition),
+                    sort_by: sortForApi(searchFilters.sort_by),
+                    in_stock: searchFilters.inStock || undefined,
+                    page: searchFilters.page || 1,
+                    page_size: pageSize,
+                });
 
-                if (Array.isArray(productsResults)) {
-                    // Apply client-side filtering
-                    let filteredProducts = applyClientSideFilters(productsResults, searchFilters);
+                if (currentRequest !== requestVersion.current) return;
 
-                    // Apply sorting
-                    filteredProducts = applySorting(filteredProducts, searchFilters.sort_by || 'newest');
-
-                    // Apply pagination
-                    const pageSize = searchFilters.page_size || 12;
-                    const currentPage = searchFilters.page || 1;
-                    const startIndex = (currentPage - 1) * pageSize;
-                    const endIndex = startIndex + pageSize;
-                    const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
-
-                    setProducts(paginatedProducts);
-                    setTotalPages(Math.ceil(filteredProducts.length / pageSize));
-                } else {
-                    console.warn('Products API returned non-array results:', productsResults);
-                    setProducts([]);
-                    setTotalPages(0);
-                }
-            } catch (e: unknown) {
-                // Log error for debugging but don't show to user
-                console.error('Failed to fetch products:', e);
-                setProducts([]);
+                setProducts(response.results as Product[]);
+                setTotalPages(Math.max(1, Math.ceil(response.count / pageSize)));
+            } catch (error: unknown) {
+                if (currentRequest !== requestVersion.current) return;
+                console.error('Failed to fetch products:', error);
+                setProductsError('We couldn\'t load these listings. Please try again.');
                 setTotalPages(0);
             } finally {
-                setLoading(false);
+                if (currentRequest === requestVersion.current) {
+                    setLoading(false);
+                }
             }
         }, 500),
-        [setLoading, setProducts, setTotalPages]
+        []
     );
 
     // Update URL with current filters
@@ -182,15 +136,23 @@ export default function ProductList({ initialProducts = [], initialCategories = 
         const params = new URLSearchParams();
         Object.entries(filters).forEach(([key, value]) => {
             if (value !== undefined && value !== '') {
-                params.set(key, value.toString());
+                const urlKey = key === 'inStock' ? 'in_stock' : key;
+                const urlValue = key === 'condition' ? conditionForApi(value as ProductCondition) : value;
+                if (urlValue !== undefined && urlValue !== '') {
+                    params.set(urlKey, urlValue.toString());
+                }
             }
         });
-        router.push(`?${params.toString()}`);
+        router.replace(`?${params.toString()}`, { scroll: false });
     }, [filters, router]);
 
     // Load products when filters change
     useEffect(() => {
         debouncedSearch(filters);
+        return () => {
+            requestVersion.current += 1;
+            debouncedSearch.cancel();
+        };
     }, [filters, debouncedSearch]);
 
     const handleFilterChange = (newFilters: Partial<ProductSearchFilters>) => {
@@ -218,16 +180,42 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                 />
             </Box>
             <Box sx={{ width: { xs: '100%', lg: '75%' }, mt: { xs: 2, lg: 4 } }}>
-                <div ref={containerRef}>
-                    {loading ? (
-                        <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-                            <CircularProgress />
+                <div>
+                    {loading && products.length > 0 && (
+                        <Box role="status" aria-live="polite" display="flex" alignItems="center" gap={1} mb={2}>
+                            <CircularProgress size={18} aria-label="Loading products" />
+                            <Typography variant="body2" color="text.secondary">Updating listings…</Typography>
+                        </Box>
+                    )}
+                    {productsError ? (
+                        <Box role="alert" sx={{ py: 6, textAlign: 'center' }}>
+                            <Typography color="error">{productsError}</Typography>
+                            <Button className="mt-2" variant="outline" onClick={() => debouncedSearch(filters)}>
+                                Try again
+                            </Button>
                         </Box>
                     ) : products.length === 0 ? (
-                        <Typography>No products found matching your criteria.</Typography>
+                        loading ? (
+                            <Box
+                                role="status"
+                                aria-live="polite"
+                                display="flex"
+                                justifyContent="center"
+                                alignItems="center"
+                                minHeight="400px"
+                            >
+                                <CircularProgress aria-label="Loading products" />
+                            </Box>
+                        ) : (
+                            <Typography role="status" sx={{ py: 6, textAlign: 'center' }}>
+                                No products found matching your criteria.
+                            </Typography>
+                        )
                     ) : (
                         <>
-                            <ResponsiveProductGrid products={products} />
+                            <Box aria-busy={loading}>
+                                <ResponsiveProductGrid products={products} />
+                            </Box>
                             <Box display="flex" justifyContent="center" mt={4}>
                                 <Pagination
                                     count={totalPages}

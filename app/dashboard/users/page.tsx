@@ -311,6 +311,7 @@ export default function UserManagement() {
                         <Box display="flex" gap={0.5}>
                           <IconButton
                             size="small"
+                            aria-label={`Edit ${user.username}`}
                             onClick={() => {
                               setSelectedUser(user);
                               setNewRole((user.user_type === 'admin' ? 'admin' : 'student'));
@@ -322,6 +323,7 @@ export default function UserManagement() {
                           {user.is_active ? (
                             <IconButton
                               size="small"
+                              aria-label={`Suspend ${user.username}`}
                               onClick={() => handleStatusChange(user.id, 'suspend')}
                               color="error"
                             >
@@ -330,6 +332,7 @@ export default function UserManagement() {
                           ) : (
                             <IconButton
                               size="small"
+                              aria-label={`Activate ${user.username}`}
                               onClick={() => handleStatusChange(user.id, 'activate')}
                               color="success"
                             >

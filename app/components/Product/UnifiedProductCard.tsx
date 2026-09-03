@@ -51,6 +51,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [message, setMessage] = useState('');
+  const [pendingAction, setPendingAction] = useState<'cart' | 'wishlist' | null>(null);
   const { addToCart } = useAppContext();
   const { toast } = useToast();
   const router = useRouter();
@@ -63,34 +64,40 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (pendingAction) return;
+    setPendingAction('cart');
 
-    if (product.availableStock && product.availableStock > 0) {
-      try {
+    try {
+      if (product.availableStock && product.availableStock > 0) {
         // Use context's addToCart which now calls the API
         await addToCart(product);
         toast({
           title: "Added to cart",
           description: `${product.title} has been added to your cart.`,
         });
-      } catch {
+      } else {
         toast({
-          title: "Error",
-          description: "Failed to add product to cart. Please try again.",
+          title: "Out of Stock",
+          description: "This product is currently out of stock.",
           variant: "destructive",
         });
       }
-    } else {
+    } catch {
       toast({
-        title: "Out of Stock",
-        description: "This product is currently out of stock.",
+        title: "Error",
+        description: "Failed to add product to cart. Please try again.",
         variant: "destructive",
       });
+    } finally {
+      setPendingAction(null);
     }
   };
 
   const handleWishlistToggle = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (pendingAction) return;
+    setPendingAction('wishlist');
     
     try {
       if (isWishlisted) {
@@ -119,6 +126,8 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
         description: "Failed to update wishlist. Please try again.",
         variant: "destructive",
       });
+    } finally {
+      setPendingAction(null);
     }
   };
 
@@ -144,9 +153,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
 
   return (
     <>
-      <Card 
-        component={Link}
-        href={`/product/${productSlug}`}
+      <Card
         sx={{
           height: '100%',
           display: 'flex',
@@ -162,16 +169,22 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
       >
         {/* Product Image */}
         <Box sx={{ position: 'relative', aspectRatio: '1 / 1', overflow: 'hidden' }}>
-          <Image
-            src={product.image || product.imageUrl || "/placeholder.jpg"}
-            alt={product.title || 'Product image'}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-            style={{
-              objectFit: 'cover',
-              objectPosition: 'center',
-            }}
-          />
+          <Link
+            href={`/product/${productSlug}`}
+            aria-label={`View ${product.title || 'product'}`}
+            style={{ display: 'block', width: '100%', height: '100%' }}
+          >
+            <Image
+              src={product.image || product.imageUrl || "/placeholder.jpg"}
+              alt={product.title || 'Product image'}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+              style={{
+                objectFit: 'cover',
+                objectPosition: 'center',
+              }}
+            />
+          </Link>
           
           {/* Action buttons overlay */}
           <Box
@@ -188,6 +201,9 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
               size="small"
               color={isWishlisted ? 'error' : 'default'}
               onClick={handleWishlistToggle}
+              disabled={pendingAction !== null}
+              aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
+              aria-pressed={isWishlisted}
               sx={{
                 backgroundColor: 'rgba(255, 255, 255, 0.9)',
                 '&:hover': {
@@ -195,7 +211,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 },
               }}
             >
-              <Favorite fontSize="small" />
+              <Favorite fontSize="small" aria-hidden="true" />
             </IconButton>
             <IconButton
               size="small"
@@ -205,6 +221,8 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 e.stopPropagation();
                 setShowChat(true);
               }}
+              disabled={pendingAction !== null}
+              aria-label={`Contact seller about ${product.title}`}
               sx={{
                 backgroundColor: 'rgba(255, 255, 255, 0.9)',
                 '&:hover': {
@@ -212,7 +230,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 },
               }}
             >
-              <Chat fontSize="small" />
+              <Chat fontSize="small" aria-hidden="true" />
             </IconButton>
           </Box>
         </Box>
@@ -237,23 +255,26 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
           </Box>
 
           {/* Product Title */}
-          <Typography
-            variant="h6"
-            component="h3"
-            sx={{
-              fontWeight: 600,
-              mb: 1,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              minHeight: '3rem',
-              lineHeight: 1.5,
-            }}
-          >
-            {product.title || product.title || 'Untitled Product'}
-          </Typography>
+          <Link href={`/product/${productSlug}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+            <Typography
+              variant="h6"
+              component="h3"
+              sx={{
+                fontWeight: 600,
+                mb: 1,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                minHeight: '3rem',
+                lineHeight: 1.5,
+                '&:hover': { textDecoration: 'underline' },
+              }}
+            >
+              {product.title || 'Untitled Product'}
+            </Typography>
+          </Link>
 
           {/* Seller and Category */}
           <Typography
@@ -291,17 +312,18 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
             {/* Action Buttons */}
             <Box sx={{ display: 'flex', gap: 1 }}>
               <Button
-                size="sm"
+                size="default"
                 variant={stock > 0 ? "default" : "outline"}
-                disabled={stock <= 0}
+                disabled={stock <= 0 || pendingAction !== null}
                 onClick={handleAddToCart}
                 className="flex-1"
+                aria-busy={pendingAction === 'cart'}
               >
-                <ShoppingCart className="mr-1 h-3 w-3" />
-                {stock > 0 ? "Add to Cart" : "Out of Stock"}
+                <ShoppingCart className="mr-1 h-3 w-3" aria-hidden="true" />
+                {stock <= 0 ? "Out of Stock" : pendingAction === 'cart' ? "Adding…" : "Add to Cart"}
               </Button>
               <Button
-                size="sm"
+                size="default"
                 variant="secondary"
                 onClick={(e) => {
                   e.preventDefault();

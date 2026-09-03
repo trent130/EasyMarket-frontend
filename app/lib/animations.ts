@@ -16,9 +16,9 @@ export const animations = {
   scaleOut: "animate-out zoom-out duration-200",
   
   // Hover effects
-  hoverScale: "transition-transform hover:scale-105 duration-200",
-  hoverLift: "transition-all hover:-translate-y-1 hover:shadow-lg duration-200",
-  hoverGlow: "transition-shadow hover:shadow-xl duration-200",
+  hoverScale: "transition-transform hover:scale-[1.02] duration-150 ease-out",
+  hoverLift: "transition-transform hover:-translate-y-1 duration-200 ease-out",
+  hoverGlow: "transition-shadow hover:shadow-xl duration-200 ease-out",
   
   // Loading animations
   pulse: "animate-pulse",
@@ -26,9 +26,9 @@ export const animations = {
   bounce: "animate-bounce",
   
   // Smooth transitions
-  smooth: "transition-all duration-200 ease-in-out",
-  smoothSlow: "transition-all duration-300 ease-in-out",
-  smoothFast: "transition-all duration-150 ease-in-out",
+  smooth: "transition-colors duration-200 ease-out",
+  smoothSlow: "transition-opacity duration-300 ease-out",
+  smoothFast: "transition-transform duration-150 ease-out",
 };
 
 // Helper to combine animation classes

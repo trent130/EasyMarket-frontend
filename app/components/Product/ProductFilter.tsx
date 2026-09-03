@@ -40,32 +40,17 @@ export default function ProductFilter({ categories, filters, onChange }: Product
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const isHydrated = useHydration();
 
-    // Debug logging
-    console.log('ProductFilter - categories:', categories);
-    console.log('ProductFilter - conditions:', conditions);
-    console.log('ProductFilter - loadingConditions:', loadingConditions);
-    console.log('ProductFilter - isHydrated:', isHydrated);
-
     // Fetch conditions on component mount - run regardless of hydration status
     useEffect(() => {
-        console.log('🚀 CONDITIONS USEEFFECT IS RUNNING!');
         const fetchConditions = async () => {
-            console.log('🔍 Starting to fetch conditions...');
             try {
-                console.log('📡 Calling productsApiService.getProductConditions()...');
                 const response = await productsApiService.getProductConditions();
-                console.log('✅ Conditions API response received:', response);
-                console.log('📊 Conditions array:', response.conditions);
-                console.log('🔢 Number of conditions:', response.conditions?.length);
-
                 setConditions(ensureArray(response.conditions));
-                console.log('✅ Conditions set successfully from API');
             } catch (error) {
-                console.error('❌ Failed to fetch conditions from API:', error);
+                console.error('Failed to fetch product conditions:', error);
                 setConditions([]);
             } finally {
                 setLoadingConditions(false);
-                console.log('🏁 Conditions loading completed');
             }
         };
         fetchConditions();
@@ -143,7 +128,7 @@ export default function ProductFilter({ categories, filters, onChange }: Product
         if (!isHydrated) {
             return (
                 <Box sx={{ p: 2, display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}>
-                    <CircularProgress size={24} />
+                    <CircularProgress size={24} aria-label="Loading filters" />
                 </Box>
             );
         }
@@ -165,8 +150,8 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                         step={10}
                     />
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <Typography>${safeFilters.min_price}</Typography>
-                        <Typography>${safeFilters.max_price}</Typography>
+                        <Typography>Ksh {safeFilters.min_price}</Typography>
+                        <Typography>Ksh {safeFilters.max_price}</Typography>
                     </Box>
                 </Box>
 
@@ -244,6 +229,9 @@ export default function ProductFilter({ categories, filters, onChange }: Product
             <>
                 <IconButton
                     onClick={() => setShowFilterMenu(true)}
+                    aria-label="Open filters"
+                    aria-expanded={showFilterMenu}
+                    aria-controls="product-filter-drawer"
                     sx={{ mb: 2 }}
                 >
                     <FilterList />
@@ -253,10 +241,10 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                     open={showFilterMenu}
                     onClose={() => setShowFilterMenu(false)}
                 >
-                    <Box sx={{ width: 300 }}>
+                    <Box id="product-filter-drawer" sx={{ width: 300 }}>
                         <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Typography variant="h6">Filters</Typography>
-                            <IconButton onClick={() => setShowFilterMenu(false)}>
+                            <IconButton onClick={() => setShowFilterMenu(false)} aria-label="Close filters">
                                 <X />
                             </IconButton>
                         </Box>

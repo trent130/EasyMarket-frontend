@@ -3,7 +3,6 @@ import { productsApi, categoriesApi } from './unified';
 import apiClient from '@/services/api-client';
 import { API_CONFIG } from './config';
 import type {
-    ProductSearchFilters,
     ProductSearchResponse,
     CreateProductData,
     UpdateProductData,
@@ -100,6 +99,18 @@ const transformProduct = (apiProduct: any): Product => {
     };
 };
 
+export interface ProductSearchApiFilters {
+    query?: string;
+    category?: number;
+    min_price?: number;
+    max_price?: number;
+    condition?: string;
+    sort_by?: string;
+    in_stock?: boolean;
+    page?: number;
+    page_size?: number;
+}
+
 export const productsApiService = {
     // ========== PUBLIC PRODUCT OPERATIONS ==========
     async getProducts(params?: Record<string, any>): Promise<Product[]> {
@@ -130,16 +141,19 @@ export const productsApiService = {
         }
     },
 
-    async searchProducts(filters: ProductSearchFilters): Promise<ProductSearchResponse> {
+    async searchProducts(filters: ProductSearchApiFilters): Promise<ProductSearchResponse> {
         try {
             const response = await productsApi.search(filters);
             const products = ensureArray(response);
+            const responseRecord = response && typeof response === 'object'
+                ? response as { count?: unknown; next?: unknown; previous?: unknown }
+                : undefined;
             return {
                 results: products.map(transformProduct),
-                count: products.length,
-                next: null,
-                previous: null
-            } as ProductSearchResponse;
+                count: typeof responseRecord?.count === 'number' ? responseRecord.count : products.length,
+                next: typeof responseRecord?.next === 'string' ? responseRecord.next : null,
+                previous: typeof responseRecord?.previous === 'string' ? responseRecord.previous : null,
+            };
         } catch (error) {
             throw handleApiError(error);
         }

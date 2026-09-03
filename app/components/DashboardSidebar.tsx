@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-const sidebarLinks = [
+export const dashboardLinks = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/dashboard/my-product', label: 'My Products', icon: Package },
   { href: '/dashboard/orders', label: 'Orders', icon: ShoppingCart },
@@ -37,7 +37,7 @@ export function DashboardSidebar() {
     : (user?.username?.[0] ?? 'U');
 
   return (
-    <aside className="hidden md:flex flex-col w-60 shrink-0 h-screen sticky top-0 bg-background border-r border-border overflow-y-auto">
+    <aside className="hidden md:flex flex-col w-60 shrink-0 h-dvh sticky top-0 bg-background border-r border-border overflow-y-auto">
       {/* Brand */}
       <div className="flex items-center gap-2.5 h-16 px-4 border-b border-border shrink-0">
         <Link href="/" className="flex items-center gap-2 group">
@@ -58,18 +58,19 @@ export function DashboardSidebar() {
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-0.5">
-        {sidebarLinks.map(({ href, label, icon: Icon, adminOnly }) => {
+        {dashboardLinks.map(({ href, label, icon: Icon, adminOnly }) => {
           if (adminOnly && !isAdmin) return null;
           const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href));
           return (
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 active
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
               }`}
+              aria-current={active ? 'page' : undefined}
             >
               <Icon className="h-4 w-4 shrink-0" />
               {label}
@@ -90,7 +91,9 @@ export function DashboardSidebar() {
           </div>
         </div>
         <button
+          type="button"
           onClick={handleLogout}
+          aria-label="Sign out"
           className="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
         >
           <LogOut className="h-4 w-4 shrink-0" />

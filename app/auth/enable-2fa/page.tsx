@@ -43,9 +43,9 @@ export default function Enable2FA() {
   };
 
   return (
-    <div className="relative min-h-[calc(100vh-80px)] overflow-hidden bg-mesh">
+    <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-mesh">
       <div className="absolute inset-0 noise-overlay" aria-hidden="true" />
-      <div className="container mx-auto flex min-h-[calc(100vh-80px)] items-center justify-center px-4 py-16 sm:px-6">
+      <div className="container mx-auto flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
         <div className="w-full max-w-lg card-surface rounded-3xl p-8 shadow-xl sm:p-10">
           <div className="text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">

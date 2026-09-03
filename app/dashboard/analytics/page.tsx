@@ -189,6 +189,7 @@ export default function Analytics() {
 
           <Tooltip title={`Sort ${sortOrder === 'asc' ? 'Descending' : 'Ascending'}`}>
             <IconButton
+              aria-label={`Sort ${sortOrder === 'asc' ? 'descending' : 'ascending'}`}
               onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
               sx={{ 
                 transform: sortOrder === 'asc' ? 'rotate(180deg)' : 'rotate(0deg)',
@@ -200,7 +201,7 @@ export default function Analytics() {
           </Tooltip>
 
           <Tooltip title="Refresh Data">
-            <IconButton onClick={() => window.location.reload()}>
+            <IconButton aria-label="Refresh data" onClick={() => window.location.reload()}>
               <Refresh />
             </IconButton>
           </Tooltip>

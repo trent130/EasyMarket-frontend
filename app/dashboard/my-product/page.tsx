@@ -156,8 +156,8 @@ function MyProductsContent() {
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <AddProductButton />
-          <button className="px-4 py-2 bg-muted text-muted-foreground rounded-md hover:bg-muted/80 flex items-center justify-center transition-colors">
-            <CloudUpload className="mr-2" fontSize="small" />
+          <button type="button" aria-label="Import products" className="min-h-11 rounded-md bg-muted px-4 py-2 text-muted-foreground hover:bg-muted/80 flex items-center justify-center transition-colors">
+            <CloudUpload className="mr-2" fontSize="small" aria-hidden="true" />
             Import
           </button>
         </div>
@@ -170,8 +170,10 @@ function MyProductsContent() {
               <Search className="text-muted-foreground" fontSize="small" />
             </div>
             <input
+              id="my-products-search"
+              aria-label="Search my products"
               type="text"
-              className="block w-full pl-10 pr-3 py-2 border border-input rounded-md leading-5 bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
+              className="min-h-11 block w-full rounded-md border border-input bg-background pl-10 pr-3 leading-5 text-foreground placeholder-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring sm:text-sm"
               placeholder="Search products..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -179,6 +181,7 @@ function MyProductsContent() {
           </div>
 
           <select
+            aria-label="Filter my products by category"
             className="block w-full pl-3 pr-10 py-2 text-base border border-input bg-background text-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm rounded-md"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
@@ -192,6 +195,7 @@ function MyProductsContent() {
           </select>
 
           <select
+            aria-label="Filter my products by status"
             className="block w-full pl-3 pr-10 py-2 text-base border border-input bg-background text-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm rounded-md"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'sold' | 'draft')}
@@ -204,6 +208,8 @@ function MyProductsContent() {
 
           <div className="relative">
             <button
+              type="button"
+              aria-label={`Sort products by ${sortBy}`}
               className="w-full flex items-center justify-between px-4 py-2 border border-input rounded-md bg-background text-sm font-medium text-foreground hover:bg-accent transition-colors"
             >
               <span className="flex items-center">
@@ -248,14 +254,15 @@ function MyProductsContent() {
             <div key={product.id} className="bg-card text-card-foreground rounded-lg shadow-md overflow-hidden border border-border">
               <div className="relative h-48">
                 <Image
-                  src={product.imageUrl || '/placeholder-image.jpg'}
+                  src={product.imageUrl || '/placeholder.jpg'}
                   alt={product.title || 'Product'}
                   fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover"
                 />
                 <div className="absolute top-2 right-2">
-                  <button className="p-1 bg-card rounded-full shadow-md hover:bg-accent transition-colors border border-border">
-                    <MoreVert className="text-muted-foreground" />
+                  <button type="button" aria-label={`More actions for ${product.title || 'product'}`} className="min-h-11 min-w-11 rounded-full border border-border bg-card p-1 shadow-md hover:bg-accent transition-colors">
+                    <MoreVert className="text-muted-foreground" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -279,6 +286,8 @@ function MyProductsContent() {
 
                 <div className="flex justify-end space-x-2">
                   <button
+                    type="button"
+                    aria-label={`View ${product.title || 'product'}`}
                     className="p-2 text-muted-foreground hover:text-primary transition-colors"
                     onClick={() => window.open(`/product/${product.slug}`, '_blank')}
                     title="View Product"
@@ -286,6 +295,8 @@ function MyProductsContent() {
                     <Visibility fontSize="small" />
                   </button>
                   <button
+                    type="button"
+                    aria-label={`Edit ${product.title || 'product'}`}
                     className="p-2 text-muted-foreground hover:text-green-600 dark:hover:text-green-400 transition-colors"
                     onClick={() => window.location.href = `/dashboard/my-product/edit/${product.id}`}
                     title="Edit Product"
@@ -293,6 +304,8 @@ function MyProductsContent() {
                     <Edit fontSize="small" />
                   </button>
                   <button
+                    type="button"
+                    aria-label={`Delete ${product.title || 'product'}`}
                     className="p-2 text-muted-foreground hover:text-destructive transition-colors"
                     onClick={() => handleDeleteProduct(product.id)}
                     title="Delete Product"

@@ -29,6 +29,7 @@ function SearchPageContent() {
     sort_by: "popularity",
   });
   const [showFilters, setShowFilters] = useState(false);
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -105,6 +106,7 @@ function SearchPageContent() {
   };
 
   const handleAddToCart = async (product: Product) => {
+    setPendingAction(`cart-${product.id}`);
     try {
       await marketplaceApiService.addToCart({ product: product.id, quantity: 1 });
       toast({
@@ -117,10 +119,13 @@ function SearchPageContent() {
         title: "Uh oh! Something went wrong.",
         description: errorMessage,
       });
+    } finally {
+      setPendingAction(null);
     }
   };
 
   const handleAddToWishlist = async (product: Product) => {
+    setPendingAction(`wishlist-${product.id}`);
     try {
       await marketplaceApiService.addToWishlist(product.id);
       toast({
@@ -133,6 +138,8 @@ function SearchPageContent() {
         title: "Uh oh! Something went wrong.",
         description: errorMessage,
       });
+    } finally {
+      setPendingAction(null);
     }
   };
 
@@ -152,15 +159,23 @@ function SearchPageContent() {
                 Find verified listings from students across your campus.
               </p>
             </div>
-            <Button variant="outline" className="border-border" onClick={() => setShowFilters(!showFilters)}>
+            <Button
+              variant="outline"
+              className="border-border"
+              onClick={() => setShowFilters(!showFilters)}
+              aria-expanded={showFilters}
+              aria-controls="search-filters"
+            >
               <ClientSafeIcon icon={Filter} className="mr-2 h-4 w-4" />
               {showFilters ? "Hide Filters" : "Show Filters"}
             </Button>
           </div>
           <form onSubmit={handleSearch} className="mt-8">
             <div className="relative">
+              <label htmlFor="marketplace-search" className="sr-only">Search products</label>
               <ClientSafeIcon icon={Search} className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
+                id="marketplace-search"
                 type="text"
                 placeholder="Search products..."
                 value={filters.query}
@@ -174,13 +189,14 @@ function SearchPageContent() {
 
       <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
         {showFilters && (
-          <div className="card-surface rounded-3xl p-6">
+          <div id="search-filters" className="card-surface rounded-3xl p-6">
             <div className="grid gap-4 md:grid-cols-3">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="search-category" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Category
                 </label>
                 <select
+                  id="search-category"
                   className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground"
                   value={filters.category || ""}
                   onChange={(e) => handleFilterChange("category", e.target.value ? Number(e.target.value) : undefined)}
@@ -195,10 +211,11 @@ function SearchPageContent() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="search-sort" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Sort by
                 </label>
                 <select
+                  id="search-sort"
                   className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground"
                   value={filters.sort_by || "popularity"}
                   onChange={(e) => handleFilterChange("sort_by", e.target.value)}
@@ -212,9 +229,9 @@ function SearchPageContent() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Price range
-                </label>
+                </span>
                 <div className="mt-3 grid gap-2">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span>Ksh {filters.min_price ?? 0}</span>
@@ -228,6 +245,7 @@ function SearchPageContent() {
                       step={100}
                       value={filters.min_price ?? 0}
                       onChange={(e) => handleFilterChange("min_price", Number(e.target.value))}
+                      aria-label="Minimum price"
                       className="w-full"
                     />
                     <input
@@ -237,6 +255,7 @@ function SearchPageContent() {
                       step={100}
                       value={filters.max_price ?? 50000}
                       onChange={(e) => handleFilterChange("max_price", Number(e.target.value))}
+                      aria-label="Maximum price"
                       className="w-full"
                     />
                   </div>
@@ -247,7 +266,11 @@ function SearchPageContent() {
         )}
 
         <div className="mt-10">
-          {loading && <p className="text-sm text-muted-foreground">Loading products...</p>}
+          {loading && (
+            <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+              Loading products…
+            </p>
+          )}
 
           {!loading && products.length === 0 ? (
             <div className="card-surface rounded-3xl p-10">
@@ -263,26 +286,41 @@ function SearchPageContent() {
                 <div key={product.id} className="card-surface rounded-3xl overflow-hidden">
                   <div className="h-48 w-full overflow-hidden relative">
                     <Image
-                      src={product.imageUrl || "/placeholder.png"}
+                      src={product.imageUrl || "/placeholder.jpg"}
                       alt={product.title || 'Product image'}
                       fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      loading="lazy"
                       className="object-cover"
                     />
                   </div>
                   <div className="p-5">
                     <h3 className="text-lg font-semibold text-foreground line-clamp-2">{product.title}</h3>
                     <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
-                      {product.description?.slice(0, 100)}...
+                      {product.description
+                        ? `${product.description.slice(0, 100)}${product.description.length > 100 ? "…" : ""}`
+                        : "No description available"}
                     </p>
                     <p className="mt-4 text-xl font-semibold text-primary">
                       Ksh {product.price.toLocaleString()}
                     </p>
                     <div className="mt-5 grid gap-2">
-                      <Button onClick={() => handleAddToCart(product)}>
-                        <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" /> Add to Cart
+                      <Button
+                        onClick={() => handleAddToCart(product)}
+                        disabled={pendingAction !== null}
+                        aria-busy={pendingAction === `cart-${product.id}`}
+                      >
+                        <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" />
+                        {pendingAction === `cart-${product.id}` ? "Adding…" : "Add to Cart"}
                       </Button>
-                      <Button variant="outline" onClick={() => handleAddToWishlist(product)}>
-                        <ClientSafeIcon icon={Heart} className="mr-2 h-4 w-4" /> Wishlist
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAddToWishlist(product)}
+                        disabled={pendingAction !== null}
+                        aria-busy={pendingAction === `wishlist-${product.id}`}
+                      >
+                        <ClientSafeIcon icon={Heart} className="mr-2 h-4 w-4" />
+                        {pendingAction === `wishlist-${product.id}` ? "Saving…" : "Wishlist"}
                       </Button>
                       <Button variant="ghost" asChild>
                         <Link href={`/product/${product.slug}`}>

@@ -12,6 +12,8 @@ import {
   MapPin,
   Notebook,
   Package,
+  Pause,
+  Play,
   Repeat,
   ShieldCheck,
   ShoppingCart,
@@ -67,11 +69,11 @@ const ProductsSection = () => {
               Handpicked course materials with verified sellers and fast campus pickup.
             </p>
           </div>
-          <Link href="/product">
-            <Button variant="outline" className="border-border">
+          <Button variant="outline" className="border-border" asChild>
+            <Link href="/product">
               View All <ClientSafeIcon icon={ArrowUpRight} className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
         <div className="mt-8">
           <FeaturedProducts />
@@ -91,11 +93,11 @@ const ProductsSection = () => {
               The most in-demand materials this week across Kenyan campuses.
             </p>
           </div>
-          <Link href="/product">
-            <Button variant="outline" className="border-border">
+          <Button variant="outline" className="border-border" asChild>
+            <Link href="/product">
               Explore More <ClientSafeIcon icon={ChevronRight} className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
         <div className="mt-8">
           <TrendingProducts />
@@ -107,6 +109,7 @@ const ProductsSection = () => {
 
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
+  const [tickerPaused, setTickerPaused] = React.useState(false);
 
   const stats = [
     { label: "Active listings", value: "18k+", icon: Package },
@@ -178,7 +181,7 @@ export default function HomePage() {
   ];
 
   return (
-    <main id="main-content" className="w-full bg-background">
+    <div className="w-full bg-background">
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-hero" aria-hidden="true" />
         <div className="absolute inset-0 noise-overlay" aria-hidden="true" />
@@ -197,16 +200,16 @@ export default function HomePage() {
                 Verified listings, campus pickup, and instant M-Pesa payments.
               </p>
               <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                <Link href="/product">
-                  <Button size="lg" className="w-full sm:w-auto">
+                <Button size="lg" className="w-full sm:w-auto" asChild>
+                  <Link href="/product">
                     <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-5 w-5" /> Browse Marketplace
-                  </Button>
-                </Link>
-                <Link href="/auth/signup">
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto border-border">
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" className="w-full sm:w-auto border-border" asChild>
+                  <Link href="/auth/signup">
                     <ClientSafeIcon icon={Users} className="mr-2 h-5 w-5" /> List for free
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
               <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {stats.map((stat, index) => (
@@ -232,12 +235,27 @@ export default function HomePage() {
 
                 <div
                   className="listing-ticker-container rounded-2xl border border-border bg-background/60 h-[360px] sm:h-[420px]"
-                  aria-label="Sample listings preview"
-                  role="presentation"
+                  aria-labelledby="listing-preview-title"
+                  role="region"
                 >
+                  <div className="flex items-center justify-between gap-3 px-4 pt-3">
+                    <h2 id="listing-preview-title" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                      Listing preview
+                    </h2>
+                    <button
+                      type="button"
+                      aria-pressed={tickerPaused}
+                      aria-label={tickerPaused ? 'Play listing preview' : 'Pause listing preview'}
+                      onClick={() => setTickerPaused((paused) => !paused)}
+                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card/80 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+                    >
+                      {tickerPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+                      <span>{tickerPaused ? 'Play' : 'Pause'}</span>
+                    </button>
+                  </div>
                   <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-background/90 to-transparent z-10 pointer-events-none rounded-t-2xl" />
                   <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background/90 to-transparent z-10 pointer-events-none rounded-b-2xl" />
-                  <div className="listing-ticker-track flex flex-col gap-2 p-3" aria-hidden="true">
+                  <div className={`listing-ticker-track flex flex-col gap-2 p-3 ${tickerPaused ? 'is-paused' : ''}`} aria-hidden="true">
                     {[...listings, ...listings].map((item, i) => (
                       <div
                         key={i}
@@ -373,11 +391,11 @@ export default function HomePage() {
                 From textbooks to tech, find everything you need to stay ahead this semester.
               </p>
             </div>
-            <Link href="/category">
-              <Button variant="outline" className="border-border">
+            <Button variant="outline" className="border-border" asChild>
+              <Link href="/category">
                 View All Categories <ClientSafeIcon icon={ChevronRight} className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {categories.map((category, index) => (
@@ -406,11 +424,11 @@ export default function HomePage() {
                     Track saved searches and get alerts when matching listings appear.
                   </p>
                 </div>
-                <Link href="/wishlist">
-                  <Button className="w-full md:w-auto">
+                <Button className="w-full md:w-auto" asChild>
+                  <Link href="/wishlist">
                     <ClientSafeIcon icon={Sparkles} className="mr-2 h-4 w-4" /> Build your wishlist
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -468,18 +486,18 @@ export default function HomePage() {
                 Verified sellers, campus pickup points, and M-Pesa payments make trading on EasyMarket effortless.
               </p>
               <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
-                <Link href="/auth/signup">
-                  <Button size="lg" className="w-full sm:w-auto">
+                <Button size="lg" className="w-full sm:w-auto" asChild>
+                  <Link href="/auth/signup">
                     <ClientSafeIcon icon={Users} className="mr-2 h-4 w-4" />
                     Create Account
-                  </Button>
-                </Link>
-                <Link href="/product">
-                  <Button size="lg" variant="outline" className="w-full sm:w-auto border-border">
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" className="w-full sm:w-auto border-border" asChild>
+                  <Link href="/product">
                     <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" />
                     Browse Marketplace
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
               <div className="mt-8 grid gap-3 md:grid-cols-3">
                 {[
@@ -498,6 +516,6 @@ export default function HomePage() {
       )}
 
       <Footer />
-    </main>
+    </div>
   );
 }

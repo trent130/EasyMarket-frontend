@@ -20,6 +20,8 @@ export const LoadingState = ({
   className,
   ...props
 }: LoadingStateProps) => {
+  const label = props['aria-label'] ?? 'Loading';
+
   if (variant === 'skeleton') {
     const skeletons = Array.from({ length: count });
 
@@ -31,6 +33,9 @@ export const LoadingState = ({
           rows && columns && `grid-rows-${rows} grid-cols-${columns}`,
           className
         )}
+        role="status"
+        aria-live="polite"
+        aria-label={label}
         {...props}
       >
         {skeletons.map((_, idx) => (
@@ -39,6 +44,7 @@ export const LoadingState = ({
             className="animate-pulse bg-muted/70 rounded h-4 w-full"
           />
         ))}
+        <span className="sr-only">{label}</span>
       </div>
     );
   }
@@ -50,6 +56,8 @@ export const LoadingState = ({
           'h-1 w-full bg-muted/70 overflow-hidden rounded',
           className
         )}
+        role="progressbar"
+        aria-label={label}
         {...props}
       >
         <div className="h-full bg-primary animate-progress-indeterminate" />
@@ -69,6 +77,9 @@ export const LoadingState = ({
         'flex items-center justify-center',
         className
       )}
+      role="status"
+      aria-live="polite"
+      aria-label={label}
       {...props}
     >
       <div
@@ -76,7 +87,9 @@ export const LoadingState = ({
           'border-4 border-muted/70 border-t-primary rounded-full animate-spin',
           spinnerSizes[size]
         )}
+        aria-hidden="true"
       />
+      <span className="sr-only">{label}</span>
     </div>
   );
 };

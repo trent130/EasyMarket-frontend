@@ -74,6 +74,8 @@ export default function CustomersPage() {
         <CardContent className="p-6">
           <div className="mb-4 flex items-center gap-4">
             <Input
+              id="customer-search"
+              aria-label="Search customers"
               placeholder="Search customers..."
               value={filters.search || ""}
               onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })}
@@ -91,35 +93,60 @@ export default function CustomersPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className="cursor-pointer" onClick={() => handleSort("name")}>
-                        Name
-                        {filters.sort_by === "name" && (
-                          <span className="ml-2">{filters.sort_order === "asc" ? "↑" : "↓"}</span>
-                        )}
+                      <TableHead aria-sort={filters.sort_by === "name" ? (filters.sort_order === "asc" ? "ascending" : "descending") : "none"}>
+                        <button
+                          type="button"
+                          className="inline-flex min-h-10 items-center rounded px-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={() => handleSort("name")}
+                        >
+                          Name
+                          {filters.sort_by === "name" && <span className="ml-2" aria-hidden="true">{filters.sort_order === "asc" ? "↑" : "↓"}</span>}
+                          <span className="sr-only">{filters.sort_by === "name" ? `, sorted ${filters.sort_order}ending` : ", sort"}</span>
+                        </button>
                       </TableHead>
-                      <TableHead className="cursor-pointer" onClick={() => handleSort("email")}>
-                        Email
-                        {filters.sort_by === "email" && (
-                          <span className="ml-2">{filters.sort_order === "asc" ? "↑" : "↓"}</span>
-                        )}
+                      <TableHead aria-sort={filters.sort_by === "email" ? (filters.sort_order === "asc" ? "ascending" : "descending") : "none"}>
+                        <button
+                          type="button"
+                          className="inline-flex min-h-10 items-center rounded px-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={() => handleSort("email")}
+                        >
+                          Email
+                          {filters.sort_by === "email" && <span className="ml-2" aria-hidden="true">{filters.sort_order === "asc" ? "↑" : "↓"}</span>}
+                          <span className="sr-only">{filters.sort_by === "email" ? `, sorted ${filters.sort_order}ending` : ", sort"}</span>
+                        </button>
                       </TableHead>
-                      <TableHead className="cursor-pointer" onClick={() => handleSort("total_orders")}>
-                        Orders
-                        {filters.sort_by === "total_orders" && (
-                          <span className="ml-2">{filters.sort_order === "asc" ? "↑" : "↓"}</span>
-                        )}
+                      <TableHead aria-sort={filters.sort_by === "total_orders" ? (filters.sort_order === "asc" ? "ascending" : "descending") : "none"}>
+                        <button
+                          type="button"
+                          className="inline-flex min-h-10 items-center rounded px-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={() => handleSort("total_orders")}
+                        >
+                          Orders
+                          {filters.sort_by === "total_orders" && <span className="ml-2" aria-hidden="true">{filters.sort_order === "asc" ? "↑" : "↓"}</span>}
+                          <span className="sr-only">{filters.sort_by === "total_orders" ? `, sorted ${filters.sort_order}ending` : ", sort"}</span>
+                        </button>
                       </TableHead>
-                      <TableHead className="cursor-pointer" onClick={() => handleSort("total_spent")}>
-                        Total Spent
-                        {filters.sort_by === "total_spent" && (
-                          <span className="ml-2">{filters.sort_order === "asc" ? "↑" : "↓"}</span>
-                        )}
+                      <TableHead aria-sort={filters.sort_by === "total_spent" ? (filters.sort_order === "asc" ? "ascending" : "descending") : "none"}>
+                        <button
+                          type="button"
+                          className="inline-flex min-h-10 items-center rounded px-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={() => handleSort("total_spent")}
+                        >
+                          Total Spent
+                          {filters.sort_by === "total_spent" && <span className="ml-2" aria-hidden="true">{filters.sort_order === "asc" ? "↑" : "↓"}</span>}
+                          <span className="sr-only">{filters.sort_by === "total_spent" ? `, sorted ${filters.sort_order}ending` : ", sort"}</span>
+                        </button>
                       </TableHead>
-                      <TableHead className="cursor-pointer" onClick={() => handleSort("created_at")}>
-                        Joined
-                        {filters.sort_by === "created_at" && (
-                          <span className="ml-2">{filters.sort_order === "asc" ? "↑" : "↓"}</span>
-                        )}
+                      <TableHead aria-sort={filters.sort_by === "created_at" ? (filters.sort_order === "asc" ? "ascending" : "descending") : "none"}>
+                        <button
+                          type="button"
+                          className="inline-flex min-h-10 items-center rounded px-2 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={() => handleSort("created_at")}
+                        >
+                          Joined
+                          {filters.sort_by === "created_at" && <span className="ml-2" aria-hidden="true">{filters.sort_order === "asc" ? "↑" : "↓"}</span>}
+                          <span className="sr-only">{filters.sort_by === "created_at" ? `, sorted ${filters.sort_order}ending` : ", sort"}</span>
+                        </button>
                       </TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>

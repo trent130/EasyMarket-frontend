@@ -33,11 +33,12 @@ interface ProductDetailParams {
 const RatingStars = ({ value, count = 5 }: { value: number; count?: number }) => {
   const rounded = Math.round(value);
   return (
-    <div className="flex items-center gap-2">
-      <div className="flex items-center gap-1">
-        {Array.from({ length: count }).map((_, index) => (
-          <Star
-            key={index}
+      <div className="flex items-center gap-2" role="img" aria-label={`${value.toFixed(1)} out of 5 stars`}>
+        <div className="flex items-center gap-1">
+          {Array.from({ length: count }).map((_, index) => (
+            <Star
+              key={index}
+              aria-hidden="true"
             className={`h-4 w-4 ${
               index < rounded ? "text-accent fill-current" : "text-muted-foreground/40"
             }`}
@@ -122,11 +123,11 @@ export default function ProductDetail() {
         <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-16">
           <div className="card-surface rounded-3xl p-8 text-center">
             <p className="text-sm text-destructive">{error || "Unable to load product details"}</p>
-            <Link href="/product">
-              <Button variant="outline" className="mt-6 border-border">
+            <Button variant="outline" className="mt-6 border-border" asChild>
+              <Link href="/product">
                 Back to products
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -149,7 +150,7 @@ export default function ProductDetail() {
               Products
             </Link>
             <ChevronRight className="h-4 w-4" />
-            <span>{product.title || "Product"}</span>
+            <span aria-current="page">{product.title || "Product"}</span>
           </div>
           <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr,0.9fr]">
             <div className="card-surface rounded-3xl p-6">

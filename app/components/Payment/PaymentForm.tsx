@@ -95,7 +95,8 @@ export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentForm
             type="text"
             inputMode="numeric"
             autoComplete="tel"
-            className="w-full px-3 py-2 border border-input rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-primary"
+            aria-describedby={errors.phone_number ? 'phone-number-error' : undefined}
+            className="min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
             placeholder="254XXXXXXXXX"
             {...register('phone_number', {
               required: 'Phone number is required',
@@ -106,13 +107,15 @@ export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentForm
             })}
           />
           {errors.phone_number && (
-            <p className="text-sm text-destructive">{errors.phone_number.message}</p>
+            <p id="phone-number-error" role="alert" className="text-sm text-destructive">
+              {errors.phone_number.message}
+            </p>
           )}
         </div>
 
         <button
           type="submit"
-          className={`w-full py-2 px-4 rounded-md text-primary-foreground font-medium ${
+          className={`min-h-11 w-full rounded-md px-4 py-2 text-primary-foreground font-medium ${
             isLoading
               ? 'bg-primary/60 cursor-not-allowed'
               : 'bg-primary hover:bg-primary/90'
@@ -135,7 +138,7 @@ export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentForm
       </form>
 
       {isProcessing && (
-        <div className="text-center text-sm text-muted-foreground">
+        <div className="text-center text-sm text-muted-foreground" role="status" aria-live="polite">
           <p>Please check your phone for the M-Pesa prompt</p>
           <p>Enter your PIN to complete the payment</p>
         </div>

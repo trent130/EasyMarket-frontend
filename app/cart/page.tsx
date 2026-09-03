@@ -20,6 +20,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 export default function CartPage() {
   const router = useRouter();
@@ -27,7 +28,10 @@ export default function CartPage() {
   const [loading, setLoading] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [cartError, setCartError] = useState<string | null>(null);
+  const [pendingItem, setPendingItem] = useState<number | string | null>(null);
   const checkoutInProgress = useRef(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     loadCart();
@@ -35,53 +39,68 @@ export default function CartPage() {
 
   const loadCart = async () => {
     setLoading(true);
+    setCartError(null);
     try {
       const cartData = await marketplaceApiService.getCart();
       if (cartData && Array.isArray(cartData)) {
         setCart(cartData);
       } else {
         console.warn("Cart API returned non-array items:", cartData);
-        setCart([]);
+        throw new Error("Cart data was not in the expected format.");
       }
     } catch (e: unknown) {
       console.error("Failed to load cart:", e);
-      setCart([]);
+      setCartError("We couldn't load your cart. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   const handleRemoveFromCart = async (productId: number | string) => {
+    const id = typeof productId === "string" ? parseInt(productId, 10) : productId;
+    if (pendingItem === id) return;
+
     try {
-      const id = typeof productId === "string" ? parseInt(productId, 10) : productId;
       const cartItem = cart.find((item) => item.id === id || item.product.id === id);
       if (!cartItem) {
         console.error("Cart item not found for ID:", id);
         return;
       }
+      setPendingItem(id);
       await marketplaceApiService.removeFromCart(cartItem.product.id);
       setCart((prevCart) =>
         Array.isArray(prevCart) ? prevCart.filter((item) => item.id !== id && item.product.id !== id) : []
       );
+      toast({ description: "Product removed from cart." });
     } catch (e: unknown) {
       console.error("Failed to remove item from cart:", e);
+      toast({
+        variant: "destructive",
+        title: "Could not remove item",
+        description: "Please try again.",
+      });
+    } finally {
+      setPendingItem(null);
     }
   };
 
   const handleUpdateQuantity = async (productId: number | string, newQuantity: number) => {
     if (newQuantity <= 0) {
-      handleRemoveFromCart(productId);
+      await handleRemoveFromCart(productId);
       return;
     }
 
+    const id = typeof productId === "string" ? parseInt(productId, 10) : productId;
+    if (pendingItem === id) return;
+
     try {
-      const id = typeof productId === "string" ? parseInt(productId, 10) : productId;
       const cartItem = cart.find((item) => item.id === id || item.product.id === id);
       if (!cartItem) {
         console.error("Cart item not found for ID:", id);
         return;
       }
 
+      setPendingItem(id);
       await marketplaceApiService.updateCartItem(cartItem.product.id, { quantity: newQuantity });
 
       setCart((prevCart) =>
@@ -91,8 +110,16 @@ export default function CartPage() {
             )
           : []
       );
+      toast({ description: "Cart quantity updated." });
     } catch (e: unknown) {
       console.error("Failed to update cart quantity:", e);
+      toast({
+        variant: "destructive",
+        title: "Could not update quantity",
+        description: "Please try again.",
+      });
+    } finally {
+      setPendingItem(null);
     }
   };
 
@@ -135,8 +162,24 @@ export default function CartPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
+      <div className="flex min-h-[100dvh] items-center justify-center bg-background" role="status" aria-live="polite">
+        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary" aria-hidden="true" />
+        <span className="sr-only">Loading your cart</span>
+      </div>
+    );
+  }
+
+  if (cartError) {
+    return (
+      <div className="min-h-[100dvh] bg-background">
+        <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-16">
+          <div className="card-surface rounded-3xl p-8 text-center" role="alert">
+            <p className="text-sm text-destructive">{cartError}</p>
+            <Button type="button" variant="outline" className="mt-6" onClick={loadCart}>
+              Try again
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -219,18 +262,20 @@ export default function CartPage() {
                               variant="outline"
                               size="icon"
                               onClick={() => handleUpdateQuantity(itemId, quantity - 1)}
-                              className="h-8 w-8"
+                              aria-label={`Decrease quantity of ${product.title || "product"}`}
+                              disabled={pendingItem === itemId}
                             >
-                              <Minus className="h-3 w-3" />
+                              <Minus className="h-3 w-3" aria-hidden="true" />
                             </Button>
-                            <span className="w-8 text-center text-sm font-medium">{quantity}</span>
+                            <span className="w-8 text-center text-sm font-medium" aria-live="polite">{quantity}</span>
                             <Button
                               variant="outline"
                               size="icon"
                               onClick={() => handleUpdateQuantity(itemId, quantity + 1)}
-                              className="h-8 w-8"
+                              aria-label={`Increase quantity of ${product.title || "product"}`}
+                              disabled={pendingItem === itemId}
                             >
-                              <Plus className="h-3 w-3" />
+                              <Plus className="h-3 w-3" aria-hidden="true" />
                             </Button>
                           </div>
 
@@ -243,9 +288,11 @@ export default function CartPage() {
                             variant="ghost"
                             size="icon"
                             onClick={() => handleRemoveFromCart(itemId)}
+                            aria-label={`Remove ${product.title || "product"} from cart`}
+                            disabled={pendingItem === itemId}
                             className="text-destructive hover:text-destructive/80 hover:bg-destructive/10"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </Button>
                         </div>
                         {index < cart.length - 1 && <Separator className="mt-6" />}

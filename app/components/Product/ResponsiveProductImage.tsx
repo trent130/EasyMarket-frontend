@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Image from 'next/image'
-import { Box, IconButton, Zoom, Modal, Backdrop } from '@mui/material'
+import { Box, IconButton, Zoom, Modal, Backdrop, useMediaQuery } from '@mui/material'
 import { Close, ZoomIn } from '@mui/icons-material'
 import { useResponsive } from '@/hooks/use-responsive'
 
@@ -21,6 +21,7 @@ export function ResponsiveProductImage({
 }: ResponsiveProductImageProps) {
   const [isZoomed, setIsZoomed] = React.useState(false)
   const { isMobile } = useResponsive()
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
   const handleZoomOpen = () => setIsZoomed(true)
   const handleZoomClose = () => setIsZoomed(false)
@@ -28,6 +29,10 @@ export function ResponsiveProductImage({
   return (
     <>
       <Box
+        component="button"
+        type="button"
+        aria-label={`View larger image: ${alt}`}
+        aria-haspopup="dialog"
         sx={{
           position: 'relative',
           width: '100%',
@@ -36,6 +41,15 @@ export function ResponsiveProductImage({
           overflow: 'hidden',
           boxShadow: 3,
           cursor: 'zoom-in',
+          border: 0,
+          padding: 0,
+          background: 'transparent',
+          textAlign: 'inherit',
+          '&:focus-visible': {
+            outline: '2px solid',
+            outlineColor: 'primary.main',
+            outlineOffset: 3,
+          },
           '&:hover .zoom-overlay': {
             opacity: 1,
           },
@@ -72,7 +86,9 @@ export function ResponsiveProductImage({
             transition: 'opacity 0.2s ease-in-out',
           }}
         >
-          <IconButton
+              <Box
+                component="span"
+                aria-hidden="true"
             sx={{
               color: 'white',
               backgroundColor: 'rgba(255, 255, 255, 0.2)',
@@ -82,7 +98,7 @@ export function ResponsiveProductImage({
             }}
           >
             <ZoomIn />
-          </IconButton>
+          </Box>
         </Box>
       </Box>
 
@@ -91,13 +107,14 @@ export function ResponsiveProductImage({
         open={isZoomed}
         onClose={handleZoomClose}
         closeAfterTransition
+        aria-labelledby="product-image-dialog-title"
         BackdropComponent={Backdrop}
         BackdropProps={{
-          timeout: 500,
+          timeout: prefersReducedMotion ? 0 : 200,
           sx: { backgroundColor: 'rgba(0, 0, 0, 0.9)' },
         }}
       >
-        <Zoom in={isZoomed}>
+        <Zoom in={isZoomed} timeout={prefersReducedMotion ? 0 : 200}>
           <Box
             sx={{
               position: 'absolute',
@@ -105,18 +122,22 @@ export function ResponsiveProductImage({
               left: '50%',
               transform: 'translate(-50%, -50%)',
               width: isMobile ? '95vw' : '80vw',
-              height: isMobile ? '95vh' : '80vh',
+              height: isMobile ? '95dvh' : '80vh',
               maxWidth: '1200px',
               maxHeight: '800px',
               outline: 'none',
               borderRadius: 2,
               overflow: 'hidden',
             }}
-          >
+            >
+            <span id="product-image-dialog-title" className="sr-only">
+              {alt}
+            </span>
             <Image
               src={src || '/placeholder.jpg'}
               alt={alt}
               fill
+              sizes={isMobile ? '95vw' : '80vw'}
               style={{
                 objectFit: 'contain',
                 objectPosition: 'center',
@@ -126,6 +147,7 @@ export function ResponsiveProductImage({
             {/* Close button */}
             <IconButton
               onClick={handleZoomClose}
+              aria-label="Close image preview"
               sx={{
                 position: 'absolute',
                 top: 16,

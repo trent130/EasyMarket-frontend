@@ -127,8 +127,10 @@ export default function TextbookExchange() {
               <Search className="text-muted-foreground" fontSize="small" />
             </div>
             <input
+              id="textbook-search"
+              aria-label="Search textbooks"
               type="text"
-              className="block w-full pl-10 pr-3 py-2 border border-input rounded-md leading-5 bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
+              className="min-h-11 block w-full rounded-md border border-input bg-background pl-10 pr-3 leading-5 text-foreground placeholder-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring sm:text-sm"
               placeholder="Search by title, author, ISBN, or course..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -136,6 +138,7 @@ export default function TextbookExchange() {
           </div>
 
           <select
+            aria-label="Filter textbooks by subject"
             className="block w-full pl-3 pr-10 py-2 border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
@@ -148,6 +151,7 @@ export default function TextbookExchange() {
           </select>
 
           <select
+            aria-label="Filter textbooks by exchange option"
             className="block w-full pl-3 pr-10 py-2 border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
             value={exchangeFilter}
             onChange={(e) => setExchangeFilter(e.target.value)}
@@ -159,6 +163,7 @@ export default function TextbookExchange() {
           </select>
 
           <select
+            aria-label="Sort textbooks"
             className="block w-full pl-3 pr-10 py-2 border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
@@ -188,17 +193,18 @@ export default function TextbookExchange() {
             <div key={textbook.id} className="bg-card text-card-foreground rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow border border-border">
               <div className="relative h-48">
                 <Image
-                  src={textbook.image || '/placeholder-image.jpg'}
+                  src={textbook.image || '/placeholder.jpg'}
                   alt={textbook.title || 'Textbook'}
                   fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover"
                 />
                 <div className="absolute top-2 right-2 flex space-x-2">
-                  <button className="p-2 bg-card rounded-full shadow-md hover:bg-accent transition-colors border border-border">
-                    <BookmarkBorder className="text-muted-foreground" fontSize="small" />
+                  <button type="button" aria-label={`Save ${textbook.title || 'textbook'}`} className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors">
+                    <BookmarkBorder className="text-muted-foreground" fontSize="small" aria-hidden="true" />
                   </button>
-                  <button className="p-2 bg-card rounded-full shadow-md hover:bg-accent transition-colors border border-border">
-                    <Share className="text-muted-foreground" fontSize="small" />
+                  <button type="button" aria-label={`Share ${textbook.title || 'textbook'}`} className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors">
+                    <Share className="text-muted-foreground" fontSize="small" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -227,10 +233,11 @@ export default function TextbookExchange() {
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center">
                     <Image
-                      src={textbook.owner.username || '/placeholder-avatar.jpg'}
+                      src="/placeholder.jpg"
                       alt={textbook.owner.username || 'User'}
                       width={32}
                       height={32}
+                      sizes="32px"
                       className="w-8 h-8 rounded-full mr-2"
                     />
                     <div>
@@ -250,13 +257,13 @@ export default function TextbookExchange() {
                 </div>
 
                 <div className="flex justify-between items-center">
-                  <button className="flex items-center px-3 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors">
-                    <Message className="mr-1" fontSize="small" />
+                  <button type="button" className="min-h-11 flex items-center rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90 transition-colors">
+                    <Message className="mr-1" fontSize="small" aria-hidden="true" />
                     Contact
                   </button>
                   {textbook.exchangeOption !== 'Sell' && (
-                    <button className="flex items-center px-3 py-2 bg-green-600 dark:bg-green-500 text-white rounded-md hover:bg-green-700 dark:hover:bg-green-600 transition-colors">
-                      <SwapHoriz className="mr-1" fontSize="small" />
+                    <button type="button" className="min-h-11 flex items-center rounded-md bg-green-600 px-3 py-2 text-white hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600 transition-colors">
+                      <SwapHoriz className="mr-1" fontSize="small" aria-hidden="true" />
                       Exchange
                     </button>
                   )}

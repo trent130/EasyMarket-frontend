@@ -68,6 +68,7 @@ export default function Navbar() {
                     ? 'text-primary bg-primary/8'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
                 }`}
+                aria-current={active ? 'page' : undefined}
               >
                 {label}
               </Link>
@@ -79,10 +80,14 @@ export default function Navbar() {
         <div className="flex-1" />
 
         {/* Search hint — desktop */}
-        <button className="hidden lg:flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground bg-muted/50 hover:bg-muted rounded-lg border border-border transition-colors w-48">
+        <Link
+          href="/search"
+          aria-label="Search listings"
+          className="hidden lg:flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground w-48"
+        >
           <Search className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">Search listings…</span>
-        </button>
+        </Link>
 
         {/* Right actions — desktop */}
         <div className="hidden md:flex items-center gap-1">
@@ -90,8 +95,8 @@ export default function Navbar() {
             <>
               <Link
                 href="/cart"
-                className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-                title="Cart"
+                aria-label="Cart"
+                className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
               >
                 <ShoppingCart className="h-5 w-5" />
               </Link>
@@ -104,8 +109,8 @@ export default function Navbar() {
               </Link>
               <button
                 onClick={handleLogout}
-                title="Sign out"
-                className="p-2 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                aria-label="Sign out"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -131,13 +136,21 @@ export default function Navbar() {
         {/* Mobile right */}
         <div className="md:hidden flex items-center gap-1">
           {isAuthenticated && (
-            <Link href="/cart" className="p-2 rounded-md text-muted-foreground hover:text-foreground">
+            <Link
+              href="/cart"
+              aria-label="Cart"
+              className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+            >
               <ShoppingCart className="h-5 w-5" />
             </Link>
           )}
           <button
             onClick={() => setMobileMenuOpen(v => !v)}
-            className="p-2 rounded-md text-muted-foreground hover:text-foreground"
+            type="button"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -146,7 +159,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border bg-background">
+        <div id="mobile-navigation" className="md:hidden border-t border-border bg-background">
           <div className="px-4 py-3 space-y-1">
             {navLinks.map(({ href, label }) => {
               const active = pathname === href;

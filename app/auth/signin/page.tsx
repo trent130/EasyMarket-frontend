@@ -42,9 +42,9 @@ export default function SignIn() {
   };
 
   return (
-    <div className="relative min-h-[calc(100vh-80px)] overflow-hidden bg-mesh">
+    <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-mesh">
       <div className="absolute inset-0 noise-overlay pointer-events-none" aria-hidden="true" />
-      <div className="container relative z-10 mx-auto flex min-h-[calc(100vh-80px)] items-center justify-center px-4 py-16 sm:px-6">
+      <div className="container relative z-10 mx-auto flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
         <div className="w-full max-w-lg card-surface rounded-3xl p-8 shadow-xl sm:p-10">
           <div className="text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -102,8 +102,8 @@ export default function SignIn() {
                   type="button"
                   className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  tabIndex={-1}
                   aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>

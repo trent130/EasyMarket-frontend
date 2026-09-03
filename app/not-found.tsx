@@ -6,12 +6,12 @@ import { ClientSafeIcon } from '@/components/ClientSafeIcon';
 
 export default function NotFound() {
   return (
-    <div className="relative min-h-screen overflow-hidden flex items-center justify-center bg-background">
+    <div className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-background">
       {/* Background Image with a subtle gradient effect */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-background to-card animate-pulse" />
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute inset-0 bg-gradient-to-t from-background to-card" />
         <div className="absolute inset-0 opacity-50">
-          {[...Array(6)].map((_, i) => (
+          {[...Array(3)].map((_, i) => (
             <div
               key={i}
               className="absolute inset-0 transform animate-float"
@@ -31,7 +31,7 @@ export default function NotFound() {
       <div className="relative z-10 text-center px-4">
         {/* Icon for shopping cart */}
         <div className="mb-8 flex justify-center">
-          <ClientSafeIcon icon={ShoppingCart} className="h-24 w-24 text-primary animate-pulse" />
+          <ClientSafeIcon icon={ShoppingCart} className="h-24 w-24 text-primary" aria-hidden="true" />
         </div>
         {/* Main Title */}
         <h1 className="text-7xl font-bold text-foreground mb-4" style={{ fontFamily: 'var(--font-display)' }}>404</h1>
@@ -48,7 +48,7 @@ export default function NotFound() {
             href="/"
             className="inline-flex items-center px-6 py-3 text-lg font-medium text-primary-foreground bg-primary/80 rounded-full hover:bg-primary transition-colors duration-200 backdrop-blur-sm group"
           >
-            <ClientSafeIcon icon={Home} className="mr-2 h-5 w-5 group-hover:scale-110 transition-transform" />
+            <ClientSafeIcon icon={Home} className="mr-2 h-5 w-5 transition-transform group-hover:scale-110 motion-reduce:transition-none" aria-hidden="true" />
             Go to Homepage
           </Link>
 
@@ -57,7 +57,7 @@ export default function NotFound() {
             href="/product"
             className="inline-flex items-center px-6 py-3 text-lg font-medium text-foreground bg-accent/70 rounded-full hover:bg-accent transition-colors duration-200 backdrop-blur-sm group"
           >
-            <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-5 w-5 group-hover:animate-spin" />
+            <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-5 w-5" aria-hidden="true" />
             Start Shopping
           </Link>
         </div>
