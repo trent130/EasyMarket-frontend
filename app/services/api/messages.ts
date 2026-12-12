@@ -1,14 +1,15 @@
 import { Conversation, Message } from '@/types/message';
 import apiClient from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
+import { toList } from './pagination';
 
 const BASE = '/chat/conversations/';
 
 export const messagesApi = {
   async getConversations(): Promise<Conversation[]> {
     try {
-      const response = await apiClient.get<Conversation[]>(BASE);
-      return Array.isArray(response.data) ? response.data : [];
+      const response = await apiClient.get<unknown>(BASE);
+      return toList<Conversation>(response.data);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -37,8 +38,8 @@ export const messagesApi = {
 
   async getMessages(conversationId: number): Promise<Message[]> {
     try {
-      const response = await apiClient.get<Message[]>(`${BASE}${conversationId}/messages/`);
-      return Array.isArray(response.data) ? response.data : [];
+      const response = await apiClient.get<unknown>(`${BASE}${conversationId}/messages/`);
+      return toList<Message>(response.data);
     } catch (error) {
       throw handleApiError(error);
     }

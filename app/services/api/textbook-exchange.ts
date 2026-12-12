@@ -6,6 +6,7 @@ import {
 } from '@/types/common';
 import { Product } from '@/types/product';
 import { handleApiError } from '@/utils/errorHandling';
+import { toPaginated } from './pagination';
 
 
 export const textbookExchangeApi = {
@@ -15,12 +16,13 @@ export const textbookExchangeApi = {
     page: number;
   }> => {
     try {
-      const response = await apiClient.get<{
-        results: Product[];
-        total: number;
-        page: number;
-      }>('/marketplace/textbooks/search/', { params });
-      return response.data;
+      const response = await apiClient.get<unknown>('/marketplace/textbooks/search/', { params });
+      const paginated = toPaginated<Product>(response.data, params.page ?? 1);
+      return {
+        results: paginated.results,
+        total: paginated.count,
+        page: paginated.page,
+      };
     } catch (error) {
       throw handleApiError(error);
     }

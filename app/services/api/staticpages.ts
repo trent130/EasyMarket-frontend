@@ -9,6 +9,7 @@ import {
 } from '@/types/staticpages';
 import apiClient from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
+import { toList } from './pagination';
 
 
 export const staticPagesApi = {
@@ -43,8 +44,8 @@ export const staticPagesApi = {
   // FAQs
   getAllFAQs: async (): Promise<FAQ[]> => {
     try {
-      const response = await apiClient.get<FAQ[]>('/faqs/');
-      return response.data;
+      const response = await apiClient.get<unknown>('/faqs/');
+      return toList<FAQ>(response.data);
     } catch (error) {
       throw handleApiError(error)
     }
@@ -52,8 +53,8 @@ export const staticPagesApi = {
 
   getFAQsByCategory: async (): Promise<FAQCategory[]> => {
     try {
-      const response = await apiClient.get<FAQCategory[]>('/faqs/categories/');
-      return response.data;
+      const response = await apiClient.get<unknown>('/faqs/categories/');
+      return toList<FAQCategory>(response.data);
     } catch (error) {
       throw handleApiError(error)
     }
@@ -61,10 +62,10 @@ export const staticPagesApi = {
 
   searchFAQs: async (query: string): Promise<FAQ[]> => {
     try {
-      const response = await apiClient.get<FAQ[]>('/faqs/search/', {
+      const response = await apiClient.get<unknown>('/faqs/search/', {
         params: { q: query }
       });
-      return response.data;
+      return toList<FAQ>(response.data);
     } catch (error) {
       throw handleApiError(error)
     }
@@ -83,8 +84,8 @@ export const staticPagesApi = {
   // Testimonials
   getTestimonials: async (): Promise<Testimonial[]> => {
     try {
-      const response = await apiClient.get<Testimonial[]>('/testimonials/');
-      return response.data;
+      const response = await apiClient.get<unknown>('/testimonials/');
+      return toList<Testimonial>(response.data);
     } catch (error) {
       throw handleApiError(error)
     }
@@ -92,8 +93,8 @@ export const staticPagesApi = {
 
   getFeaturedTestimonials: async (): Promise<Testimonial[]> => {
     try {
-      const response = await apiClient.get<Testimonial[]>('/testimonials/featured/');
-      return response.data;
+      const response = await apiClient.get<unknown>('/testimonials/featured/');
+      return toList<Testimonial>(response.data);
     } catch (error) {
       throw handleApiError(error)
     }

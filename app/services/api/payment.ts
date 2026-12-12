@@ -13,6 +13,7 @@ import type {
   Transaction,
 } from '@/types/payment';
 import { handleApiError } from '@/utils/errorHandling';
+import { toList } from './pagination';
 
 const POLL_MAX_ATTEMPTS = 24;
 const POLL_MAX_DELAY = 10000;
@@ -100,7 +101,7 @@ export const paymentApiService = {
   async getPaymentHistory(): Promise<Transaction[]> {
     try {
       const response = await paymentsApi.getHistory();
-      return Array.isArray(response) ? response : [];
+      return toList<Transaction>(response);
     } catch (error) {
       throw handleApiError(error);
     }
