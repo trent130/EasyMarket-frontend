@@ -16,15 +16,17 @@ const ensureArray = <T>(data: T | T[] | null | undefined): T[] => {
 };
 
 export const searchApi = {
-    search: (params: SearchParams): Promise<SearchResults> =>
-        apiClient.get<SearchResults>(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, {
+    search: (params: SearchParams): Promise<SearchResults> => {
+        const { query, ...rest } = params;
+        return apiClient.get<SearchResults>(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, {
             params: Object.fromEntries(
-                Object.entries(params).map(([key, value]) => [
+                Object.entries({ ...rest, ...(query ? { q: query } : {}) }).map(([key, value]) => [
                     key,
                     typeof value === 'object' ? JSON.stringify(value) : value
                 ])
             )
-        }).then(response => response.data),
+        }).then(response => response.data);
+    },
 
     getAutoComplete: (query: string): Promise<string[]> =>
         apiClient.get<string[]>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH}autocomplete/`, {
