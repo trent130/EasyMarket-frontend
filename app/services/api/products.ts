@@ -11,6 +11,10 @@ import type {
     ProductCondition,
     ProductConditionsResponse,
     ProductDraft,
+    ProductReviews,
+    ProductSeller,
+    ProductStatistics,
+    ProductVariant,
     ProductValidationResult
 } from '@/types/product';
 import { handleApiError } from '@/utils/errorHandling';
@@ -41,6 +45,88 @@ const transformCategory = (apiCategory: any): Category => {
     };
 };
 
+const toNumber = (value: unknown, fallback = 0): number => {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : fallback;
+    if (typeof value === 'string' && value.trim() !== '') {
+        const parsed = Number.parseFloat(value);
+        return Number.isFinite(parsed) ? parsed : fallback;
+    }
+    return fallback;
+};
+
+const normalizeCategory = (category: unknown): { id: number; name: string } => {
+    if (category && typeof category === 'object') {
+        const value = category as { id?: number; name?: string };
+        return { id: value.id ?? 0, name: value.name ?? '' };
+    }
+    return { id: typeof category === 'number' ? category : 0, name: '' };
+};
+
+const normalizeStudent = (apiProduct: any): ProductSeller => {
+    if (apiProduct.student && typeof apiProduct.student === 'object') {
+        const student = apiProduct.student;
+        return {
+            id: student.id ?? 0,
+            username: student.username || 'Unknown',
+            rating: toNumber(student.rating),
+            products_count: toNumber(student.products_count),
+            joined_date: student.joined_date || ''
+        };
+    }
+    return {
+        id: typeof apiProduct.student === 'number' ? apiProduct.student : 0,
+        username: apiProduct.student_name || 'Unknown',
+        rating: 0,
+        products_count: 0,
+        joined_date: ''
+    };
+};
+
+const normalizeVariant = (apiProduct: any): ProductVariant => {
+    const variant = Array.isArray(apiProduct.variants) ? apiProduct.variants[0] : apiProduct.variants;
+    return {
+        id: variant?.id ?? 0,
+        name: variant?.name ?? '',
+        sku: variant?.sku ?? '',
+        priceAdjustment: toNumber(variant?.price_adjustment),
+        availableStock: toNumber(variant?.available_stock, toNumber(apiProduct.available_stock)),
+        finalPrice: toNumber(variant?.final_price, toNumber(apiProduct.price)),
+        isActive: variant?.is_active ?? true
+    };
+};
+
+const normalizeReviews = (apiProduct: any): ProductReviews => {
+    const raw = apiProduct.reviews;
+    if (Array.isArray(raw)) {
+        return {
+            average: toNumber(apiProduct.average_rating),
+            count: raw.length,
+            recent: raw as ProductReviews['recent']
+        };
+    }
+    const reviews = raw && typeof raw === 'object' ? raw : {};
+    return {
+        average: toNumber(reviews.average, toNumber(apiProduct.average_rating)),
+        count: toNumber(reviews.count),
+        recent: Array.isArray(reviews.recent) ? reviews.recent : []
+    };
+};
+
+const normalizeStatistics = (apiProduct: any): ProductStatistics => {
+    const stats = apiProduct.statistics && typeof apiProduct.statistics === 'object'
+        ? apiProduct.statistics
+        : {};
+    return {
+        totalSales: toNumber(stats.total_sales, toNumber(apiProduct.total_sales)),
+        totalRevenue: toNumber(stats.total_revenue, toNumber(apiProduct.total_revenue)),
+        lastSaleDate: stats.last_sale_date ?? apiProduct.last_sale_date ?? '',
+        averageRating: toNumber(stats.average_rating, toNumber(apiProduct.average_rating)),
+        reviewCount: toNumber(stats.review_count),
+        viewsCount: toNumber(stats.views_count, toNumber(apiProduct.views_count)),
+        avatar: {} as File
+    };
+};
+
 const transformProduct = (apiProduct: any): Product => {
     const mapCondition = (condition: string): ProductCondition => {
         switch (condition) {
@@ -53,49 +139,29 @@ const transformProduct = (apiProduct: any): Product => {
         }
     };
 
+    const category = normalizeCategory(apiProduct.category);
+
     return {
         id: apiProduct.id,
         slug: apiProduct.slug,
         title: apiProduct.title,
         description: apiProduct.description || '',
-        price: parseFloat(apiProduct.price) || 0,
-        categoryId: apiProduct.category,
-        categoryName: apiProduct.category_name || '',
+        price: toNumber(apiProduct.price),
+        categoryId: category.id,
+        categoryName: category.name || apiProduct.category_name || '',
         imageUrl: apiProduct.image_url || apiProduct.image || '/placeholder.jpg',
         image: apiProduct.image || apiProduct.image_url,
         isActive: apiProduct.is_active ?? true,
-        student: {
-            id: apiProduct.student,
-            username: apiProduct.student_name || 'Unknown',
-            rating: 0,
-            products_count: 0,
-            joined_date: ''
-        },
+        student: normalizeStudent(apiProduct),
         isWishlisted: apiProduct.is_wishlisted || false,
-        availableStock: apiProduct.available_stock || 0,
+        availableStock: toNumber(apiProduct.available_stock),
         condition: mapCondition(apiProduct.condition || 'good'),
         createdAt: apiProduct.created_at || new Date().toISOString(),
-        averageRating: apiProduct.average_rating || 0,
+        averageRating: toNumber(apiProduct.average_rating),
         updatedAt: apiProduct.updated_at || apiProduct.created_at || new Date().toISOString(),
-        variants: {
-            id: 0,
-            name: '',
-            sku: '',
-            priceAdjustment: 0,
-            availableStock: apiProduct.available_stock || 0,
-            finalPrice: parseFloat(apiProduct.price) || 0,
-            isActive: true
-        },
-        statistics: {
-            totalSales: apiProduct.total_sales || 0,
-            totalRevenue: 0,
-            lastSaleDate: '',
-            averageRating: apiProduct.average_rating || 0,
-            reviewCount: 0,
-            viewsCount: 0,
-            avatar: {} as File
-        },
-        reviews: [] as any
+        variants: normalizeVariant(apiProduct),
+        statistics: normalizeStatistics(apiProduct),
+        reviews: normalizeReviews(apiProduct)
     };
 };
 

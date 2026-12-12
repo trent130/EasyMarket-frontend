@@ -75,7 +75,7 @@ export interface Product extends ProductBase {
     updatedAt: string;
     variants: ProductVariant;
     statistics: ProductStatistics;
-    reviews: ProductReview;
+    reviews: ProductReviews;
 }
 
 export interface Textbook extends Product{
@@ -91,18 +91,14 @@ export interface Textbook extends Product{
 }
 
 /**
- * Product review
+ * Product review as returned by products.serializers.ReviewSerializer.
  */
 export interface ProductReview {
-    id: string;
-    userId: string;
-    reviewer_name: string;
+    id: number;
     rating: number;
     comment: string;
-    created_at: string;
-    recent: ProductReview[];
-    average: number;
-    count: number;
+    reviewer_name: string;
+    timestamp: string;
 }
 
 /**
@@ -124,6 +120,8 @@ export interface ProductDetail extends Omit<ProductBase, 'categoryId' | 'categor
     reviews: ProductReviews;
     relatedProducts: ProductBase[];
     viewsCount: number;
+    statistics: ProductStatistics;
+    variants: ProductVariant[];
     updatedAt: string;
 }
 
@@ -221,7 +219,6 @@ export interface ProductStatistics {
     viewsCount: number;
     avatar: File;
 }
-
 /**
  * Form data for creating or updating a product
  */

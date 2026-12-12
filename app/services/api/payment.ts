@@ -9,6 +9,7 @@ import type {
   PaymentVerificationResponse,
   PaymentResponse,
   RefundRequest,
+  RefundResponse,
   Transaction,
 } from '@/types/payment';
 import { handleApiError } from '@/utils/errorHandling';
@@ -61,10 +62,12 @@ export const paymentApiService = {
     }
   },
 
-  async refund(data: RefundRequest): Promise<Transaction> {
+  async refund(data: RefundRequest): Promise<RefundResponse> {
     try {
-      const id = (data as any).id ?? (data as any).transaction_id;
-      return await paymentsApi.refund(id, data);
+      if (!data.transaction_id) {
+        throw new Error('transaction_id is required to refund a payment.');
+      }
+      return await paymentsApi.refund(data.transaction_id, data);
     } catch (error) {
       throw handleApiError(error);
     }

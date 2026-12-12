@@ -318,7 +318,7 @@ export default function ProductDetail() {
                 <div key={review.id} className="card-surface rounded-3xl p-5">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-semibold text-foreground">{review.reviewer_name}</span>
-                    <span>{formatDate(review.created_at)}</span>
+                    <span>{formatDate(review.timestamp)}</span>
                   </div>
                   <div className="mt-3">
                     <RatingStars value={review.rating} />

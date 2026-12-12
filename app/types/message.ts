@@ -1,47 +1,37 @@
-// export interface Message {
-//     id: string;
-//     productId: string;
-//     content: string;
-//     sender: string;
-//     timestamp: Date;
-//   }
+/**
+ * Shapes returned by chat.serializers.
+ *
+ * `ConversationSerializer` can return null for `other_user`, `last_message`
+ * and `product` (e.g. a conversation without messages or a product).
+ */
+
+export interface ChatParticipant {
+  id: number;
+  username: string;
+  avatar?: string | null;
+}
 
 export interface Message {
-  id: string;
-  sender: {
-    id: number;
-    username: string;
-    avatar?: string;
-  };
-  recipient: {
-    id: number;
-    username: string;
-    avatar?: string;
-  };
+  id: number;
+  sender: ChatParticipant;
   content: string;
   created_at: string;
   read: boolean;
-  product?: {
-    id: number;
-    title: string;
-    price: number;
-    image?: string;
-  };
+}
+
+export interface ConversationProduct {
+  id: number;
+  title: string;
+  price: number;
+  image?: string | null;
 }
 
 export interface Conversation {
   id: number;
-  other_user: {
-    id: number;
-    username: string;
-    avatar?: string;
-  };
-  last_message: Message;
+  other_user: ChatParticipant | null;
+  last_message: Message | null;
   unread_count: number;
-  product?: {
-    id: number;
-    title: string;
-    price: number;
-    image?: string;
-  };
+  product: ConversationProduct | null;
+  created_at: string;
+  updated_at: string;
 }

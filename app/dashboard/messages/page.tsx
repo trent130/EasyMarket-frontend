@@ -278,7 +278,7 @@ export default function MessageList() {
                   <div className="flex items-start gap-4">
                     {/* Avatar */}
                     <Avatar className="w-12 h-12 flex-shrink-0">
-                      <AvatarImage src={conversation.other_user?.avatar} />
+                      <AvatarImage src={conversation.other_user?.avatar ?? undefined} />
                       <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground font-semibold">
                         {getUserInitials(conversation.other_user?.username)}
                       </AvatarFallback>
