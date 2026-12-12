@@ -6,13 +6,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff } from "lucide-react";
+import { DEFAULT_NEXT_PATH, getSafeNextPath } from "@/utils/redirect";
 
-// Only allow same-origin relative paths as post-login destinations.
 const getNextPath = (): string => {
-  if (typeof window === "undefined") return "/dashboard";
+  if (typeof window === "undefined") return DEFAULT_NEXT_PATH;
   const next = new URLSearchParams(window.location.search).get("next");
-  if (next && next.startsWith("/") && !next.startsWith("//")) return next;
-  return "/dashboard";
+  return getSafeNextPath(next, window.location.origin);
 };
 
 export default function SignIn() {
@@ -23,7 +22,7 @@ export default function SignIn() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
-  const { login, verify2FA, requires2FA, isAuthenticated } = useAuth();
+  const { login, verify2FA, cancel2FA, requires2FA, isAuthenticated } = useAuth();
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -120,6 +119,15 @@ export default function SignIn() {
                 )}
                 {loading ? "Verifying..." : "Verify and continue"}
               </Button>
+
+              <button
+                type="button"
+                className="w-full text-sm font-semibold text-muted-foreground hover:text-foreground"
+                onClick={cancel2FA}
+                disabled={loading}
+              >
+                Back to sign in
+              </button>
             </form>
           ) : (
             <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
