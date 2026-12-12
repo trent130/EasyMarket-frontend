@@ -5,6 +5,7 @@ import { AuthContextType, User, RegisterData } from '@/types/api';
 import {
   AUTH_CHANGE_EVENT,
   STORAGE_KEYS,
+  beginAuthSession,
   clearAuthData,
   getRefreshToken,
 } from '@/services/api-client';
@@ -41,10 +42,8 @@ const getVerifiedCurrentUser = async (): Promise<User> => {
   return { ...userData, user_type: userData.user_type ?? 'customer' };
 };
 
-// Auth state may only be discarded when the backend rejected it, never because
-// of a network or server error.
-const isAuthError = (error: unknown): boolean => {
-  if (!error || typeof error !== 'object') return false;
+const getErrorStatus = (error: unknown): number | undefined => {
+  if (!error || typeof error !== 'object') return undefined;
 
   const candidate = error as {
     status?: unknown;
@@ -55,6 +54,13 @@ const isAuthError = (error: unknown): boolean => {
       ? candidate.status
       : candidate.response?.status;
 
+  return typeof status === 'number' ? status : undefined;
+};
+
+// Auth state may only be discarded when the backend rejected it, never because
+// of a network or server error.
+const isAuthError = (error: unknown): boolean => {
+  const status = getErrorStatus(error);
   return status === 401 || status === 403;
 };
 
@@ -125,7 +131,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setIsAuthenticated(false);
           setUser(null);
         } else if (e.newValue !== e.oldValue) {
-          // Refresh token was changed, refresh user data
+          // Another tab has newer tokens: discard any refresh in flight here.
+          beginAuthSession();
           void refreshUserData().catch(() => undefined);
         }
       }
@@ -212,21 +219,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     try {
       await authApiService.verify2FA(challengeToken, token);
-      setRequires2FA(false);
-      setChallengeToken(null);
 
       const userData = await getVerifiedCurrentUser();
       setUser(userData);
       setIsAuthenticated(true);
+      // Only leave the challenge form once the session is fully usable.
+      setRequires2FA(false);
+      setChallengeToken(null);
       localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
       window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
     } catch (err: unknown) {
-      const errorMessage = err instanceof Error ? err.message : 'Two-factor verification failed';
+      const status = getErrorStatus(err);
+      const errorMessage =
+        status === 400 || status === 401 || status === 403
+          ? 'Invalid or expired code. Please try again or use a backup code.'
+          : err instanceof Error
+            ? err.message
+            : 'Two-factor verification failed';
       setError(errorMessage);
       throw new Error(errorMessage);
     } finally {
       setLoading(false);
     }
+  };
+
+  // Abandon a pending 2FA challenge and return to the credentials form.
+  const cancel2FA = () => {
+    setRequires2FA(false);
+    setChallengeToken(null);
+    setError(null);
   };
 
   const logout = async () => {
@@ -325,7 +346,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     refreshUserData,
     updateUser,
     requires2FA,
-    verify2FA
+    verify2FA,
+    cancel2FA
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

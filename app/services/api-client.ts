@@ -178,6 +178,7 @@ const notifyUnauthorized = (): void => {
 };
 
 const refreshBaseUrl = baseURL.replace(/\/$/, '');
+const REFRESH_TIMEOUT_MS = 10_000;
 
 interface RefreshResult {
   accessToken: string | null;
@@ -196,10 +197,14 @@ const refreshAccessToken = async (): Promise<RefreshResult> => {
     const response = await axios.post<{ access?: string; refresh?: string }>(
       `${refreshBaseUrl}/users/auth/token/refresh/`,
       { refresh: token },
-      { headers: { 'Content-Type': 'application/json', Accept: 'application/json' } }
+      {
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        timeout: REFRESH_TIMEOUT_MS,
+      }
     );
 
-    if (generation !== authGeneration) {
+    // Discard the result if a newer login/rotation happened while in flight.
+    if (generation !== authGeneration || getRefreshToken() !== token) {
       return { accessToken: null, sessionInvalid: false };
     }
 
@@ -214,7 +219,9 @@ const refreshAccessToken = async (): Promise<RefreshResult> => {
     }
     return { accessToken: nextAccessToken, sessionInvalid: false };
   } catch (error) {
-    if (generation !== authGeneration) {
+    // Another tab may have rotated the refresh token while this request was in
+    // flight; in that case the session is still valid and must not be cleared.
+    if (generation !== authGeneration || getRefreshToken() !== token) {
       return { accessToken: null, sessionInvalid: false };
     }
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
@@ -317,6 +324,10 @@ apiClient.interceptors.response.use(
   }
 );
 
+// TODO(session): the backend session endpoints still read X-Refresh-Token
+// (users/views.py). They must switch to a body/session-based jti before that
+// header can be retired everywhere; the frontend no longer sends it by default.
+
 /**
  * Clears all authentication data from localStorage and removes auth headers
  */
@@ -339,6 +350,12 @@ export const clearAuthData = () => {
 
   // Dispatch auth change event
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+};
+
+// Starts a new auth generation. Call this when a fresh login supersedes any
+// refresh request that may still be in flight.
+export const beginAuthSession = () => {
+  authGeneration += 1;
 };
 
 // Export a function to set the access token programmatically. It is kept in

@@ -15,6 +15,7 @@ import {
   UserSettings 
 } from '@/types/common';
 import apiClient, { 
+  beginAuthSession,
   clearAuthData, 
   setAuthToken,
   setRefreshToken,
@@ -44,6 +45,8 @@ export const authApiService = {
         throw new Error('No access token received');
       }
 
+      // A new login supersedes any refresh that is still in flight.
+      beginAuthSession();
       setAuthToken(token);
       if (response.refresh) {
         setRefreshToken(response.refresh);
@@ -70,6 +73,8 @@ export const authApiService = {
         throw new Error('No access token received');
       }
 
+      // A completed challenge supersedes any refresh that is still in flight.
+      beginAuthSession();
       setAuthToken(response.access);
       if (response.refresh) {
         setRefreshToken(response.refresh);
