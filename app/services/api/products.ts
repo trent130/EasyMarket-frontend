@@ -214,18 +214,6 @@ export const productsApiService = {
         }
     },
 
-    async updateProductStatus(id: number, status: 'active' | 'sold' | 'draft'): Promise<Product> {
-        try {
-            const response = await apiClient.patch<Product>(
-                `${API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCT_STATUS(id)}`,
-                { status }
-            );
-            return transformProduct(response.data);
-        } catch (error) {
-            throw handleApiError(error);
-        }
-    },
-
     // ========== DRAFT OPERATIONS ==========
     async validateProduct(data: Partial<ProductDraft>): Promise<ProductValidationResult> {
         try {
@@ -321,33 +309,6 @@ export const productsApiService = {
         }
     },
 
-    async uploadProductImage(id: number, imageFile: File): Promise<{ url: string }> {
-        try {
-            const formData = new FormData();
-            formData.append('image', imageFile);
-
-            const response = await apiClient.post<{ url: string }>(
-                API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCT_IMAGES(id),
-                formData,
-                { headers: { 'Content-Type': 'multipart/form-data' } }
-            );
-            return response.data;
-        } catch (error) {
-            throw handleApiError(error);
-        }
-    },
-
-    async deleteProductImage(id: number, imageUrl: string): Promise<void> {
-        try {
-            await apiClient.delete(
-                API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCT_IMAGES(id),
-                { data: { image_url: imageUrl } }
-            );
-        } catch (error) {
-            throw handleApiError(error);
-        }
-    },
-
     // ========== CATEGORY OPERATIONS ==========
     async getCategories(): Promise<Category[]> {
         try {
@@ -372,32 +333,6 @@ export const productsApiService = {
         try {
             const response = await categoriesApi.getBySlug(slug);
             return transformCategory(response);
-        } catch (error) {
-            throw handleApiError(error);
-        }
-    },
-
-    async createCategory(data: Partial<Category>): Promise<Category> {
-        try {
-            const response = await categoriesApi.create(data);
-            return transformCategory(response);
-        } catch (error) {
-            throw handleApiError(error);
-        }
-    },
-
-    async updateCategory(id: number, data: Partial<Category>): Promise<Category> {
-        try {
-            const response = await categoriesApi.update(id, data);
-            return transformCategory(response);
-        } catch (error) {
-            throw handleApiError(error);
-        }
-    },
-
-    async deleteCategory(id: number): Promise<void> {
-        try {
-            await categoriesApi.delete(id);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -430,7 +365,6 @@ export const {
     updateProduct,
     deleteProduct,
     getMyProducts,
-    updateProductStatus,
     validateProduct,
     saveDraft,
     updateDraft,
@@ -439,14 +373,9 @@ export const {
     deleteDraft,
     uploadImage,
     deleteImage,
-    uploadProductImage,
-    deleteProductImage,
     getCategories,
     getCategory,
     getCategoryBySlug,
-    createCategory,
-    updateCategory,
-    deleteCategory,
     getCategoryStats
 } = productsApiService;
 
@@ -467,9 +396,6 @@ export const myProductsApi = {
     createProduct: productsApiService.createProduct,
     updateProduct: productsApiService.updateProduct,
     deleteProduct: productsApiService.deleteProduct,
-    updateProductStatus: productsApiService.updateProductStatus,
-    uploadProductImage: productsApiService.uploadProductImage,
-    deleteProductImage: productsApiService.deleteProductImage,
 };
 
 export default productsApiService;

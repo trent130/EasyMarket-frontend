@@ -158,34 +158,6 @@ export const staticPagesApi = {
     }
   },
 
-  // SEO
-  getSitemap: async (): Promise<any> => {
-    try {
-      const response = await apiClient.get('/seo/sitemap/');
-      return response.data;
-    } catch (error) {
-      throw handleApiError(error)
-    }
-  },
-
-  getRobots: async (): Promise<any> => {
-    try {
-      const response = await apiClient.get('/seo/robots/');
-      return response.data;
-    } catch (error) {
-      throw handleApiError(error)
-    }
-  },
-
-  getMetaTags: async (): Promise<MetaTags> => {
-    try {
-      const response = await apiClient.get<MetaTags>('/seo/meta-tags/');
-      return response.data;
-    } catch (error) {
-      throw handleApiError(error)
-    }
-  },
-
   // Analytics
   getPageViews: async (slug: string): Promise<any> => {
     try {

@@ -63,36 +63,6 @@ export const textbookExchangeApi = {
     }
   },
 
-  uploadTextbookImage: async (isbn: string, imageFile: File): Promise<{ url: string }> => {
-    try {
-      const formData = new FormData();
-      formData.append('image', imageFile);
-
-      const response = await apiClient.post<{ url: string }>(
-        `/marketplace/textbooks/${isbn}/images/`,
-        formData,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data'
-          }
-        }
-      );
-      return response.data;
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
-  deleteTextbookImage: async (isbn: string, imageUrl: string): Promise<void> => {
-    try {
-      await apiClient.delete(`/marketplace/textbooks/${isbn}/images/`, {
-        data: { image_url: imageUrl }
-      });
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
   getCourseCodes: async (): Promise<string[]> => {
     try {
       const response = await apiClient.get<string[]>(API_CONFIG.ENDPOINTS.TEXTBOOKS.COURSE_CODES);

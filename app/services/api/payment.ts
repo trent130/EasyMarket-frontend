@@ -3,7 +3,6 @@ import { paymentsApi } from './unified';
 import type {
   InitiatePaymentInput,
   MpesaPaymentRequest,
-  PaymentMethod,
   PaymentReceipt,
   PaymentVerificationStatus,
   PaymentVerification,
@@ -27,33 +26,6 @@ const isFinalStatus = (status: PaymentVerificationStatus): boolean =>
   status === 'completed' || status === 'failed';
 
 export const paymentApiService = {
-  // Payment methods
-  async getPaymentMethods(): Promise<PaymentMethod[]> {
-    try {
-      const response = await paymentsApi.list();
-      return Array.isArray(response) ? response : [];
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
-  async addPaymentMethod(data: any): Promise<PaymentMethod> {
-    try {
-      // The unified service has already unwrapped Axios' response.
-      return (await paymentsApi.create(data)) as unknown as PaymentMethod;
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
-  async removePaymentMethod(id: number): Promise<void> {
-    try {
-      await paymentsApi.delete(id);
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
   // Payment operations
   async initiatePayment(data: InitiatePaymentInput): Promise<PaymentResponse> {
     try {
@@ -153,9 +125,6 @@ export const paymentApiService = {
 
 // Export individual functions for backward compatibility.
 export const {
-  getPaymentMethods,
-  addPaymentMethod,
-  removePaymentMethod,
   initiatePayment,
   verifyPayment,
   getReceipt,

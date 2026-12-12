@@ -1,6 +1,7 @@
 // Unified API Service Layer
 import apiClient from '@/services/api-client';
 import { API_CONFIG } from './config';
+import { toList } from './pagination';
 import { handleApiError } from '@/utils/errorHandling';
 import type {
   InitiatePaymentInput,
@@ -324,6 +325,19 @@ export class CategoriesApiService extends ApiService<any> {
     super(API_CONFIG.ENDPOINTS.CATEGORIES.LIST);
   }
 
+  // The backend category endpoint is read-only (ReadOnlyModelViewSet).
+  override async create(): Promise<ApiResponse<any>> {
+    throw new Error('Creating categories is not supported by the backend API.');
+  }
+
+  override async update(): Promise<ApiResponse<any>> {
+    throw new Error('Updating categories is not supported by the backend API.');
+  }
+
+  override async delete(): Promise<ApiResponse<void>> {
+    throw new Error('Deleting categories is not supported by the backend API.');
+  }
+
   async getBySlug(slug: string) {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.CATEGORIES.DETAIL(slug));
@@ -385,11 +399,7 @@ export class OrdersApiService extends ApiService<any> {
   }
 }
 
-export class PaymentsApiService extends ApiService<any> {
-  constructor() {
-    super(API_CONFIG.ENDPOINTS.PAYMENTS.METHODS);
-  }
-
+export class PaymentsApiService {
   async initiate(data: InitiatePaymentInput): Promise<PaymentResponse> {
     try {
       const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.INITIATE, data);
@@ -429,7 +439,7 @@ export class PaymentsApiService extends ApiService<any> {
   async getHistory(): Promise<Transaction[]> {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.PAYMENTS.HISTORY);
-      return response.data;
+      return toList<Transaction>(response.data);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -550,7 +560,7 @@ export class ChatApiService {
   async getConversations() {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.CHAT.CONVERSATIONS);
-      return response.data;
+      return toList<unknown>(response.data);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -568,7 +578,7 @@ export class ChatApiService {
   async getMessages(conversationId: number) {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.CHAT.MESSAGES(conversationId));
-      return response.data;
+      return toList<unknown>(response.data);
     } catch (error) {
       throw handleApiError(error);
     }

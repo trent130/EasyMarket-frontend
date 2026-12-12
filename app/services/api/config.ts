@@ -27,13 +27,11 @@ export const API_CONFIG = {
       VERIFY_EMAIL: '/users/auth/verify-email/',
       RESEND_VERIFICATION: '/users/auth/resend-verification/',
       CHANGE_PASSWORD: '/users/auth/change-password/',
-      DELETE_ACCOUNT: '/users/auth/me/',
       SECURITY_QUESTIONS: '/users/auth/security-questions/',
       SESSIONS: '/users/auth/sessions/',
       TERMINATE_SESSION: (id: string) => `/users/auth/sessions/${id}/`,
       TERMINATE_ALL_SESSIONS: '/users/auth/sessions/',
       SETTINGS: '/users/auth/settings/',
-      PREFERENCES: '/users/auth/preferences/',
     },
 
     // Two-Factor Authentication — /api/users/auth/2fa/
@@ -59,8 +57,6 @@ export const API_CONFIG = {
       REVIEWS: (productId: number) => `/marketplace/products/${productId}/reviews/`,
       MY_PRODUCTS: '/products/products/my-products/',
       MY_PRODUCT_DETAIL: (id: number) => `/products/products/my-products/${id}/`,
-      MY_PRODUCT_STATUS: (id: number) => `/products/products/my-products/${id}/status/`,
-      MY_PRODUCT_IMAGES: (id: number) => `/products/products/my-products/${id}/images/`,
       DRAFT: {
         CREATE: '/products/products/my-products/draft/',
         GET: (id: number) => `/products/products/my-products/draft/${id}/`,
@@ -77,9 +73,6 @@ export const API_CONFIG = {
     CATEGORIES: {
       LIST: '/products/categories/',
       DETAIL: (slug: string) => `/products/categories/${slug}/`,
-      CREATE: '/products/categories/',
-      UPDATE: (id: number) => `/products/categories/${id}/`,
-      DELETE: (id: number) => `/products/categories/${id}/`,
       STATS: '/products/categories/stats/',
     },
 
@@ -114,9 +107,6 @@ export const API_CONFIG = {
 
     // Payments — /api/payment/
     PAYMENTS: {
-      METHODS: '/payment/methods/',
-      ADD_METHOD: '/payment/methods/',
-      REMOVE_METHOD: (id: number) => `/payment/methods/${id}/`,
       INITIATE: '/payment/mpesa/',
       VERIFY: '/payment/verify/',
       RECEIPT: (id: string | number) => `/payment/transactions/${id}/receipt/`,
@@ -133,7 +123,6 @@ export const API_CONFIG = {
     TEXTBOOKS: {
       SEARCH: '/marketplace/textbooks/search/',
       DETAIL: (isbn: string) => `/marketplace/textbooks/${isbn}/`,
-      IMAGES: (isbn: string) => `/marketplace/textbooks/${isbn}/images/`,
       COURSE_CODES: '/marketplace/textbooks/course_codes/',
       ISBN_LOOKUP: (isbn: string) => `/marketplace/textbooks/${isbn}/lookup/`,
       CREATE: '/marketplace/textbooks/',

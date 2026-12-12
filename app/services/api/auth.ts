@@ -9,11 +9,7 @@ import {
   User,
 } from '@/types/api';
 import { handleApiError } from '@/utils/errorHandling';
-import { 
-  UpdatePreferencesData, 
-  UpdateSettingsData, 
-  UserSettings 
-} from '@/types/common';
+import { UpdateSettingsData, UserSettings } from '@/types/common';
 import apiClient, { 
   clearAuthData, 
   setAuthToken 
@@ -150,16 +146,6 @@ export const authApiService = {
     }
   },
 
-  async deleteAccount(password: string): Promise<void> {
-    try {
-      await apiClient.delete('/users/auth/me/', {
-        data: { password }
-      });
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
   async checkSecurityQuestions(): Promise<{ has_security_questions: boolean; questions: Array<{ id: string; question: string }> }> {
     try {
       const response = await apiClient.get('/users/auth/security-questions/');
@@ -206,15 +192,6 @@ export const authApiService = {
   async terminateAllSessions(): Promise<void> {
     try {
       await apiClient.delete('/users/auth/sessions/');
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
-  async updatePreferences(data: UpdatePreferencesData): Promise<AuthResponse['user']> {
-    try {
-      const response = await apiClient.patch('/users/auth/preferences/', data);
-      return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
@@ -273,14 +250,12 @@ export const {
   verifyEmail,
   resendVerification,
   changePassword,
-  deleteAccount,
   checkSecurityQuestions,
   setSecurityQuestions,
   verifySecurityQuestions,
   getSessions,
   terminateSession,
   terminateAllSessions,
-  updatePreferences,
   getSettings,
   updateSettings,
 } = authApiService;
