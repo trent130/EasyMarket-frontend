@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { WebSocketService, WebSocketMessageType } from '../lib/websocket';
 import { marketplaceApiService } from '@/services/api/marketplace';
+import { STORAGE_KEYS } from '@/services/api-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { AppContextType, Product } from '@/types/product';
 import { CartItem } from '@/types/marketplace';
@@ -42,13 +43,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // const [wishlistId, setWishlistId] = useState<number | null>(null);
   const [wsService, setWsService] = useState<WebSocketService | null>(null);
 
-  // Initialize WebSocket connection
+  // Initialize WebSocket connection only for authenticated users.
   useEffect(() => {
     // Only initialize WebSocket in browser environment
     if (typeof window === 'undefined') return;
+    if (!isAuthenticated) {
+      setWsService(null);
+      return;
+    }
+
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
+    if (!token) return;
 
     // Get WebSocket URL from environment or use default
-    const wsUrl = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/ws/marketplace/';
+    const baseUrl = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/ws/marketplace/';
+    const separator = baseUrl.includes('?') ? '&' : '?';
+    const wsUrl = `${baseUrl}${separator}token=${encodeURIComponent(token)}`;
 
     try {
       const ws = new WebSocketService({
@@ -62,7 +72,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setWsService(ws);
 
       ws.subscribe<{ products: Product[] }>(WebSocketMessageType.PRODUCT_UPDATE, (data) => {
-        const updatedProducts = data.products;
+        const updatedProducts = Array.isArray(data?.products) ? data.products : [];
+        if (updatedProducts.length === 0) return;
+
         setCart(prevCart =>
           prevCart.map(item => {
             const updatedProduct = updatedProducts.find(p => p.id === item.product.id);
@@ -75,13 +87,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
         );
       });
 
-      return () => ws.disconnect();
+      return () => {
+        ws.disconnect();
+        setWsService(null);
+      };
     } catch (error) {
       console.warn('WebSocket connection failed:', error);
       // Continue without WebSocket functionality
-      return () => {}; // Return empty cleanup function
+      return;
     }
-  }, []);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (!isAuthenticated) {
