@@ -1,21 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import QRCode from "qrcode";
 import { twoFactorApi } from "@/services/api/auth";
 import { Button } from "@/components/ui/button";
 
 export default function Enable2FA() {
   const [qrCode, setQrCode] = useState<string | null>(null);
+  const [qrImage, setQrImage] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
   const [verificationCode, setVerificationCode] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // The backend returns an otpauth:// provisioning URI, not an image URL.
+  useEffect(() => {
+    if (!qrCode) {
+      setQrImage(null);
+      return;
+    }
+
+    let cancelled = false;
+    QRCode.toDataURL(qrCode, { width: 200, margin: 1 })
+      .then((url) => {
+        if (!cancelled) setQrImage(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrImage(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [qrCode]);
+
   const handleEnable2FA = async () => {
     try {
       const response = await twoFactorApi.enable();
-      setQrCode(response.qrCodeUrl);
+      setQrCode(response.qr_code_url);
       setSecret(response.secret);
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "An error occurred";
@@ -66,9 +89,18 @@ export default function Enable2FA() {
               <div className="space-y-5">
                 <div className="flex justify-center">
                   <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-                    <Image src={qrCode} alt="QR Code" width={200} height={200} />
+                    {qrImage ? (
+                      <Image src={qrImage} alt="QR Code" width={200} height={200} unoptimized />
+                    ) : (
+                      <code className="block max-w-[240px] break-all text-xs text-muted-foreground">{qrCode}</code>
+                    )}
                   </div>
                 </div>
+                {secret && (
+                  <p className="text-center text-sm text-muted-foreground">
+                    Or enter this key manually: <code className="break-all font-semibold text-foreground">{secret}</code>
+                  </p>
+                )}
                 <p className="text-center text-sm text-muted-foreground">
                   Scan this QR code with your authenticator app, then enter the verification code below.
                 </p>
