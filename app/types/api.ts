@@ -84,9 +84,13 @@ export interface AuthTokens {
   access?: string;
   refreshToken?: string;
   refresh?: string;
-  user_id: number;
-  email: string;
+  user_id?: number;
+  email?: string;
+  username?: string;
   requires2FA?: boolean;
+  // 2FA login challenge contract (snake_case mirrors the backend payload).
+  requires_2fa?: boolean;
+  challenge_token?: string;
 }
 
 export interface AuthContextType {

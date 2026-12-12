@@ -9,15 +9,38 @@ import { clearPrivateCaches } from '@/services/api/cache';
 
 // Storage keys for consistency
 export const STORAGE_KEYS = {
+  // Legacy key. Access tokens now live in memory only, but the key is kept so
+  // stale tokens written by older builds can be purged.
   TOKEN: 'token',
+  REFRESH_TOKEN: 'refresh_token',
   USER: 'user'
 };
 
 export const AUTH_CHANGE_EVENT = 'authChange';
+export const AUTH_UNAUTHORIZED_EVENT = 'authUnauthorized';
+
+/**
+ * Token storage tradeoff
+ * ----------------------
+ * The access token is kept in memory (module scope) so it is never readable
+ * from persistent storage and disappears when the tab closes. The refresh token
+ * has to survive reloads to keep the session alive, so it is persisted in
+ * localStorage; that makes it readable by JavaScript and therefore exposed to
+ * XSS. Moving the refresh token to an httpOnly cookie set by the backend is the
+ * planned follow-up.
+ */
+let accessToken: string | null = null;
+let refreshToken: string | null = null;
+// Single-flight promise: concurrent 401s share one refresh request.
+let refreshPromise: Promise<RefreshResult> | null = null;
+// Bumped whenever auth is cleared so an in-flight refresh cannot resurrect a
+// session that was logged out in the meantime.
+let authGeneration = 0;
 
 // Extend AxiosRequestConfig to include retry property
 interface ExtendedAxiosRequestConfig extends InternalAxiosRequestConfig {
   retried?: boolean;
+  authRetried?: boolean;
   authTokenAtRequest?: string | null;
 }
 
@@ -46,15 +69,25 @@ const getCacheKey = (config: AxiosRequestConfig): string => {
   return `${method}:${url}:${JSON.stringify(params)}:${JSON.stringify(data)}`;
 };
 
-const getStoredToken = (): string | null => {
+const readStoredRefreshToken = (): string | null => {
   if (typeof window === 'undefined') return null;
-  return localStorage.getItem(STORAGE_KEYS.TOKEN);
+  return localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
 };
+
+if (typeof window !== 'undefined') {
+  refreshToken = readStoredRefreshToken();
+  // Purge access tokens persisted by older builds: they must not outlive the tab.
+  localStorage.removeItem(STORAGE_KEYS.TOKEN);
+}
+
+export const getAccessToken = (): string | null => accessToken;
+
+export const getRefreshToken = (): string | null => readStoredRefreshToken() ?? refreshToken;
 
 const isPrivateRequest = (config: AxiosRequestConfig): boolean => {
   const headers = config.headers;
   return Boolean(
-    getStoredToken() ||
+    accessToken ||
     headers?.Authorization ||
     headers?.authorization
   );
@@ -79,26 +112,28 @@ export const apiClient = axios.create({
   },
 });
 
-// Initialize auth headers from localStorage on client side
-if (typeof window !== 'undefined') {
-  const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
-  if (token) {
-    apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-  }
-}
+// Pre-session endpoints that must never carry a bearer token.
+const ANONYMOUS_REQUEST_PATHS = [
+  '/users/auth/signin/',
+  '/users/auth/token/refresh/',
+  '/users/auth/2fa/challenge/',
+];
+
+const isAnonymousRequest = (url?: string): boolean =>
+  Boolean(url && ANONYMOUS_REQUEST_PATHS.some((path) => url.includes(path)));
 
 // Request interceptor for caching and deduplication
 apiClient.interceptors.request.use(async (config) => {
-  // Always inject the latest token first, regardless of cache path
-  const token = getStoredToken();
+  // Always inject the latest in-memory token first, regardless of cache path
+  const token = accessToken;
   const extendedConfig = config as ExtendedAxiosRequestConfig;
   if (extendedConfig.authTokenAtRequest === undefined) {
     extendedConfig.authTokenAtRequest = token;
   }
 
-  if (token) {
+  if (token && !isAnonymousRequest(config.url)) {
     config.headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
-  } else if (typeof window !== 'undefined') {
+  } else {
     delete config.headers['Authorization'];
     delete config.headers['authorization'];
   }
@@ -133,6 +168,82 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
+// Requests whose 401 must not trigger a refresh (pre-session flows and logout).
+const isAuthRequest = (url?: string): boolean =>
+  isAnonymousRequest(url) || Boolean(url?.includes('/users/auth/logout/'));
+
+const notifyUnauthorized = (): void => {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+};
+
+const refreshBaseUrl = baseURL.replace(/\/$/, '');
+
+interface RefreshResult {
+  accessToken: string | null;
+  // True only when the server definitively rejected the session (or there is no
+  // refresh token left). Network failures leave the session intact for a retry.
+  sessionInvalid: boolean;
+}
+
+const refreshAccessToken = async (): Promise<RefreshResult> => {
+  const token = getRefreshToken();
+  if (!token) return { accessToken: null, sessionInvalid: true };
+
+  const generation = authGeneration;
+  try {
+    // Use a bare axios call so the response interceptor cannot recurse.
+    const response = await axios.post<{ access?: string; refresh?: string }>(
+      `${refreshBaseUrl}/users/auth/token/refresh/`,
+      { refresh: token },
+      { headers: { 'Content-Type': 'application/json', Accept: 'application/json' } }
+    );
+
+    if (generation !== authGeneration) {
+      return { accessToken: null, sessionInvalid: false };
+    }
+
+    const nextAccessToken = response.data?.access;
+    if (!nextAccessToken) {
+      return { accessToken: null, sessionInvalid: true };
+    }
+
+    setAuthToken(nextAccessToken);
+    if (response.data.refresh) {
+      setRefreshToken(response.data.refresh);
+    }
+    return { accessToken: nextAccessToken, sessionInvalid: false };
+  } catch (error) {
+    if (generation !== authGeneration) {
+      return { accessToken: null, sessionInvalid: false };
+    }
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    return {
+      accessToken: null,
+      sessionInvalid: status === 401 || status === 403,
+    };
+  }
+};
+
+// Concurrent 401s await the same refresh request; auth is cleared exactly once
+// when the refresh definitively fails.
+const ensureRefreshedAccessToken = (): Promise<RefreshResult> => {
+  if (!refreshPromise) {
+    refreshPromise = refreshAccessToken()
+      .then((result) => {
+        if (!result.accessToken && result.sessionInvalid) {
+          clearAuthData();
+          notifyUnauthorized();
+        }
+        return result;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
 // Add response interceptor for handling auth errors
 apiClient.interceptors.response.use(
   (response) => {
@@ -147,12 +258,35 @@ apiClient.interceptors.response.use(
     return response;
   },
   async (error: AxiosError) => {
-    if (error.response?.status === 401) {
-      // Only clear auth data if a token existed (i.e. it was rejected, not just missing)
-      if (typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEYS.TOKEN)) {
-        clearAuthData();
+    const failedConfig = error.config as ExtendedAxiosRequestConfig | undefined;
+
+    if (error.response?.status === 401 && failedConfig && !isAuthRequest(failedConfig.url)) {
+      // Only treat a 401 as an expired session when a token was actually sent.
+      const hadAuth = Boolean(failedConfig.authTokenAtRequest || getRefreshToken());
+
+      if (hadAuth && !failedConfig.authRetried) {
+        failedConfig.authRetried = true;
+        const refreshResult = await ensureRefreshedAccessToken();
+        if (refreshResult.accessToken) {
+          // Retry the original request once with the refreshed token.
+          return apiClient(failedConfig);
+        }
+        if (!refreshResult.sessionInvalid) {
+          // Transient refresh failure (network/5xx): keep the session and
+          // surface a non-auth error so callers do not discard it.
+          return Promise.reject(
+            new Error('Unable to refresh the authentication token')
+          );
+        }
+        return Promise.reject(error);
       }
-      return Promise.reject(error);
+
+      if (hadAuth && failedConfig.authRetried) {
+        // A freshly refreshed token was rejected too: the session is invalid.
+        clearAuthData();
+        notifyUnauthorized();
+        return Promise.reject(error);
+      }
     }
 
     // Handle cached responses
@@ -167,7 +301,7 @@ apiClient.interceptors.response.use(
 
     // Implement retry logic for failed requests
     const config = error.config as ExtendedAxiosRequestConfig;
-    const authStateUnchanged = config?.authTokenAtRequest === getStoredToken();
+    const authStateUnchanged = config?.authTokenAtRequest === getAccessToken();
     if (config && !config.retried && isRetryableMethod(config.method) && authStateUnchanged) {
       config.retried = true;
       config.timeout = config.timeout ? config.timeout * 2 : 5000;
@@ -187,28 +321,42 @@ apiClient.interceptors.response.use(
  * Clears all authentication data from localStorage and removes auth headers
  */
 export const clearAuthData = () => {
+  authGeneration += 1;
+  accessToken = null;
+  refreshToken = null;
+
   if (typeof window === 'undefined') return;
 
   // Clear storage
   localStorage.removeItem(STORAGE_KEYS.TOKEN);
+  localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
   localStorage.removeItem(STORAGE_KEYS.USER);
 
   clearRequestCaches();
 
   // Clear auth headers
   delete apiClient.defaults.headers.common['Authorization'];
-  delete apiClient.defaults.headers.common['X-Refresh-Token'];
 
   // Dispatch auth change event
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
 };
 
-// Export a function to set the auth token programmatically
+// Export a function to set the access token programmatically. It is kept in
+// memory only and never written to persistent storage.
 export const setAuthToken = (token: string) => {
-  if (typeof window !== 'undefined') {
-    clearRequestCaches();
-    localStorage.setItem(STORAGE_KEYS.TOKEN, token);
-    apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  accessToken = token;
+  clearRequestCaches();
+};
+
+// Persist the refresh token so the session survives a reload.
+export const setRefreshToken = (token: string | null) => {
+  refreshToken = token;
+
+  if (typeof window === 'undefined') return;
+  if (token) {
+    localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, token);
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
   }
 };
 

@@ -39,6 +39,7 @@ export const API_CONFIG = {
     // Two-Factor Authentication — /api/users/auth/2fa/
     TWO_FA: {
       ENABLE: '/users/auth/2fa/enable/',
+      CHALLENGE: '/users/auth/2fa/challenge/',
       VERIFY: '/users/auth/2fa/verify/',
       DISABLE: '/users/auth/2fa/disable/',
       STATUS: '/users/auth/2fa/status/',

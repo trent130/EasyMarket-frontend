@@ -5,32 +5,57 @@ import { AuthContextType, User, RegisterData } from '@/types/api';
 import {
   AUTH_CHANGE_EVENT,
   STORAGE_KEYS,
-  setAuthToken,
   clearAuthData,
+  getRefreshToken,
 } from '@/services/api-client';
 import { authApiService } from '@/services/api/auth';
 
 // Create context with default values
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const isUserData = (value: unknown): value is User => {
+type UserProfile = Omit<User, 'user_type'> & { user_type?: User['user_type'] };
+
+const isUserData = (value: unknown): value is UserProfile => {
   if (!value || typeof value !== 'object') return false;
 
   const candidate = value as Partial<User>;
+  const role = candidate.user_type;
+  const hasValidRole =
+    role === undefined || ['admin', 'customer', 'student'].includes(role);
+
   return (
     (typeof candidate.id === 'string' || typeof candidate.id === 'number') &&
     typeof candidate.username === 'string' &&
     typeof candidate.email === 'string' &&
-    ['admin', 'customer', 'student'].includes(candidate.user_type || '')
+    hasValidRole
   );
 };
 
+// The backend may omit user_type; default to the least-privileged role rather
+// than rejecting an otherwise valid profile.
 const getVerifiedCurrentUser = async (): Promise<User> => {
   const userData = await authApiService.getCurrentUser();
   if (!isUserData(userData)) {
     throw new Error('Unable to verify user profile');
   }
-  return userData;
+  return { ...userData, user_type: userData.user_type ?? 'customer' };
+};
+
+// Auth state may only be discarded when the backend rejected it, never because
+// of a network or server error.
+const isAuthError = (error: unknown): boolean => {
+  if (!error || typeof error !== 'object') return false;
+
+  const candidate = error as {
+    status?: unknown;
+    response?: { status?: unknown };
+  };
+  const status =
+    typeof candidate.status === 'number'
+      ? candidate.status
+      : candidate.response?.status;
+
+  return status === 401 || status === 403;
 };
 
 /**
@@ -42,44 +67,44 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [requires2FA, setRequires2FA] = useState<boolean>(false);
+  const [challengeToken, setChallengeToken] = useState<string | null>(null);
 
-  // Initialize auth state from localStorage on mount
+  // Restore the session on mount. The access token is never persisted, so a
+  // stored refresh token is exchanged for a new access token by the API client
+  // interceptor when /me is called.
   useEffect(() => {
     const initializeAuth = async () => {
       setLoading(true);
       try {
-        // Check if we have a token in localStorage
-        const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
-
-        if (token) {
-          // Set the token in the API client
-          setAuthToken(token);
-
-          try {
-            const userData = await getVerifiedCurrentUser();
-            setUser(userData);
-            setIsAuthenticated(true);
-            // Store user data in localStorage for persistence
-            localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
-
-            // Broadcast auth state change
-            window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
-          } catch {
-            // A token is not sufficient to establish an authenticated state.
-            clearAuthData();
-            setIsAuthenticated(false);
-            setUser(null);
-          }
-        } else {
+        if (!getRefreshToken()) {
           clearAuthData();
           setIsAuthenticated(false);
           setUser(null);
+          return;
         }
-      } catch {
-        // Clear invalid auth data
-        clearAuthData();
-        setIsAuthenticated(false);
-        setUser(null);
+
+        try {
+          const userData = await getVerifiedCurrentUser();
+          setUser(userData);
+          setIsAuthenticated(true);
+          // Store user data in localStorage for persistence
+          localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
+
+          // Broadcast auth state change
+          window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+        } catch (initError: unknown) {
+          if (isAuthError(initError)) {
+            clearAuthData();
+            setIsAuthenticated(false);
+            setUser(null);
+          } else {
+            // Network/server error: keep the refresh token so the session can
+            // recover on the next request instead of forcing a logout.
+            setIsAuthenticated(false);
+            setUser(null);
+          }
+        }
       } finally {
         setLoading(false);
       }
@@ -93,14 +118,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Listen for storage events (for multi-tab support)
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEYS.TOKEN) {
+      if (e.key === STORAGE_KEYS.REFRESH_TOKEN) {
         if (!e.newValue) {
-          // Token was removed
+          // Session was cleared in another tab
           clearAuthData();
           setIsAuthenticated(false);
           setUser(null);
         } else if (e.newValue !== e.oldValue) {
-          // Token was changed, refresh user data
+          // Refresh token was changed, refresh user data
           void refreshUserData().catch(() => undefined);
         }
       }
@@ -113,7 +138,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Keep context state synchronized with auth changes raised by the API client.
   useEffect(() => {
     const handleAuthChange = () => {
-      if (!localStorage.getItem(STORAGE_KEYS.TOKEN)) {
+      if (!getRefreshToken()) {
         setIsAuthenticated(false);
         setUser(null);
         setError(null);
@@ -136,6 +161,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       const response = await authApiService.login(credentials);
 
+      // 2FA enabled: no session yet, wait for the challenge to be completed.
+      if (response.requires_2fa || response.requires2FA) {
+        if (!response.challenge_token) {
+          throw new Error('Two-factor challenge token missing');
+        }
+        setRequires2FA(true);
+        setChallengeToken(response.challenge_token);
+        return response;
+      }
+
+      setRequires2FA(false);
+      setChallengeToken(null);
+
       // If login successful, get user profile
       try {
         const userData = await getVerifiedCurrentUser();
@@ -145,13 +183,45 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
         return response;
       } catch (profileError: unknown) {
-        clearAuthData();
+        // Keep the freshly issued tokens on a network error; discard them only
+        // when the backend rejected the session.
+        if (isAuthError(profileError)) {
+          clearAuthData();
+        }
         setUser(null);
         setIsAuthenticated(false);
         throw profileError;
       }
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Login failed';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Complete the 2FA challenge started by login.
+  const verify2FA = async (token: string) => {
+    if (!challengeToken) {
+      throw new Error('No two-factor challenge in progress');
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      await authApiService.verify2FA(challengeToken, token);
+      setRequires2FA(false);
+      setChallengeToken(null);
+
+      const userData = await getVerifiedCurrentUser();
+      setUser(userData);
+      setIsAuthenticated(true);
+      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(userData));
+      window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : 'Two-factor verification failed';
       setError(errorMessage);
       throw new Error(errorMessage);
     } finally {
@@ -199,19 +269,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (forceRefresh) {
         localStorage.removeItem(STORAGE_KEYS.USER);
       }
-      
-      // Check if we have a token in localStorage
-      const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
 
-      if (!token) {
+      if (!getRefreshToken()) {
         clearAuthData();
         setIsAuthenticated(false);
         setUser(null);
         return;
       }
-
-      // Set the token in the API client
-      setAuthToken(token);
 
       const userData = await getVerifiedCurrentUser();
       setUser(userData);
@@ -222,10 +286,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
       return userData;
     } catch (err: unknown) {
-      // Never use local user data when /me cannot be verified.
-      clearAuthData();
-      setUser(null);
-      setIsAuthenticated(false);
+      // Never use local user data when /me cannot be verified, but keep the
+      // session on network errors so it can recover.
+      if (isAuthError(err)) {
+        clearAuthData();
+        setUser(null);
+        setIsAuthenticated(false);
+      }
       throw err;
     } finally {
       setLoading(false);
@@ -257,8 +324,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     register,
     refreshUserData,
     updateUser,
-    requires2FA: false, // Default value for requires2FA
-    verify2FA: async () => {} // Empty implementation for verify2FA
+    requires2FA,
+    verify2FA
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

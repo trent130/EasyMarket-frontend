@@ -16,7 +16,8 @@ import {
 } from '@/types/common';
 import apiClient, { 
   clearAuthData, 
-  setAuthToken 
+  setAuthToken,
+  setRefreshToken,
 } from '@/services/api-client';
 
 // Re-export 2FA API from unified service
@@ -32,16 +33,20 @@ export const authApiService = {
         password: credentials.password
       });
 
+      // The backend pauses the login when 2FA is enabled: no tokens are issued
+      // yet, only a short-lived challenge token.
+      if (response.requires_2fa || response.requires2FA) {
+        return response;
+      }
+
       const token = response.access;
-      if (token) {
-        setAuthToken(token);
-        if (response.refresh) {
-          apiClient.defaults.headers.common['X-Refresh-Token'] = response.refresh;
-        } else {
-          delete apiClient.defaults.headers.common['X-Refresh-Token'];
-        }
-      } else {
+      if (!token) {
         throw new Error('No access token received');
+      }
+
+      setAuthToken(token);
+      if (response.refresh) {
+        setRefreshToken(response.refresh);
       }
 
       return response;
@@ -50,6 +55,27 @@ export const authApiService = {
         throw new Error(error.response.data.error);
       }
 
+      throw handleApiError(error);
+    }
+  },
+
+  /**
+   * Exchange the login challenge token plus a TOTP/backup code for real tokens.
+   */
+  async verify2FA(challengeToken: string, token: string): Promise<AuthTokens> {
+    try {
+      const response: AuthTokens = await twoFactorApi.challenge(challengeToken, token);
+
+      if (!response.access) {
+        throw new Error('No access token received');
+      }
+
+      setAuthToken(response.access);
+      if (response.refresh) {
+        setRefreshToken(response.refresh);
+      }
+      return response;
+    } catch (error) {
       throw handleApiError(error);
     }
   },
@@ -263,6 +289,7 @@ export const authApiService = {
 // Export individual functions for backward compatibility
 export const {
   login,
+  verify2FA,
   register,
   logout,
   refreshToken,
