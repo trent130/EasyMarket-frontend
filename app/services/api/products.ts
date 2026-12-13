@@ -160,6 +160,7 @@ const transformProduct = (apiProduct: any): Product => {
                         ? 'active'
                         : undefined),
         student: normalizeStudent(apiProduct),
+        sellerUserId: apiProduct.seller_user_id ?? undefined,
         isWishlisted: apiProduct.is_wishlisted || false,
         availableStock: toNumber(apiProduct.available_stock),
         condition: mapCondition(apiProduct.condition || 'good'),
