@@ -5,136 +5,101 @@ import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { useTheme } from 'next-themes';
 
-// Create a dark theme for Material-UI that matches our design system
+/**
+ * Mirrors the semantic tokens declared in app/globals.css (:root / .dark).
+ * MUI builds its palette in JS before the page paints, so it cannot read the
+ * CSS custom properties itself. Keep these values in sync with globals.css.
+ */
+const tokens = {
+  light: {
+    background: 'hsl(30 33% 97%)',
+    foreground: 'hsl(228 15% 12%)',
+    card: 'hsl(30 33% 99%)',
+    cardForeground: 'hsl(228 15% 12%)',
+    muted: 'hsl(24 26% 92%)',
+    mutedForeground: 'hsl(226 12% 38%)',
+    primary: 'hsl(143 55% 23%)',
+    primaryForeground: 'hsl(30 33% 98%)',
+    secondary: 'hsl(24 33% 92%)',
+    secondaryForeground: 'hsl(228 15% 15%)',
+    accent: 'hsl(38 88% 58%)',
+    accentForeground: 'hsl(20 20% 15%)',
+    destructive: 'hsl(0 78% 54%)',
+    destructiveForeground: 'hsl(0 0% 98%)',
+    border: 'hsl(24 20% 86%)',
+    input: 'hsl(24 20% 86%)',
+    ring: 'hsl(143 55% 23%)',
+    info: 'hsl(168 64% 36%)',
+    radius: 16, // 1rem, matches --radius
+  },
+  dark: {
+    background: 'hsl(222 39% 6%)',
+    foreground: 'hsl(210 40% 98%)',
+    card: 'hsl(222 33% 10%)',
+    cardForeground: 'hsl(210 40% 98%)',
+    muted: 'hsl(220 24% 16%)',
+    mutedForeground: 'hsl(216 16% 70%)',
+    primary: 'hsl(143 55% 52%)',
+    primaryForeground: 'hsl(222 39% 6%)',
+    secondary: 'hsl(220 24% 16%)',
+    secondaryForeground: 'hsl(210 40% 98%)',
+    accent: 'hsl(38 88% 58%)',
+    accentForeground: 'hsl(222 39% 6%)',
+    destructive: 'hsl(0 72% 55%)',
+    destructiveForeground: 'hsl(210 40% 98%)',
+    border: 'hsl(220 18% 22%)',
+    input: 'hsl(220 18% 22%)',
+    ring: 'hsl(143 55% 52%)',
+    info: 'hsl(168 64% 36%)',
+    radius: 16, // 1rem, matches --radius
+  },
+} as const;
+
 const createMuiTheme = (mode: 'light' | 'dark') => {
+  const t = tokens[mode];
+
   return createTheme({
     palette: {
       mode,
-      ...(mode === 'dark'
-        ? {
-            // Dark theme colors matching our CSS variables
-            primary: {
-              main: 'hsl(217.2, 91.2%, 59.8%)', // --primary
-              contrastText: 'hsl(222, 84%, 4.9%)', // --primary-foreground
-            },
-            secondary: {
-              main: 'hsl(217.2, 32.6%, 17.5%)', // --secondary
-              contrastText: 'hsl(210, 40%, 98%)', // --secondary-foreground
-            },
-            background: {
-              default: 'hsl(222, 84%, 4.9%)', // --background
-              paper: 'hsl(222, 84%, 6.5%)', // --card
-            },
-            text: {
-              primary: 'hsl(210, 40%, 98%)', // --foreground
-              secondary: 'hsl(215, 20.2%, 65.1%)', // --muted-foreground
-            },
-            divider: 'hsl(217.2, 32.6%, 17.5%)', // --border
-            error: {
-              main: 'hsl(0, 72.2%, 50.6%)', // --destructive
-              contrastText: 'hsl(210, 40%, 98%)', // --destructive-foreground
-            },
-            warning: {
-              main: 'hsl(47.9, 95.8%, 53.1%)', // --chart-3
-            },
-            info: {
-              main: 'hsl(217.2, 91.2%, 59.8%)', // --primary
-            },
-            success: {
-              main: 'hsl(142.1, 76.2%, 36.3%)', // --chart-2
-            },
-          }
-        : {
-            // Light theme (fallback)
-            primary: {
-              main: 'hsl(240, 5.9%, 10%)',
-              contrastText: 'hsl(0, 0%, 98%)',
-            },
-            secondary: {
-              main: 'hsl(240, 4.8%, 95.9%)',
-              contrastText: 'hsl(240, 5.9%, 10%)',
-            },
-            background: {
-              default: 'hsl(0, 0%, 100%)',
-              paper: 'hsl(0, 0%, 100%)',
-            },
-            text: {
-              primary: 'hsl(240, 10%, 3.9%)',
-              secondary: 'hsl(240, 3.8%, 46.1%)',
-            },
-          }),
+      primary: { main: t.primary, contrastText: t.primaryForeground },
+      secondary: { main: t.secondary, contrastText: t.secondaryForeground },
+      background: { default: t.background, paper: t.card },
+      text: { primary: t.foreground, secondary: t.mutedForeground },
+      divider: t.border,
+      error: { main: t.destructive, contrastText: t.destructiveForeground },
+      warning: { main: t.accent, contrastText: t.accentForeground },
+      info: { main: t.info },
+      success: { main: t.primary, contrastText: t.primaryForeground },
     },
     typography: {
-      fontFamily: 'Arial, Helvetica, sans-serif',
-      h1: {
-        fontWeight: 600,
-        fontSize: '2.5rem',
-        lineHeight: 1.2,
-      },
-      h2: {
-        fontWeight: 600,
-        fontSize: '2rem',
-        lineHeight: 1.3,
-      },
-      h3: {
-        fontWeight: 600,
-        fontSize: '1.75rem',
-        lineHeight: 1.3,
-      },
-      h4: {
-        fontWeight: 600,
-        fontSize: '1.5rem',
-        lineHeight: 1.4,
-      },
-      h5: {
-        fontWeight: 600,
-        fontSize: '1.25rem',
-        lineHeight: 1.4,
-      },
-      h6: {
-        fontWeight: 600,
-        fontSize: '1.125rem',
-        lineHeight: 1.4,
-      },
-      body1: {
-        fontSize: '1rem',
-        lineHeight: 1.5,
-      },
-      body2: {
-        fontSize: '0.875rem',
-        lineHeight: 1.5,
-      },
+      fontFamily: 'var(--font-sans), "Segoe UI", system-ui, sans-serif',
+      h1: { fontFamily: 'var(--font-display), Georgia, serif', fontWeight: 600, fontSize: '2.5rem', lineHeight: 1.2 },
+      h2: { fontFamily: 'var(--font-display), Georgia, serif', fontWeight: 600, fontSize: '2rem', lineHeight: 1.3 },
+      h3: { fontFamily: 'var(--font-display), Georgia, serif', fontWeight: 600, fontSize: '1.75rem', lineHeight: 1.3 },
+      h4: { fontFamily: 'var(--font-display), Georgia, serif', fontWeight: 600, fontSize: '1.5rem', lineHeight: 1.4 },
+      h5: { fontWeight: 600, fontSize: '1.25rem', lineHeight: 1.4 },
+      h6: { fontWeight: 600, fontSize: '1.125rem', lineHeight: 1.4 },
+      body1: { fontSize: '1rem', lineHeight: 1.5 },
+      body2: { fontSize: '0.875rem', lineHeight: 1.5 },
     },
     shape: {
-      borderRadius: 8, // Matches our --radius
+      borderRadius: t.radius,
     },
     components: {
       MuiCssBaseline: {
         styleOverrides: {
           body: {
             scrollbarWidth: 'thin',
-            '&::-webkit-scrollbar': {
-              width: '8px',
-            },
-            '&::-webkit-scrollbar-track': {
-              background: mode === 'dark' ? 'hsl(222, 84%, 4.9%)' : 'hsl(0, 0%, 100%)',
-            },
-            '&::-webkit-scrollbar-thumb': {
-              background: mode === 'dark' ? 'hsl(217.2, 32.6%, 17.5%)' : 'hsl(240, 5.9%, 90%)',
-              borderRadius: '4px',
-            },
-            '&::-webkit-scrollbar-thumb:hover': {
-              background: mode === 'dark' ? 'hsl(217.2, 91.2%, 59.8%)' : 'hsl(240, 5.9%, 80%)',
-            },
+            '&::-webkit-scrollbar': { width: '8px' },
+            '&::-webkit-scrollbar-track': { background: t.background },
+            '&::-webkit-scrollbar-thumb': { background: t.border, borderRadius: '4px' },
+            '&::-webkit-scrollbar-thumb:hover': { background: t.ring },
           },
         },
       },
       MuiCard: {
         styleOverrides: {
-          root: {
-            backgroundImage: 'none',
-            border: mode === 'dark' ? '1px solid hsl(217.2, 32.6%, 17.5%)' : '1px solid hsl(240, 5.9%, 90%)',
-          },
+          root: { backgroundImage: 'none', border: `1px solid ${t.border}` },
         },
       },
       MuiButton: {
@@ -142,7 +107,8 @@ const createMuiTheme = (mode: 'light' | 'dark') => {
           root: {
             textTransform: 'none',
             fontWeight: 500,
-            borderRadius: '6px',
+            borderRadius: 12,
+            transitionDuration: '150ms',
           },
         },
       },
@@ -150,12 +116,9 @@ const createMuiTheme = (mode: 'light' | 'dark') => {
         styleOverrides: {
           root: {
             '& .MuiOutlinedInput-root': {
-              '& fieldset': {
-                borderColor: mode === 'dark' ? 'hsl(217.2, 32.6%, 17.5%)' : 'hsl(240, 5.9%, 90%)',
-              },
-              '&:hover fieldset': {
-                borderColor: mode === 'dark' ? 'hsl(217.2, 91.2%, 59.8%)' : 'hsl(240, 5.9%, 80%)',
-              },
+              borderRadius: 12,
+              '& fieldset': { borderColor: t.input },
+              '&:hover fieldset': { borderColor: t.ring },
             },
           },
         },
@@ -176,9 +139,10 @@ export default function MuiThemeProvider({ children }: MuiThemeProviderProps) {
     setMounted(true);
   }, []);
 
-  // Use resolvedTheme for better hydration handling, fallback to dark
-  const currentTheme = mounted ? (resolvedTheme || 'dark') : 'dark';
-  const muiTheme = createMuiTheme(currentTheme === 'dark' ? 'dark' : 'light');
+  // resolvedTheme is unavailable during SSR/hydration; default to the app's
+  // default theme (dark) until mounted to avoid a flash of the wrong palette.
+  const mode = mounted && resolvedTheme === 'light' ? 'light' : 'dark';
+  const muiTheme = React.useMemo(() => createMuiTheme(mode), [mode]);
 
   return (
     <ThemeProvider theme={muiTheme}>
