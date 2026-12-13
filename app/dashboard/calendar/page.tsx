@@ -5,6 +5,7 @@ import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-
 import { toast } from 'sonner';
 
 import { LoadingState } from '@/components/LoadingState';
+import { AuthenticatedOnly } from '@/components/RoleGuard';
 import { ErrorState } from '@/components/ui/error-state';
 import { Button } from '@/components/ui/button';
 import {
@@ -247,6 +248,7 @@ export default function CalendarPage() {
     };
 
     return (
+        <AuthenticatedOnly>
         <div className="space-y-6">
             <div className="card-surface rounded-3xl p-4 sm:p-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-3 sm:gap-4">
@@ -541,5 +543,6 @@ export default function CalendarPage() {
                 </DialogContent>
             </Dialog>
         </div>
+        </AuthenticatedOnly>
     );
 }

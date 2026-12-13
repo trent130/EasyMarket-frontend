@@ -54,6 +54,12 @@ export function AdminOnly({ children }: { children: React.ReactNode }) {
   return <RoleGuard allowedRoles={['admin']}>{children}</RoleGuard>;
 }
 
+// Any signed-in account. Use for pages whose API only requires authentication
+// (e.g. calendar events), instead of over-restricting them to one role.
+export function AuthenticatedOnly({ children }: { children: React.ReactNode }) {
+  return <RoleGuard allowedRoles={['admin', 'customer', 'student']}>{children}</RoleGuard>;
+}
+
 export function StudentOnly({ children }: { children: React.ReactNode }) {
   return <RoleGuard allowedRoles={['student']}>{children}</RoleGuard>;
 }

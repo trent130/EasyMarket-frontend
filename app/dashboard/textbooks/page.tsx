@@ -22,6 +22,7 @@ import { buildProductShareUrl, isViewerSeller, shareProduct } from '@/utils/card
 import Image from 'next/image';
 import { AddProductButton } from '@/components/Product/addProductButton';
 import { LoadingState } from '@/components/LoadingState';
+import { AuthenticatedOnly } from '@/components/RoleGuard';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 
@@ -189,6 +190,9 @@ export default function TextbookExchange() {
   };
 
   return (
+    // Reading listings is public on the backend (IsAuthenticatedOrReadOnly);
+    // every signed-in role may browse, and write actions gate themselves.
+    <AuthenticatedOnly>
     <div className="space-y-6">
       <div className="card-surface rounded-3xl p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
@@ -409,5 +413,6 @@ export default function TextbookExchange() {
         </div>
       )}
     </div>
+    </AuthenticatedOnly>
   );
 }
