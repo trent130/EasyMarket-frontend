@@ -3,6 +3,7 @@
 import React from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { UserRole } from '@/types/common';
+import { LoadingState } from '@/components/LoadingState';
 import { AdminDashboard } from '@/components/dashboards/AdminDashboard';
 import { CustomerDashboard } from '@/components/dashboards/CustomerDashboard';
 import { StudentDashboard } from '@/components/dashboards/StudentDashboard';
@@ -12,9 +13,12 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[100dvh]">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
-      </div>
+      <LoadingState
+        variant="skeleton"
+        count={6}
+        className="min-h-[400px] flex-col gap-3"
+        aria-label="Loading dashboard"
+      />
     );
   }
 

@@ -23,7 +23,12 @@ const pageTitles: Record<string, string> = {
 
 export function DashboardHeader({ onMenuOpen }: DashboardHeaderProps) {
   const pathname = usePathname();
-  const title = pageTitles[pathname] ?? 'Dashboard';
+  // Longest-prefix match so nested routes (/dashboard/orders/123) keep their
+  // section title instead of falling back to "Dashboard".
+  const title =
+    Object.entries(pageTitles)
+      .filter(([path]) => pathname === path || pathname.startsWith(`${path}/`))
+      .sort(([a], [b]) => b.length - a.length)[0]?.[1] ?? 'Dashboard';
 
   return (
     <header className="sticky top-0 z-40 h-16 flex items-center gap-4 px-6 bg-background/95 backdrop-blur border-b border-border shrink-0">
@@ -32,12 +37,12 @@ export function DashboardHeader({ onMenuOpen }: DashboardHeaderProps) {
         type="button"
         aria-label="Open dashboard navigation"
         onClick={onMenuOpen}
-        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground md:hidden"
+        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-standard hover:bg-muted/60 hover:text-foreground md:hidden"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
       <h1
-        className="text-lg font-semibold text-foreground tracking-tight font-display"
+        className="text-2xl font-semibold text-foreground tracking-tight font-display"
       >
         {title}
       </h1>

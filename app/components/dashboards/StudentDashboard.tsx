@@ -116,25 +116,25 @@ export const StudentDashboard: React.FC = () => {
       title: 'Total Orders',
       value: stats.totalOrders,
       icon: <ShoppingCart sx={{ fontSize: 24 }} />,
-      color: 'primary.light'
+      color: 'primary'
     },
     {
       title: 'Total Spent',
       value: `Ksh ${stats.totalSpent.toLocaleString()}`,
       icon: <BookOnline sx={{ fontSize: 24 }} />,
-      color: 'success.light'
+      color: 'success'
     },
     {
       title: 'Active Listings',
       value: stats.activeListings,
       icon: <Store sx={{ fontSize: 24 }} />,
-      color: 'secondary.light'
+      color: 'secondary'
     },
     {
       title: 'Total Listings',
       value: stats.totalListings,
       icon: <Store sx={{ fontSize: 24 }} />,
-      color: 'warning.light'
+      color: 'warning'
     }
   ], [stats]);
 

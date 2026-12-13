@@ -13,8 +13,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/dashboards/ErrorState";
 import { customersApi, type Customer, type CustomerFilters } from "@/services/api/customersApi";
-import { LoadingState as LoadingSpinner } from "@/components/LoadingState";
+import { LoadingState } from "@/components/LoadingState";
+import { Users } from "lucide-react";
 
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -73,7 +76,7 @@ export default function CustomersPage() {
         <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           Customers
         </div>
-        <h2 className="mt-4 text-2xl font-semibold text-foreground font-display">Customer directory</h2>
+        <h2 className="mt-4 text-lg font-semibold text-foreground font-display">Customer directory</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Review and manage student buyers across your marketplace.
         </p>
@@ -93,17 +96,13 @@ export default function CustomersPage() {
           </div>
 
           {loading ? (
-            <div className="flex justify-center items-center h-64">
-              <LoadingSpinner />
-            </div>
+            <LoadingState variant="skeleton" count={6} aria-label="Loading customers" />
           ) : error ? (
-            <div className="rounded-2xl border border-border p-8 text-center">
-              <p className="text-foreground font-medium mb-2">Unable to load customers</p>
-              <p className="text-sm text-muted-foreground mb-4">{error}</p>
-              <Button variant="outline" size="sm" onClick={fetchCustomers}>
-                Retry
-              </Button>
-            </div>
+            <ErrorState
+              title="Unable to load customers"
+              message={error}
+              onRetry={() => void fetchCustomers()}
+            />
           ) : (
             <>
               <div className="rounded-2xl border border-border overflow-hidden">
@@ -170,8 +169,12 @@ export default function CustomersPage() {
                   <TableBody>
                     {customers.length === 0 && (
                       <TableRow>
-                        <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
-                          No customers found.
+                        <TableCell colSpan={5} className="p-0">
+                          <EmptyState
+                            icon={Users}
+                            title="No customers found"
+                            description="Customers will appear here once buyers create accounts."
+                          />
                         </TableCell>
                       </TableRow>
                     )}

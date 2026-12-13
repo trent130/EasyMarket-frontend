@@ -110,25 +110,25 @@ export const CustomerDashboard: React.FC = () => {
       title: 'Total Orders',
       value: stats.totalOrders,
       icon: <ShoppingCart size={24} />,
-      color: 'primary.light'
+      color: 'primary'
     },
     {
       title: 'Total Spent',
       value: `Ksh ${stats.totalSpent.toLocaleString()}`,
       icon: <TrendingUp size={24} />,
-      color: 'success.light'
+      color: 'success'
     },
     {
       title: 'Active Listings',
       value: stats.activeListings,
       icon: <Store size={24} />,
-      color: 'secondary.light'
+      color: 'secondary'
     },
     {
       title: 'Wishlist Items',
       value: stats.wishlistItems,
       icon: <Heart size={24} />,
-      color: 'error.light'
+      color: 'error'
     }
   ], [stats]);
 

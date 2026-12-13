@@ -13,6 +13,9 @@ import {
 import { Product, Category } from '@/types/product';
 import { productsApiService } from '@/services/api/products';
 import { LoadingState } from '@/components/LoadingState';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/dashboards/ErrorState';
+import { Package } from 'lucide-react';
 import Image from 'next/image';
 import { AddProductButton } from '@/components/Product/addProductButton';
 
@@ -123,17 +126,17 @@ function MyProductsContent() {
     switch (status) {
       case 'active':
         return {
-          icon: <CheckCircle className="text-green-600 dark:text-green-400" fontSize="small" />,
+          icon: <CheckCircle className="text-success" fontSize="small" />,
           text: 'Active',
-          bgColor: 'bg-green-500/20 dark:bg-green-500/30',
-          textColor: 'text-green-700 dark:text-green-300'
+          bgColor: 'bg-success/10',
+          textColor: 'text-success'
         };
       case 'sold':
         return {
-          icon: <CheckCircle className="text-blue-600 dark:text-blue-400" fontSize="small" />,
+          icon: <CheckCircle className="text-info" fontSize="small" />,
           text: 'Sold',
-          bgColor: 'bg-blue-500/20 dark:bg-blue-500/30',
-          textColor: 'text-blue-700 dark:text-blue-300'
+          bgColor: 'bg-info/10',
+          textColor: 'text-info'
         };
       case 'draft':
         return {
@@ -160,13 +163,13 @@ function MyProductsContent() {
   };
 
   return (
-    <div className="container mx-auto px-4 space-y-6">
+    <div className="space-y-6">
       <div className="card-surface rounded-3xl p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Seller
           </div>
-          <h2 className="mt-4 text-2xl font-semibold text-foreground font-display">My products</h2>
+          <h2 className="mt-4 text-lg font-semibold text-foreground font-display">My products</h2>
           <p className="text-sm text-muted-foreground">Manage your product listings</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -193,7 +196,7 @@ function MyProductsContent() {
 
           <select
             aria-label="Filter my products by category"
-            className="block w-full pl-3 pr-10 py-2 text-base border border-input bg-background text-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm rounded-md"
+            className="block min-h-11 w-full pl-3 pr-10 py-2 text-base border border-input bg-background text-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm rounded-md"
             value={categoryFilter}
             onChange={(e) => {
               setCategoryFilter(e.target.value);
@@ -210,7 +213,7 @@ function MyProductsContent() {
 
           <select
             aria-label="Filter my products by status"
-            className="block w-full pl-3 pr-10 py-2 text-base border border-input bg-background text-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm rounded-md"
+            className="block min-h-11 w-full pl-3 pr-10 py-2 text-base border border-input bg-background text-foreground focus:outline-none focus:ring-ring focus:border-ring sm:text-sm rounded-md"
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value as 'all' | 'active' | 'sold' | 'draft');
@@ -229,31 +232,18 @@ function MyProductsContent() {
       {loading ? (
         <LoadingState variant="skeleton" count={6} />
       ) : error ? (
-        <div className="card-surface rounded-3xl p-8 text-center">
-          <h3 className="text-lg font-medium text-foreground mb-2">Unable to load your products</h3>
-          <p className="text-sm text-muted-foreground mb-4">{error}</p>
-          <button
-            type="button"
-            onClick={fetchProducts}
-            className="min-h-11 rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            Retry
-          </button>
-        </div>
+        <ErrorState title="Unable to load your products" message={error} onRetry={fetchProducts} />
       ) : products.length === 0 ? (
-        <div className="card-surface rounded-3xl text-center py-12">
-          <div className="text-muted-foreground mb-4">
-            <div className="mx-auto h-12 w-12 rounded-full bg-muted flex items-center justify-center">
-              <span className="text-2xl">📦</span>
-            </div>
-          </div>
-          <h3 className="text-lg font-medium text-foreground mb-2">No products found</h3>
-          <p className="text-muted-foreground">
-            {statusFilter !== 'all'
-              ? `No ${statusFilter} products found. Try changing your filters.`
-              : 'Get started by adding your first product.'
+        <div className="card-surface rounded-3xl">
+          <EmptyState
+            icon={Package}
+            title="No products found"
+            description={
+              statusFilter !== 'all'
+                ? `No ${statusFilter} products found. Try changing your filters.`
+                : 'Get started by adding your first product.'
             }
-          </p>
+          />
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { format } from "date-fns";
+import { ShoppingCart } from "lucide-react";
 import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -15,9 +16,10 @@ import {
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/dashboards/ErrorState";
 import ordersApiService from "@/services/api/orders";
-import { LoadingState as LoadingSpinner } from "@/components/LoadingState";
+import { LoadingState } from "@/components/LoadingState";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import type { Order, OrderFilters, OrderStatus } from "@/types/orders";
@@ -90,7 +92,7 @@ export default function OrdersPage() {
                     Orders
                 </div>
                 <h2
-                    className="mt-4 text-2xl font-semibold text-foreground font-display"
+                    className="mt-4 text-lg font-semibold text-foreground font-display"
                 >
                     Order management
                 </h2>
@@ -127,19 +129,13 @@ export default function OrdersPage() {
                     </div>
 
                     {loading ? (
-                        <div className="flex justify-center items-center h-64">
-                            <LoadingSpinner />
-                        </div>
+                        <LoadingState variant="skeleton" count={6} aria-label="Loading orders" />
                     ) : error ? (
-                        <div className="space-y-3 py-6">
-                            <Alert variant="destructive">
-                                <AlertTitle>Could not load orders</AlertTitle>
-                                <AlertDescription>{error}</AlertDescription>
-                            </Alert>
-                            <Button variant="outline" onClick={() => void fetchOrders()}>
-                                Try again
-                            </Button>
-                        </div>
+                        <ErrorState
+                            title="Could not load orders"
+                            message={error}
+                            onRetry={() => void fetchOrders()}
+                        />
                     ) : (
                         <>
                             <div className="rounded-2xl border border-border overflow-hidden">
@@ -185,8 +181,8 @@ export default function OrdersPage() {
                                                     <Badge
                                                         className={
                                                             order.payment_status
-                                                                ? 'bg-green-500/15 text-green-700 dark:text-green-300 border border-green-500/30'
-                                                                : 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30'
+                                                                ? 'bg-success/15 text-success border border-success/30'
+                                                                : 'bg-warning/15 text-warning border border-warning/30'
                                                         }
                                                     >
                                                         {order.payment_status ? 'Paid' : 'Unpaid'}
@@ -229,11 +225,12 @@ export default function OrdersPage() {
                                         ))}
                                         {orders.length === 0 && (
                                             <TableRow>
-                                                <TableCell
-                                                    colSpan={7}
-                                                    className="text-center py-12 text-muted-foreground"
-                                                >
-                                                    No orders found. Try adjusting your filters.
+                                                <TableCell colSpan={7} className="p-0">
+                                                    <EmptyState
+                                                        icon={ShoppingCart}
+                                                        title="No orders found"
+                                                        description="Try adjusting your filters."
+                                                    />
                                                 </TableCell>
                                             </TableRow>
                                         )}
