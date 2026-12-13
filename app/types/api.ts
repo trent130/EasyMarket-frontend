@@ -26,6 +26,7 @@ export interface RegisterData {
   password_confirm: string;
   first_name: string;
   last_name: string;
+  user_type: 'customer' | 'student';
 }
 
 export interface UserImage {
@@ -44,6 +45,8 @@ export interface User {
   last_name: string;
   full_name?: string;
   is_active?: boolean;
+  is_staff?: boolean;
+  is_superuser?: boolean;
   date_joined?: string;
   email_verified?: boolean;
   token?: string;
