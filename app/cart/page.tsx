@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { marketplaceApiService } from "@/services/api/marketplace";
 import ordersApiService from "@/services/api/orders";
+import { useAppContext } from "@/AppContext";
 import { CartItem } from "@/types/marketplace";
 import Link from "next/link";
 import Image from "next/image";
@@ -24,6 +25,7 @@ import { toast } from "sonner";
 
 export default function CartPage() {
   const router = useRouter();
+  const { refreshCart } = useAppContext();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
@@ -70,6 +72,7 @@ export default function CartPage() {
       setCart((prevCart) =>
         Array.isArray(prevCart) ? prevCart.filter((item) => item.id !== id && item.product.id !== id) : []
       );
+      await refreshCart();
       toast.success("Product removed from cart.");
     } catch (e: unknown) {
       console.error("Failed to remove item from cart:", e);
@@ -105,6 +108,7 @@ export default function CartPage() {
             )
           : []
       );
+      await refreshCart();
       toast.success("Cart quantity updated.");
     } catch (e: unknown) {
       console.error("Failed to update cart quantity:", e);
@@ -140,6 +144,8 @@ export default function CartPage() {
         payment_method: "MPESA",
       });
 
+      // The backend clears the cart when the order is created.
+      await refreshCart();
       router.push(`/payment/${order.id}`);
     } catch (error: unknown) {
       setCheckoutError(

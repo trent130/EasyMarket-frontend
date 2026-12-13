@@ -17,6 +17,7 @@ import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 export default function WishlistPage() {
   const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [pendingItem, setPendingItem] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchWishlist = async () => {
@@ -36,6 +37,8 @@ export default function WishlistPage() {
   }, []);
 
   const handleRemoveFromWishlist = async (itemId: number) => {
+    if (pendingItem !== null) return;
+    setPendingItem(itemId);
     try {
       await marketplaceApiService.removeFromWishlist(itemId);
       setWishlistItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
@@ -43,16 +46,22 @@ export default function WishlistPage() {
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to remove product from wishlist";
       toast.error("Error", { description: errorMessage });
+    } finally {
+      setPendingItem(null);
     }
   };
 
   const handleAddToCart = async (productId: number) => {
+    if (pendingItem !== null) return;
+    setPendingItem(productId);
     try {
       await marketplaceApiService.addToCart({ product: productId, quantity: 1 });
       toast.success("Product added to cart.");
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to add product to cart";
       toast.error("Error", { description: errorMessage });
+    } finally {
+      setPendingItem(null);
     }
   };
 
@@ -132,7 +141,12 @@ export default function WishlistPage() {
                     Seller: {item.product.student?.username || "Unknown"}
                   </p>
                   <div className="flex gap-2">
-                    <Button onClick={() => handleAddToCart(item.product.id)} className="flex-1">
+                    <Button
+                      onClick={() => handleAddToCart(item.product.id)}
+                      disabled={pendingItem !== null}
+                      aria-busy={pendingItem === item.product.id}
+                      className="flex-1"
+                    >
                       <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" /> Add to Cart
                     </Button>
                     <Button
@@ -140,6 +154,8 @@ export default function WishlistPage() {
                       size="icon"
                       aria-label={`Remove ${item.product.title || 'item'} from wishlist`}
                       onClick={() => handleRemoveFromWishlist(item.id)}
+                      disabled={pendingItem !== null}
+                      aria-busy={pendingItem === item.id}
                       className="text-destructive hover:text-destructive/80 hover:bg-destructive/10"
                     >
                       <Trash2 className="h-4 w-4" />

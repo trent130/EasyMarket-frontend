@@ -7,6 +7,7 @@ import { getAccessToken } from '@/services/api-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { AppContextType, Product } from '@/types/product';
 import { CartItem } from '@/types/marketplace';
+import { getCartQuantity } from '@/utils/cart';
 
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -42,6 +43,36 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlist] = useState<Product[]>([]);
   // const [wishlistId, setWishlistId] = useState<number | null>(null);
   const [wsService, setWsService] = useState<WebSocketService | null>(null);
+
+  // Re-read the server cart so context and backend never disagree.
+  const refreshCart = async () => {
+    try {
+      const items = await marketplaceApiService.getCart();
+      setCart(items);
+    } catch (error) {
+      console.error('Failed to fetch cart:', error);
+    }
+  };
+
+  // Hydrate the cart when auth is established, and drop it on logout.
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setCart([]);
+      return;
+    }
+    let cancelled = false;
+    marketplaceApiService.getCart()
+      .then((items) => {
+        if (!cancelled) setCart(items);
+      })
+      .catch((error) => {
+        console.error('Failed to fetch cart:', error);
+        if (!cancelled) setCart([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated]);
 
   // Initialize WebSocket connection only for authenticated users.
   useEffect(() => {
@@ -137,6 +168,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         };
         return [...prevCart, newCartItem];
       });
+
+      // Reconcile with the server (real cart item ids/quantities).
+      await refreshCart();
     } catch (error) {
       console.error('Failed to add to cart:', error);
       throw error; // Re-throw so components can handle the error
@@ -144,11 +178,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   /**
-   * Removes a product from the cart by its ID
+   * Removes a product from the cart by its slug
    * @param {string} productId The slug of the product to remove
    */
-  const removeFromCart = (productId: string) => {
-    setCart(prevCart => prevCart.filter(item => item.product.slug !== productId));
+  const removeFromCart = async (productId: string) => {
+    const item = cart.find(entry => entry.product.slug === productId);
+    try {
+      if (item) {
+        await marketplaceApiService.removeFromCart(item.product.id);
+      }
+      await refreshCart();
+    } catch (error) {
+      console.error('Failed to remove from cart:', error);
+      throw error;
+    }
   };
 
   // Wishlist functions
@@ -196,6 +239,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     wishlist,
     addToCart,
     removeFromCart,
+    refreshCart,
+    getCartQuantity: (productId: number) => getCartQuantity(cart, productId),
     addToWishlist,
     removeFromWishlist,
     checkout,
