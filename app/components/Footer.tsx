@@ -42,7 +42,7 @@ const Footer = () => {
               <ul className="space-y-4">
                 {staticQuickLinks.map((link) => (
                   <li key={link.id}>
-                    <a href={link.url} className="text-muted-foreground hover:text-foreground transition-colors text-lg">
+                    <a href={link.url} className="text-muted-foreground hover:text-foreground transition-colors duration-fast ease-standard text-sm">
                       {link.title}
                     </a>
                   </li>
@@ -52,7 +52,7 @@ const Footer = () => {
             <div className="space-y-8">
               <h4 className="text-xl font-semibold text-foreground">Categories</h4>
               <ul className="space-y-4">
-                <li><a href="/categories" className="text-muted-foreground hover:text-foreground transition-colors text-lg">Browse all</a></li>
+                <li><a href="/categories" className="text-muted-foreground hover:text-foreground transition-colors duration-fast ease-standard text-sm">Browse all</a></li>
               </ul>
             </div>
             <div className="space-y-8">
@@ -60,13 +60,13 @@ const Footer = () => {
               <ul className="space-y-6">
                 <li className="flex items-start space-x-4">
                   <MapPin className="h-6 w-6 text-muted-foreground flex-shrink-0 mt-1" />
-                  <span className="text-muted-foreground text-lg">Nairobi, Kenya</span>
+                  <span className="text-muted-foreground text-sm">Nairobi, Kenya</span>
                 </li>
               </ul>
             </div>
           </div>
           <div className="border-t border-border pt-8 mt-12">
-            <p className="text-center text-muted-foreground text-lg">
+            <p className="text-center text-muted-foreground text-sm">
               © {new Date().getFullYear()} EasyMarket. All rights reserved.
             </p>
           </div>
@@ -87,7 +87,7 @@ const Footer = () => {
                 <li key={link.id}>
                   <a
                     href={link.url}
-                    className="text-muted-foreground hover:text-foreground transition-colors text-lg"
+                    className="text-muted-foreground hover:text-foreground transition-colors duration-fast ease-standard text-sm"
                   >
                     {link.title}
                   </a>
@@ -104,7 +104,7 @@ const Footer = () => {
                 <li key={category.id}>
                   <a
                     href={category.url}
-                    className="text-muted-foreground hover:text-foreground transition-colors text-lg"
+                    className="text-muted-foreground hover:text-foreground transition-colors duration-fast ease-standard text-sm"
                   >
                     {category.title}
                   </a>
@@ -120,7 +120,7 @@ const Footer = () => {
               {footerData?.contactInfo?.address && (
                 <li className="flex items-start space-x-4">
                   <MapPin className="h-6 w-6 text-muted-foreground flex-shrink-0 mt-1" />
-                  <span className="text-muted-foreground text-lg">
+                  <span className="text-muted-foreground text-sm">
                     {footerData.contactInfo.address.street && (
                       <>{footerData.contactInfo.address.street},<br /></>
                     )}
@@ -131,7 +131,7 @@ const Footer = () => {
               {footerData?.contactInfo?.phone && (
                 <li className="flex items-center space-x-4">
                   <Phone className="h-6 w-6 text-muted-foreground flex-shrink-0" />
-                  <span className="text-muted-foreground text-lg">
+                  <span className="text-muted-foreground text-sm">
                     {footerData.contactInfo.phone}
                   </span>
                 </li>
@@ -139,7 +139,7 @@ const Footer = () => {
               {footerData?.contactInfo?.email && (
                 <li className="flex items-center space-x-4">
                   <Mail className="h-6 w-6 text-muted-foreground flex-shrink-0" />
-                  <span className="text-muted-foreground text-lg">
+                  <span className="text-muted-foreground text-sm">
                     {footerData.contactInfo.email}
                   </span>
                 </li>
@@ -149,7 +149,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-border pt-8 mt-12">
-          <p className="text-center text-muted-foreground text-lg">
+          <p className="text-center text-muted-foreground text-sm">
             © {new Date().getFullYear()} EasyMarket. All rights reserved.
           </p>
         </div>

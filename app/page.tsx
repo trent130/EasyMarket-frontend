@@ -24,6 +24,7 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
+import { useMediaQuery } from "@mui/material";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/Footer";
 import { Suspense } from "react";
@@ -110,6 +111,7 @@ const ProductsSection = () => {
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
   const [tickerPaused, setTickerPaused] = React.useState(false);
+  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   const stats = [
     { label: "Active listings", value: "18k+", icon: Package },
@@ -188,7 +190,7 @@ export default function HomePage() {
         <div className="container mx-auto px-4 py-16 sm:px-6 md:px-12 lg:px-16 lg:py-24 relative">
           <div className="grid gap-10 lg:grid-cols-[1.1fr,0.9fr] lg:items-center">
             <div className="animate-rise">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1 text-xs font-semibold uppercase tracking-[0.35em] text-muted-foreground">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 EasyMarket
                 <ClientSafeIcon icon={BadgeCheck} className="h-4 w-4 text-primary" />
               </div>
@@ -242,16 +244,18 @@ export default function HomePage() {
                     <h2 id="listing-preview-title" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground font-display">
                       Listing preview
                     </h2>
-                    <button
-                      type="button"
-                      aria-pressed={tickerPaused}
-                      aria-label={tickerPaused ? 'Play listing preview' : 'Pause listing preview'}
-                      onClick={() => setTickerPaused((paused) => !paused)}
-                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card/80 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
-                    >
-                      {tickerPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
-                      <span>{tickerPaused ? 'Play' : 'Pause'}</span>
-                    </button>
+                    {!prefersReducedMotion && (
+                      <button
+                        type="button"
+                        aria-pressed={tickerPaused}
+                        aria-label={tickerPaused ? 'Play listing preview' : 'Pause listing preview'}
+                        onClick={() => setTickerPaused((paused) => !paused)}
+                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card/80 px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-fast ease-standard hover:bg-card hover:text-foreground active:scale-95"
+                      >
+                        {tickerPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+                        <span>{tickerPaused ? 'Play' : 'Pause'}</span>
+                      </button>
+                    )}
                   </div>
                   <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-background/90 to-transparent z-10 pointer-events-none rounded-t-2xl" />
                   <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background/90 to-transparent z-10 pointer-events-none rounded-b-2xl" />
@@ -271,7 +275,7 @@ export default function HomePage() {
                         </div>
                         <div className="flex flex-col items-end gap-1 shrink-0">
                           <span className="font-mono text-sm font-bold text-primary">{item.price}</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${conditionStyle[item.condition] ?? "bg-muted text-muted-foreground"}`}>
+                          <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${conditionStyle[item.condition] ?? "bg-muted text-muted-foreground"}`}>
                             {item.condition}
                           </span>
                         </div>
@@ -284,7 +288,7 @@ export default function HomePage() {
                   <div className="glass-sheen rounded-2xl p-4">
                     <div className="flex items-center gap-3">
                       <div className="h-6 w-6 rounded bg-[#00A550] flex items-center justify-center flex-shrink-0">
-                        <span className="text-white text-[10px] font-bold leading-none">M</span>
+                        <span className="text-white text-xs font-bold leading-none">M</span>
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-foreground">M-Pesa payments</p>
@@ -475,7 +479,7 @@ export default function HomePage() {
         <section className="relative overflow-hidden bg-mesh">
           <div className="absolute inset-0 noise-overlay opacity-40" aria-hidden />
           <div className="container mx-auto relative z-10 px-4 py-16 sm:px-6 md:px-12">
-            <div className="mx-auto max-w-3xl card-surface rounded-[32px] p-8 shadow-xl">
+            <div className="mx-auto max-w-3xl card-surface rounded-3xl p-8 shadow-xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 New? Start here
               </div>
