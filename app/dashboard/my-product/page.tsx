@@ -7,7 +7,6 @@ import {
   Edit,
   Delete,
   Visibility,
-  MoreVert,
   CheckCircle,
 
 } from '@mui/icons-material';
@@ -16,8 +15,6 @@ import { productsApiService } from '@/services/api/products';
 import { LoadingState } from '@/components/LoadingState';
 import Image from 'next/image';
 import { AddProductButton } from '@/components/Product/addProductButton';
-
-type ProductWithStatus = Product & { status?: string };
 
 export default function MyProducts() {
   return (
@@ -84,11 +81,8 @@ function MyProductsContent() {
         page_size: pagination.limit
       };
 
-      // The service currently accepts only status/page; it forwards the whole
-      // object to the backend once it supports the full filter set.
-      const response = await productsApiService.getMyProducts(
-        params as { status?: string; page?: number }
-      );
+      // The service forwards status/search/category/page/page_size to the backend.
+      const response = await productsApiService.getMyProducts(params);
 
       // Response is already an array
       if (Array.isArray(response)) {
@@ -125,11 +119,7 @@ function MyProductsContent() {
     }
   };
 
-  const getProductStatus = (product: Product): string => {
-    const status = (product as ProductWithStatus).status;
-    if (status) return status;
-    return product.isActive ? 'active' : 'inactive';
-  };
+  const getProductStatus = (product: Product): string | undefined => product.status;
 
   const getStatusInfo = (status: string) => {
     switch (status) {
@@ -273,7 +263,7 @@ function MyProductsContent() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map((product) => {
             const status = getProductStatus(product);
-            const statusInfo = getStatusInfo(status);
+            const statusInfo = status ? getStatusInfo(status) : null;
 
             return (
               <div key={product.id} className="bg-card text-card-foreground rounded-lg shadow-md overflow-hidden border border-border">
@@ -285,11 +275,6 @@ function MyProductsContent() {
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover"
                   />
-                  <div className="absolute top-2 right-2">
-                    <button type="button" aria-label={`More actions for ${product.title || 'product'}`} className="min-h-11 min-w-11 rounded-full border border-border bg-card p-1 shadow-md hover:bg-accent transition-colors">
-                      <MoreVert className="text-muted-foreground" aria-hidden="true" />
-                    </button>
-                  </div>
                 </div>
 
                 <div className="p-4">
@@ -302,10 +287,12 @@ function MyProductsContent() {
 
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-sm text-muted-foreground">Stock: {product.availableStock || 0}</span>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusInfo.bgColor} ${statusInfo.textColor}`}>
-                      {statusInfo.icon}
-                      <span className="ml-1">{statusInfo.text}</span>
-                    </span>
+                    {statusInfo && (
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusInfo.bgColor} ${statusInfo.textColor}`}>
+                        {statusInfo.icon}
+                        <span className="ml-1">{statusInfo.text}</span>
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex justify-end space-x-2">
