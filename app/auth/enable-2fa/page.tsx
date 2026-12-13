@@ -2,18 +2,38 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { twoFactorApi } from "@/services/api/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { LoadingState } from "@/components/LoadingState";
+import { useAuth } from "@/contexts/AuthContext";
+import { beginAuthSession, setAuthToken, setRefreshToken } from "@/services/api-client";
+
+/** Payload returned by /users/auth/2fa/verify/ when 2FA is first enabled. */
+interface Verify2FAResponse {
+  success?: boolean;
+  message?: string;
+  error?: string;
+  backup_codes?: string[];
+  access?: string;
+  refresh?: string;
+}
 
 export default function Enable2FA() {
+  const router = useRouter();
+  const { user, loading } = useAuth();
   const [qrCode, setQrCode] = useState<string | null>(null);
   const [qrImage, setQrImage] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
   const [verificationCode, setVerificationCode] = useState("");
+  const [backupCodes, setBackupCodes] = useState<string[]>([]);
+  const [enabled, setEnabled] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [enabling, setEnabling] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   // The backend returns an otpauth:// provisioning URI, not an image URL.
   useEffect(() => {
@@ -36,7 +56,27 @@ export default function Enable2FA() {
     };
   }, [qrCode]);
 
+  // 2FA setup needs a signed-in account; send visitors to sign in first.
+  useEffect(() => {
+    if (loading || user) return;
+    const next = encodeURIComponent("/auth/enable-2fa");
+    router.replace(`/auth/signin?next=${next}`);
+  }, [loading, user, router]);
+
+  if (loading || !user) {
+    return (
+      <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-mesh">
+        <div className="container mx-auto flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
+          <LoadingState aria-label="Checking your session" />
+        </div>
+      </div>
+    );
+  }
+
   const handleEnable2FA = async () => {
+    if (enabling) return;
+    setEnabling(true);
+    setError("");
     try {
       const response = await twoFactorApi.enable();
       setQrCode(response.qr_code_url);
@@ -44,26 +84,58 @@ export default function Enable2FA() {
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "An error occurred";
       setError(errorMessage);
+    } finally {
+      setEnabling(false);
     }
   };
 
   const handleVerify = async () => {
+    if (verifying) return;
+    if (!secret) {
+      setError("Secret key is missing.");
+      return;
+    }
+    const code = verificationCode.trim();
+    if (!code) {
+      setError("Enter the code from your authenticator app.");
+      return;
+    }
+
+    setVerifying(true);
+    setError("");
     try {
-      if (!secret) {
-        setError("Secret key is missing.");
-        return;
-      }
-      const response = await twoFactorApi.verify(verificationCode, secret);
+      const response = (await twoFactorApi.verify(code, secret)) as Verify2FAResponse;
 
       if (response.success) {
-        setSuccess("Two-factor authentication enabled successfully");
+        // Enabling 2FA rotates the token pair: the old access token no longer
+        // passes the 2FA claim check, so apply the new pair immediately.
+        if (response.access) {
+          beginAuthSession();
+          setAuthToken(response.access);
+          setRefreshToken(response.refresh ?? null);
+        }
+        if (Array.isArray(response.backup_codes) && response.backup_codes.length > 0) {
+          setBackupCodes(response.backup_codes);
+        } else {
+          setEnabled(true);
+          setSuccess("Two-factor authentication enabled successfully");
+        }
       } else {
-        setError(response.message || "Verification failed");
+        setError(response.message || response.error || "Verification failed");
       }
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : "An error occurred";
       setError(errorMessage);
+    } finally {
+      setVerifying(false);
     }
+  };
+
+  const confirmBackupCodesSaved = () => {
+    setBackupCodes([]);
+    setVerificationCode("");
+    setEnabled(true);
+    setSuccess("Two-factor authentication enabled successfully");
   };
 
   return (
@@ -82,9 +154,33 @@ export default function Enable2FA() {
           </div>
 
           <div className="mt-8 space-y-5">
-            {!qrCode ? (
-              <Button className="w-full" onClick={handleEnable2FA}>
-                Enable 2FA
+            {enabled ? (
+              <p className="rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-center text-sm text-success">
+                Two-factor authentication is on for this account.
+              </p>
+            ) : backupCodes.length > 0 ? (
+              <div className="space-y-4 rounded-2xl border border-warning/40 bg-warning/10 p-4">
+                <div>
+                  <h2 className="text-sm font-semibold text-foreground">Save your backup codes</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Each code works once if you lose access to your authenticator app. They are shown
+                    only once, so store them somewhere safe.
+                  </p>
+                </div>
+                <ul className="grid grid-cols-2 gap-2 font-mono text-sm text-foreground">
+                  {backupCodes.map((code) => (
+                    <li key={code} className="rounded-lg border border-border bg-background/80 px-3 py-2 text-center">
+                      {code}
+                    </li>
+                  ))}
+                </ul>
+                <Button className="w-full" onClick={confirmBackupCodesSaved}>
+                  I saved them
+                </Button>
+              </div>
+            ) : !qrCode ? (
+              <Button className="w-full" onClick={handleEnable2FA} disabled={enabling}>
+                {enabling ? "Preparing…" : "Enable 2FA"}
               </Button>
             ) : (
               <div className="space-y-5">
@@ -112,25 +208,34 @@ export default function Enable2FA() {
                   <Input
                     id="verificationCode"
                     type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
                     value={verificationCode}
                     onChange={(e) => setVerificationCode(e.target.value)}
                     placeholder="123456"
                     className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                    disabled={verifying}
                   />
                 </div>
-                <Button className="w-full" onClick={handleVerify}>
-                  Verify and enable
+                <Button className="w-full" onClick={handleVerify} disabled={verifying}>
+                  {verifying ? "Verifying…" : "Verify and enable"}
                 </Button>
               </div>
             )}
 
             {error && (
-              <p className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive">
+              <p
+                role="alert"
+                className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive"
+              >
                 {error}
               </p>
             )}
             {success && (
-              <p className="rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-center text-sm text-success">
+              <p
+                role="status"
+                className="rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-center text-sm text-success"
+              >
                 {success}
               </p>
             )}
