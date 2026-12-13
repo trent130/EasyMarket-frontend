@@ -12,7 +12,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-[100dvh]">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
       </div>
     );

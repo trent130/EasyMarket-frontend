@@ -177,7 +177,7 @@ export default function CartPage() {
 
   if (!Array.isArray(cart) || cart.length === 0) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-16">
           <EmptyState
             icon={ShoppingCart}
@@ -192,7 +192,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
           <Link href="/product" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary">

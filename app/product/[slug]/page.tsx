@@ -97,7 +97,7 @@ export default function ProductDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <section className="bg-mesh">
           <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
             <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr,0.9fr]">
@@ -119,7 +119,7 @@ export default function ProductDetail() {
 
   if (error || !product) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-16">
           <div className="card-surface rounded-3xl p-8 text-center">
             <p className="text-sm text-destructive">{error || "Unable to load product details"}</p>
@@ -142,7 +142,7 @@ export default function ProductDetail() {
       : "text-foreground bg-secondary";
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">

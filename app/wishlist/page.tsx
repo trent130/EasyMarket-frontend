@@ -58,7 +58,7 @@ export default function WishlistPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
           <LoadingState variant="skeleton" count={6} className="h-[280px]" />
         </div>
@@ -67,7 +67,7 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
           <Link href="/product" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary">

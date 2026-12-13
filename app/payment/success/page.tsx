@@ -36,7 +36,7 @@ function PaymentSuccessContent() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+      <div className="min-h-[100dvh] bg-background flex items-center justify-center px-4">
         <div className="card-surface w-full max-w-md rounded-3xl p-8 text-center">
           <h1 className="text-xl font-semibold text-destructive font-display">Payment error</h1>
           <p className="mt-3 text-sm text-muted-foreground">{error}</p>
@@ -50,14 +50,14 @@ function PaymentSuccessContent() {
 
   if (!receipt) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-[100dvh] bg-background flex items-center justify-center">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-background">
         <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
           <div className="card-surface rounded-3xl p-8">
@@ -116,7 +116,7 @@ function PaymentSuccessContent() {
 
 function LoadingFallback() {
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
+    <div className="min-h-[100dvh] bg-background flex items-center justify-center">
       <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
     </div>
   );

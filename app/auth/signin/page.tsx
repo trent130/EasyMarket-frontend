@@ -69,9 +69,9 @@ export default function SignIn() {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Welcome back
             </div>
-            <h2 className="mt-5 text-3xl font-semibold text-foreground font-display">
+            <h1 className="mt-5 text-3xl font-semibold text-foreground font-display">
               {requires2FA ? "Two-factor verification" : "Sign in to EasyMarket"}
-            </h2>
+            </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {requires2FA
                 ? "Enter the code from your authenticator app to finish signing in."

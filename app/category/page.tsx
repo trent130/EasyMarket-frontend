@@ -30,7 +30,7 @@ const CategoryPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[...Array(8)].map((_, i) => (
@@ -44,7 +44,7 @@ const CategoryPage = () => {
 
   if (categories.length === 0) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
           <EmptyState
             icon={Folder}
@@ -59,7 +59,7 @@ const CategoryPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
         <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">

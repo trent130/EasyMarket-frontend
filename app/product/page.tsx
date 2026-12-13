@@ -19,7 +19,7 @@ function ProductListFallback() {
 
 export default function ProductsPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
         <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">

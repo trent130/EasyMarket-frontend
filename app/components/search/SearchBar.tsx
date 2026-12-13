@@ -31,9 +31,9 @@ export default function SearchBar({
   };
 
   const sizeClasses = {
-    sm: 'h-8',
-    md: 'h-9',
-    lg: 'h-10'
+    sm: 'h-10',
+    md: 'h-11',
+    lg: 'h-12'
   };
 
   const containerClasses = cn(

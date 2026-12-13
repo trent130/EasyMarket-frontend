@@ -74,7 +74,7 @@ export default function Enable2FA() {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Security
             </div>
-            <h2 className="mt-5 text-3xl font-semibold text-foreground">Enable two-factor authentication</h2>
+            <h1 className="mt-5 text-3xl font-semibold text-foreground font-display">Enable two-factor authentication</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Add an extra layer of protection to your EasyMarket account.
             </p>
