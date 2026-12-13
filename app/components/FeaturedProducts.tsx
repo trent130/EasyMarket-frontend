@@ -17,7 +17,7 @@ export const FeaturedProducts = ({ products: initialProducts }: { products?: Pro
       const fetchFeaturedProducts = async () => {
         try {
           setIsLoading(true);
-          const data = await productsApiService.getProducts({ featured: true });
+          const data = await productsApiService.getFeaturedProducts();
           // Ensure data is always an array
           setProducts(Array.isArray(data) ? data : []);
         } catch (err) {

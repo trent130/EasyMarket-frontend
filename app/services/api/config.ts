@@ -48,6 +48,7 @@ export const API_CONFIG = {
     // Products — /api/products/
     PRODUCTS: {
       LIST: '/products/products/',
+      FEATURED: '/products/products/featured/',
       DETAIL: (slug: string) => `/products/products/${slug}/`,
       CREATE: '/products/products/',
       UPDATE: (id: number) => `/products/products/${id}/`,
