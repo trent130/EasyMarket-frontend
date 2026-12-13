@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { 
   MessageCircle, 
   Clock, 
@@ -9,8 +9,6 @@ import {
   CheckCheck,
   Check,
   MoreVertical,
-  Star,
-  StarOff,
   Package
 } from "lucide-react";
 import type { Conversation } from "@/types/message";
@@ -31,37 +29,39 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-type FilterType = 'all' | 'unread' | 'starred' | 'archived';
+type FilterType = 'all' | 'unread';
 
 export default function MessageList() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filter, setFilter] = useState<FilterType>('all');
-  const [starredIds, setStarredIds] = useState<Set<number>>(new Set());
   const router = useRouter();
 
-  useEffect(() => {
-    const loadConversations = async () => {
-      try {
-        setLoading(true);
-        const conversationsData = await messagesApi.getConversations();
-        if (Array.isArray(conversationsData)) {
-          setConversations(conversationsData);
-        } else {
-          console.warn('Conversations API returned non-array data:', conversationsData);
-          setConversations([]);
-        }
-      } catch (e: unknown) {
-        console.error('Failed to load conversations:', e);
+  const loadConversations = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const conversationsData = await messagesApi.getConversations();
+      if (Array.isArray(conversationsData)) {
+        setConversations(conversationsData);
+      } else {
+        console.warn('Conversations API returned non-array data:', conversationsData);
         setConversations([]);
-      } finally {
-        setLoading(false);
       }
-    };
-
-    loadConversations();
+    } catch (e: unknown) {
+      console.error('Failed to load conversations:', e);
+      setConversations([]);
+      setError('Your conversations could not be loaded. Check your connection and try again.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadConversations();
+  }, [loadConversations]);
 
   const handleMarkAsRead = async (conversationId: number, e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -91,19 +91,6 @@ export default function MessageList() {
     }
   };
 
-  const toggleStar = (conversationId: number, e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setStarredIds(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(conversationId)) {
-        newSet.delete(conversationId);
-      } else {
-        newSet.add(conversationId);
-      }
-      return newSet;
-    });
-  };
-
   const handleViewConversation = (conversationId: number) => {
     router.push(`/dashboard/messages/${conversationId}`);
   };
@@ -116,13 +103,6 @@ export default function MessageList() {
     switch (filter) {
       case 'unread':
         filtered = filtered.filter(conv => conv.unread_count > 0);
-        break;
-      case 'starred':
-        filtered = filtered.filter(conv => starredIds.has(conv.id));
-        break;
-      case 'archived':
-        // Implement archived logic when backend supports it
-        filtered = [];
         break;
     }
 
@@ -142,10 +122,9 @@ export default function MessageList() {
       const dateB = b.last_message?.created_at ? new Date(b.last_message.created_at).getTime() : 0;
       return dateB - dateA;
     });
-  }, [conversations, searchQuery, filter, starredIds]);
+  }, [conversations, searchQuery, filter]);
 
   const unreadCount = conversations.filter(c => c.unread_count > 0).length;
-  const starredCount = conversations.filter(c => starredIds.has(c.id)).length;
 
   const getTimeAgo = (dateString?: string) => {
     if (!dateString) return 'No date';
@@ -232,9 +211,6 @@ export default function MessageList() {
                 <TabsTrigger value="unread">
                   Unread {unreadCount > 0 && `(${unreadCount})`}
                 </TabsTrigger>
-                <TabsTrigger value="starred">
-                  Starred {starredCount > 0 && `(${starredCount})`}
-                </TabsTrigger>
               </TabsList>
             </Tabs>
           </div>
@@ -243,7 +219,17 @@ export default function MessageList() {
 
       {/* Conversations List */}
       <div className="space-y-2">
-        {filteredConversations.length === 0 ? (
+        {error ? (
+          <Card className="card-surface">
+            <CardContent className="p-8 text-center">
+              <h3 className="text-lg font-semibold text-foreground mb-2">Unable to load conversations</h3>
+              <p className="text-muted-foreground mb-4">{error}</p>
+              <Button variant="outline" size="sm" onClick={loadConversations}>
+                Retry
+              </Button>
+            </CardContent>
+          </Card>
+        ) : filteredConversations.length === 0 ? (
           <Card className="card-surface">
             <CardContent className="p-8 text-center">
               <div className="inline-flex p-3 bg-muted rounded-full mb-3">
@@ -264,7 +250,6 @@ export default function MessageList() {
         ) : (
           filteredConversations.map((conversation) => {
             const isUnread = conversation.unread_count > 0;
-            const isStarred = starredIds.has(conversation.id);
 
             return (
               <Card
@@ -321,19 +306,6 @@ export default function MessageList() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={(e) => toggleStar(conversation.id, e)}>
-                                {isStarred ? (
-                                  <>
-                                    <StarOff className="w-4 h-4 mr-2" />
-                                    Unstar
-                                  </>
-                                ) : (
-                                  <>
-                                    <Star className="w-4 h-4 mr-2" />
-                                    Star
-                                  </>
-                                )}
-                              </DropdownMenuItem>
                               {isUnread && (
                                 <DropdownMenuItem onClick={(e) => handleMarkAsRead(conversation.id, e)}>
                                   <CheckCheck className="w-4 h-4 mr-2" />
@@ -388,19 +360,6 @@ export default function MessageList() {
                             Mark Read
                           </Button>
                         )}
-
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => toggleStar(conversation.id, e)}
-                          className="text-xs"
-                        >
-                          {isStarred ? (
-                            <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
-                          ) : (
-                            <Star className="w-3.5 h-3.5" />
-                          )}
-                        </Button>
                       </div>
                     </div>
                   </div>
@@ -424,12 +383,6 @@ export default function MessageList() {
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
                   <span>{unreadCount} Unread</span>
-                </div>
-              )}
-              {starredCount > 0 && (
-                <div className="flex items-center gap-2">
-                  <Star className="w-4 h-4 fill-yellow-500 text-yellow-500" />
-                  <span>{starredCount} Starred</span>
                 </div>
               )}
             </div>
