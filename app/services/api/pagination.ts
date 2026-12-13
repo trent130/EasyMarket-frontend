@@ -13,15 +13,18 @@ export interface DrfPaginatedResponse<T> {
   results: T[];
 }
 
-export const isDrfPaginated = <T>(data: unknown): data is DrfPaginatedResponse<T> =>
+const hasResults = <T>(data: unknown): data is { results: T[] } =>
   Boolean(data) &&
   typeof data === 'object' &&
   Array.isArray((data as { results?: unknown }).results);
 
+export const isDrfPaginated = <T>(data: unknown): data is DrfPaginatedResponse<T> =>
+  hasResults<T>(data) && typeof (data as { count?: unknown }).count === 'number';
+
 /** Returns the items from either a DRF paginated response or a plain array. */
 export const toList = <T>(data: unknown): T[] => {
   if (Array.isArray(data)) return data as T[];
-  if (isDrfPaginated<T>(data)) return data.results;
+  if (hasResults<T>(data)) return data.results;
   return [];
 };
 

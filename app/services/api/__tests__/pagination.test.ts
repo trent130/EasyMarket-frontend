@@ -11,7 +11,11 @@ const drfPage = {
 describe('isDrfPaginated', () => {
   it('detects a DRF paginated payload', () => {
     expect(isDrfPaginated(drfPage)).toBe(true);
-    expect(isDrfPaginated({ results: [] })).toBe(true);
+  });
+
+  it('rejects payloads without a numeric count', () => {
+    expect(isDrfPaginated({ results: [] })).toBe(false);
+    expect(isDrfPaginated({ count: '3', results: [] })).toBe(false);
   });
 
   it('rejects arrays and malformed payloads', () => {
@@ -53,6 +57,14 @@ describe('toPaginated', () => {
     expect(toPaginated<number>([1, 2, 3])).toEqual({
       results: [1, 2, 3],
       count: 3,
+      page: 1,
+    });
+  });
+
+  it('falls back to results.length when count is missing', () => {
+    expect(toPaginated<string>({ results: ['a', 'b'] })).toEqual({
+      results: ['a', 'b'],
+      count: 2,
       page: 1,
     });
   });
