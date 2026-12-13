@@ -295,11 +295,15 @@ function SearchPageContent() {
                     <div className="mt-5 grid gap-2">
                       <Button
                         onClick={() => handleAddToCart(product)}
-                        disabled={pendingAction !== null}
+                        disabled={pendingAction !== null || (product.availableStock ?? 0) <= 0}
                         aria-busy={pendingAction === `cart-${product.id}`}
                       >
                         <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" />
-                        {pendingAction === `cart-${product.id}` ? "Adding…" : "Add to Cart"}
+                        {(product.availableStock ?? 0) <= 0
+                          ? "Out of Stock"
+                          : pendingAction === `cart-${product.id}`
+                            ? "Adding…"
+                            : "Add to Cart"}
                       </Button>
                       <Button
                         variant="outline"

@@ -25,6 +25,7 @@ import { Favorite, Chat } from '@mui/icons-material';
 import { toast } from "sonner";
 import { marketplaceApiService } from '@/services/api/marketplace';
 import { Product } from "@/types/product";
+import { canAddToCart } from '@/utils/cart';
 
 type ConditionInfo = {
   [K in Product['condition']]: {
@@ -52,8 +53,10 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   const [showChat, setShowChat] = useState(false);
   const [message, setMessage] = useState('');
   const [pendingAction, setPendingAction] = useState<'cart' | 'wishlist' | null>(null);
-  const { addToCart } = useAppContext();
+  const { addToCart, getCartQuantity } = useAppContext();
   const router = useRouter();
+  const quantityInCart = getCartQuantity(product.id);
+  const canAdd = canAddToCart(product.availableStock, quantityInCart);
 
   // Simple variant for TrendingProducts/FeaturedProducts - render after hooks
   if (variant === 'simple') {
@@ -67,7 +70,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
     setPendingAction('cart');
 
     try {
-      if (product.availableStock && product.availableStock > 0) {
+      if (canAdd) {
         // Use context's addToCart which now calls the API
         await addToCart(product);
         toast.success("Added to cart", {
@@ -76,8 +79,11 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
       } else {
         toast.error("Out of Stock", { description: "This product is currently out of stock." });
       }
-    } catch {
-      toast.error("Error", { description: "Failed to add product to cart. Please try again." });
+    } catch (error: unknown) {
+      const description = error instanceof Error
+        ? error.message
+        : "Failed to add product to cart. Please try again.";
+      toast.error("Error", { description });
     } finally {
       setPendingAction(null);
     }
@@ -108,8 +114,11 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
           description: `${product.title} has been added to your wishlist.`,
         });
       }
-    } catch {
-      toast.error("Error", { description: "Failed to update wishlist. Please try again." });
+    } catch (error: unknown) {
+      const description = error instanceof Error
+        ? error.message
+        : "Failed to update wishlist. Please try again.";
+      toast.error("Error", { description });
     } finally {
       setPendingAction(null);
     }
@@ -308,14 +317,20 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
             <Box sx={{ display: 'flex', gap: 1 }}>
               <Button
                 size="default"
-                variant={stock > 0 ? "default" : "outline"}
-                disabled={stock <= 0 || pendingAction !== null}
+                variant={canAdd ? "default" : "outline"}
+                disabled={!canAdd || pendingAction !== null}
                 onClick={handleAddToCart}
                 className="flex-1"
                 aria-busy={pendingAction === 'cart'}
               >
                 <ShoppingCart className="mr-1 h-3 w-3" aria-hidden="true" />
-                {stock <= 0 ? "Out of Stock" : pendingAction === 'cart' ? "Adding…" : "Add to Cart"}
+                {stock <= 0
+                  ? "Out of Stock"
+                  : !canAdd
+                    ? "Max in Cart"
+                    : pendingAction === 'cart'
+                      ? "Adding…"
+                      : "Add to Cart"}
               </Button>
               <Button
                 size="default"

@@ -272,7 +272,9 @@ export interface AppContextType {
     addToWishlist: (product: Product) => Promise<void>;
     removeFromWishlist: (productId: number) => Promise<void>;
     addToCart: (product: Product) => Promise<void>;
-    removeFromCart: (productId: string) => void;
+    removeFromCart: (productId: string) => Promise<void>;
+    refreshCart: () => Promise<void>;
+    getCartQuantity: (productId: number) => number;
     checkout: () => Promise<void>;
     isAuthenticated: boolean;
     user: any;
