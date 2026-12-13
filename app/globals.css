@@ -24,10 +24,10 @@
     --muted-foreground: 226 12% 38%;
     --accent: 38 88% 58%;
     --accent-foreground: 20 20% 15%;
-    --destructive: 0 78% 54%;
+    --destructive: 0 78% 48%;
     --destructive-foreground: 0 0% 98%;
     --border: 24 20% 86%;
-    --input: 24 20% 86%;
+    --input: 24 12% 55%;
     --ring: 143 55% 23%;
     --chart-1: 143 55% 23%;
     --chart-2: 38 88% 58%;
@@ -65,10 +65,10 @@
     --muted-foreground: 216 16% 70%;
     --accent: 38 88% 58%;
     --accent-foreground: 222 39% 6%;
-    --destructive: 0 72% 55%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 60%;
+    --destructive-foreground: 0 0% 10%;
     --border: 220 18% 22%;
-    --input: 220 18% 22%;
+    --input: 220 14% 42%;
     --ring: 143 55% 52%;
     --chart-1: 143 55% 52%;
     --chart-2: 38 88% 58%;
