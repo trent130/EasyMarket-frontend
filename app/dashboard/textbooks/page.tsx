@@ -37,13 +37,6 @@ interface TextbookListing {
   has_variants: boolean;
 }
 
-type TextbookSearchRequest = TextbookSearchParams & {
-  search?: string;
-  subject?: string;
-  exchangeOption?: 'sell' | 'exchange' | 'both';
-  ordering?: string;
-};
-
 const CONDITION_STYLES: Record<string, { label: string; className: string }> = {
   new: {
     label: 'New',
@@ -73,21 +66,28 @@ export default function TextbookExchange() {
   const [textbooks, setTextbooks] = useState<TextbookListing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('all');
   const [exchangeFilter, setExchangeFilter] = useState('all');
   const [ordering, setOrdering] = useState('-created_at');
 
+  // Debounce the search box so we don't hit the API on every keystroke.
+  useEffect(() => {
+    const timer = setTimeout(() => setSearchTerm(searchInput), 350);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
+
   const fetchTextbooks = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const params: TextbookSearchRequest = {
+      const params: TextbookSearchParams = {
         search: searchTerm || undefined,
         subject: subjectFilter === 'all' ? undefined : subjectFilter,
         exchangeOption: exchangeFilter === 'all'
           ? undefined
-          : exchangeFilter as TextbookSearchRequest['exchangeOption'],
+          : exchangeFilter as TextbookSearchParams['exchangeOption'],
         ordering,
         page: 1
       };
@@ -134,8 +134,8 @@ export default function TextbookExchange() {
               type="text"
               className="min-h-11 block w-full rounded-md border border-input bg-background pl-10 pr-3 leading-5 text-foreground placeholder-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring sm:text-sm"
               placeholder="Search by title, author, ISBN, or course..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
             />
           </div>
 
