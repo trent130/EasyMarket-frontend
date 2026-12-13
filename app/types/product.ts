@@ -72,10 +72,13 @@ export interface Product extends ProductBase {
     title: string | undefined;
     description: string;
     averageRating?: number;
-    updatedAt: string;
-    variants: ProductVariant;
-    statistics: ProductStatistics;
-    reviews: ProductReviews;
+    // The list endpoints omit these fields; only the detail endpoint returns
+    // them. Consumers must handle their absence instead of relying on
+    // placeholder values.
+    updatedAt?: string;
+    variants?: ProductVariant;
+    statistics?: ProductStatistics;
+    reviews?: ProductReviews;
 }
 
 export interface Textbook extends Product{

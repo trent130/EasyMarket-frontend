@@ -53,6 +53,11 @@ const extractList = <T>(data: unknown): T[] => {
  * Transform API response to match frontend interface
  */
 const transformProduct = (apiProduct: any): Product => {
+    const seller = apiProduct.seller;
+    const student = apiProduct.student;
+    const apiVariant = Array.isArray(apiProduct.variants) ? apiProduct.variants[0] : apiProduct.variants;
+    const apiStatistics = apiProduct.statistics;
+
     return {
         id: apiProduct.id,
         slug: apiProduct.slug,
@@ -64,17 +69,17 @@ const transformProduct = (apiProduct: any): Product => {
         imageUrl: apiProduct.image_url || apiProduct.image || '/placeholder.jpg',
     image: apiProduct.image || apiProduct.image_url,
         isActive: apiProduct.is_active ?? true,
-        student: apiProduct.seller
+        student: seller
             ? {
-                id: apiProduct.seller.id ?? 0,
-                username: apiProduct.seller.username || 'Unknown',
-                rating: apiProduct.seller.average_rating || 0,
-                products_count: apiProduct.seller.products_count || 0,
-                joined_date: apiProduct.seller.date_joined || ''
+                id: seller.id,
+                username: seller.username ?? '',
+                rating: seller.average_rating ?? 0,
+                products_count: seller.products_count ?? 0,
+                joined_date: seller.date_joined ?? ''
               }
             : {
-                id: typeof apiProduct.student === 'number' ? apiProduct.student : (apiProduct.student?.id ?? 0),
-                username: apiProduct.student_name || 'Unknown',
+                id: typeof student === 'number' ? student : (student?.id ?? 0),
+                username: apiProduct.student_name ?? '',
                 rating: 0,
                 products_count: 0,
                 joined_date: ''
@@ -82,27 +87,31 @@ const transformProduct = (apiProduct: any): Product => {
         isWishlisted: apiProduct.is_wishlisted || false,
         availableStock: apiProduct.available_stock || 0,
         condition: mapCondition(apiProduct.condition || 'good'),
-        createdAt: apiProduct.created_at || new Date().toISOString(),
+        createdAt: apiProduct.created_at ?? '',
         averageRating: apiProduct.average_rating || 0,
-        updatedAt: apiProduct.updated_at || apiProduct.created_at || new Date().toISOString(),
-        variants: {
-            id: 0,
-            name: '',
-            sku: '',
-            priceAdjustment: 0,
-            availableStock: apiProduct.available_stock || 0,
-            finalPrice: parseFloat(apiProduct.price) || 0,
-            isActive: true
-        },
-        statistics: {
-            totalSales: apiProduct.total_sales || 0,
-            totalRevenue: 0,
-            lastSaleDate: '',
-            averageRating: apiProduct.average_rating || 0,
-            reviewCount: 0,
-            viewsCount: 0
-        },
-        reviews: [] as any
+        updatedAt: apiProduct.updated_at ?? apiProduct.created_at,
+        variants: apiVariant
+            ? {
+                id: apiVariant.id,
+                name: apiVariant.name,
+                sku: apiVariant.sku,
+                priceAdjustment: Number(apiVariant.price_adjustment ?? 0),
+                availableStock: apiVariant.available_stock ?? 0,
+                finalPrice: Number(apiVariant.final_price ?? apiProduct.price ?? 0),
+                isActive: apiVariant.is_active ?? true,
+            }
+            : undefined,
+        statistics: apiStatistics
+            ? {
+                totalSales: apiStatistics.total_sales ?? 0,
+                totalRevenue: apiStatistics.total_revenue ?? 0,
+                lastSaleDate: apiStatistics.last_sale_date ?? '',
+                averageRating: apiStatistics.average_rating ?? apiProduct.average_rating ?? 0,
+                reviewCount: apiStatistics.review_count ?? 0,
+                viewsCount: apiStatistics.views_count ?? 0,
+            }
+            : undefined,
+        reviews: apiProduct.reviews ?? undefined,
   };
 };
 
@@ -114,7 +123,7 @@ const transformWishlistProduct = (apiProduct: any): WishlistItem => {
   return {
     id: apiProduct.id,
     product: transformProduct(apiProduct),
-    added_at: apiProduct.created_at || new Date().toISOString()
+    added_at: apiProduct.created_at
   };
 };
 
@@ -127,7 +136,7 @@ const transformCartItem = (apiItem: any): CartItem => {
         product: transformProduct(apiItem.product),
         quantity: apiItem.quantity || 1,
         price: parseFloat(apiItem.product?.price) || 0,
-        added_at: apiItem.added_at || new Date().toISOString()
+        added_at: apiItem.added_at
     };
 };
 
