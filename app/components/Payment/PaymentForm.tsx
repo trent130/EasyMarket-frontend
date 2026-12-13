@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { paymentApiService } from '@/services/api/payment';
+import { Button } from '@/components/ui/button';
 import type { MpesaPaymentRequest, PaymentFormProps } from '@/types/payment';
 
 const getErrorMessage = (error: unknown, fallback: string): string =>
@@ -113,13 +114,9 @@ export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentForm
           )}
         </div>
 
-        <button
+        <Button
           type="submit"
-          className={`min-h-11 w-full rounded-md px-4 py-2 text-primary-foreground font-medium ${
-            isLoading
-              ? 'bg-primary/60 cursor-not-allowed'
-              : 'bg-primary hover:bg-primary/90'
-          }`}
+          className="w-full"
           disabled={isLoading}
           aria-busy={isLoading}
         >
@@ -134,7 +131,7 @@ export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentForm
           ) : (
             'Pay with M-Pesa'
           )}
-        </button>
+        </Button>
       </form>
 
       {isProcessing && (

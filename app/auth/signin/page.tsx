@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Eye, EyeOff } from "lucide-react";
 import { DEFAULT_NEXT_PATH, getSafeNextPath } from "@/utils/redirect";
 
@@ -94,7 +95,7 @@ export default function SignIn() {
                 <label htmlFor="two_factor_code" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Authentication code
                 </label>
-                <input
+                <Input
                   id="two_factor_code"
                   name="two_factor_code"
                   type="text"
@@ -102,7 +103,7 @@ export default function SignIn() {
                   autoComplete="one-time-code"
                   autoFocus
                   required
-                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
                   placeholder="6-digit code or backup code"
                   value={twoFactorCode}
                   onChange={(e) => setTwoFactorCode(e.target.value)}
@@ -122,7 +123,7 @@ export default function SignIn() {
 
               <button
                 type="button"
-                className="w-full text-sm font-semibold text-muted-foreground hover:text-foreground"
+                className="w-full text-sm font-semibold text-muted-foreground transition-colors duration-fast ease-standard hover:text-foreground active:opacity-70"
                 onClick={() => {
                   cancel2FA();
                   setError("");
@@ -139,12 +140,12 @@ export default function SignIn() {
                 <label htmlFor="username_or_email" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Email or username
                 </label>
-                <input
+                <Input
                   id="username_or_email"
                   name="username_or_email"
                   type="text"
                   required
-                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
                   placeholder="you@campus.edu"
                   value={username_or_email}
                   onChange={(e) => setUsernameOrEmail(e.target.value)}
@@ -156,12 +157,12 @@ export default function SignIn() {
                   Password
                 </label>
                 <div className="relative mt-2">
-                  <input
+                  <Input
                     id="password"
                     name="password"
                     type={showPassword ? "text" : "password"}
                     required
-                    className="w-full rounded-xl border border-input bg-background/80 px-4 py-3 pr-11 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="rounded-xl bg-background/80 px-4 py-3 pr-11 text-sm"
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -169,7 +170,7 @@ export default function SignIn() {
                   />
                   <button
                     type="button"
-                    className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-[color,transform] duration-fast ease-standard hover:text-foreground active:scale-95 active:text-foreground"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
@@ -187,10 +188,10 @@ export default function SignIn() {
               </Button>
 
               <div className="flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                <Link href="/auth/forgot-password" className="font-semibold text-primary hover:text-primary/80">
+                <Link href="/auth/forgot-password" className="font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:opacity-70">
                   Forgot your password?
                 </Link>
-                <Link href="/auth/signup" className="font-semibold text-primary hover:text-primary/80">
+                <Link href="/auth/signup" className="font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:opacity-70">
                   Don&apos;t have an account?
                 </Link>
               </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { authApiService } from "@/services/api/auth";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -56,13 +57,13 @@ export default function ForgotPassword() {
                 <label htmlFor="email" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Email address
                 </label>
-                <input
+                <Input
                   id="email"
                   name="email"
                   type="email"
                   autoComplete="email"
                   required
-                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
                   placeholder="you@campus.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -80,7 +81,7 @@ export default function ForgotPassword() {
               </p>
             )}
             {message && (
-              <p className="rounded-2xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-600">
+              <p className="rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">
                 {message}
               </p>
             )}
@@ -97,7 +98,7 @@ export default function ForgotPassword() {
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
             Remembered your password?
-            <Link href="/auth/signin" className="ml-2 font-semibold text-primary hover:text-primary/80">
+            <Link href="/auth/signin" className="ml-2 font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:opacity-70">
               Sign in
             </Link>
           </div>

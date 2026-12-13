@@ -42,7 +42,7 @@ export default function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 shrink-0 group">
           <span
-            className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shrink-0 transition-transform duration-fast group-hover:scale-105 font-display"
+            className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shrink-0 transition-transform duration-fast ease-standard [@media(hover:hover)]:group-hover:scale-105 font-display"
           >
             EM
           </span>
@@ -63,7 +63,7 @@ export default function Navbar() {
                 href={href}
                 className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
                   active
-                    ? 'text-primary bg-primary/8'
+                    ? 'text-primary bg-primary/10'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
                 }`}
                 aria-current={active ? 'page' : undefined}
@@ -94,7 +94,7 @@ export default function Navbar() {
               <Link
                 href="/cart"
                 aria-label="Cart"
-                className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,transform] duration-fast ease-standard hover:bg-muted/60 hover:text-foreground active:scale-95 active:bg-muted"
               >
                 <ShoppingCart className="h-5 w-5" />
               </Link>
@@ -108,7 +108,7 @@ export default function Navbar() {
               <button
                 onClick={handleLogout}
                 aria-label="Sign out"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,transform] duration-fast ease-standard hover:bg-destructive/10 hover:text-destructive active:scale-95 active:bg-destructive/20"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -137,7 +137,7 @@ export default function Navbar() {
             <Link
               href="/cart"
               aria-label="Cart"
-              className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+              className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,transform] duration-fast ease-standard hover:bg-muted/60 hover:text-foreground active:scale-95 active:bg-muted"
             >
               <ShoppingCart className="h-5 w-5" />
             </Link>
@@ -148,7 +148,7 @@ export default function Navbar() {
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,transform] duration-fast ease-standard hover:bg-muted/60 hover:text-foreground active:scale-95 active:bg-muted"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

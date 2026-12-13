@@ -35,9 +35,9 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="container mx-auto px-6 py-12">
+    <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
       <div className="max-w-6xl mx-auto">
-        <div className="card-surface rounded-3xl p-6 text-center">
+        <div className="card-surface rounded-3xl p-8 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Contact
           </div>
@@ -47,13 +47,13 @@ export default function ContactPage() {
           </p>
         </div>
         
-        <div className="grid md:grid-cols-2 gap-12">
+        <div className="mt-8 grid md:grid-cols-2 gap-12">
           {/* Contact Form */}
           <div className="card-surface p-8 rounded-3xl">
             <h2 className="text-2xl font-semibold mb-6 text-foreground font-display">Send us a message</h2>
             
             {success && (
-              <div className="mb-4 p-4 bg-green-500/10 text-green-700 rounded-2xl">
+              <div className="mb-4 p-4 bg-success/10 text-success rounded-2xl">
                 Message sent successfully! We'll get back to you soon.
               </div>
             )}

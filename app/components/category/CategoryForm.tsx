@@ -1,5 +1,6 @@
 import React from 'react';
 import { FolderPlus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function CategoryForm() {
   const handleSubmit = (e: React.FormEvent) => {
@@ -42,12 +43,9 @@ export default function CategoryForm() {
         </div>
       </div>
 
-      <button
-        type="submit"
-        className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
-      >
+      <Button type="submit" className="w-full">
         Add Category
-      </button>
+      </Button>
     </form>
   );
 }
