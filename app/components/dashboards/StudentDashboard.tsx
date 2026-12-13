@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Alert,
   Box,
   Typography,
   Avatar
@@ -9,9 +10,8 @@ import {
 import {
   School,
   BookOnline,
-  Assignment,
-  Grade,
   Store,
+  ShoppingCart,
   CalendarToday
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
@@ -32,98 +32,114 @@ interface StudentListing {
   id?: number;
   title?: string;
   price?: number;
-  status?: string;
-  created_at?: string;
+  isActive?: boolean;
+  createdAt?: string;
   imageUrl?: string;
-  condition?: string;
-}
-
-interface UpcomingEvent {
-  id?: number;
-  title?: string;
-  date?: string;
-  type?: string;
-  description?: string;
 }
 
 interface StudentStats {
-  totalTextbooks: number;
+  totalOrders: number;
   totalSpent: number;
   activeListings: number;
-  completedAssignments: number;
-  upcomingDeadlines: number;
-  currentGPA: number;
+  totalListings: number;
   recentOrders: StudentOrder[];
   recentListings: StudentListing[];
-  upcomingEvents: UpcomingEvent[];
 }
+
+const MAX_ORDER_PAGES = 20;
+const ORDERS_PER_PAGE = 100;
+
+const fetchAllOrders = async () => {
+  const firstPage = await ordersApiService.getOrders({ page: 1, per_page: ORDERS_PER_PAGE });
+  const orders = [...firstPage.data];
+  const lastPage = Math.min(firstPage.meta.last_page, MAX_ORDER_PAGES);
+
+  for (let page = 2; page <= lastPage; page += 1) {
+    const nextPage = await ordersApiService.getOrders({ page, per_page: ORDERS_PER_PAGE });
+    orders.push(...nextPage.data);
+  }
+
+  return { orders, total: firstPage.meta.total };
+};
 
 export const StudentDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
+  const [fatalError, setFatalError] = useState<string | null>(null);
+  const [partialErrors, setPartialErrors] = useState<string[]>([]);
   const [stats, setStats] = useState<StudentStats>({
-    totalTextbooks: 0,
+    totalOrders: 0,
     totalSpent: 0,
     activeListings: 0,
-    completedAssignments: 0,
-    upcomingDeadlines: 0,
-    currentGPA: 0,
+    totalListings: 0,
     recentOrders: [],
-    recentListings: [],
-    upcomingEvents: []
+    recentListings: []
   });
   const router = useRouter();
   const { user } = useAuth();
 
-  useEffect(() => {
-    const fetchStudentData = async () => {
-      try {
-        setLoading(true);
-        const [orders, products] = await Promise.all([
-          ordersApiService.getOrders({ per_page: 5 }),
-          productsApiService.getMyProducts({ page: 1 })
-        ]);
+  const fetchStudentData = useCallback(async () => {
+    setLoading(true);
+    setFatalError(null);
+    setPartialErrors([]);
 
-        const totalSpent = orders.data?.reduce((sum, order) => sum + Number(order.total_amount || 0), 0) || 0;
-        const textbookOrders = orders.data?.filter(order =>
-          order.items?.some(item => item.product_name?.toLowerCase().includes('textbook'))
-        ) || [];
+    const [ordersResult, productsResult] = await Promise.allSettled([
+      fetchAllOrders(),
+      productsApiService.getMyProducts({ page: 1 })
+    ]);
 
-        setStats({
-          totalTextbooks: textbookOrders.length,
-          totalSpent,
-          activeListings: Array.isArray(products) ? products.length : 0,
-          completedAssignments: 12, // This would come from academic API
-          upcomingDeadlines: 3, // This would come from academic API
-          currentGPA: 3.7, // This would come from academic API
-          recentOrders: orders.data?.slice(0, 3) || [],
-          recentListings: Array.isArray(products) ? products.slice(0, 3) : [],
-          upcomingEvents: [
-            { title: 'Midterm Exam - CS101', date: '2024-02-15', type: 'exam' },
-            { title: 'Assignment Due - Math201', date: '2024-02-18', type: 'assignment' },
-            { title: 'Project Presentation', date: '2024-02-22', type: 'presentation' }
-          ]
-        });
-      } catch (error) {
-        console.error('Failed to fetch student dashboard data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    const errors: string[] = [];
+    if (ordersResult.status === 'rejected') {
+      console.error('Failed to fetch student orders:', ordersResult.reason);
+      errors.push('Your orders could not be loaded.');
+    }
+    if (productsResult.status === 'rejected') {
+      console.error('Failed to fetch student listings:', productsResult.reason);
+      errors.push('Your listings could not be loaded.');
+    }
 
-    fetchStudentData();
+    if (ordersResult.status === 'rejected' && productsResult.status === 'rejected') {
+      setFatalError('Could not load your dashboard. Check your connection and try again.');
+      setLoading(false);
+      return;
+    }
+
+    const orders = ordersResult.status === 'fulfilled' ? ordersResult.value : null;
+    const listings = productsResult.status === 'fulfilled'
+      ? (Array.isArray(productsResult.value) ? productsResult.value : [])
+      : [];
+
+    const totalSpent = orders?.orders.reduce(
+      (sum, order) => sum + Number(order.total_amount || 0),
+      0
+    ) ?? 0;
+
+    setStats({
+      totalOrders: orders?.total ?? 0,
+      totalSpent,
+      activeListings: listings.filter(listing => listing.isActive).length,
+      totalListings: listings.length,
+      recentOrders: orders?.orders.slice(0, 3) ?? [],
+      recentListings: listings.slice(0, 3)
+    });
+    setPartialErrors(errors);
+    setLoading(false);
   }, []);
 
-  const statCards: StatCard[] = [
+  useEffect(() => {
+    fetchStudentData();
+  }, [fetchStudentData]);
+
+  const statCards: StatCard[] = useMemo(() => [
     {
-      title: 'Textbooks Owned',
-      value: stats.totalTextbooks,
-      icon: <BookOnline sx={{ fontSize: 24 }} />,
+      title: 'Total Orders',
+      value: stats.totalOrders,
+      icon: <ShoppingCart sx={{ fontSize: 24 }} />,
       color: 'primary.light'
     },
     {
-      title: 'Assignments Done',
-      value: stats.completedAssignments,
-      icon: <Assignment sx={{ fontSize: 24 }} />,
+      title: 'Total Spent',
+      value: `Ksh ${stats.totalSpent.toLocaleString()}`,
+      icon: <BookOnline sx={{ fontSize: 24 }} />,
       color: 'success.light'
     },
     {
@@ -133,12 +149,12 @@ export const StudentDashboard: React.FC = () => {
       color: 'secondary.light'
     },
     {
-      title: 'Upcoming Deadlines',
-      value: stats.upcomingDeadlines,
-      icon: <Grade sx={{ fontSize: 24 }} />,
-      color: 'error.light'
+      title: 'Total Listings',
+      value: stats.totalListings,
+      icon: <Store sx={{ fontSize: 24 }} />,
+      color: 'warning.light'
     }
-  ];
+  ], [stats]);
 
   const quickActions: QuickAction[] = [
     {
@@ -156,10 +172,10 @@ export const StudentDashboard: React.FC = () => {
       color: 'bg-secondary text-foreground'
     },
     {
-      title: 'View Assignments',
-      description: 'Check due dates',
-      icon: <Assignment />,
-      action: () => router.push('/dashboard/assignments'),
+      title: 'View Orders',
+      description: 'Track your purchases',
+      icon: <ShoppingCart />,
+      action: () => router.push('/dashboard/orders'),
       color: 'bg-accent/20 text-accent-foreground'
     },
     {
@@ -173,19 +189,6 @@ export const StudentDashboard: React.FC = () => {
 
   const sections: DashboardSection[] = [
     {
-      title: 'Upcoming Events',
-      items: stats.upcomingEvents.map(event => ({
-        id: event.id,
-        title: event.title,
-        subtitle: event.description,
-        date: event.date,
-        type: event.type
-      })),
-      emptyMessage: 'No upcoming events',
-      viewAllAction: () => router.push('/dashboard/calendar'),
-      viewAllLabel: 'View All'
-    },
-    {
       title: 'Recent Orders',
       items: stats.recentOrders.map(order => ({
         id: order.id,
@@ -198,49 +201,61 @@ export const StudentDashboard: React.FC = () => {
       emptyMessage: 'No orders yet. Start shopping for textbooks!',
       viewAllAction: () => router.push('/dashboard/orders'),
       viewAllLabel: 'View All'
+    },
+    {
+      title: 'My Recent Listings',
+      items: stats.recentListings.map(listing => ({
+        id: listing.id,
+        title: listing.title,
+        subtitle: `Ksh ${Number(listing.price ?? 0).toLocaleString()}`,
+        date: listing.createdAt,
+        status: listing.isActive ? 'active' : 'inactive',
+        imageUrl: listing.imageUrl
+      })),
+      emptyMessage: 'No listings yet. Start selling!',
+      viewAllAction: () => router.push('/dashboard/my-product'),
+      viewAllLabel: 'View All'
     }
   ];
 
   const userInfoContent = (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-        <Avatar sx={{ mr: 2, bgcolor: 'primary.light', color: 'primary.contrastText' }}>
-          {user?.first_name?.charAt(0) || user?.username?.charAt(0) || 'S'}
-        </Avatar>
-        <Box>
-                    <Typography variant="h6">
-                      {user?.first_name || user?.username}
-                    </Typography>
-          <Typography variant="body2" color="text.secondary">
-                      Student ID: {user?.studentId || 'N/A'} | Course: {user?.course || 'N/A'}
-                    </Typography>
-                    {user?.year && (
-            <Typography variant="body2" color="text.secondary">
-                        Year: {user.year}
-                      </Typography>
-                    )}
-        </Box>
-          </Box>
-      <Box sx={{ textAlign: 'right' }}>
-        <Typography variant="h4" sx={{ fontWeight: 700, color: 'primary.main' }}>
-          {stats.currentGPA.toFixed(1)}
-                    </Typography>
+    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+      <Avatar sx={{ mr: 2, bgcolor: 'primary.light', color: 'primary.contrastText' }}>
+        {user?.first_name?.charAt(0) || user?.username?.charAt(0) || 'S'}
+      </Avatar>
+      <Box>
+        <Typography variant="h6">
+          {user?.first_name || user?.username}
+        </Typography>
         <Typography variant="body2" color="text.secondary">
-          Current GPA
-                          </Typography>
+          {user?.email}
+        </Typography>
       </Box>
     </Box>
   );
 
+  const partialErrorContent = partialErrors.length > 0 ? (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+      {partialErrors.map(message => (
+        <Alert key={message} severity="warning">
+          {message}
+        </Alert>
+      ))}
+    </Box>
+  ) : undefined;
+
   return (
     <BaseDashboard
       title="Student Dashboard"
-      subtitle={`Welcome back, ${user?.first_name || user?.username}! Here's your academic overview`}
+      subtitle={`Welcome back, ${user?.first_name || user?.username}! Here's your marketplace overview`}
       icon={<School sx={{ mr: 2, color: 'primary.main' }} />}
       loading={loading}
+      error={fatalError}
+      onRetry={fetchStudentData}
       statCards={statCards}
       quickActions={quickActions}
       sections={sections}
+      customContent={partialErrorContent}
       showUserInfo={true}
       userInfoContent={userInfoContent}
     />
