@@ -5,6 +5,7 @@ import Image from "next/image";
 import QRCode from "qrcode";
 import { twoFactorApi } from "@/services/api/auth";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export default function Enable2FA() {
   const [qrCode, setQrCode] = useState<string | null>(null);
@@ -108,13 +109,13 @@ export default function Enable2FA() {
                   <label htmlFor="verificationCode" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                     Verification code
                   </label>
-                  <input
+                  <Input
                     id="verificationCode"
                     type="text"
                     value={verificationCode}
                     onChange={(e) => setVerificationCode(e.target.value)}
                     placeholder="123456"
-                    className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
                   />
                 </div>
                 <Button className="w-full" onClick={handleVerify}>
@@ -129,7 +130,7 @@ export default function Enable2FA() {
               </p>
             )}
             {success && (
-              <p className="rounded-2xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-center text-sm text-green-600">
+              <p className="rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-center text-sm text-success">
                 {success}
               </p>
             )}

@@ -7,6 +7,7 @@ import { checkPasswordStrength } from "@/utils/passwordStrength";
 import { useAuth } from "@/contexts/AuthContext";
 import { PasswordStrengthResult } from "@/types/security";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { RegisterData } from "@/types/api";
 
 export default function SignUp() {
@@ -105,13 +106,13 @@ export default function SignUp() {
                 <label htmlFor="username" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Username
                 </label>
-                <input
+                <Input
                   id="username"
                   name="username"
                   type="text"
                   required
                   disabled={isLoading}
-                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
                   placeholder="campusname"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -121,13 +122,13 @@ export default function SignUp() {
                 <label htmlFor="email" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Email
                 </label>
-                <input
+                <Input
                   id="email"
                   name="email"
                   type="email"
                   required
                   disabled={isLoading}
-                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
                   placeholder="you@campus.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -137,13 +138,13 @@ export default function SignUp() {
                 <label htmlFor="firstName" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   First name
                 </label>
-                <input
+                <Input
                   id="firstName"
                   name="firstName"
                   type="text"
                   required
                   disabled={isLoading}
-                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
                   placeholder="Alex"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
@@ -153,13 +154,13 @@ export default function SignUp() {
                 <label htmlFor="lastName" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Last name
                 </label>
-                <input
+                <Input
                   id="lastName"
                   name="lastName"
                   type="text"
                   required
                   disabled={isLoading}
-                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
                   placeholder="Johnson"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
@@ -172,14 +173,14 @@ export default function SignUp() {
                 <label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Password
                 </label>
-                <input
+                <Input
                   id="password"
                   name="password"
                   type="password"
                   autoComplete="new-password"
                   required
                   disabled={isLoading}
-                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
                   placeholder="Create a password"
                   value={password}
                   onChange={handlePasswordChange}
@@ -189,13 +190,13 @@ export default function SignUp() {
                 <label htmlFor="confirmPassword" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   Confirm password
                 </label>
-                <input
+                <Input
                   id="confirmPassword"
                   name="confirmPassword"
                   type="password"
                   required
                   disabled={isLoading}
-                  className="mt-2 w-full rounded-xl border border-input bg-background/80 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
                   placeholder="Confirm password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -207,7 +208,7 @@ export default function SignUp() {
               <div className="rounded-2xl border border-border bg-background/70 p-4 text-sm">
                 <p
                   className={`font-semibold ${
-                    passwordStrength.score < 3 ? "text-destructive" : passwordStrength.score < 4 ? "text-amber-500" : "text-primary"
+                    passwordStrength.score < 3 ? "text-destructive" : passwordStrength.score < 4 ? "text-warning" : "text-primary"
                   }`}
                 >
                   Password strength: {[
@@ -219,7 +220,7 @@ export default function SignUp() {
                   ][passwordStrength.score]}
                 </p>
                 {passwordStrength.feedback.warning && (
-                  <p className="text-amber-500">{passwordStrength.feedback.warning}</p>
+                  <p className="text-warning">{passwordStrength.feedback.warning}</p>
                 )}
                 {passwordStrength.feedback.suggestions.map((suggestion, index) => (
                   <p key={index} className="text-muted-foreground">
@@ -235,7 +236,7 @@ export default function SignUp() {
               </p>
             )}
             {success && (
-              <p className="rounded-2xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-600">
+              <p className="rounded-2xl border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">
                 {success}
               </p>
             )}
@@ -261,7 +262,7 @@ export default function SignUp() {
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?
-            <Link href="/auth/signin" className="ml-2 font-semibold text-primary hover:text-primary/80">
+            <Link href="/auth/signin" className="ml-2 font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:opacity-70">
               Sign in
             </Link>
           </div>
