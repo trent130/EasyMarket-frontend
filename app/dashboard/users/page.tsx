@@ -26,7 +26,8 @@ import {
   DialogContent,
   DialogActions,
   IconButton,
-  Pagination
+  Pagination,
+  Alert
 } from '@mui/material';
 import {
   People,
@@ -41,13 +42,23 @@ import { adminApi } from '@/services/api/admin';
 import { AdminUser } from '@/types/admin';
 
 type UserManagementUser = AdminUser;
+type UserRole = 'admin' | 'student' | 'customer';
 
 interface UserFilters {
-  user_type?: 'admin' | 'student' | '';
-  status?: 'active' | 'inactive' | 'pending' | 'all' | '';
+  user_type?: 'admin' | 'student' | 'customer' | '';
+  status?: 'active' | 'inactive' | '';
   search?: string;
   page?: number;
 }
+
+const emptyNewUser = {
+  username: '',
+  email: '',
+  first_name: '',
+  last_name: '',
+  user_type: 'student' as UserRole,
+  password: ''
+};
 
 export default function UserManagement() {
   const [users, setUsers] = useState<UserManagementUser[]>([]);
@@ -63,34 +74,46 @@ export default function UserManagement() {
   });
   const [selectedUser, setSelectedUser] = useState<UserManagementUser | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [newRole, setNewRole] = useState<'admin' | 'student'>('student');
+  const [newRole, setNewRole] = useState<UserRole>('student');
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [newUser, setNewUser] = useState(emptyNewUser);
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
+      // The backend reads is_active today and status once the filters stream lands;
+      // send both so the filter works against either contract.
       const apiFilters = {
         ...filters,
-        status: filters.status === '' ? undefined : filters.status as 'active' | 'inactive' | 'pending' | 'all'
+        status: filters.status === '' ? undefined : filters.status,
+        is_active: filters.status === 'active'
+          ? true
+          : filters.status === 'inactive'
+            ? false
+            : undefined,
       };
       const response = await adminApi.getUsers(apiFilters);
-      console.log('Users API response:', response);
-      
+
       // Handle different response structures
       const usersData = response?.results || [];
       const total = response?.total || 0;
       const page = response?.page || 1;
       const totalPages = response?.total_pages || 1;
-      
+
       setUsers(Array.isArray(usersData) ? usersData : []);
       setTotalUsers(total);
       setCurrentPage(page);
       setTotalPages(totalPages);
-    } catch (error) {
-      console.error('Failed to fetch users:', error);
+    } catch (err) {
+      console.error('Failed to fetch users:', err);
       setUsers([]);
       setTotalUsers(0);
       setCurrentPage(1);
       setTotalPages(1);
+      setError('Users could not be loaded. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -100,17 +123,36 @@ export default function UserManagement() {
     fetchUsers();
   }, [fetchUsers]);
 
-  const handleRoleChange = async (userId: number, _newRole: 'admin' | 'student') => {
+  const handleRoleChange = async (userId: string, role: UserRole) => {
     try {
-      await adminApi.updateUserStatus(userId, 'active');
+      setError(null);
+      await adminApi.updateUserRole(userId, role);
       setEditDialogOpen(false);
+      setSelectedUser(null);
       fetchUsers();
-    } catch (error) {
-      console.error('Failed to update user role:', error);
+    } catch (err) {
+      console.error('Failed to update user role:', err);
+      setError('Failed to update the user role. Please try again.');
     }
   };
 
-  const handleStatusChange = async (userId: number, action: 'suspend' | 'activate') => {
+  const handleCreateUser = async () => {
+    try {
+      setCreatingUser(true);
+      setError(null);
+      await adminApi.createUser(newUser);
+      setAddDialogOpen(false);
+      setNewUser(emptyNewUser);
+      fetchUsers();
+    } catch (err) {
+      console.error('Failed to create user:', err);
+      setError('Failed to create the user. Check the fields and try again.');
+    } finally {
+      setCreatingUser(false);
+    }
+  };
+
+  const handleStatusChange = async (userId: string, action: 'suspend' | 'activate') => {
     try {
       if (action === 'suspend') {
         await adminApi.suspendUser(userId, 'Admin action');
@@ -165,6 +207,12 @@ export default function UserManagement() {
           </Typography>
         </Box>
 
+        {error && (
+          <Alert severity="error" onClose={() => setError(null)}>
+            {error}
+          </Alert>
+        )}
+
         {/* Filters */}
         <Card className="card-surface" sx={{ mb: 0 }}>
           <CardContent>
@@ -210,10 +258,8 @@ export default function UserManagement() {
                     onChange={(e) => handleFilterChange('status', e.target.value)}
                   >
                     <MenuItem value="">All Status</MenuItem>
-                    <MenuItem value="all">All</MenuItem>
                     <MenuItem value="active">Active</MenuItem>
                     <MenuItem value="inactive">Inactive</MenuItem>
-                    <MenuItem value="pending">Pending</MenuItem>
                   </Select>
                 </FormControl>
               </Box>
@@ -239,7 +285,7 @@ export default function UserManagement() {
               <Button
                 variant="contained"
                 startIcon={<PersonAdd />}
-                onClick={() => { /* Add user logic */ }}
+                onClick={() => setAddDialogOpen(true)}
               >
                 Add User
               </Button>
@@ -314,7 +360,8 @@ export default function UserManagement() {
                             aria-label={`Edit ${user.username}`}
                             onClick={() => {
                               setSelectedUser(user);
-                              setNewRole((user.user_type === 'admin' ? 'admin' : 'student'));
+                              const role = user.user_type;
+                              setNewRole(role === 'admin' || role === 'customer' || role === 'student' ? role : 'student');
                               setEditDialogOpen(true);
                             }}
                           >
@@ -378,9 +425,10 @@ export default function UserManagement() {
               <InputLabel>Role</InputLabel>
               <Select
                 value={newRole}
-                onChange={(e) => setNewRole(e.target.value as 'admin' | 'student')}
+                onChange={(e) => setNewRole(e.target.value as UserRole)}
               >
                 <MenuItem value="student">Student</MenuItem>
+                <MenuItem value="customer">Customer</MenuItem>
                 <MenuItem value="admin">Admin</MenuItem>
               </Select>
             </FormControl>
@@ -392,6 +440,75 @@ export default function UserManagement() {
               variant="contained"
             >
               Update Role
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Add User Dialog */}
+        <Dialog open={addDialogOpen} onClose={() => setAddDialogOpen(false)} fullWidth maxWidth="sm">
+          <DialogTitle>Add User</DialogTitle>
+          <DialogContent>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+              <TextField
+                label="Username"
+                required
+                fullWidth
+                value={newUser.username}
+                onChange={(e) => setNewUser(prev => ({ ...prev, username: e.target.value }))}
+              />
+              <TextField
+                label="Email"
+                type="email"
+                required
+                fullWidth
+                value={newUser.email}
+                onChange={(e) => setNewUser(prev => ({ ...prev, email: e.target.value }))}
+              />
+              <Box sx={{ display: 'flex', gap: 2 }}>
+                <TextField
+                  label="First name"
+                  fullWidth
+                  value={newUser.first_name}
+                  onChange={(e) => setNewUser(prev => ({ ...prev, first_name: e.target.value }))}
+                />
+                <TextField
+                  label="Last name"
+                  fullWidth
+                  value={newUser.last_name}
+                  onChange={(e) => setNewUser(prev => ({ ...prev, last_name: e.target.value }))}
+                />
+              </Box>
+              <FormControl fullWidth>
+                <InputLabel>Role</InputLabel>
+                <Select
+                  value={newUser.user_type}
+                  label="Role"
+                  onChange={(e) => setNewUser(prev => ({ ...prev, user_type: e.target.value as UserRole }))}
+                >
+                  <MenuItem value="student">Student</MenuItem>
+                  <MenuItem value="customer">Customer</MenuItem>
+                  <MenuItem value="admin">Admin</MenuItem>
+                </Select>
+              </FormControl>
+              <TextField
+                label="Password"
+                type="password"
+                required
+                fullWidth
+                helperText="Required by the backend when creating a user."
+                value={newUser.password}
+                onChange={(e) => setNewUser(prev => ({ ...prev, password: e.target.value }))}
+              />
+            </Box>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setAddDialogOpen(false)}>Cancel</Button>
+            <Button
+              onClick={handleCreateUser}
+              variant="contained"
+              disabled={creatingUser || !newUser.username || !newUser.email || !newUser.password}
+            >
+              {creatingUser ? 'Creating...' : 'Create User'}
             </Button>
           </DialogActions>
         </Dialog>

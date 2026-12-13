@@ -1,97 +1,111 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, Box } from '@mui/material';
 import { ShoppingCart, Heart, Store, TrendingUp, Plus, Eye } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import ordersApiService from '@/services/api/orders';
 import { productsApiService } from '@/services/api/products';
 import { marketplaceApiService } from '@/services/api/marketplace';
 import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDashboard';
-
-interface RecentOrder {
-  id?: number;
-  total_amount?: number | string;
-  status?: string;
-  created_at?: string;
-  items?: Array<{ product_name?: string }>;
-}
-
-interface RecentListing {
-  id?: number;
-  title?: string;
-  price?: number;
-  status?: string;
-  created_at?: string;
-  imageUrl?: string;
-  condition?: string;
-}
+import { fetchAllOrders } from './orderTotals';
 
 interface CustomerStats {
   totalOrders: number;
   totalSpent: number;
   activeListings: number;
   wishlistItems: number;
-  cartItems: number;
-  recentOrders: RecentOrder[];
-  recentListings: RecentListing[];
+  recentOrders: Array<{
+    id?: number;
+    total_amount?: number | string;
+    status?: string;
+    created_at?: string;
+    items?: Array<{ product_name?: string }>;
+  }>;
+  recentListings: Array<{
+    id?: number;
+    title?: string;
+    price?: number;
+    isActive?: boolean;
+    createdAt?: string;
+    imageUrl?: string;
+  }>;
 }
 
 export const CustomerDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
+  const [fatalError, setFatalError] = useState<string | null>(null);
+  const [partialErrors, setPartialErrors] = useState<string[]>([]);
   const [stats, setStats] = useState<CustomerStats>({
     totalOrders: 0,
     totalSpent: 0,
     activeListings: 0,
     wishlistItems: 0,
-    cartItems: 0,
     recentOrders: [],
     recentListings: []
   });
   const router = useRouter();
 
-  useEffect(() => {
-    const fetchCustomerData = async () => {
-      try {
-        setLoading(true);
-        const [orders, products, wishlist, cart] = await Promise.all([
-          ordersApiService.getOrders({ per_page: 5 }),
-          productsApiService.getMyProducts({ page: 1 }),
-          marketplaceApiService.getWishlist(),
-          marketplaceApiService.getCart()
-        ]);
+  const fetchCustomerData = useCallback(async () => {
+    setLoading(true);
+    setFatalError(null);
+    setPartialErrors([]);
 
-        const totalSpent = orders.data?.reduce((sum, order) => sum + Number(order.total_amount || 0), 0) || 0;
+    const [ordersResult, productsResult, wishlistResult] = await Promise.allSettled([
+      fetchAllOrders(),
+      productsApiService.getMyProducts({ page: 1 }),
+      marketplaceApiService.getWishlist()
+    ]);
 
-        setStats({
-          totalOrders: orders.meta?.total || 0,
-          totalSpent,
-          activeListings: Array.isArray(products) ? products.length : 0,
-          wishlistItems: Array.isArray(wishlist) ? wishlist.length : 0,
-          cartItems: Array.isArray(cart) ? cart.length : 0,
-          recentOrders: orders.data?.slice(0, 3) || [],
-          recentListings: Array.isArray(products) ? products.slice(0, 3) : []
-        });
-      } catch (error) {
-        console.error('Failed to fetch customer dashboard data:', error);
-        // Set default empty stats to prevent crashes
-        setStats({
-          totalOrders: 0,
-          totalSpent: 0,
-          activeListings: 0,
-          wishlistItems: 0,
-          cartItems: 0,
-          recentOrders: [],
-          recentListings: []
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
+    const errors: string[] = [];
+    if (ordersResult.status === 'rejected') {
+      console.error('Failed to fetch customer orders:', ordersResult.reason);
+      errors.push('Your orders could not be loaded.');
+    }
+    if (productsResult.status === 'rejected') {
+      console.error('Failed to fetch customer listings:', productsResult.reason);
+      errors.push('Your listings could not be loaded.');
+    }
+    if (wishlistResult.status === 'rejected') {
+      console.error('Failed to fetch wishlist:', wishlistResult.reason);
+      errors.push('Your wishlist could not be loaded.');
+    }
 
-    fetchCustomerData();
+    if (
+      ordersResult.status === 'rejected' &&
+      productsResult.status === 'rejected' &&
+      wishlistResult.status === 'rejected'
+    ) {
+      setFatalError('Could not load your dashboard. Check your connection and try again.');
+      setLoading(false);
+      return;
+    }
+
+    const orders = ordersResult.status === 'fulfilled' ? ordersResult.value : null;
+    const listings = productsResult.status === 'fulfilled' ? productsResult.value.results : [];
+    const wishlist = wishlistResult.status === 'fulfilled' ? wishlistResult.value : [];
+
+    const totalSpent = orders?.orders.reduce(
+      (sum, order) => sum + Number(order.total_amount || 0),
+      0
+    ) ?? 0;
+
+    setStats({
+      totalOrders: orders?.total ?? 0,
+      totalSpent,
+      activeListings: listings.filter(listing => listing.isActive).length,
+      wishlistItems: Array.isArray(wishlist) ? wishlist.length : 0,
+      recentOrders: orders?.orders.slice(0, 3) ?? [],
+      recentListings: listings.slice(0, 3)
+    });
+    setPartialErrors(errors);
+    setLoading(false);
   }, []);
 
-  const statCards: StatCard[] = [
+  useEffect(() => {
+    fetchCustomerData();
+  }, [fetchCustomerData]);
+
+  const statCards: StatCard[] = useMemo(() => [
     {
       title: 'Total Orders',
       value: stats.totalOrders,
@@ -116,7 +130,7 @@ export const CustomerDashboard: React.FC = () => {
       icon: <Heart size={24} />,
       color: 'error.light'
     }
-  ];
+  ], [stats]);
 
   const quickActions: QuickAction[] = [
     {
@@ -151,7 +165,7 @@ export const CustomerDashboard: React.FC = () => {
         subtitle: order.items?.[0]?.product_name || 'Multiple items',
         date: order.created_at,
         status: order.status,
-        amount: Number(order.total_amount)
+        amount: order.total_amount == null ? undefined : Number(order.total_amount)
       })),
       emptyMessage: 'No orders yet. Start shopping!',
       viewAllAction: () => router.push('/dashboard/orders'),
@@ -162,9 +176,9 @@ export const CustomerDashboard: React.FC = () => {
       items: stats.recentListings.map(listing => ({
         id: listing.id,
         title: listing.title,
-        subtitle: `Ksh ${listing.price?.toLocaleString()}`,
-        date: listing.created_at,
-        status: listing.condition || 'active',
+        subtitle: `Ksh ${Number(listing.price ?? 0).toLocaleString()}`,
+        date: listing.createdAt,
+        status: listing.isActive ? 'active' : 'inactive',
         imageUrl: listing.imageUrl
       })),
       emptyMessage: 'No listings yet. Start selling!',
@@ -173,15 +187,28 @@ export const CustomerDashboard: React.FC = () => {
     }
   ];
 
+  const partialErrorContent = partialErrors.length > 0 ? (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+      {partialErrors.map(message => (
+        <Alert key={message} severity="warning">
+          {message}
+        </Alert>
+      ))}
+    </Box>
+  ) : undefined;
+
   return (
     <BaseDashboard
       title="My Dashboard"
       subtitle="Welcome back! Here's your marketplace overview"
       icon={<Store className="mr-2 text-primary" />}
       loading={loading}
+      error={fatalError}
+      onRetry={fetchCustomerData}
       statCards={statCards}
       quickActions={quickActions}
       sections={sections}
+      customContent={partialErrorContent}
     />
   );
 };

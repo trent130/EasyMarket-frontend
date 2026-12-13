@@ -150,7 +150,15 @@ const transformProduct = (apiProduct: any): Product => {
         categoryName: category.name || apiProduct.category_name || '',
         imageUrl: apiProduct.image_url || apiProduct.image || '/placeholder.jpg',
         image: apiProduct.image || apiProduct.image_url,
-        isActive: apiProduct.is_active ?? true,
+        isActive: apiProduct.is_active ?? (apiProduct.status ? apiProduct.status === 'active' : true),
+        status: apiProduct.status
+            ?? (apiProduct.is_draft
+                ? 'draft'
+                : apiProduct.is_active === false
+                    ? 'inactive'
+                    : apiProduct.is_active === true
+                        ? 'active'
+                        : undefined),
         student: normalizeStudent(apiProduct),
         isWishlisted: apiProduct.is_wishlisted || false,
         availableStock: toNumber(apiProduct.available_stock),
@@ -174,6 +182,13 @@ export interface ProductSearchApiFilters {
     in_stock?: boolean;
     page?: number;
     page_size?: number;
+}
+
+export interface MyProductsPage {
+    results: Product[];
+    count: number;
+    next: string | null;
+    previous: string | null;
 }
 
 export const productsApiService = {
@@ -269,11 +284,27 @@ export const productsApiService = {
     },
 
     // ========== MY PRODUCTS ==========
-    async getMyProducts(_params?: { status?: string; page?: number }): Promise<Product[]> {
+    async getMyProducts(params?: {
+        status?: string;
+        search?: string;
+        category?: number;
+        page?: number;
+        page_size?: number;
+    }): Promise<MyProductsPage> {
         try {
-            const response = await productsApi.getMyProducts();
-            const products = ensureArray(response);
-            return products.map(transformProduct);
+            const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCTS, { params });
+            const raw = response.data;
+            const products = ensureArray(raw);
+            const page = raw && typeof raw === 'object' && !Array.isArray(raw)
+                ? raw as { count?: unknown; next?: unknown; previous?: unknown }
+                : null;
+
+            return {
+                results: products.map(transformProduct),
+                count: typeof page?.count === 'number' ? page.count : products.length,
+                next: typeof page?.next === 'string' ? page.next : null,
+                previous: typeof page?.previous === 'string' ? page.previous : null,
+            };
         } catch (error) {
             throw handleApiError(error);
         }

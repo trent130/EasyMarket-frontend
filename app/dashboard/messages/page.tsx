@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { 
   MessageCircle, 
   Clock, 
@@ -34,31 +34,34 @@ type FilterType = 'all' | 'unread';
 export default function MessageList() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filter, setFilter] = useState<FilterType>('all');
   const router = useRouter();
 
-  useEffect(() => {
-    const loadConversations = async () => {
-      try {
-        setLoading(true);
-        const conversationsData = await messagesApi.getConversations();
-        if (Array.isArray(conversationsData)) {
-          setConversations(conversationsData);
-        } else {
-          console.warn('Conversations API returned non-array data:', conversationsData);
-          setConversations([]);
-        }
-      } catch (e: unknown) {
-        console.error('Failed to load conversations:', e);
+  const loadConversations = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const conversationsData = await messagesApi.getConversations();
+      if (Array.isArray(conversationsData)) {
+        setConversations(conversationsData);
+      } else {
+        console.warn('Conversations API returned non-array data:', conversationsData);
         setConversations([]);
-      } finally {
-        setLoading(false);
       }
-    };
-
-    loadConversations();
+    } catch (e: unknown) {
+      console.error('Failed to load conversations:', e);
+      setConversations([]);
+      setError('Your conversations could not be loaded. Check your connection and try again.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadConversations();
+  }, [loadConversations]);
 
   const handleMarkAsRead = async (conversationId: number, e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -214,7 +217,17 @@ export default function MessageList() {
 
       {/* Conversations List */}
       <div className="space-y-2">
-        {filteredConversations.length === 0 ? (
+        {error ? (
+          <Card className="card-surface">
+            <CardContent className="p-8 text-center">
+              <h3 className="text-lg font-semibold text-foreground mb-2">Unable to load conversations</h3>
+              <p className="text-muted-foreground mb-4">{error}</p>
+              <Button variant="outline" size="sm" onClick={loadConversations}>
+                Retry
+              </Button>
+            </CardContent>
+          </Card>
+        ) : filteredConversations.length === 0 ? (
           <Card className="card-surface">
             <CardContent className="p-8 text-center">
               <div className="inline-flex p-3 bg-muted rounded-full mb-3">

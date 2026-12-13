@@ -11,7 +11,10 @@ export const adminApi = {
     apiClient.get<AdminDashboardData>('/admin/dashboard/').then(response => response.data),
 
   // User Management
-  getUsers: async (filters?: UserManagementFilters): Promise<{
+  getUsers: async (filters?: Omit<UserManagementFilters, 'user_type'> & {
+    user_type?: 'admin' | 'student' | 'customer' | '';
+    is_active?: boolean;
+  }): Promise<{
     results: AdminUser[];
     total: number;
     page: number;
@@ -26,17 +29,44 @@ export const adminApi = {
     return response.data;
   },
 
-  updateUserStatus: (userId: number, status: string): Promise<void> =>
+  createUser: async (user: {
+    username: string;
+    email: string;
+    first_name?: string;
+    last_name?: string;
+    user_type: 'admin' | 'student' | 'customer';
+    password: string;
+  }): Promise<AdminUser> => {
+    try {
+      const response = await apiClient.post<AdminUser>("/admin/users/", user);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  updateUserRole: async (
+    userId: string,
+    role: 'admin' | 'student' | 'customer'
+  ): Promise<void> => {
+    try {
+      await apiClient.patch(`/admin/users/${userId}/`, { user_type: role });
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  updateUserStatus: (userId: string, status: string): Promise<void> =>
     apiClient.put<void>(`/admin/users/${userId}/status/`, { status }).then(() => { }),
 
-  suspendUser: async (userId: number, reason: string): Promise<any> => {
+  suspendUser: async (userId: string, reason: string): Promise<any> => {
     const response = await apiClient.post(`/admin/users/${userId}/suspend/`, {
       reason,
     });
     return response.data;
   },
 
-  activateUser: async (userId: number): Promise<any> => {
+  activateUser: async (userId: string): Promise<any> => {
     const response = await apiClient.post(`/admin/users/${userId}/activate/`);
     return response.data;
   },

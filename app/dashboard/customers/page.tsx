@@ -19,6 +19,7 @@ import { LoadingState as LoadingSpinner } from "@/components/LoadingState";
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<CustomerFilters>({
     page: 1,
     per_page: 10,
@@ -35,11 +36,19 @@ export default function CustomersPage() {
   const fetchCustomers = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await customersApi.getCustomers(filters);
+      setError(null);
+      // The admin users endpoint accepts user_type; request only buyers here.
+      const response = await customersApi.getCustomers({
+        ...filters,
+        user_type: "customer",
+      });
       setCustomers(response.data);
       setMeta(response.meta);
-    } catch (error: unknown) {
-      console.error("Failed to fetch customers:", error);
+    } catch (err: unknown) {
+      console.error("Failed to fetch customers:", err);
+      setCustomers([]);
+      setMeta({ current_page: 1, last_page: 1, per_page: filters.per_page ?? 10, total: 0 });
+      setError("Customers could not be loaded. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -86,6 +95,14 @@ export default function CustomersPage() {
           {loading ? (
             <div className="flex justify-center items-center h-64">
               <LoadingSpinner />
+            </div>
+          ) : error ? (
+            <div className="rounded-2xl border border-border p-8 text-center">
+              <p className="text-foreground font-medium mb-2">Unable to load customers</p>
+              <p className="text-sm text-muted-foreground mb-4">{error}</p>
+              <Button variant="outline" size="sm" onClick={fetchCustomers}>
+                Retry
+              </Button>
             </div>
           ) : (
             <>
@@ -148,31 +165,25 @@ export default function CustomersPage() {
                           <span className="sr-only">{filters.sort_by === "created_at" ? `, sorted ${filters.sort_order}ending` : ", sort"}</span>
                         </button>
                       </TableHead>
-                      <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
+                    {customers.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                          No customers found.
+                        </TableCell>
+                      </TableRow>
+                    )}
                     {customers.map((customer) => (
                       <TableRow key={customer.id}>
                         <TableCell>
                           <div className="font-medium">{customer.name}</div>
-                          {customer.phone && (
-                            <div className="text-sm text-muted-foreground">{customer.phone}</div>
-                          )}
                         </TableCell>
                         <TableCell>{customer.email}</TableCell>
                         <TableCell>{customer.total_orders}</TableCell>
                         <TableCell>{`Ksh ${customer.total_spent.toLocaleString()}`}</TableCell>
                         <TableCell>{format(new Date(customer.created_at), "MMM d, yyyy")}</TableCell>
-                        <TableCell>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => (window.location.href = `/dashboard/customers/${customer.id}`)}
-                          >
-                            View Details
-                          </Button>
-                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
