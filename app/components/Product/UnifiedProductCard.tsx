@@ -22,7 +22,7 @@ import {
     Chip
 } from '@mui/material';
 import { Favorite, Chat } from '@mui/icons-material';
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { marketplaceApiService } from '@/services/api/marketplace';
 import { Product } from "@/types/product";
 
@@ -53,7 +53,6 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   const [message, setMessage] = useState('');
   const [pendingAction, setPendingAction] = useState<'cart' | 'wishlist' | null>(null);
   const { addToCart } = useAppContext();
-  const { toast } = useToast();
   const router = useRouter();
 
   // Simple variant for TrendingProducts/FeaturedProducts - render after hooks
@@ -71,23 +70,14 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
       if (product.availableStock && product.availableStock > 0) {
         // Use context's addToCart which now calls the API
         await addToCart(product);
-        toast({
-          title: "Added to cart",
+        toast.success("Added to cart", {
           description: `${product.title} has been added to your cart.`,
         });
       } else {
-        toast({
-          title: "Out of Stock",
-          description: "This product is currently out of stock.",
-          variant: "destructive",
-        });
+        toast.error("Out of Stock", { description: "This product is currently out of stock." });
       }
     } catch {
-      toast({
-        title: "Error",
-        description: "Failed to add product to cart. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("Error", { description: "Failed to add product to cart. Please try again." });
     } finally {
       setPendingAction(null);
     }
@@ -107,25 +97,19 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
         if (item) {
           await marketplaceApiService.removeFromWishlist(item.id);
           setIsWishlisted(false);
-          toast({
-            title: "Removed from wishlist",
+          toast.success("Removed from wishlist", {
             description: `${product.title} has been removed from your wishlist.`,
           });
         }
       } else {
         await marketplaceApiService.addToWishlist(product.id);
         setIsWishlisted(true);
-        toast({
-          title: "Added to wishlist",
+        toast.success("Added to wishlist", {
           description: `${product.title} has been added to your wishlist.`,
         });
       }
     } catch {
-      toast({
-        title: "Error",
-        description: "Failed to update wishlist. Please try again.",
-        variant: "destructive",
-      });
+      toast.error("Error", { description: "Failed to update wishlist. Please try again." });
     } finally {
       setPendingAction(null);
     }
@@ -134,10 +118,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   const handleSendMessage = () => {
     setShowChat(false);
     setMessage('');
-    toast({
-      title: "Message sent",
-      description: "Your message has been sent to the seller.",
-    });
+    toast("Message sent", { description: "Your message has been sent to the seller." });
   };
 
   // Safely access product properties with fallbacks

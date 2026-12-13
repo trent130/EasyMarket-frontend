@@ -20,7 +20,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { useRouter } from "next/navigation";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
 export default function CartPage() {
   const router = useRouter();
@@ -31,7 +31,6 @@ export default function CartPage() {
   const [cartError, setCartError] = useState<string | null>(null);
   const [pendingItem, setPendingItem] = useState<number | string | null>(null);
   const checkoutInProgress = useRef(false);
-  const { toast } = useToast();
 
   useEffect(() => {
     loadCart();
@@ -71,14 +70,10 @@ export default function CartPage() {
       setCart((prevCart) =>
         Array.isArray(prevCart) ? prevCart.filter((item) => item.id !== id && item.product.id !== id) : []
       );
-      toast({ description: "Product removed from cart." });
+      toast.success("Product removed from cart.");
     } catch (e: unknown) {
       console.error("Failed to remove item from cart:", e);
-      toast({
-        variant: "destructive",
-        title: "Could not remove item",
-        description: "Please try again.",
-      });
+      toast.error("Could not remove item", { description: "Please try again." });
     } finally {
       setPendingItem(null);
     }
@@ -110,14 +105,10 @@ export default function CartPage() {
             )
           : []
       );
-      toast({ description: "Cart quantity updated." });
+      toast.success("Cart quantity updated.");
     } catch (e: unknown) {
       console.error("Failed to update cart quantity:", e);
-      toast({
-        variant: "destructive",
-        title: "Could not update quantity",
-        description: "Please try again.",
-      });
+      toast.error("Could not update quantity", { description: "Please try again." });
     } finally {
       setPendingItem(null);
     }

@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { marketplaceApiService } from "@/services/api/marketplace";
 import { productsApiService } from "@/services/api/products";
 import { Category, Product, ProductSearchFilters } from "@/types/product";
@@ -30,7 +30,6 @@ function SearchPageContent() {
   });
   const [showFilters, setShowFilters] = useState(false);
   const [pendingAction, setPendingAction] = useState<string | null>(null);
-  const { toast } = useToast();
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -109,16 +108,10 @@ function SearchPageContent() {
     setPendingAction(`cart-${product.id}`);
     try {
       await marketplaceApiService.addToCart({ product: product.id, quantity: 1 });
-      toast({
-        description: "Product added to cart successfully.",
-      });
+      toast.success("Product added to cart successfully.");
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to add to cart";
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: errorMessage,
-      });
+      toast.error("Uh oh! Something went wrong.", { description: errorMessage });
     } finally {
       setPendingAction(null);
     }
@@ -128,16 +121,10 @@ function SearchPageContent() {
     setPendingAction(`wishlist-${product.id}`);
     try {
       await marketplaceApiService.addToWishlist(product.id);
-      toast({
-        description: "Product added to wishlist successfully.",
-      });
+      toast.success("Product added to wishlist successfully.");
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to add to wishlist";
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: errorMessage,
-      });
+      toast.error("Uh oh! Something went wrong.", { description: errorMessage });
     } finally {
       setPendingAction(null);
     }

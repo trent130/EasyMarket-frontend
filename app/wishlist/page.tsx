@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { marketplaceApiService } from "@/services/api/marketplace";
 import { WishlistItem } from "@/types/api";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,6 @@ import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 export default function WishlistPage() {
   const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
 
   useEffect(() => {
     const fetchWishlist = async () => {
@@ -40,32 +39,20 @@ export default function WishlistPage() {
     try {
       await marketplaceApiService.removeFromWishlist(itemId);
       setWishlistItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
-      toast({
-        description: "Product removed from wishlist.",
-      });
+      toast.success("Product removed from wishlist.");
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to remove product from wishlist";
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: errorMessage,
-      });
+      toast.error("Error", { description: errorMessage });
     }
   };
 
   const handleAddToCart = async (productId: number) => {
     try {
       await marketplaceApiService.addToCart({ product: productId, quantity: 1 });
-      toast({
-        description: "Product added to cart.",
-      });
+      toast.success("Product added to cart.");
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to add product to cart";
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: errorMessage,
-      });
+      toast.error("Error", { description: errorMessage });
     }
   };
 
