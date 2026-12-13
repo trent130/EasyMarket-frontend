@@ -153,9 +153,9 @@ export const authApiService = {
     }
   },
 
-  async resetPassword(token: string, password: string): Promise<{ message: string }> {
+  async resetPassword(token: string, password: string, confirmPassword: string): Promise<{ message: string }> {
     try {
-      const response = await authApi.resetPassword(token, password);
+      const response = await authApi.resetPassword(token, password, confirmPassword);
       return response;
     } catch (error) {
       throw handleApiError(error);
