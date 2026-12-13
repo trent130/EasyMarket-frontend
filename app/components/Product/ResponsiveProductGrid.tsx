@@ -19,7 +19,7 @@ export default function ResponsiveProductGrid({ products }: ResponsiveProductGri
       className="product-grid-container"
       sx={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))',
         gap: { xs: 2, sm: 3 },
         alignItems: 'stretch',
         width: '100%',
