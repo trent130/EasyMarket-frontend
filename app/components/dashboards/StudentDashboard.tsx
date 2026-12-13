@@ -180,7 +180,7 @@ export const StudentDashboard: React.FC = () => {
         subtitle: order.items?.[0]?.product_name || 'Multiple items',
         date: order.created_at,
         status: order.status,
-        amount: Number(order.total_amount)
+        amount: order.total_amount == null ? undefined : Number(order.total_amount)
       })),
       emptyMessage: 'No orders yet. Start shopping for textbooks!',
       viewAllAction: () => router.push('/dashboard/orders'),
