@@ -76,8 +76,10 @@ const activityUserLabel = (activity: RecentActivityItem): string => {
   if (user && typeof user === 'object') {
     return user.username || user.email || activity.user_name || 'Customer';
   }
-  if (typeof user === 'string' && user) return user;
+  // AdminOrderSerializer currently sends `user` as the user's UUID plus `user_name`;
+  // prefer the readable name over the raw id.
   if (activity.user_name) return activity.user_name;
+  if (typeof user === 'string' && user) return user;
   if (typeof user === 'number') return `User #${user}`;
   return 'Customer';
 };
@@ -213,7 +215,7 @@ export const AdminDashboard: React.FC = () => {
         subtitle: activityUserLabel(activity),
         date: activity.created_at,
         status: activity.status,
-        amount: Number(activity.total_amount)
+        amount: activity.total_amount == null ? undefined : Number(activity.total_amount)
       })),
       emptyMessage: 'No recent activity',
       viewAllAction: () => router.push('/dashboard/orders'),
