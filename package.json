@@ -54,6 +54,7 @@
     "zxcvbn": "^4.4.2"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
     "@next/bundle-analyzer": "^15.5.29",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -66,7 +67,7 @@
     "@types/zxcvbn": "^4.4.5",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9.0.0",
-    "eslint-config-next": "15.1.6",
+    "eslint-config-next": "^15.5.29",
     "jsdom": "^31.2.0",
     "postcss": "^8.5.18",
     "tailwindcss": "^3.4.17",
@@ -77,10 +78,7 @@
     "vitest": "^5.1.2"
   },
   "resolutions": {
-    "lodash": "^4.18.1",
-    "postcss": "^8.5.18",
-    "protobufjs": "^7.6.6",
-    "sharp": "^0.35.6"
+    "postcss": "^8.5.18"
   },
   "main": "index.js",
   "repository": "git@github.com-personal:trent130/Easymarket-frontend.git",
