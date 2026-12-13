@@ -3,21 +3,33 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import { UserRole } from '@/types/common';
+import { effectiveRole } from '@/utils/roles';
 import {
   LayoutDashboard, Package, ShoppingCart, MessageSquare,
   Users, Settings, BookOpen, TrendingUp, Calendar, LogOut,
+  type LucideIcon,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-export const dashboardLinks = [
+interface DashboardLink {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  roles?: UserRole[];
+}
+
+// Role map for the dashboard navigation: a link without `roles` is shown to
+// every signed-in user, otherwise only to the listed roles.
+export const dashboardLinks: DashboardLink[] = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/dashboard/my-product', label: 'My Products', icon: Package },
+  { href: '/dashboard/my-product', label: 'My Products', icon: Package, roles: ['student'] },
   { href: '/dashboard/orders', label: 'Orders', icon: ShoppingCart },
-  { href: '/dashboard/textbooks', label: 'Textbooks', icon: BookOpen },
+  { href: '/dashboard/textbooks', label: 'Textbooks', icon: BookOpen, roles: ['student'] },
   { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
-  { href: '/dashboard/analytics', label: 'Analytics', icon: TrendingUp },
-  { href: '/dashboard/calendar', label: 'Calendar', icon: Calendar },
-  { href: '/dashboard/users', label: 'Users', icon: Users, adminOnly: true },
+  { href: '/dashboard/analytics', label: 'Analytics', icon: TrendingUp, roles: ['admin'] },
+  { href: '/dashboard/calendar', label: 'Calendar', icon: Calendar, roles: ['student'] },
+  { href: '/dashboard/users', label: 'Users', icon: Users, roles: ['admin'] },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -25,7 +37,7 @@ export function DashboardSidebar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const router = useRouter();
-  const isAdmin = user?.user_type === 'admin';
+  const role = effectiveRole(user);
 
   const handleLogout = async () => {
     await logout();
@@ -56,8 +68,8 @@ export function DashboardSidebar() {
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-0.5">
-        {dashboardLinks.map(({ href, label, icon: Icon, adminOnly }) => {
-          if (adminOnly && !isAdmin) return null;
+        {dashboardLinks.map(({ href, label, icon: Icon, roles }) => {
+          if (roles && !roles.includes(role)) return null;
           const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(href));
           return (
             <Link

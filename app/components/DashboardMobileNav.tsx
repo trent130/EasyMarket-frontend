@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { effectiveRole } from '@/utils/roles';
 import { dashboardLinks } from '@/components/DashboardSidebar';
 import {
   Sheet,
@@ -22,7 +23,7 @@ export function DashboardMobileNav({ open, onOpenChange }: DashboardMobileNavPro
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
-  const isAdmin = user?.user_type === 'admin';
+  const role = effectiveRole(user);
 
   const handleLogout = async () => {
     await logout();
@@ -41,8 +42,8 @@ export function DashboardMobileNav({ open, onOpenChange }: DashboardMobileNavPro
 
           <nav aria-label="Dashboard navigation" className="flex-1 overflow-y-auto px-3 py-4">
             <div className="space-y-1">
-              {dashboardLinks.map(({ href, label, icon: Icon, adminOnly }) => {
-                if (adminOnly && !isAdmin) return null;
+              {dashboardLinks.map(({ href, label, icon: Icon, roles }) => {
+                if (roles && !roles.includes(role)) return null;
                 const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(`${href}/`));
 
                 return (
