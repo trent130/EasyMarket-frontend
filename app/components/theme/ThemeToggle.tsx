@@ -32,7 +32,7 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
         aria-label="Toggle color theme"
         disabled
         sx={{
-          transition: 'transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+          transition: 'transform var(--motion-fast) var(--ease-standard)',
           opacity: 0.5,
         }}
       >
@@ -52,9 +52,14 @@ export default function ThemeToggle({ className }: ThemeToggleProps) {
         size="medium"
         aria-label={`Switch to ${currentTheme === 'dark' ? 'light' : 'dark'} mode`}
         sx={{
-          transition: 'transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1)',
-          '&:hover': {
-            transform: 'scale(1.05)',
+          transition: 'transform var(--motion-fast) var(--ease-standard)',
+          '&:active': {
+            transform: 'scale(0.97)',
+          },
+          '@media (hover: hover) and (pointer: fine)': {
+            '&:hover': {
+              transform: 'scale(1.05)',
+            },
           },
         }}
       >

@@ -2,6 +2,7 @@
 
 import { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export interface LoadingStateProps extends HTMLAttributes<HTMLDivElement> {
   variant?: 'spinner' | 'skeleton' | 'progress';
@@ -39,10 +40,7 @@ export const LoadingState = ({
         {...props}
       >
         {skeletons.map((_, idx) => (
-          <div
-            key={idx}
-            className="animate-pulse bg-muted/70 rounded h-4 w-full"
-          />
+          <Skeleton key={idx} className="h-4 w-full" />
         ))}
         <span className="sr-only">{label}</span>
       </div>
@@ -60,7 +58,7 @@ export const LoadingState = ({
         aria-label={label}
         {...props}
       >
-        <div className="h-full bg-primary animate-progress-indeterminate" />
+        <div className="h-full w-1/3 bg-primary animate-progress-indeterminate" />
       </div>
     );
   }
