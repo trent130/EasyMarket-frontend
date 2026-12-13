@@ -95,7 +95,7 @@ export default function TextbookExchange() {
   }, [searchTerm, subjectFilter, conditionFilter, exchangeFilter, sortBy]);
 
   const getConditionBadgeColor = (condition: string) => {
-    const colors = {
+    const colors: Record<string, string> = {
       'New': 'bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30',
       'Like New': 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30',
       'Very Good': 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30',
