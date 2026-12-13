@@ -281,3 +281,93 @@ export interface AppContextType {
     isAuthenticated: boolean;
     user: any;
 }
+
+/**
+ * Raw category payload from products.serializers.CategorySerializer
+ * (snake_case, as returned by the API).
+ */
+export interface ApiCategory {
+    id: number;
+    name: string;
+    slug: string;
+    description?: string;
+    image?: string | null;
+    product_count?: number;
+    is_active?: boolean;
+}
+
+/**
+ * Seller summary embedded in WishListItemSerializer responses.
+ */
+export interface ApiWishlistSeller {
+    id: number;
+    username: string;
+    first_name: string;
+    last_name: string;
+    date_joined: string;
+    products_count: number;
+    average_rating: number;
+}
+
+/**
+ * Raw variant payload from products.serializers.ProductVariantSerializer.
+ */
+export interface ApiProductVariant {
+    id: number;
+    name: string;
+    sku: string;
+    price_adjustment: string;
+    stock?: number;
+    reserved_stock?: number;
+    is_active?: boolean;
+    final_price?: number;
+    available_stock?: number;
+}
+
+/**
+ * Raw statistics payload from ProductDetailSerializer.get_statistics.
+ */
+export interface ApiProductStatistics {
+    total_sales: number;
+    total_revenue: number;
+    last_sale_date: string | null;
+    average_rating: number;
+    review_count: number;
+    views_count: number;
+}
+
+/**
+ * Raw product payload from the products/marketplace serializers (snake_case).
+ * The service-layer `transformProduct` helpers normalise it into `Product`.
+ */
+export interface ApiProduct {
+    id: number;
+    slug: string;
+    title?: string;
+    description?: string;
+    price: string;
+    category: number;
+    category_name?: string;
+    image_url?: string;
+    image?: string;
+    is_active?: boolean;
+    is_draft?: boolean;
+    status?: string;
+    student?: number | ProductSeller;
+    student_name?: string;
+    seller?: ApiWishlistSeller;
+    seller_user_id?: string | null;
+    is_wishlisted?: boolean;
+    available_stock?: number;
+    condition?: string;
+    created_at: string;
+    updated_at?: string;
+    average_rating?: number;
+    variants?: ApiProductVariant | ApiProductVariant[];
+    statistics?: ApiProductStatistics;
+    reviews?: ProductReviews;
+    views_count?: number;
+    total_sales?: number;
+    total_revenue?: number;
+    last_sale_date?: string;
+}
