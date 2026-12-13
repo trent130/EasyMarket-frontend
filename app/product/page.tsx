@@ -11,7 +11,7 @@ import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 
 function ProductListFallback() {
   return (
-    <div className="lg:col-span-3">
+    <div>
       <Skeleton className="mb-6 h-8 w-1/3 rounded-full" />
       <ProductGridSkeleton count={9} />
     </div>
@@ -45,24 +45,9 @@ export default function ProductsPage() {
       </section>
 
       <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <Suspense fallback={<ProductListFallback />}>
-            <div className="lg:col-span-3">
-              <ProductList />
-            </div>
-          </Suspense>
-          <div className="hidden lg:block">
-            <div className="card-surface rounded-3xl p-6">
-              <h3 className="text-lg font-semibold text-foreground">Need something specific?</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Use search and filters to zero in on your exact course materials or gear.
-              </p>
-              <Button className="mt-6 w-full" asChild>
-                <Link href="/search">Search listings</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
+        <Suspense fallback={<ProductListFallback />}>
+          <ProductList />
+        </Suspense>
       </div>
     </div>
   );
