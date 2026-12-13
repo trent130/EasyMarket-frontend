@@ -8,6 +8,7 @@ import { Folder, Package, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 
 const CategoryPage = () => {
@@ -34,7 +35,7 @@ const CategoryPage = () => {
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-48 rounded-3xl bg-muted/70 animate-pulse" />
+              <Skeleton key={i} className="h-48 rounded-3xl" />
             ))}
           </div>
         </div>

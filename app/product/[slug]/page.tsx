@@ -23,6 +23,7 @@ import { isValidSlug } from "@/utils/validation";
 import { productsApiService } from "@/services/api/products";
 import { ResponsiveProductImage } from "@/components/Product/ResponsiveProductImage";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 
 interface ProductDetailParams {
@@ -101,14 +102,14 @@ export default function ProductDetail() {
         <section className="bg-mesh">
           <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
             <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr,0.9fr]">
-              <div className="animate-pulse bg-muted rounded-2xl aspect-square w-full" />
-              <div className="animate-pulse flex flex-col gap-4 p-8">
-                <div className="bg-muted rounded-2xl h-4 w-24" />
-                <div className="bg-muted rounded-2xl h-10 w-3/4" />
-                <div className="bg-muted rounded-2xl h-6 w-1/3" />
-                <div className="bg-muted rounded-2xl h-8 w-1/4 mt-2" />
-                <div className="bg-muted rounded-2xl h-20 w-full mt-4" />
-                <div className="bg-muted rounded-2xl h-24 w-full mt-4" />
+              <Skeleton className="aspect-square w-full rounded-2xl" />
+              <div className="flex flex-col gap-4 p-8">
+                <Skeleton className="h-4 w-24 rounded-2xl" />
+                <Skeleton className="h-10 w-3/4 rounded-2xl" />
+                <Skeleton className="h-6 w-1/3 rounded-2xl" />
+                <Skeleton className="h-8 w-1/4 mt-2 rounded-2xl" />
+                <Skeleton className="h-20 w-full mt-4 rounded-2xl" />
+                <Skeleton className="h-24 w-full mt-4 rounded-2xl" />
               </div>
             </div>
           </div>
