@@ -156,7 +156,7 @@ export const AdminDashboard: React.FC = () => {
       title: 'Total Users',
       value: stats.totalUsers,
       icon: <People sx={{ fontSize: 24 }} />,
-      color: 'primary.light',
+      color: 'primary',
       change: formatChange(stats.userChange),
       changeType: stats.userChange === undefined ? 'neutral' : stats.userChange >= 0 ? 'positive' : 'negative'
     },
@@ -164,13 +164,13 @@ export const AdminDashboard: React.FC = () => {
       title: 'Total Orders',
       value: stats.totalOrders,
       icon: <ShoppingCart sx={{ fontSize: 24 }} />,
-      color: 'success.light'
+      color: 'success'
     },
     {
       title: 'Total Revenue',
       value: `Ksh ${stats.totalRevenue.toLocaleString()}`,
       icon: <TrendingUp sx={{ fontSize: 24 }} />,
-      color: 'secondary.light',
+      color: 'secondary',
       change: formatChange(stats.revenueChange),
       changeType: stats.revenueChange === undefined ? 'neutral' : stats.revenueChange >= 0 ? 'positive' : 'negative'
     },
@@ -178,7 +178,7 @@ export const AdminDashboard: React.FC = () => {
       title: 'Total Products',
       value: stats.totalProducts,
       icon: <Inventory sx={{ fontSize: 24 }} />,
-      color: 'warning.light'
+      color: 'warning'
     }
   ], [stats]);
 

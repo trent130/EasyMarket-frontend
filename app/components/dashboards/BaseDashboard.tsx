@@ -6,7 +6,6 @@ import {
   Card,
   CardContent,
   Typography,
-  CircularProgress,
   Button,
   Chip,
   Avatar,
@@ -14,6 +13,10 @@ import {
   Tooltip,
 } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { Inbox } from 'lucide-react';
+import { LoadingState } from '@/components/LoadingState';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from './ErrorState';
 
 // ============================================================================
 // Type Definitions
@@ -106,6 +109,19 @@ export interface BaseDashboardProps {
 // Sub-components (Memoized for performance)
 // ============================================================================
 
+/** Enter/Space activation for containers that carry role="button". */
+const handleActivationKey =
+  (onActivate?: () => void) =>
+  (event: React.KeyboardEvent<HTMLElement>) => {
+    if (!onActivate) return;
+    // Ignore keys bubbling from nested interactive elements.
+    if (event.target !== event.currentTarget) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onActivate();
+    }
+  };
+
 const StatCardSkeleton = memo(() => (
   <Card className="card-surface" sx={{ height: '100%' }}>
     <CardContent sx={{ p: 3 }}>
@@ -146,16 +162,26 @@ const StatCardComponent = memo<StatCard>(({
 
   return (
     <Card
-      className="card-surface"
+      className={`card-surface ${
+        onClick
+          ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          : ''
+      }`}
       sx={{
         height: '100%',
-        transition: 'all 0.3s ease-in-out',
+        transition:
+          'transform var(--motion-standard) var(--ease-standard), box-shadow var(--motion-standard) var(--ease-standard)',
         cursor: onClick ? 'pointer' : 'default',
-        '&:hover': {
-          transform: onClick ? 'translateY(-2px)' : 'none',
+        '@media (hover: hover) and (pointer: fine)': {
+          '&:hover': {
+            transform: onClick ? 'translateY(-2px)' : 'none',
+          },
         },
       }}
       onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? handleActivationKey(onClick) : undefined}
     >
       <CardContent sx={{ p: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -286,9 +312,12 @@ const RecentItemComponent = memo<RecentItem>(({
   onClick 
 }) => (
   <div
-    className={`flex items-center p-3 border border-border rounded-2xl bg-background/70 transition-[background-color,border-color,box-shadow,transform] duration-standard
-      ${onClick ? 'hover:border-primary/40 cursor-pointer active:scale-[0.99]' : ''}`}
+    className={`flex items-center p-3 border border-border rounded-2xl bg-background/70 transition-[background-color,border-color,box-shadow,transform] duration-standard ease-standard
+      ${onClick ? 'hover:border-primary/40 cursor-pointer active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' : ''}`}
     onClick={onClick}
+    role={onClick ? 'button' : undefined}
+    tabIndex={onClick ? 0 : undefined}
+    onKeyDown={onClick ? handleActivationKey(onClick) : undefined}
   >
     {imageUrl && (
       <Avatar
@@ -394,32 +423,25 @@ export const BaseDashboard: React.FC<BaseDashboardProps> = ({
   const spacing = useMemo(() => compactMode ? 1 : 1.5, [compactMode]);
   const cardPadding = useMemo(() => compactMode ? 2 : 3, [compactMode]);
 
-  // Show full-page loading only on initial load
+  // Show a content skeleton on initial load
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-        <CircularProgress size={48} />
+      <Box sx={{ width: '100%', maxWidth }}>
+        <LoadingState
+          variant="skeleton"
+          count={6}
+          className="min-h-[400px] flex-col gap-3"
+          aria-label="Loading dashboard"
+        />
       </Box>
     );
   }
 
   // Error state
-  if (error && onRetry) {
+  if (error) {
     return (
-      <Box 
-        display="flex" 
-        flexDirection="column" 
-        justifyContent="center" 
-        alignItems="center" 
-        minHeight="400px"
-        gap={2}
-      >
-        <Typography variant="h6" color="error">
-          {error}
-        </Typography>
-        <Button variant="contained" onClick={onRetry}>
-          Retry
-        </Button>
+      <Box sx={{ width: '100%', maxWidth }}>
+        <ErrorState title="Could not load dashboard" message={error} onRetry={onRetry} />
       </Box>
     );
   }
@@ -433,7 +455,7 @@ export const BaseDashboard: React.FC<BaseDashboardProps> = ({
               Dashboard
             </Typography>
             <Typography
-              variant={compactMode ? 'h5' : 'h4'}
+              variant={compactMode ? 'subtitle1' : 'h6'}
               gutterBottom
               sx={{ display: 'flex', alignItems: 'center', fontWeight: 600 }}
             >
@@ -550,17 +572,11 @@ export const BaseDashboard: React.FC<BaseDashboardProps> = ({
                       )}
                     </Box>
                     {displayItems.length === 0 ? (
-                      <Box 
-                        sx={{ 
-                          textAlign: 'center', 
-                          py: compactMode ? 3 : 4,
-                          color: 'text.secondary' 
-                        }}
-                      >
-                        <Typography variant="body2">
-                          {section.emptyMessage}
-                        </Typography>
-                      </Box>
+                      <EmptyState
+                        icon={Inbox}
+                        title="Nothing here yet"
+                        description={section.emptyMessage}
+                      />
                     ) : (
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                         {displayItems.map((item, index) => (
