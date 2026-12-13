@@ -140,10 +140,12 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
           display: 'flex',
           flexDirection: 'column',
           textDecoration: 'none',
-          transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
-          '&:hover': {
-            transform: 'translateY(-4px)',
-            boxShadow: 4,
+          transition: 'transform var(--motion-standard) var(--ease-standard), box-shadow var(--motion-standard) var(--ease-standard)',
+          '@media (hover: hover) and (pointer: fine)': {
+            '&:hover': {
+              transform: 'translateY(-4px)',
+              boxShadow: 4,
+            },
           },
           position: 'relative',
         }}
@@ -187,7 +189,12 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
               aria-pressed={isWishlisted}
               sx={{
                 backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                '&:hover': {
+                '@media (hover: hover) and (pointer: fine)': {
+                  '&:hover': {
+                    backgroundColor: 'rgba(255, 255, 255, 1)',
+                  },
+                },
+                '&:active': {
                   backgroundColor: 'rgba(255, 255, 255, 1)',
                 },
               }}
@@ -206,7 +213,12 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
               aria-label={`Contact seller about ${product.title}`}
               sx={{
                 backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                '&:hover': {
+                '@media (hover: hover) and (pointer: fine)': {
+                  '&:hover': {
+                    backgroundColor: 'rgba(255, 255, 255, 1)',
+                  },
+                },
+                '&:active': {
                   backgroundColor: 'rgba(255, 255, 255, 1)',
                 },
               }}
@@ -250,7 +262,9 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 WebkitBoxOrient: 'vertical',
                 minHeight: '3rem',
                 lineHeight: 1.5,
-                '&:hover': { textDecoration: 'underline' },
+                '@media (hover: hover) and (pointer: fine)': {
+                  '&:hover': { textDecoration: 'underline' },
+                },
               }}
             >
               {product.title || 'Untitled Product'}
@@ -363,14 +377,14 @@ function SimpleProductCard({ product }: { product: Product }) {
 
   return (
     <Link href={`/product/${productSlug}`}>
-      <div className="group relative card-surface rounded-3xl overflow-hidden transition-transform hover:scale-[1.02] h-full">
+      <div className="group relative card-surface rounded-3xl overflow-hidden transition-transform duration-standard ease-standard hover:scale-[1.02] active:scale-[0.99] h-full">
         <div className="aspect-square w-full overflow-hidden">
           <Image
             src={productImage}
             alt={product.title || 'Product image'}
             width={400}
             height={400}
-            className="object-cover object-center group-hover:opacity-75 transition-opacity"
+            className="object-cover object-center [@media(hover:hover)]:group-hover:opacity-75 transition-opacity duration-standard ease-standard"
           />
         </div>
         <div className="p-4 flex flex-col h-full">
@@ -385,7 +399,7 @@ function SimpleProductCard({ product }: { product: Product }) {
               Ksh {productPrice.toLocaleString()}
             </p>
             {productStock > 0 ? (
-              <span className="text-xs sm:text-sm text-emerald-600">In Stock</span>
+              <span className="text-xs sm:text-sm text-success">In Stock</span>
             ) : (
               <span className="text-xs sm:text-sm text-destructive">Out of Stock</span>
             )}

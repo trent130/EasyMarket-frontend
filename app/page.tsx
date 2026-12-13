@@ -401,7 +401,7 @@ export default function HomePage() {
             {categories.map((category, index) => (
               <div
                 key={category.title}
-                className={`card-surface rounded-3xl p-6 transition-transform duration-slow hover:-translate-y-1 animate-rise stagger-${index + 1}`}
+                className={`card-surface rounded-3xl p-6 transition-transform duration-slow ease-standard hover:-translate-y-1 animate-rise stagger-${index + 1}`}
               >
                 <div className="flex items-center justify-between">
                   <ClientSafeIcon icon={category.icon} className="h-7 w-7 text-primary" />

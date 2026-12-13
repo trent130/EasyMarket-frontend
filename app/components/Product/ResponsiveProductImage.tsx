@@ -50,7 +50,12 @@ export function ResponsiveProductImage({
             outlineColor: 'primary.main',
             outlineOffset: 3,
           },
-          '&:hover .zoom-overlay': {
+          '@media (hover: hover) and (pointer: fine)': {
+            '&:hover .zoom-overlay': {
+              opacity: 1,
+            },
+          },
+          '&:active .zoom-overlay': {
             opacity: 1,
           },
         }}
@@ -83,7 +88,7 @@ export function ResponsiveProductImage({
             alignItems: 'center',
             justifyContent: 'center',
             opacity: 0,
-            transition: 'opacity 0.2s ease-in-out',
+            transition: 'opacity var(--motion-standard) var(--ease-standard)',
           }}
         >
               <Box
@@ -92,8 +97,10 @@ export function ResponsiveProductImage({
             sx={{
               color: 'white',
               backgroundColor: 'rgba(255, 255, 255, 0.2)',
-              '&:hover': {
-                backgroundColor: 'rgba(255, 255, 255, 0.3)',
+              '@media (hover: hover) and (pointer: fine)': {
+                '&:hover': {
+                  backgroundColor: 'rgba(255, 255, 255, 0.3)',
+                },
               },
             }}
           >
@@ -154,8 +161,10 @@ export function ResponsiveProductImage({
                 right: 16,
                 color: 'white',
                 backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                '&:hover': {
-                  backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                '@media (hover: hover) and (pointer: fine)': {
+                  '&:hover': {
+                    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                  },
                 },
               }}
             >
