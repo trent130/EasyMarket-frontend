@@ -13,29 +13,37 @@ export const ensureArray = <T>(data: T | T[] | null | undefined): T[] => {
     return [data];
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null;
+
 /**
  * Safely extracts array data from API response
  * Handles different response formats and ensures array return
  */
-export const extractArrayFromResponse = <T>(response: any, fallback: T[] = []): T[] => {
+export const extractArrayFromResponse = <T>(response: unknown, fallback: T[] = []): T[] => {
     // Try different possible response structures
-    if (response?.data?.results && Array.isArray(response.data.results)) {
-        return response.data.results;
-    }
-    if (response?.data?.items && Array.isArray(response.data.items)) {
-        return response.data.items;
-    }
-    if (response?.data && Array.isArray(response.data)) {
-        return response.data;
-    }
-    if (response?.results && Array.isArray(response.results)) {
-        return response.results;
-    }
-    if (response?.items && Array.isArray(response.items)) {
-        return response.items;
+    if (isRecord(response)) {
+        const data = response.data;
+        if (isRecord(data)) {
+            if (Array.isArray(data.results)) {
+                return data.results as T[];
+            }
+            if (Array.isArray(data.items)) {
+                return data.items as T[];
+            }
+        }
+        if (Array.isArray(data)) {
+            return data as T[];
+        }
+        if (Array.isArray(response.results)) {
+            return response.results as T[];
+        }
+        if (Array.isArray(response.items)) {
+            return response.items as T[];
+        }
     }
     if (Array.isArray(response)) {
-        return response;
+        return response as T[];
     }
     
     console.warn('API response does not contain expected array structure:', response);
@@ -67,14 +75,14 @@ export const safeFilter = <T>(
 /**
  * Checks if data is a non-empty array
  */
-export const isNonEmptyArray = <T>(data: any): data is T[] => {
+export const isNonEmptyArray = <T>(data: unknown): data is T[] => {
     return Array.isArray(data) && data.length > 0;
 };
 
 /**
  * Gets the length of data, treating non-arrays as length 0
  */
-export const safeLength = (data: any): number => {
+export const safeLength = (data: unknown): number => {
     if (Array.isArray(data)) return data.length;
     if (data != null) return 1;
     return 0;
