@@ -565,13 +565,30 @@
     scroll-behavior: auto;
   }
 
+  /* Continuous or purely decorative motion is removed entirely. */
+  .listing-ticker-track,
+  .animate-glow,
+  .animate-rise,
+  .animate-slide,
+  .search-overlay {
+    animation: none !important;
+  }
+
+  /* One-shot entry/exit animations collapse to an instant state change. */
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+  }
+
+  /* Keep fades and color changes; drop movement from transitions. */
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke, box-shadow !important;
+    transition-duration: var(--motion-fast) !important;
   }
 }
 
