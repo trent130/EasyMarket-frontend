@@ -523,18 +523,9 @@ export default function SettingsPage() {
                     Two-factor authentication
                   </Typography>
                   {twoFactorLoading ? (
-                    <CircularProgress size={20} />
+                    <LoadingState size="sm" className="justify-start" />
                   ) : twoFactorError ? (
-                    <Alert
-                      severity="error"
-                      action={
-                        <Button color="inherit" size="small" onClick={() => void loadTwoFactorStatus()}>
-                          Retry
-                        </Button>
-                      }
-                    >
-                      {twoFactorError}
-                    </Alert>
+                    <ErrorState message={twoFactorError} onRetry={() => void loadTwoFactorStatus()} />
                   ) : twoFactorEnabled ? (
                     <Stack spacing={2}>
                       <Alert severity="success">Two-factor authentication is enabled.</Alert>
@@ -629,20 +620,12 @@ export default function SettingsPage() {
                     Active sessions
                   </Typography>
                   {sessionsError && (
-                    <Alert
-                      severity="error"
-                      sx={{ mb: 2 }}
-                      action={
-                        <Button color="inherit" size="small" onClick={() => void loadSessions()}>
-                          Retry
-                        </Button>
-                      }
-                    >
-                      {sessionsError}
-                    </Alert>
+                    <Box sx={{ mb: 2 }}>
+                      <ErrorState message={sessionsError} onRetry={() => void loadSessions()} />
+                    </Box>
                   )}
                   {sessions === null ? (
-                    !sessionsError && <CircularProgress size={20} />
+                    !sessionsError && <LoadingState size="sm" className="justify-start" />
                   ) : sessions.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                       No active sessions.
@@ -707,20 +690,12 @@ export default function SettingsPage() {
                     Recent transactions
                   </Typography>
                   {transactionsError && (
-                    <Alert
-                      severity="error"
-                      sx={{ mb: 2 }}
-                      action={
-                        <Button color="inherit" size="small" onClick={() => void loadTransactions()}>
-                          Retry
-                        </Button>
-                      }
-                    >
-                      {transactionsError}
-                    </Alert>
+                    <Box sx={{ mb: 2 }}>
+                      <ErrorState message={transactionsError} onRetry={() => void loadTransactions()} />
+                    </Box>
                   )}
                   {transactions === null ? (
-                    !transactionsError && <CircularProgress size={20} />
+                    !transactionsError && <LoadingState size="sm" className="justify-start" />
                   ) : transactions.length === 0 ? (
                     <Typography variant="body2" color="text.secondary">
                       No transactions yet.
