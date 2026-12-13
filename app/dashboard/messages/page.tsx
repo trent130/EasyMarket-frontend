@@ -269,7 +269,7 @@ export default function MessageList() {
             return (
               <Card
                 key={conversation.id} 
-                className={`card-surface hover:shadow-md transition-all cursor-pointer border-l-4 ${
+                className={`card-surface hover:shadow-md transition-shadow cursor-pointer border-l-4 ${
                   isUnread ? 'border-l-primary bg-primary/5' : 'border-l-transparent'
                 }`}
                 onClick={() => handleViewConversation(conversation.id)}

@@ -109,6 +109,7 @@ const createMuiTheme = (mode: 'light' | 'dark') => {
             fontWeight: 500,
             borderRadius: 12,
             transitionDuration: '150ms',
+            '&:active': { transform: 'scale(0.98)' },
           },
         },
       },
