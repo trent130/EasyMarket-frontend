@@ -1,24 +1,55 @@
-import { CalendarEvent } from '@/types/calendar';
+import { apiClient } from '@/services/api-client';
+import { handleApiError } from '@/utils/errorHandling';
+import { toList } from './pagination';
+import type {
+  CalendarEvent,
+  CalendarEventFilters,
+  CalendarEventInput,
+} from '@/types/calendar';
 
-// Calendar backend is not yet implemented.
-// All methods are stubbed to return empty data so the UI does not crash.
+const EVENTS_ENDPOINT = '/calendar/events/';
+
+const eventDetailEndpoint = (id: string): string => `${EVENTS_ENDPOINT}${id}/`;
 
 export const calendarApi = {
-  getEvents(): Promise<CalendarEvent[]> {
-    return Promise.resolve([]);
+  /**
+   * Lists events. `month`/`year` are optional filters; the calendar page also
+   * filters by date client-side so it stays correct if the backend ignores them.
+   */
+  async getEvents(params: CalendarEventFilters = {}): Promise<CalendarEvent[]> {
+    try {
+      const response = await apiClient.get(EVENTS_ENDPOINT, { params });
+      return toList<CalendarEvent>(response.data);
+    } catch (error) {
+      throw handleApiError(error);
+    }
   },
 
-  createEvent(event: any): Promise<any> {
-    return Promise.resolve(event);
+  async createEvent(event: CalendarEventInput): Promise<CalendarEvent> {
+    try {
+      const response = await apiClient.post<CalendarEvent>(EVENTS_ENDPOINT, event);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
   },
 
-  updateEvent(_id: any, event: any): Promise<any> {
-    return Promise.resolve(event);
+  async updateEvent(id: string, event: Partial<CalendarEventInput>): Promise<CalendarEvent> {
+    try {
+      const response = await apiClient.patch<CalendarEvent>(eventDetailEndpoint(id), event);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
   },
 
-  deleteEvent(_id: any): Promise<unknown> {
-    return Promise.resolve({});
+  async deleteEvent(id: string): Promise<void> {
+    try {
+      await apiClient.delete(eventDetailEndpoint(id));
+    } catch (error) {
+      throw handleApiError(error);
+    }
   },
 };
 
-// TODO: implement this is in the backend
+export type CalendarApi = typeof calendarApi;
