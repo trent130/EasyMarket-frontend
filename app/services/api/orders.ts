@@ -19,8 +19,8 @@ export type OrderTracking = Pick<
     'id' | 'reference' | 'status' | 'status_display' | 'payment_status' | 'created_at' | 'updated_at'
 >;
 
-function toDRFParams(filters: OrderFilters): Record<string, any> {
-    const params: Record<string, any> = {};
+function toDRFParams(filters: OrderFilters): Record<string, string | number> {
+    const params: Record<string, string | number> = {};
     if (filters.page) params['page'] = filters.page;
     if (filters.per_page) params['page_size'] = filters.per_page;
     if (filters.status) params['status'] = filters.status;

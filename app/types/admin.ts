@@ -61,3 +61,119 @@ export interface AdminStats {
         response_time: number;
     };
 }
+
+/** Generic `{ results, total, page }` envelope used by admin list endpoints. */
+export interface AdminPaginatedResponse<T> {
+    results: T[];
+    total: number;
+    page: number;
+}
+
+/** adminapp.serializers.VerificationRequestSerializer */
+export interface VerificationRequest {
+    id: number;
+    user: string;
+    user_name: string;
+    document_type: string;
+    document_file: string | null;
+    additional_info: string;
+    status: 'pending' | 'approved' | 'rejected';
+    admin_notes: string;
+    reviewed_by: string | null;
+    reviewed_by_name: string | null;
+    submitted_at: string;
+    reviewed_at: string | null;
+}
+
+/** adminapp.serializers.ReportSerializer */
+export interface AdminReport {
+    id: number;
+    reporter: string;
+    reporter_name: string;
+    report_type: 'user' | 'product' | 'review' | 'message';
+    object_id: string;
+    reason: string;
+    status: 'pending' | 'resolved' | 'dismissed';
+    admin_notes: string;
+    handled_by: string | null;
+    handled_by_name: string | null;
+    created_at: string;
+    resolved_at: string | null;
+}
+
+/** adminapp.serializers.SystemSettingsSerializer */
+export interface SystemSettings {
+    maintenance_mode: boolean;
+    registration_enabled: boolean;
+    max_file_size: number;
+    allowed_file_types: string[];
+    notification_settings: Record<string, boolean>;
+    site_name: string;
+    contact_email: string;
+    contact_phone: string;
+    updated_at: string;
+}
+
+/** adminapp.serializers.AuditLogSerializer */
+export interface AdminAuditLogEntry {
+    id: number;
+    user: string | null;
+    user_name: string | null;
+    action: string;
+    model_name: string;
+    object_id: string;
+    object_repr: string;
+    changes: Record<string, unknown>;
+    ip_address: string | null;
+    timestamp: string;
+}
+
+/** adminapp.serializers.AnalyticsSerializer */
+export interface AdminAnalytics {
+    metric: string;
+    period: string;
+    data: Array<{ date: string; value: number }>;
+    total: number;
+    growth_rate: number;
+}
+
+/** adminapp.serializers.SystemHealthSerializer */
+export interface AdminSystemHealth {
+    database_status: string;
+    cache_status: string;
+    storage_usage: {
+        total?: number;
+        used?: number;
+        free?: number;
+        percentage?: number;
+        error?: string;
+    };
+    memory_usage: {
+        total?: number;
+        used?: number;
+        free?: number;
+        percentage?: number;
+        error?: string;
+    };
+    active_users: number;
+    system_load: number;
+    uptime: string;
+}
+
+/** Response of POST /admin/system/backup/. */
+export interface CreateBackupResponse {
+    message: string;
+    backup_id: string;
+    created_at: string;
+}
+
+/** Response of POST /admin/system/restore/<backup_id>/. */
+export interface RestoreBackupResponse {
+    message: string;
+    restored_at: string;
+}
+
+/** Shared `{ message }` response for admin action endpoints. */
+export interface AdminMessageResponse {
+    message: string;
+}

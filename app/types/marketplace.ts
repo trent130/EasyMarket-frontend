@@ -1,5 +1,5 @@
 import { User } from "./api";
-import { Product } from "./product";
+import { ApiProduct, Product } from "./product";
 
 export interface MarketplaceListing {
   id: number;
@@ -28,6 +28,35 @@ export interface Cart {
   totalItems: number;
   totalAmount: number;
   userId: number;
+}
+
+/** Raw wishlist payload from marketplace.serializers.WishListSerializer. */
+export interface ApiWishList {
+  id: number;
+  user: string;
+  products: ApiProduct[];
+  total_items: number;
+}
+
+/** Raw cart item payload from marketplace.serializers.CartItemSerializer. */
+export interface ApiCartItem {
+  id: number;
+  cart?: number;
+  product: ApiProduct;
+  quantity: number;
+  total_price?: string;
+  added_at: string;
+}
+
+/** Raw cart payload from marketplace.serializers.CartSerializer. */
+export interface ApiCart {
+  id: number;
+  user: string;
+  items: ApiCartItem[];
+  total_items: number;
+  total_price: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface Review {

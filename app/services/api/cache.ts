@@ -9,7 +9,7 @@ interface CacheOptions {
 }
 
 class ApiCache {
-  private cache: Map<string, CacheItem<any>> = new Map();
+  private cache: Map<string, CacheItem<unknown>> = new Map();
   private readonly defaultTTL: number = 5 * 60 * 1000; // 5 minutes
   private readonly maxSize: number = 100;
 
@@ -92,7 +92,7 @@ export const clearPrivateCaches = (): void => {
 };
 
 // Helper function to generate cache keys
-export const generateCacheKey = (prefix: string, params?: Record<string, any>): string => {
+export const generateCacheKey = (prefix: string, params?: Record<string, unknown>): string => {
   const versionedPrefix = `${prefix}:auth-${privateCacheVersion}`;
   if (!params) return versionedPrefix;
   const sortedParams = Object.keys(params)
@@ -100,6 +100,6 @@ export const generateCacheKey = (prefix: string, params?: Record<string, any>): 
     .reduce((acc, key) => {
       acc[key] = params[key];
       return acc;
-    }, {} as Record<string, any>);
+    }, {} as Record<string, unknown>);
   return `${versionedPrefix}:${JSON.stringify(sortedParams)}`;
 };

@@ -1,6 +1,20 @@
 import apiClient from "@/services/api-client";
 import { Product } from "../../types/product";
-import { AdminDashboardData, AdminUser, UserManagementFilters } from '@/types/admin';
+import {
+  AdminAnalytics,
+  AdminAuditLogEntry,
+  AdminDashboardData,
+  AdminMessageResponse,
+  AdminPaginatedResponse,
+  AdminReport,
+  AdminSystemHealth,
+  AdminUser,
+  CreateBackupResponse,
+  RestoreBackupResponse,
+  SystemSettings,
+  UserManagementFilters,
+  VerificationRequest,
+} from '@/types/admin';
 import { AdminOrder } from "@/types/orders";
 import { handleApiError } from "@/utils/errorHandling";
 
@@ -59,15 +73,15 @@ export const adminApi = {
   updateUserStatus: (userId: string, status: string): Promise<void> =>
     apiClient.put<void>(`/admin/users/${userId}/status/`, { status }).then(() => { }),
 
-  suspendUser: async (userId: string, reason: string): Promise<any> => {
-    const response = await apiClient.post(`/admin/users/${userId}/suspend/`, {
+  suspendUser: async (userId: string, reason: string): Promise<AdminMessageResponse> => {
+    const response = await apiClient.post<AdminMessageResponse>(`/admin/users/${userId}/suspend/`, {
       reason,
     });
     return response.data;
   },
 
-  activateUser: async (userId: string): Promise<any> => {
-    const response = await apiClient.post(`/admin/users/${userId}/activate/`);
+  activateUser: async (userId: string): Promise<AdminMessageResponse> => {
+    const response = await apiClient.post<AdminMessageResponse>(`/admin/users/${userId}/activate/`);
     return response.data;
   },
 
@@ -132,9 +146,9 @@ export const adminApi = {
   getVerificationRequests: async (params?: {
     status?: "pending" | "approved" | "rejected";
     page?: number;
-  }): Promise<any> => {
+  }): Promise<AdminPaginatedResponse<VerificationRequest>> => {
     try {
-      const response = await apiClient.get("/admin/verifications/", { params });
+      const response = await apiClient.get<AdminPaginatedResponse<VerificationRequest>>("/admin/verifications/", { params });
       return response.data;
     } catch(error) {
       throw handleApiError(error)
@@ -145,9 +159,9 @@ export const adminApi = {
     requestId: number,
     action: "approve" | "reject",
     reason?: string
-  ): Promise<any> => {
+  ): Promise<AdminMessageResponse> => {
     try {
-      const response = await apiClient.post(
+      const response = await apiClient.post<AdminMessageResponse>(
         `/admin/verifications/${requestId}/${action}/`,
         { reason }
       );
@@ -162,9 +176,9 @@ export const adminApi = {
     type?: "user" | "product" | "review";
     status?: "pending" | "resolved";
     page?: number;
-  }): Promise<any> => {
+  }): Promise<AdminPaginatedResponse<AdminReport>> => {
     try {
-      const response = await apiClient.get("/admin/reports/", { params });
+      const response = await apiClient.get<AdminPaginatedResponse<AdminReport>>("/admin/reports/", { params });
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -175,9 +189,9 @@ export const adminApi = {
     reportId: number,
     action: "resolve" | "dismiss",
     notes?: string
-  ): Promise<any> => {
+  ): Promise<AdminMessageResponse> => {
     try {
-      const response = await apiClient.post(
+      const response = await apiClient.post<AdminMessageResponse>(
         `/admin/reports/${reportId}/${action}/`,
         { notes }
       );
@@ -188,9 +202,9 @@ export const adminApi = {
   },
 
   // System Settings
-  getSystemSettings: async (): Promise<any> => {
+  getSystemSettings: async (): Promise<SystemSettings> => {
     try {
-      const response = await apiClient.get("/admin/settings/");
+      const response = await apiClient.get<SystemSettings>("/admin/settings/");
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -203,9 +217,9 @@ export const adminApi = {
     max_file_size?: number;
     allowed_file_types?: string[];
     notification_settings?: Record<string, boolean>;
-  }): Promise<any> => {
+  }): Promise<SystemSettings> => {
     try {
-      const response = await apiClient.put("/admin/settings/", settings);
+      const response = await apiClient.put<SystemSettings>("/admin/settings/", settings);
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -219,9 +233,9 @@ export const adminApi = {
     start_date?: string;
     end_date?: string;
     page?: number;
-  }): Promise<any> => {
+  }): Promise<AdminPaginatedResponse<AdminAuditLogEntry>> => {
     try {
-      const response = await apiClient.get("/admin/audit-logs/", { params });
+      const response = await apiClient.get<AdminPaginatedResponse<AdminAuditLogEntry>>("/admin/audit-logs/", { params });
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -234,9 +248,9 @@ export const adminApi = {
     period: "day" | "week" | "month" | "year";
     start_date?: string;
     end_date?: string;
-  }): Promise<any> => {
+  }): Promise<AdminAnalytics> => {
     try {
-      const response = await apiClient.get("/admin/analytics/", { params });
+      const response = await apiClient.get<AdminAnalytics>("/admin/analytics/", { params });
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -244,9 +258,9 @@ export const adminApi = {
   },
 
   // System Health
-  getSystemHealth: async (): Promise<any> => {
+  getSystemHealth: async (): Promise<AdminSystemHealth> => {
     try {
-      const response = await apiClient.get("/admin/system/health/");
+      const response = await apiClient.get<AdminSystemHealth>("/admin/system/health/");
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -254,18 +268,18 @@ export const adminApi = {
   },
 
   // Backup Management
-  createBackup: async (): Promise<any> => {
+  createBackup: async (): Promise<CreateBackupResponse> => {
     try {
-      const response = await apiClient.post("/admin/system/backup/");
+      const response = await apiClient.post<CreateBackupResponse>("/admin/system/backup/");
       return response.data;
     } catch (error) {
       throw handleApiError(error)
     }
   },
 
-  restoreBackup: async (backupId: string): Promise<any> => {
+  restoreBackup: async (backupId: string): Promise<RestoreBackupResponse> => {
     try {
-      const response = await apiClient.post(`/admin/system/restore/${backupId}/`);
+      const response = await apiClient.post<RestoreBackupResponse>(`/admin/system/restore/${backupId}/`);
       return response.data;
     } catch (error) {
       throw handleApiError(error)

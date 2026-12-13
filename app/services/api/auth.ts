@@ -4,6 +4,7 @@ import { SecurityQuestion } from '@/types/security';
 import {
   AuthResponse,
   AuthTokens,
+  ForgotPasswordResponse,
   LoginCredentials,
   RegisterData,
   User,
@@ -20,6 +21,18 @@ import apiClient, {
 
 // Re-export 2FA API from unified service
 export { twoFactorApi };
+
+/**
+ * Returns the backend `error` field from an axios-style rejection, or
+ * undefined when the error has no such payload.
+ */
+const getResponseError = (error: unknown): unknown => {
+  if (typeof error !== 'object' || error === null || !('response' in error)) {
+    return undefined;
+  }
+  const response = (error as { response?: { data?: { error?: unknown } } }).response;
+  return response?.data?.error;
+};
 
 // Simplified auth API service
 export const authApiService = {
@@ -50,9 +63,10 @@ export const authApiService = {
       setRefreshToken(response.refresh ?? null);
 
       return response;
-    } catch (error: any) {
-      if (error.response?.data?.error) {
-        throw new Error(error.response.data.error);
+    } catch (error) {
+      const backendError = getResponseError(error);
+      if (backendError) {
+        throw new Error(String(backendError));
       }
 
       throw handleApiError(error);
@@ -130,7 +144,7 @@ export const authApiService = {
     }
   },
 
-  async forgotPassword(email: string): Promise<any> {
+  async forgotPassword(email: string): Promise<ForgotPasswordResponse> {
     try {
       const response = await authApi.forgotPassword(email);
       return response;
@@ -139,7 +153,7 @@ export const authApiService = {
     }
   },
 
-  async resetPassword(token: string, password: string): Promise<any> {
+  async resetPassword(token: string, password: string): Promise<{ message: string }> {
     try {
       const response = await authApi.resetPassword(token, password);
       return response;

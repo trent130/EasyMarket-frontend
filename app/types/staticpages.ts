@@ -29,6 +29,20 @@ export interface ContactMessage {
     message: string;
 }
 
+/** ContactMessageSerializer output returned by POST /contact/. */
+export interface ContactMessageResponse {
+    id: number;
+    name: string;
+    email: string;
+    message: string;
+    created_at: string;
+}
+
+/** Response of POST /newsletter/subscribe/ and POST /feedback/. */
+export interface SubmissionResponse {
+    status: string;
+}
+
 export interface Testimonial {
     id: number;
     student: {
