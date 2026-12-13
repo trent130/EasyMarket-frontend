@@ -41,7 +41,7 @@ export default function CustomersPage() {
       const response = await customersApi.getCustomers({
         ...filters,
         user_type: "customer",
-      } as CustomerFilters);
+      });
       setCustomers(response.data);
       setMeta(response.meta);
     } catch (err: unknown) {
