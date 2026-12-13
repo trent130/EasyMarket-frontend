@@ -15,35 +15,18 @@ import {
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import ordersApiService from "@/services/api/orders";
 import { LoadingState as LoadingSpinner } from "@/components/LoadingState";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import type { Order, OrderFilters, OrderStatus } from "@/types/orders";
-
-const STATUS_OPTIONS: { value: OrderStatus; label: string }[] = [
-    { value: 'pending', label: 'Pending' },
-    { value: 'processing', label: 'Processing' },
-    { value: 'shipped', label: 'Shipped' },
-    { value: 'delivered', label: 'Delivered' },
-    { value: 'canceled', label: 'Canceled' },
-    { value: 'refunded', label: 'Refunded' },
-    { value: 'returned', label: 'Returned' },
-];
-
-const statusStyles: Record<OrderStatus, string> = {
-    pending: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30',
-    processing: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30',
-    shipped: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30',
-    delivered: 'bg-green-500/15 text-green-700 dark:text-green-300 border border-green-500/30',
-    canceled: 'bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30',
-    refunded: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-500/30',
-    returned: 'bg-gray-500/15 text-gray-700 dark:text-gray-300 border border-gray-500/30',
-};
+import { STATUS_OPTIONS, statusStyles } from "./status";
 
 export default function OrdersPage() {
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [filters, setFilters] = useState<OrderFilters>({ page: 1, per_page: 10 });
     const [meta, setMeta] = useState({ current_page: 1, last_page: 1, per_page: 10, total: 0 });
     const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
@@ -53,11 +36,14 @@ export default function OrdersPage() {
 
     const fetchOrders = useCallback(async () => {
         setLoading(true);
+        setError(null);
         try {
             const res = await ordersApiService.getOrders(filters);
             setOrders(res.data);
             setMeta(res.meta);
-        } catch {
+        } catch (err) {
+            const message = err instanceof Error ? err.message : 'Failed to load orders.';
+            setError(message);
             toast.error('Failed to load orders.');
         } finally {
             setLoading(false);
@@ -143,6 +129,16 @@ export default function OrdersPage() {
                     {loading ? (
                         <div className="flex justify-center items-center h-64">
                             <LoadingSpinner />
+                        </div>
+                    ) : error ? (
+                        <div className="space-y-3 py-6">
+                            <Alert variant="destructive">
+                                <AlertTitle>Could not load orders</AlertTitle>
+                                <AlertDescription>{error}</AlertDescription>
+                            </Alert>
+                            <Button variant="outline" onClick={() => void fetchOrders()}>
+                                Try again
+                            </Button>
                         </div>
                     ) : (
                         <>
@@ -253,16 +249,16 @@ export default function OrdersPage() {
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        disabled={filters.page === 1}
-                                        onClick={() => setFilters({ ...filters, page: (filters.page ?? 1) - 1 })}
+                                        disabled={meta.current_page <= 1}
+                                        onClick={() => setFilters({ ...filters, page: meta.current_page - 1 })}
                                     >
                                         Previous
                                     </Button>
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        disabled={filters.page === meta.last_page}
-                                        onClick={() => setFilters({ ...filters, page: (filters.page ?? 1) + 1 })}
+                                        disabled={meta.current_page >= meta.last_page}
+                                        onClick={() => setFilters({ ...filters, page: meta.current_page + 1 })}
                                     >
                                         Next
                                     </Button>

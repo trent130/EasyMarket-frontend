@@ -1,0 +1,38 @@
+import { describe, expect, it, vi } from 'vitest';
+
+const { get } = vi.hoisted(() => ({ get: vi.fn() }));
+
+vi.mock('@/services/api-client', () => ({
+    default: { get },
+}));
+
+import ordersApiService from '../orders';
+
+describe('ordersApiService.getOrders', () => {
+    it('propagates API failures instead of returning an empty page', async () => {
+        get.mockRejectedValueOnce(new Error('network down'));
+
+        await expect(ordersApiService.getOrders()).rejects.toThrow('network down');
+    });
+
+    it('keeps the requested page and the real total in meta', async () => {
+        get.mockResolvedValueOnce({
+            data: {
+                count: 25,
+                next: 'https://api.example/orders/orders/?page=4',
+                previous: 'https://api.example/orders/orders/?page=2',
+                results: [{ id: 1 }],
+            },
+        });
+
+        const result = await ordersApiService.getOrders({ page: 3, per_page: 10 });
+
+        expect(result.data).toEqual([{ id: 1 }]);
+        expect(result.meta).toEqual({
+            current_page: 3,
+            last_page: 3,
+            per_page: 10,
+            total: 25,
+        });
+    });
+});

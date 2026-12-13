@@ -1,6 +1,7 @@
 import apiClient from '@/services/api-client';
 import { API_CONFIG } from './config';
 import { handleApiError } from '@/utils/errorHandling';
+import { toPaginated } from './pagination';
 import type {
     Order,
     OrderFilters,
@@ -8,6 +9,12 @@ import type {
     OrderStats,
     CreateOrderInput,
 } from '@/types/orders';
+
+/** Subset returned by the `track` action (OrderTrackingSerializer). */
+export type OrderTracking = Pick<
+    Order,
+    'id' | 'reference' | 'status' | 'status_display' | 'payment_status' | 'created_at' | 'updated_at'
+>;
 
 function toDRFParams(filters: OrderFilters): Record<string, any> {
     const params: Record<string, any> = {};
@@ -20,27 +27,19 @@ function toDRFParams(filters: OrderFilters): Record<string, any> {
     return params;
 }
 
-function normaliseDRFList(raw: any, perPage: number): OrdersResponse {
-    if (Array.isArray(raw)) {
-        return {
-            data: raw,
-            meta: { current_page: 1, last_page: 1, per_page: raw.length, total: raw.length },
-        };
-    }
-    // DRF PageNumberPagination: { count, next, previous, results }
-    if (raw && 'results' in raw) {
-        const total: number = raw.count ?? raw.results.length;
-        return {
-            data: raw.results,
-            meta: {
-                current_page: 1,
-                last_page: Math.ceil(total / perPage) || 1,
-                per_page: perPage,
-                total,
-            },
-        };
-    }
-    return { data: [], meta: { current_page: 1, last_page: 1, per_page: perPage, total: 0 } };
+function normaliseDRFList(raw: unknown, perPage: number, page: number): OrdersResponse {
+    // Handles both DRF PageNumberPagination ({ count, next, previous, results })
+    // and a plain array, keeping the requested page when the API omits it.
+    const { results, count, page: currentPage } = toPaginated<Order>(raw, page);
+    return {
+        data: results,
+        meta: {
+            current_page: currentPage,
+            last_page: Math.max(1, Math.ceil(count / perPage)),
+            per_page: perPage,
+            total: count,
+        },
+    };
 }
 
 const ordersApiService = {
@@ -49,19 +48,16 @@ const ordersApiService = {
             const { data } = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.LIST, {
                 params: toDRFParams(filters),
             });
-            return normaliseDRFList(data, filters.per_page ?? 10);
+            return normaliseDRFList(data, filters.per_page ?? 10, filters.page ?? 1);
         } catch (error) {
-            console.error('Orders fetch error:', error);
-            return {
-                data: [],
-                meta: { current_page: 1, last_page: 1, per_page: 10, total: 0 },
-            };
+            // Let callers render a real error state instead of a fake empty page.
+            throw handleApiError(error);
         }
     },
 
     async getOrder(id: number): Promise<Order> {
         try {
-            const { data } = await apiClient.get(`${API_CONFIG.ENDPOINTS.ORDERS.LIST}${id}/`);
+            const { data } = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.DETAIL(id));
             return data;
         } catch (error) {
             throw handleApiError(error);
@@ -95,7 +91,7 @@ const ordersApiService = {
         }
     },
 
-    async trackOrder(id: number): Promise<Order> {
+    async trackOrder(id: number): Promise<OrderTracking> {
         try {
             const { data } = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.TRACK(id));
             return data;

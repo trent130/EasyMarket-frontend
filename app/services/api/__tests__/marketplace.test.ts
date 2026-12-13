@@ -1,0 +1,78 @@
+import { describe, expect, it, vi } from 'vitest';
+
+const { productsList } = vi.hoisted(() => ({ productsList: vi.fn() }));
+
+vi.mock('@/services/api/unified', () => ({
+    marketplaceApi: {},
+    categoriesApi: {},
+    productsApi: { list: productsList },
+}));
+
+import { marketplaceApiService } from '../marketplace';
+
+describe('marketplaceApiService.getProducts', () => {
+    it('does not invent statistics, variants, reviews or dates the API omitted', async () => {
+        productsList.mockResolvedValueOnce({
+            results: [
+                {
+                    id: 1,
+                    title: 'Used textbook',
+                    slug: 'used-textbook',
+                    price: '10.00',
+                    category: 2,
+                    student: 7,
+                    average_rating: 4.5,
+                },
+            ],
+        });
+
+        const [product] = await marketplaceApiService.getProducts();
+        if (!product) throw new Error('expected a product');
+
+        expect(product.statistics).toBeUndefined();
+        expect(product.variants).toBeUndefined();
+        expect(product.reviews).toBeUndefined();
+        expect(product.updatedAt).toBeUndefined();
+        // The list serializer always sends created_at; '' means "not provided"
+        // rather than a made-up timestamp.
+        expect(product.createdAt).toBe('');
+        // No seller name is available in this payload, so none is invented.
+        expect(product.student.username).toBe('');
+    });
+
+    it('passes through the statistics the detail endpoint returns', async () => {
+        productsList.mockResolvedValueOnce({
+            results: [
+                {
+                    id: 2,
+                    title: 'Detailed',
+                    slug: 'detailed',
+                    price: '5.00',
+                    category: 2,
+                    student: 7,
+                    created_at: '2026-01-01T10:00:00Z',
+                    statistics: {
+                        total_sales: 3,
+                        total_revenue: 42.5,
+                        last_sale_date: '2026-01-02T10:00:00Z',
+                        average_rating: 4,
+                        review_count: 2,
+                        views_count: 11,
+                    },
+                },
+            ],
+        });
+
+        const [product] = await marketplaceApiService.getProducts();
+        if (!product) throw new Error('expected a product');
+
+        expect(product.statistics).toEqual({
+            totalSales: 3,
+            totalRevenue: 42.5,
+            lastSaleDate: '2026-01-02T10:00:00Z',
+            averageRating: 4,
+            reviewCount: 2,
+            viewsCount: 11,
+        });
+    });
+});
