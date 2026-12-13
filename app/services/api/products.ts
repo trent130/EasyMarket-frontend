@@ -222,6 +222,17 @@ export const productsApiService = {
         }
     },
 
+    async getTrendingProducts(): Promise<Product[]> {
+        try {
+            // The trending action ranks by views/sales; the list endpoint
+            // ignores a `trending=true` param.
+            const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.TRENDING);
+            return ensureArray(response.data).map(transformProduct);
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
+
     async getProduct(id: number): Promise<Product> {
         try {
             const response = await productsApi.get(id);
@@ -472,6 +483,7 @@ export const productsApiService = {
 export const {
     getProducts,
     getFeaturedProducts,
+    getTrendingProducts,
     getProduct,
     getProductBySlug,
     searchProducts,

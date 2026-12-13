@@ -17,7 +17,7 @@ export const TrendingProducts = ({ products: initialProducts }: { products?: Pro
       const fetchTrendingProducts = async () => {
         try {
           setIsLoading(true);
-          const data = await productsApiService.getProducts({ trending: true });
+          const data = await productsApiService.getTrendingProducts();
           // Ensure data is always an array
           setProducts(Array.isArray(data) ? data : []);
         } catch (err) {
