@@ -61,6 +61,8 @@ export interface ProductBase {
     /** Backend product status when the serializer exposes it (active/sold/draft/inactive). */
     status?: string;
     student: ProductSeller;
+    /** CustomUser id of the seller, used for chat/contact actions. */
+    sellerUserId?: string | number;
     isWishlisted: boolean;
     availableStock: number;
     condition: ProductCondition;

@@ -52,7 +52,7 @@ const extractList = <T>(data: unknown): T[] => {
 /**
  * Transform API response to match frontend interface
  */
-const transformProduct = (apiProduct: any): Product => {
+export const transformProduct = (apiProduct: any): Product => {
     const seller = apiProduct.seller;
     const student = apiProduct.student;
     const apiVariant = Array.isArray(apiProduct.variants) ? apiProduct.variants[0] : apiProduct.variants;
@@ -85,6 +85,7 @@ const transformProduct = (apiProduct: any): Product => {
                 joined_date: ''
               },
         isWishlisted: apiProduct.is_wishlisted || false,
+        sellerUserId: apiProduct.seller_user_id ?? undefined,
         availableStock: apiProduct.available_stock || 0,
         condition: mapCondition(apiProduct.condition || 'good'),
         createdAt: apiProduct.created_at ?? '',
