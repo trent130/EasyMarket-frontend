@@ -73,6 +73,26 @@ describe('cardActions', () => {
       expect(writeText).toHaveBeenCalledWith('https://easymarket.test/product/1');
     });
 
+    it('treats a dismissed share sheet as a no-op', async () => {
+      const abort = Object.assign(new Error('Share cancelled'), { name: 'AbortError' });
+      const share = vi.fn().mockRejectedValue(abort);
+
+      const result = await shareProduct(
+        { title: 'Used book', url: 'https://easymarket.test/product/1' },
+        { share }
+      );
+
+      expect(result).toBe('cancelled');
+    });
+
+    it('propagates real share errors', async () => {
+      const share = vi.fn().mockRejectedValue(new Error('Share failed'));
+
+      await expect(
+        shareProduct({ title: 'Used book', url: 'https://easymarket.test/product/1' }, { share })
+      ).rejects.toThrow('Share failed');
+    });
+
     it('throws instead of pretending when neither API exists', async () => {
       await expect(
         shareProduct({ title: 'Used book', url: 'https://easymarket.test/product/1' }, {})

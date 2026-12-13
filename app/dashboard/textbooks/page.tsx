@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import {
@@ -13,8 +13,9 @@ import {
 import { BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { textbookExchangeApi } from '@/services/api/textbook-exchange';
-import { marketplaceApiService } from '@/services/api/marketplace';
+import { transformProduct } from '@/services/api/marketplace';
 import { messagesApi } from '@/services/api/messages';
+import { useAppContext } from '@/AppContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { TextbookSearchParams } from '@/types/common';
 import { buildProductShareUrl, isViewerSeller, shareProduct } from '@/utils/cardActions';
@@ -40,7 +41,7 @@ interface TextbookListing {
   student: number;
   student_name: string | null;
   /** CustomUser id of the seller, used for the Contact action. */
-  seller_user_id: string;
+  seller_user_id?: string | null;
   average_rating: number;
   is_wishlisted: boolean;
   available_stock: number;
@@ -85,8 +86,11 @@ export default function TextbookExchange() {
   const [exchangeFilter, setExchangeFilter] = useState('all');
   const [ordering, setOrdering] = useState('-created_at');
   const [contactingId, setContactingId] = useState<number | null>(null);
+  const [savingIds, setSavingIds] = useState<number[]>([]);
+  const savingRef = useRef<Set<number>>(new Set());
   const router = useRouter();
   const { user } = useAuth();
+  const { addToWishlist, removeFromWishlist } = useAppContext();
 
   // Debounce the search box so we don't hit the API on every keystroke.
   useEffect(() => {
@@ -130,13 +134,18 @@ export default function TextbookExchange() {
   };
 
   const handleSave = async (textbook: TextbookListing) => {
+    if (savingRef.current.has(textbook.id)) return;
+    savingRef.current.add(textbook.id);
+    setSavingIds(prev => [...prev, textbook.id]);
+
     const next = !textbook.is_wishlisted;
     setWishlisted(textbook.id, next); // optimistic
     try {
       if (next) {
-        await marketplaceApiService.addToWishlist(textbook.id);
+        // Keep AppContext in sync with the wishlist shown elsewhere.
+        await addToWishlist(transformProduct({ ...textbook, is_wishlisted: true }));
       } else {
-        await marketplaceApiService.removeFromWishlist(textbook.id);
+        await removeFromWishlist(textbook.id);
       }
       toast.success(next ? 'Saved to wishlist' : 'Removed from wishlist', {
         description: textbook.title,
@@ -144,6 +153,9 @@ export default function TextbookExchange() {
     } catch {
       setWishlisted(textbook.id, !next); // rollback
       toast.error('Could not update saved items', { description: 'Please try again.' });
+    } finally {
+      savingRef.current.delete(textbook.id);
+      setSavingIds(prev => prev.filter(id => id !== textbook.id));
     }
   };
 
@@ -292,7 +304,9 @@ export default function TextbookExchange() {
                       }
                       aria-pressed={textbook.is_wishlisted}
                       onClick={() => handleSave(textbook)}
-                      className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors"
+                      disabled={savingIds.includes(textbook.id)}
+                      aria-busy={savingIds.includes(textbook.id)}
+                      className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {textbook.is_wishlisted ? (
                         <Bookmark className="text-primary" fontSize="small" aria-hidden="true" />

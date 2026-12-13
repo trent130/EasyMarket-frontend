@@ -52,7 +52,7 @@ const extractList = <T>(data: unknown): T[] => {
 /**
  * Transform API response to match frontend interface
  */
-const transformProduct = (apiProduct: any): Product => {
+export const transformProduct = (apiProduct: any): Product => {
     const seller = apiProduct.seller;
     const student = apiProduct.student;
     const apiVariant = Array.isArray(apiProduct.variants) ? apiProduct.variants[0] : apiProduct.variants;

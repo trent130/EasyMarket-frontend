@@ -28,20 +28,28 @@ type ShareNavigator = {
   clipboard?: { writeText?: (text: string) => Promise<void> };
 };
 
-export type ShareResult = 'shared' | 'copied';
+export type ShareResult = 'shared' | 'copied' | 'cancelled';
 
 /**
  * Share a product link with the Web Share API, falling back to the clipboard.
- * Throws when the browser supports neither so the caller can show an honest
- * error instead of pretending the link was shared.
+ * A dismissed share sheet (AbortError) is a no-op, not a failure. Throws when
+ * the browser supports neither API so the caller can show an honest error
+ * instead of pretending the link was shared.
  */
 export async function shareProduct(
   data: { title: string; url: string },
   nav: ShareNavigator | undefined = typeof navigator === 'undefined' ? undefined : navigator
 ): Promise<ShareResult> {
   if (typeof nav?.share === 'function') {
-    await nav.share({ title: data.title, url: data.url });
-    return 'shared';
+    try {
+      await nav.share({ title: data.title, url: data.url });
+      return 'shared';
+    } catch (error) {
+      if ((error as { name?: unknown } | null)?.name === 'AbortError') {
+        return 'cancelled';
+      }
+      throw error;
+    }
   }
   if (typeof nav?.clipboard?.writeText === 'function') {
     await nav.clipboard.writeText(data.url);

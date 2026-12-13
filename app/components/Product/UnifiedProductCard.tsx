@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from 'next/image';
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -55,11 +55,19 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   const [message, setMessage] = useState('');
   const [pendingAction, setPendingAction] = useState<'cart' | 'wishlist' | null>(null);
   const [sendingMessage, setSendingMessage] = useState(false);
+  const wishlistToggled = useRef(false);
   const router = useRouter();
 
-  // Adopt the wishlist AppContext loads after mount; never force an item back
-  // on after the user removed it.
+  // A fresh product prop is the source of truth and re-arms context syncing.
   useEffect(() => {
+    wishlistToggled.current = false;
+    setIsWishlisted(Boolean(product.isWishlisted));
+  }, [product.id, product.isWishlisted]);
+
+  // Adopt the wishlist AppContext loads after mount, but never let a stale
+  // context entry resurrect an item the user just removed.
+  useEffect(() => {
+    if (wishlistToggled.current) return;
     if (wishlist.some(item => item.id === product.id)) setIsWishlisted(true);
   }, [wishlist, product.id]);
 
@@ -103,6 +111,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
     if (pendingAction) return;
 
     const next = !isWishlisted;
+    wishlistToggled.current = true;
     setPendingAction('wishlist');
     setIsWishlisted(next); // optimistic
 
@@ -119,6 +128,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
         });
       }
     } catch {
+      wishlistToggled.current = false;
       setIsWishlisted(!next); // rollback
       toast.error("Error", { description: "Failed to update wishlist. Please try again." });
     } finally {
