@@ -17,15 +17,22 @@ export function RoleGuard({ children, allowedRoles, redirectTo = '/dashboard' }:
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && user) {
-      const userRole = user.user_type as UserRole;
-      if (!allowedRoles.includes(userRole)) {
-        router.push(redirectTo);
-      }
+    if (loading) return;
+
+    // Not signed in: send the visitor to the sign-in page and come back here.
+    if (!user) {
+      const next = encodeURIComponent(`${window.location.pathname}${window.location.search}`);
+      router.replace(`/auth/signin?next=${next}`);
+      return;
+    }
+
+    const userRole = user.user_type as UserRole;
+    if (!allowedRoles.includes(userRole)) {
+      router.push(redirectTo);
     }
   }, [user, loading, allowedRoles, redirectTo, router]);
 
-  if (loading) {
+  if (loading || !user) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
         <CircularProgress />
@@ -33,7 +40,7 @@ export function RoleGuard({ children, allowedRoles, redirectTo = '/dashboard' }:
     );
   }
 
-  const userRole = user?.user_type as UserRole;
+  const userRole = user.user_type as UserRole;
   if (!allowedRoles.includes(userRole)) {
     return null;
   }

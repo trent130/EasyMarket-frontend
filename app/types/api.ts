@@ -84,9 +84,14 @@ export interface AuthTokens {
   access?: string;
   refreshToken?: string;
   refresh?: string;
-  user_id: number;
-  email: string;
+  // The backend user id is a UUID string.
+  user_id?: string;
+  email?: string;
+  username?: string;
   requires2FA?: boolean;
+  // 2FA login challenge contract (snake_case mirrors the backend payload).
+  requires_2fa?: boolean;
+  challenge_token?: string;
 }
 
 export interface AuthContextType {
@@ -98,6 +103,7 @@ export interface AuthContextType {
   register: (userData: RegisterData) => Promise<AuthResponse>;
   requires2FA: boolean;
   verify2FA: (token: string) => Promise<void>;
+  cancel2FA: () => void;
   updateUser: (userData: Partial<User>) => Promise<User>;
   refreshUserData: () => Promise<User | undefined>;
 }
