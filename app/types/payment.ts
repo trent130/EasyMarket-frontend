@@ -42,29 +42,45 @@ export interface PaymentVerificationResponse {
   message?: string;
 }
 
+/**
+ * Transaction as returned by payment.serializers.TransactionSerializer and
+ * PaymentHistorySerializer. DRF serializes DecimalField `amount` as a string.
+ */
 export interface Transaction {
   id: number;
-  order_id: number;
-  amount: number;
-  currency: string;
-  payment_method: string;
-  status: PaymentStatus;
   transaction_id: string;
-  created_at: string;
-  updated_at: string;
-  checkout_request_id?: string;
-  payment_details?: Record<string, unknown>;
+  merchant_request_id?: string | null;
+  amount: string;
+  status: PaymentStatus;
+  status_display?: string;
+  payment_method: string;
+  payment_method_display?: string;
+  phone_number?: string | null;
+  reference?: string | null;
+  checkout_request_id?: string | null;
+  timestamp: string;
+  updated_at?: string;
+  description?: string | null;
 }
 
 export interface RefundRequest {
-  amount?: number;
+  transaction_id?: string;
+  amount?: string | number;
   reason: string;
+}
+
+/** Response returned by POST /payment/transactions/<id>/refund/. */
+export interface RefundResponse {
+  message?: string;
+  refund_id?: string;
+  error?: string;
+  details?: string;
 }
 
 export interface PaymentReceipt {
   id: number;
   transaction_id: string;
-  amount: number | string;
+  amount: string;
   payment_method: string;
   status: PaymentStatus;
   customer_name: string;

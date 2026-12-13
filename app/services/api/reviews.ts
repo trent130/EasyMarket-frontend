@@ -2,12 +2,13 @@ import apiClient from '@/services/api-client';
 import type { ReviewQueryParams } from '../../types/common';
 import { Review } from '@/types/marketplace';
 import { handleApiError } from '@/utils/errorHandling';
+import { toList } from './pagination';
 
 // Reviews
 export const fetchReviews = async (params?: ReviewQueryParams): Promise<Review[]> => {
   try {
-    const response = await apiClient.get<Review[]>('/marketplace/reviews/', { params });
-    return response.data;
+    const response = await apiClient.get<unknown>('/marketplace/reviews/', { params });
+    return toList<Review>(response.data);
   } catch (error) {
     throw handleApiError(error)
   }

@@ -6,6 +6,7 @@ import {
 } from '@/types/common';
 import { Product } from '@/types/product';
 import { handleApiError } from '@/utils/errorHandling';
+import { toPaginated } from './pagination';
 
 
 export const textbookExchangeApi = {
@@ -15,12 +16,13 @@ export const textbookExchangeApi = {
     page: number;
   }> => {
     try {
-      const response = await apiClient.get<{
-        results: Product[];
-        total: number;
-        page: number;
-      }>('/marketplace/textbooks/search/', { params });
-      return response.data;
+      const response = await apiClient.get<unknown>('/marketplace/textbooks/search/', { params });
+      const paginated = toPaginated<Product>(response.data, params.page ?? 1);
+      return {
+        results: paginated.results,
+        total: paginated.count,
+        page: paginated.page,
+      };
     } catch (error) {
       throw handleApiError(error);
     }
@@ -56,36 +58,6 @@ export const textbookExchangeApi = {
   deleteTextbook: async (isbn: string): Promise<void> => {
     try {
       await apiClient.delete(`/marketplace/textbooks/${isbn}/`);
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
-  uploadTextbookImage: async (isbn: string, imageFile: File): Promise<{ url: string }> => {
-    try {
-      const formData = new FormData();
-      formData.append('image', imageFile);
-
-      const response = await apiClient.post<{ url: string }>(
-        `/marketplace/textbooks/${isbn}/images/`,
-        formData,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data'
-          }
-        }
-      );
-      return response.data;
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
-  deleteTextbookImage: async (isbn: string, imageUrl: string): Promise<void> => {
-    try {
-      await apiClient.delete(`/marketplace/textbooks/${isbn}/images/`, {
-        data: { image_url: imageUrl }
-      });
     } catch (error) {
       throw handleApiError(error);
     }

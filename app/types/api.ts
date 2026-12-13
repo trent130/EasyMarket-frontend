@@ -145,13 +145,13 @@ export interface PaginatedResponse<T> {
 
 export interface TwoFactorAuthResponse {
   secret: string;
-  qrCodeUrl: string;
+  qr_code_url: string;
   message?: string;
 }
 
 export interface TwoFactorStatusResponse {
-  isEnabled: boolean;
-  isVerified: boolean;
+  two_factor_enabled: boolean;
+  two_factor_verified: boolean;
 }
 
 export interface SignInResponse {

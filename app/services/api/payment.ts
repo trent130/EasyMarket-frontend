@@ -3,16 +3,17 @@ import { paymentsApi } from './unified';
 import type {
   InitiatePaymentInput,
   MpesaPaymentRequest,
-  PaymentMethod,
   PaymentReceipt,
   PaymentVerificationStatus,
   PaymentVerification,
   PaymentVerificationResponse,
   PaymentResponse,
   RefundRequest,
+  RefundResponse,
   Transaction,
 } from '@/types/payment';
 import { handleApiError } from '@/utils/errorHandling';
+import { toList } from './pagination';
 
 const POLL_MAX_ATTEMPTS = 24;
 const POLL_MAX_DELAY = 10000;
@@ -26,33 +27,6 @@ const isFinalStatus = (status: PaymentVerificationStatus): boolean =>
   status === 'completed' || status === 'failed';
 
 export const paymentApiService = {
-  // Payment methods
-  async getPaymentMethods(): Promise<PaymentMethod[]> {
-    try {
-      const response = await paymentsApi.list();
-      return Array.isArray(response) ? response : [];
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
-  async addPaymentMethod(data: any): Promise<PaymentMethod> {
-    try {
-      // The unified service has already unwrapped Axios' response.
-      return (await paymentsApi.create(data)) as unknown as PaymentMethod;
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
-  async removePaymentMethod(id: number): Promise<void> {
-    try {
-      await paymentsApi.delete(id);
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
   // Payment operations
   async initiatePayment(data: InitiatePaymentInput): Promise<PaymentResponse> {
     try {
@@ -88,10 +62,12 @@ export const paymentApiService = {
     }
   },
 
-  async refund(data: RefundRequest): Promise<Transaction> {
+  async refund(data: RefundRequest): Promise<RefundResponse> {
     try {
-      const id = (data as any).id ?? (data as any).transaction_id;
-      return await paymentsApi.refund(id, data);
+      if (!data.transaction_id) {
+        throw new Error('transaction_id is required to refund a payment.');
+      }
+      return await paymentsApi.refund(data.transaction_id, data);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -100,7 +76,7 @@ export const paymentApiService = {
   async getPaymentHistory(): Promise<Transaction[]> {
     try {
       const response = await paymentsApi.getHistory();
-      return Array.isArray(response) ? response : [];
+      return toList<Transaction>(response);
     } catch (error) {
       throw handleApiError(error);
     }
@@ -152,9 +128,6 @@ export const paymentApiService = {
 
 // Export individual functions for backward compatibility.
 export const {
-  getPaymentMethods,
-  addPaymentMethod,
-  removePaymentMethod,
   initiatePayment,
   verifyPayment,
   getReceipt,

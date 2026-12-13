@@ -75,7 +75,7 @@ function SearchPageContent() {
         };
 
         const searchResults = await marketplaceApiService.search({
-          query: filters.query || "",
+          q: filters.query || "",
           category: filters.category ? String(filters.category) : undefined,
           min_price: filters.min_price,
           max_price: filters.max_price,
