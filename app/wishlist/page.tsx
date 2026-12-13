@@ -97,7 +97,7 @@ export default function WishlistPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {wishlistItems.map((item: WishlistItem) => (
-              <div key={item.id} className="card-surface group rounded-3xl overflow-hidden">
+              <div key={item.id} className="card-surface group flex h-full flex-col rounded-3xl overflow-hidden">
                 <div className="relative">
                   <Image
                     src={item.product.image || item.product.imageUrl || "/placeholder.jpg"}
@@ -107,7 +107,7 @@ export default function WishlistPage() {
                     className="w-full h-48 object-cover"
                   />
                 </div>
-                <div className="p-5">
+                <div className="flex flex-1 flex-col p-5">
                   <Link href={`/product/${item.product.slug || item.product.id}`} className="hover:underline">
                     <h3 className="text-lg font-semibold text-foreground mb-2 line-clamp-2">
                       {item.product.title}
@@ -131,7 +131,7 @@ export default function WishlistPage() {
                   <p className="text-sm text-muted-foreground mb-4">
                     Seller: {item.product.student?.username || "Unknown"}
                   </p>
-                  <div className="flex gap-2">
+                  <div className="mt-auto flex gap-2">
                     <Button onClick={() => handleAddToCart(item.product.id)} className="flex-1">
                       <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" /> Add to Cart
                     </Button>
