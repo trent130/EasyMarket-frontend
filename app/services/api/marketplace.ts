@@ -15,8 +15,7 @@ const mapCondition = (condition: string): ProductCondition => {
     'new': 'new',
     'like_new': 'likeNew',
     'good': 'good',
-    'fair': 'fair',
-    'poor': 'poor'
+    'fair': 'fair'
   };
   return conditionMap[condition] || 'good';
 };

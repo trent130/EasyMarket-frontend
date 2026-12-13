@@ -41,8 +41,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
             case 'like_new': return 'likeNew';
             case 'new':
             case 'good':
-            case 'fair':
-            case 'poor': return condition;
+            case 'fair': return condition;
             default: return undefined;
         }
     };

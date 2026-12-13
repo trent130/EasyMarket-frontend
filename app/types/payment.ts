@@ -10,8 +10,8 @@ export interface PaymentMethod {
   };
 }
 
-export type PaymentStatus = "pending" | "completed" | "failed" | "refunded";
-export type PaymentVerificationStatus = Exclude<PaymentStatus, "refunded">;
+export type PaymentStatus = "pending" | "completed" | "failed" | "refund_pending" | "refunded";
+export type PaymentVerificationStatus = Exclude<PaymentStatus, "refunded" | "refund_pending">;
 
 /** The canonical payload for initiating an M-Pesa payment. */
 export interface MpesaPaymentRequest {

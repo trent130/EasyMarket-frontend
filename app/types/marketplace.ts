@@ -63,15 +63,17 @@ export interface Review {
   id: number;
   product: number;
   reviewer: {
-    id: number;
+    /** CustomUser UUID. */
+    id: string;
     username: string;
     avatar?: string;
   };
   rating: number;
   comment: string;
-  images?: string[];
+  /** Canonical name (backend serializes it from the model timestamp). */
   created_at: string;
-  updatedAt: string;
+  /** Legacy alias kept by the backend for existing clients. */
+  timestamp?: string;
 }
 
 

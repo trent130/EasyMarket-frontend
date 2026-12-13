@@ -68,7 +68,6 @@ export default function ProductFilter({ categories, filters, onChange }: Product
             case 'new': return 'new';
             case 'good': return 'good';
             case 'fair': return 'fair';
-            case 'poor': return 'poor';
             default: return 'good';
         }
     };
@@ -80,7 +79,6 @@ export default function ProductFilter({ categories, filters, onChange }: Product
             case 'new': return 'new';
             case 'good': return 'good';
             case 'fair': return 'fair';
-            case 'poor': return 'poor';
             default: return 'good';
         }
     };

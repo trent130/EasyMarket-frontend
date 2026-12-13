@@ -100,7 +100,7 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
         description: data.description,
         price: parseFloat(data.price),
         category: selectedCategory?.id || 1, // Use selected category ID
-        condition: data.condition as 'new' | 'good' | 'fair' | 'poor',
+        condition: data.condition as 'new' | 'good' | 'fair',
         images: [], // No images for now
         in_stock: parseInt(data.quantity, 10) > 0,
         draft: true,

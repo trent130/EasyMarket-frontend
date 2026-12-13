@@ -92,7 +92,8 @@ export interface NotificationQueryParams {
 
 export interface ReviewQueryParams {
   productId?: number;
-  userId?: number;
+  /** CustomUser UUID of the reviewer. */
+  userId?: string;
   minRating?: number;
   maxRating?: number;
   page?: number;
@@ -220,7 +221,7 @@ export interface TextbookData {
   title: string;
   author: string;
   edition?: string;
-  condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor';
+  condition: 'new' | 'like_new' | 'good' | 'fair';
   price: number;
   description?: string;
   course_code?: string;
