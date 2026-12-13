@@ -68,7 +68,7 @@ const formatChange = (change?: number): string | undefined => {
 const activityUserLabel = (activity: RecentActivityItem): string => {
   const user = activity.user;
   if (user && typeof user === 'object') {
-    return user.username || user.email || 'Customer';
+    return user.username || user.email || activity.user_name || 'Customer';
   }
   if (typeof user === 'string' && user) return user;
   if (activity.user_name) return activity.user_name;
