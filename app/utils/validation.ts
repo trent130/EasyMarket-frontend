@@ -82,7 +82,7 @@ export class Validator<T> {
   }
 }
 
-export function validateObject<T extends Record<string, any>>(
+export function validateObject<T extends Record<string, unknown>>(
   data: T,
   validationRules: { [K in keyof T]?: Validator<T[K]> }
 ): void {

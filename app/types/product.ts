@@ -1,4 +1,5 @@
 import { CartItem } from "./marketplace";
+import type { User } from "./api";
 
 /**
  * Valid product condition values
@@ -279,5 +280,5 @@ export interface AppContextType {
     getCartQuantity: (productId: number) => number;
     checkout: () => Promise<void>;
     isAuthenticated: boolean;
-    user: any;
+    user: User | null;
 }

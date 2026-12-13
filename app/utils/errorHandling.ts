@@ -3,7 +3,7 @@ export class ApplicationError extends Error {
         message: string,
         public code: string,
         public status: number = 500,
-        public details?: Record<string, any>
+        public details?: Record<string, unknown>
     ) {
         super(message);
         this.name = 'ApplicationError';
@@ -113,7 +113,7 @@ function isAxiosError(error: unknown): error is {
             error?: string;
             detail?: string;
             errors?: Record<string, string[]>;
-            [key: string]: any;
+            [key: string]: unknown;
         };
     };
     message: string;

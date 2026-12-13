@@ -2,7 +2,7 @@ export interface ActivityLogEntry {
     id: string;
     timestamp: string;
     eventType: ActivityEventType;
-    details: Record<string, any>;
+    details: Record<string, unknown>;
     ipAddress: string;
     userAgent: string;
     location?: {

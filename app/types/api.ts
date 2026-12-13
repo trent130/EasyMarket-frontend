@@ -179,7 +179,9 @@ export interface ApiError {
 export interface ApiErrorResponseData {
   message?: string,
   code?: string,
-  details?: any
+  // Raw error payload from the backend (DRF `DictField`-style): the values
+  // are arbitrary JSON until the consumer narrows them.
+  details?: Record<string, unknown>
 }
 
 export interface StudentQueryParams {
