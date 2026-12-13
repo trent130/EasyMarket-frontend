@@ -7,7 +7,9 @@ export enum WebSocketMessageType {
     PRODUCT_UPDATE = 'PRODUCT_UPDATE',
     USER_STATUS = 'USER_STATUS',
     HEARTBEAT = 'HEARTBEAT',
-    BATCH = 'BATCH'
+    HEARTBEAT_ACK = 'HEARTBEAT_ACK',
+    BATCH = 'BATCH',
+    BATCH_ACK = 'BATCH_ACK'
 }
 
 export enum WebSocketErrorType {
@@ -41,6 +43,26 @@ interface WebSocketOptions {
 }
 
 type Timer = ReturnType<typeof setTimeout>;
+
+/** Reconnect backoff is exponential but never grows past this ceiling. */
+export const MAX_RECONNECT_DELAY_MS = 30_000;
+
+/** Delay before the next reconnect attempt (0-based attempt counter). */
+export const computeReconnectDelay = (
+    attempt: number,
+    baseDelay: number,
+    maxDelay: number = MAX_RECONNECT_DELAY_MS
+): number => Math.min(baseDelay * Math.pow(2, Math.max(0, attempt)), maxDelay);
+
+/**
+ * A socket is considered dead after two missed heartbeat intervals. A
+ * non-positive interval disables the check entirely.
+ */
+export const isHeartbeatStale = (
+    lastHeartbeat: number,
+    now: number,
+    intervalMs: number
+): boolean => intervalMs > 0 && now - lastHeartbeat > intervalMs * 2;
 
 const encodeBase64 = (bytes: Uint8Array): string => {
     let binary = '';
@@ -80,6 +102,9 @@ export class WebSocketService {
     private batchTimeout: Timer | null = null;
     private heartbeatTimer: Timer | null = null;
     private reconnectTimeout: Timer | null = null;
+    // Reconnect attempts are only forgiven once a connection has proven
+    // stable; otherwise a flapping socket would reset its budget on every open.
+    private stabilityTimer: Timer | null = null;
     private lastHeartbeat: number = Date.now();
     private manuallyClosed = false;
 
@@ -90,6 +115,11 @@ export class WebSocketService {
         this.batchInterval = options.batchInterval ?? 100;
         this.maxBatchSize = options.maxBatchSize ?? 100;
         this.heartbeatIntervalMs = options.heartbeatInterval ?? 15000;
+    }
+
+    /** How long a connection must stay open before retries are forgotten. */
+    private get stableConnectionMs(): number {
+        return Math.max(this.heartbeatIntervalMs * 2, this.reconnectDelay * 2, 5_000);
     }
 
     /** Builds the socket URL, reading the token at connect time. */
@@ -119,11 +149,18 @@ export class WebSocketService {
         this.socket = new WebSocket(this.buildUrl());
 
         this.socket.onopen = () => {
-            this.reconnectAttempts = 0;
+            this.clearStabilityTimer();
+            this.stabilityTimer = setTimeout(() => {
+                this.stabilityTimer = null;
+                this.reconnectAttempts = 0;
+            }, this.stableConnectionMs);
             this.startHeartbeat();
         };
 
         this.socket.onmessage = async (event) => {
+            // Any inbound frame proves the server is alive, including ACK
+            // types this client does not otherwise handle.
+            this.lastHeartbeat = Date.now();
             try {
                 let data = event.data;
                 if (this.useCompression && typeof data === 'string') {
@@ -146,6 +183,7 @@ export class WebSocketService {
         };
 
         this.socket.onclose = () => {
+            this.clearStabilityTimer();
             this.stopHeartbeat();
 
             if (!this.manuallyClosed) {
@@ -186,7 +224,11 @@ export class WebSocketService {
         const type = normalizeType(message.type);
         if (!type) return;
 
-        if (type === WebSocketMessageType.HEARTBEAT) {
+        if (
+            type === WebSocketMessageType.HEARTBEAT ||
+            type === WebSocketMessageType.HEARTBEAT_ACK ||
+            type === WebSocketMessageType.BATCH_ACK
+        ) {
             this.lastHeartbeat = Date.now();
             return;
         }
@@ -215,7 +257,7 @@ export class WebSocketService {
         if (this.reconnectAttempts >= this.maxReconnectAttempts) return;
         if (this.reconnectTimeout) return;
 
-        const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts);
+        const delay = computeReconnectDelay(this.reconnectAttempts, this.reconnectDelay);
         this.reconnectTimeout = setTimeout(() => {
             this.reconnectTimeout = null;
             this.reconnectAttempts += 1;
@@ -227,6 +269,13 @@ export class WebSocketService {
         if (this.reconnectTimeout) {
             clearTimeout(this.reconnectTimeout);
             this.reconnectTimeout = null;
+        }
+    }
+
+    private clearStabilityTimer() {
+        if (this.stabilityTimer) {
+            clearTimeout(this.stabilityTimer);
+            this.stabilityTimer = null;
         }
     }
 
@@ -277,11 +326,13 @@ export class WebSocketService {
         if (this.heartbeatIntervalMs <= 0) return;
 
         this.heartbeatTimer = setInterval(() => {
-            if (Date.now() - this.lastHeartbeat > this.heartbeatIntervalMs * 2) {
+            if (isHeartbeatStale(this.lastHeartbeat, Date.now(), this.heartbeatIntervalMs)) {
                 this.socket?.close();
                 return;
             }
-            void this.send(WebSocketMessageType.HEARTBEAT, { timestamp: Date.now() });
+            // Heartbeats bypass the batch queue: a batched heartbeat can wait
+            // behind application messages and makes the liveness check useless.
+            void this.sendDirect(WebSocketMessageType.HEARTBEAT, { timestamp: Date.now() });
         }, this.heartbeatIntervalMs);
     }
 
@@ -289,6 +340,20 @@ export class WebSocketService {
         if (this.heartbeatTimer) {
             clearInterval(this.heartbeatTimer);
             this.heartbeatTimer = null;
+        }
+    }
+
+    /** Sends a single message immediately, bypassing the batch queue. */
+    private async sendDirect(type: WebSocketMessageType, payload: unknown) {
+        if (this.socket?.readyState !== WebSocket.OPEN) return;
+
+        let data = JSON.stringify({ type, payload } as WebSocketMessage);
+        if (this.useCompression) {
+            data = await this.compress(data);
+        }
+
+        if (this.socket?.readyState === WebSocket.OPEN) {
+            this.socket.send(data);
         }
     }
 
@@ -323,6 +388,7 @@ export class WebSocketService {
     disconnect() {
         this.manuallyClosed = true;
         this.clearReconnectTimer();
+        this.clearStabilityTimer();
         this.stopHeartbeat();
 
         if (this.batchTimeout) {
