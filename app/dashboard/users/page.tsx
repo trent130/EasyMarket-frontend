@@ -39,7 +39,6 @@ import {
   PersonAdd
 } from '@mui/icons-material';
 import { adminApi } from '@/services/api/admin';
-import apiClient from '@/services/api-client';
 import { AdminUser } from '@/types/admin';
 
 type UserManagementUser = AdminUser;
@@ -85,13 +84,18 @@ export default function UserManagement() {
     try {
       setLoading(true);
       setError(null);
+      // The backend reads is_active today and status once the filters stream lands;
+      // send both so the filter works against either contract.
       const apiFilters = {
         ...filters,
-        status: filters.status === '' ? undefined : filters.status as 'active' | 'inactive' | 'pending' | 'all'
+        status: filters.status === '' ? undefined : filters.status,
+        is_active: filters.status === 'active'
+          ? true
+          : filters.status === 'inactive'
+            ? false
+            : undefined,
       };
-      const response = await adminApi.getUsers(
-        apiFilters as Parameters<typeof adminApi.getUsers>[0]
-      );
+      const response = await adminApi.getUsers(apiFilters);
 
       // Handle different response structures
       const usersData = response?.results || [];
@@ -122,8 +126,7 @@ export default function UserManagement() {
   const handleRoleChange = async (userId: number, role: UserRole) => {
     try {
       setError(null);
-      // adminApi has no role-update method yet; this is the backend contract.
-      await apiClient.patch(`/admin/users/${userId}/`, { user_type: role });
+      await adminApi.updateUserRole(userId, role);
       setEditDialogOpen(false);
       setSelectedUser(null);
       fetchUsers();
@@ -137,12 +140,7 @@ export default function UserManagement() {
     try {
       setCreatingUser(true);
       setError(null);
-      const { password, ...rest } = newUser;
-      // adminApi has no create-user method yet; this is the backend contract.
-      await apiClient.post('/admin/users/', {
-        ...rest,
-        ...(password ? { password } : {})
-      });
+      await adminApi.createUser(newUser);
       setAddDialogOpen(false);
       setNewUser(emptyNewUser);
       fetchUsers();
@@ -496,8 +494,9 @@ export default function UserManagement() {
               <TextField
                 label="Password"
                 type="password"
+                required
                 fullWidth
-                helperText="Optional. Leave blank to let the backend decide."
+                helperText="Required by the backend when creating a user."
                 value={newUser.password}
                 onChange={(e) => setNewUser(prev => ({ ...prev, password: e.target.value }))}
               />
@@ -508,7 +507,7 @@ export default function UserManagement() {
             <Button
               onClick={handleCreateUser}
               variant="contained"
-              disabled={creatingUser || !newUser.username || !newUser.email}
+              disabled={creatingUser || !newUser.username || !newUser.email || !newUser.password}
             >
               {creatingUser ? 'Creating...' : 'Create User'}
             </Button>
