@@ -62,7 +62,7 @@ const ProductsSection = () => {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Curated picks
             </div>
-            <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl">
+            <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl font-display">
               Featured listings, ready to go
             </h2>
             <p className="mt-2 text-muted-foreground md:max-w-2xl">
@@ -86,7 +86,7 @@ const ProductsSection = () => {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Trending now
             </div>
-            <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl">
+            <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl font-display">
               What the campus is buying
             </h2>
             <p className="mt-2 text-muted-foreground md:max-w-2xl">
@@ -239,7 +239,7 @@ export default function HomePage() {
                   role="region"
                 >
                   <div className="flex items-center justify-between gap-3 px-4 pt-3">
-                    <h2 id="listing-preview-title" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    <h2 id="listing-preview-title" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground font-display">
                       Listing preview
                     </h2>
                     <button
@@ -318,7 +318,7 @@ export default function HomePage() {
             <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-secondary-foreground">
               Why EasyMarket
             </div>
-            <h2 className="mt-5 text-3xl font-semibold text-foreground md:text-4xl">
+            <h2 className="mt-5 text-3xl font-semibold text-foreground md:text-4xl font-display">
               Built for Kenyan campus life.
             </h2>
             <p className="mt-4 text-muted-foreground">
@@ -384,7 +384,7 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Explore
               </div>
-              <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl">
+              <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl font-display">
                 Shop by category
               </h2>
               <p className="mt-2 text-muted-foreground md:max-w-2xl">
@@ -447,7 +447,7 @@ export default function HomePage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Student proof
             </div>
-            <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl">
+            <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl font-display">
               Real students, real campuses
             </h2>
           </div>
@@ -479,7 +479,7 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 New? Start here
               </div>
-              <h2 className="mt-5 text-3xl font-semibold text-foreground sm:text-4xl">
+              <h2 className="mt-5 text-3xl font-semibold text-foreground sm:text-4xl font-display">
                 Join students across Kenya saving on study materials
               </h2>
               <p className="mt-3 text-muted-foreground">

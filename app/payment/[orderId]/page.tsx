@@ -84,7 +84,7 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
 
             <div className="border-t border-border pt-8">
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-2">Order summary</h2>
+                <h2 className="text-lg font-semibold text-foreground mb-2 font-display">Order summary</h2>
                 <div className="rounded-2xl border border-border bg-background/70 p-4">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Order total</span>

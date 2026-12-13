@@ -72,7 +72,7 @@ function PaymentSuccessContent() {
             </div>
 
             <div className="mt-8 border-t border-border pt-8">
-              <h2 className="text-lg font-semibold text-foreground mb-4">Payment receipt</h2>
+              <h2 className="text-lg font-semibold text-foreground mb-4 font-display">Payment receipt</h2>
               <div className="space-y-4 text-sm">
                 <div className="flex justify-between text-muted-foreground">
                   <span>M-Pesa Reference</span>

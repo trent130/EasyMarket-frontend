@@ -31,7 +31,7 @@ export default function SearchBar({
   };
 
   const sizeClasses = {
-    sm: 'h-10',
+    sm: 'h-11',
     md: 'h-11',
     lg: 'h-12'
   };

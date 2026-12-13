@@ -75,7 +75,7 @@ export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentForm
   return (
     <div className="w-full max-w-md mx-auto p-6 space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-semibold text-foreground">Payment</h2>
+        <h2 className="text-2xl font-semibold text-foreground font-display">Payment</h2>
         <p className="text-muted-foreground">Amount: KES {amount.toFixed(2)}</p>
       </div>
 

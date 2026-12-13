@@ -295,7 +295,7 @@ export default function CartPage() {
           </div>
 
           <div className="card-surface rounded-3xl p-6 h-fit">
-            <h2 className="text-lg font-semibold text-foreground mb-4">Order summary</h2>
+            <h2 className="text-lg font-semibold text-foreground mb-4 font-display">Order summary</h2>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between text-muted-foreground">
                 <span>Subtotal</span>
