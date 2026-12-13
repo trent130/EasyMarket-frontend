@@ -3,6 +3,9 @@ import { API_CONFIG } from './config';
 import { handleApiError } from '@/utils/errorHandling';
 import { toPaginated } from './pagination';
 import type {
+    AdminOrder,
+    AdminOrderFilters,
+    AdminOrdersResponse,
     Order,
     OrderFilters,
     OrdersResponse,
@@ -22,6 +25,17 @@ function toDRFParams(filters: OrderFilters): Record<string, any> {
     if (filters.per_page) params['page_size'] = filters.per_page;
     if (filters.status) params['status'] = filters.status;
     if (filters.search) params['search'] = filters.search;
+    if (filters.start_date) params['start_date'] = filters.start_date;
+    if (filters.end_date) params['end_date'] = filters.end_date;
+    return params;
+}
+
+function toAdminDRFParams(filters: AdminOrderFilters): Record<string, string | number> {
+    const params: Record<string, string | number> = {};
+    if (filters.page) params['page'] = filters.page;
+    if (filters.per_page) params['page_size'] = filters.per_page;
+    if (filters.status) params['status'] = filters.status;
+    if (filters.payment_status) params['payment_status'] = filters.payment_status;
     if (filters.start_date) params['start_date'] = filters.start_date;
     if (filters.end_date) params['end_date'] = filters.end_date;
     return params;
@@ -51,6 +65,34 @@ const ordersApiService = {
             return normaliseDRFList(data, filters.per_page ?? 10, filters.page ?? 1);
         } catch (error) {
             // Let callers render a real error state instead of a fake empty page.
+            throw handleApiError(error);
+        }
+    },
+
+    /**
+     * Global order list for staff/admin accounts.
+     * GET /admin/orders/ is IsAdminUser-scoped and returns
+     * `{ results, total, page }` (AdminOrderSerializer), not the DRF envelope
+     * used by /orders/orders/.
+     */
+    async getAdminOrders(filters: AdminOrderFilters = {}): Promise<AdminOrdersResponse> {
+        const perPage = filters.per_page ?? 20;
+        const page = filters.page ?? 1;
+        try {
+            const { data } = await apiClient.get(API_CONFIG.ENDPOINTS.ADMIN.ORDERS, {
+                params: toAdminDRFParams(filters),
+            });
+            const { results, count, page: currentPage } = toPaginated<AdminOrder>(data, page);
+            return {
+                data: results,
+                meta: {
+                    current_page: currentPage,
+                    last_page: Math.max(1, Math.ceil(count / perPage)),
+                    per_page: perPage,
+                    total: count,
+                },
+            };
+        } catch (error) {
             throw handleApiError(error);
         }
     },

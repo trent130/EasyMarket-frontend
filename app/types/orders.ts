@@ -91,6 +91,39 @@ export interface OrdersResponse {
     };
 }
 
+/**
+ * Order shape returned by GET /admin/orders/ (AdminOrderSerializer).
+ * The buyer is a UUID plus `user_name`; items, addresses and the status label
+ * are not included.
+ */
+export interface AdminOrder {
+    id: number;
+    reference: string;
+    user: string;
+    user_name: string | null;
+    total_amount: string;
+    status: OrderStatus;
+    payment_method: PaymentMethod;
+    payment_status: boolean;
+    created_at: string;
+    updated_at: string;
+    items_count: number;
+}
+
+export interface AdminOrderFilters {
+    page?: number;
+    per_page?: number;
+    status?: OrderStatus;
+    payment_status?: 'pending' | 'completed' | 'failed';
+    start_date?: string;
+    end_date?: string;
+}
+
+export type AdminOrdersResponse = {
+    data: AdminOrder[];
+    meta: OrdersResponse['meta'];
+};
+
 export interface CreateOrderItem {
     product_id: number;
     quantity: number;
