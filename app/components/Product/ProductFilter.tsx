@@ -32,6 +32,11 @@ interface ProductFilterProps {
     onChange: (filters: Partial<ProductSearchFilters>) => void;
 }
 
+// The products search endpoint does not expose a price range, so the slider
+// uses a generous default. An unset max_price is sent as "no cap", which means
+// the default never hides expensive listings.
+const DEFAULT_MAX_PRICE = 100_000;
+
 export default function ProductFilter({ categories, filters, onChange }: ProductFilterProps) {
     const [showFilterMenu, setShowFilterMenu] = useState(false);
     const [conditions, setConditions] = useState<ProductConditionOption[]>([]);
@@ -83,7 +88,7 @@ export default function ProductFilter({ categories, filters, onChange }: Product
     // Ensure consistent default values for hydration
     const safeFilters = useMemo(() => ({
         min_price: filters.min_price ?? 0,
-        max_price: filters.max_price ?? 1000,
+        max_price: filters.max_price ?? DEFAULT_MAX_PRICE,
         category: filters.category ?? '',
         condition: filters.condition ? reverseMapCondition(filters.condition) : '',
         inStock: filters.inStock ?? false
@@ -117,7 +122,7 @@ export default function ProductFilter({ categories, filters, onChange }: Product
         onChange({
             category: undefined,
             min_price: 0,
-            max_price: 1000,
+            max_price: undefined,
             condition: undefined,
             inStock: false
         });
@@ -146,8 +151,8 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                         onChange={handlePriceChange}
                         valueLabelDisplay="auto"
                         min={0}
-                        max={1000}
-                        step={10}
+                        max={DEFAULT_MAX_PRICE}
+                        step={100}
                     />
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                         <Typography>Ksh {safeFilters.min_price}</Typography>
