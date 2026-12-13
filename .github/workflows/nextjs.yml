@@ -12,7 +12,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
+        node-version: [22.x, 24.x]
 
     steps:
     - uses: actions/checkout@v4
@@ -25,10 +25,16 @@ jobs:
     
     - name: Install dependencies
       run: yarn install --frozen-lockfile
-    
+
+    - name: Type check
+      run: yarn type-check
+
+    - name: Test
+      run: yarn test
+
     - name: Lint
       run: yarn lint
-    
+
     - name: Build
       run: yarn build
       env:
