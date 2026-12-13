@@ -7,9 +7,9 @@
  */
 
 export interface DrfPaginatedResponse<T> {
-  count: number;
-  next: string | null;
-  previous: string | null;
+  count?: number;
+  next?: string | null;
+  previous?: string | null;
   results: T[];
   // Some custom actions return `{ results, total, page }` instead of the
   // standard DRF metadata.
@@ -23,7 +23,9 @@ const hasResults = <T>(data: unknown): data is { results: T[] } =>
   Array.isArray((data as { results?: unknown }).results);
 
 export const isDrfPaginated = <T>(data: unknown): data is DrfPaginatedResponse<T> =>
-  hasResults<T>(data) && typeof (data as { count?: unknown }).count === 'number';
+  hasResults<T>(data) &&
+  (typeof (data as { count?: unknown }).count === 'number' ||
+    typeof (data as { total?: unknown }).total === 'number');
 
 /** Returns the items from either a DRF paginated response or a plain array. */
 export const toList = <T>(data: unknown): T[] => {
