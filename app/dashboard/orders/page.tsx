@@ -22,27 +22,41 @@ import ordersApiService from "@/services/api/orders";
 import { LoadingState } from "@/components/LoadingState";
 import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
-import type { Order, OrderFilters, OrderStatus } from "@/types/orders";
+import type { OrderFilters, OrderStatus } from "@/types/orders";
+import { useAuth } from "@/contexts/AuthContext";
+import { effectiveRole } from "@/utils/roles";
+import { ordersEmptyState, toAdminOrderRow, toOrderRow, type OrderRow } from "./rows";
 import { STATUS_OPTIONS, statusStyles } from "./status";
 
 export default function OrdersPage() {
-    const [orders, setOrders] = useState<Order[]>([]);
+    const { user, loading: authLoading } = useAuth();
+    const isAdmin = effectiveRole(user) === 'admin';
+    const [orders, setOrders] = useState<OrderRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filters, setFilters] = useState<OrderFilters>({ page: 1, per_page: 10 });
     const [meta, setMeta] = useState({ current_page: 1, last_page: 1, per_page: 10, total: 0 });
     const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
-    const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
+    const [cancelTarget, setCancelTarget] = useState<OrderRow | null>(null);
     const [cancelReason, setCancelReason] = useState('');
     const [cancelling, setCancelling] = useState(false);
 
     const fetchOrders = useCallback(async () => {
+        if (authLoading) return;
         setLoading(true);
         setError(null);
         try {
-            const res = await ordersApiService.getOrders(filters);
-            setOrders(res.data);
-            setMeta(res.meta);
+            if (isAdmin) {
+                // Staff see every marketplace order through the admin endpoint;
+                // /orders/orders/ only contains the admin's own purchases.
+                const res = await ordersApiService.getAdminOrders(filters);
+                setOrders(res.data.map(toAdminOrderRow));
+                setMeta(res.meta);
+            } else {
+                const res = await ordersApiService.getOrders(filters);
+                setOrders(res.data.map(toOrderRow));
+                setMeta(res.meta);
+            }
         } catch (err) {
             const message = err instanceof Error ? err.message : 'Failed to load orders.';
             setError(message);
@@ -50,11 +64,11 @@ export default function OrdersPage() {
         } finally {
             setLoading(false);
         }
-    }, [filters]);
+    }, [filters, isAdmin, authLoading]);
 
     useEffect(() => { fetchOrders(); }, [fetchOrders]);
 
-    const openCancelDialog = (order: Order) => {
+    const openCancelDialog = (order: OrderRow) => {
         setCancelTarget(order);
         setCancelReason('');
         setCancelDialogOpen(true);
@@ -75,7 +89,7 @@ export default function OrdersPage() {
         }
     };
 
-    const handleConfirmDelivery = async (order: Order) => {
+    const handleConfirmDelivery = async (order: OrderRow) => {
         try {
             await ordersApiService.confirmDelivery(order.id);
             toast.success('Delivery confirmed.');
@@ -97,19 +111,23 @@ export default function OrdersPage() {
                     Order management
                 </h2>
                 <p className="mt-2 text-sm text-muted-foreground">
-                    Track, update, and manage every marketplace order.
+                    {isAdmin
+                        ? 'Every order across the marketplace, newest first. Order actions stay with the customer who placed the order.'
+                        : 'Track and manage the orders you have placed.'}
                 </p>
             </div>
 
             <Card className="card-surface">
                 <CardContent className="p-6">
                     <div className="mb-4 flex flex-wrap items-center gap-3">
-                        <Input
-                            placeholder="Search by reference or customer…"
-                            value={filters.search ?? ''}
-                            onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })}
-                            className="max-w-xs"
-                        />
+                        {!isAdmin && (
+                            <Input
+                                placeholder="Search by reference or product…"
+                                value={filters.search ?? ''}
+                                onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })}
+                                className="max-w-xs"
+                            />
+                        )}
                         <Select
                             value={filters.status ?? 'all'}
                             onValueChange={(v) =>
@@ -155,52 +173,59 @@ export default function OrdersPage() {
                                         {orders.map((order) => (
                                             <TableRow key={order.id}>
                                                 <TableCell className="font-mono text-xs">
-                                                    #{order.reference || order.id}
+                                                    #{order.reference}
+                                                    {order.itemsCount !== null && (
+                                                        <div className="mt-0.5 font-sans text-[11px] text-muted-foreground">
+                                                            {order.itemsCount} item{order.itemsCount === 1 ? '' : 's'}
+                                                        </div>
+                                                    )}
                                                 </TableCell>
                                                 <TableCell>
                                                     <div>
                                                         <div className="font-medium text-sm">
-                                                            {order.user?.first_name
-                                                                ? `${order.user.first_name} ${order.user.last_name}`.trim()
-                                                                : order.user?.username ?? '—'}
+                                                            {order.customerName}
                                                         </div>
-                                                        <div className="text-xs text-muted-foreground">
-                                                            {order.user?.email}
-                                                        </div>
+                                                        {order.customerEmail && (
+                                                            <div className="text-xs text-muted-foreground">
+                                                                {order.customerEmail}
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="text-sm">
-                                                    {format(new Date(order.created_at), 'MMM d, yyyy')}
+                                                    {format(new Date(order.createdAt), 'MMM d, yyyy')}
                                                 </TableCell>
                                                 <TableCell>
                                                     <Badge className={statusStyles[order.status]}>
-                                                        {order.status_display ?? order.status}
+                                                        {order.statusLabel}
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell>
                                                     <Badge
                                                         className={
-                                                            order.payment_status
+                                                            order.paid
                                                                 ? 'bg-success/15 text-success border border-success/30'
                                                                 : 'bg-warning/15 text-warning border border-warning/30'
                                                         }
                                                     >
-                                                        {order.payment_status ? 'Paid' : 'Unpaid'}
+                                                        {order.paid ? 'Paid' : 'Unpaid'}
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className="text-right font-medium">
-                                                    {formatPrice(Number(order.total_amount))}
+                                                    {formatPrice(Number(order.totalAmount))}
                                                 </TableCell>
                                                 <TableCell>
                                                     <div className="flex items-center gap-1.5">
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                            onClick={() => (window.location.href = `/dashboard/orders/${order.id}`)}
-                                                        >
-                                                            View
-                                                        </Button>
-                                                        {order.status === 'shipped' && (
+                                                        {order.canView && (
+                                                            <Button
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={() => (window.location.href = `/dashboard/orders/${order.id}`)}
+                                                            >
+                                                                View
+                                                            </Button>
+                                                        )}
+                                                        {order.canConfirmDelivery && (
                                                             <Button
                                                                 variant="outline"
                                                                 size="sm"
@@ -209,7 +234,7 @@ export default function OrdersPage() {
                                                                 Delivered
                                                             </Button>
                                                         )}
-                                                        {['pending', 'processing'].includes(order.status) && (
+                                                        {order.canCancel && (
                                                             <Button
                                                                 variant="outline"
                                                                 size="sm"
@@ -218,6 +243,9 @@ export default function OrdersPage() {
                                                             >
                                                                 Cancel
                                                             </Button>
+                                                        )}
+                                                        {!order.canView && !order.canConfirmDelivery && !order.canCancel && (
+                                                            <span className="text-xs text-muted-foreground">Read-only</span>
                                                         )}
                                                     </div>
                                                 </TableCell>
@@ -228,8 +256,10 @@ export default function OrdersPage() {
                                                 <TableCell colSpan={7} className="p-0">
                                                     <EmptyState
                                                         icon={ShoppingCart}
-                                                        title="No orders found"
-                                                        description="Try adjusting your filters."
+                                                        {...ordersEmptyState({
+                                                            isAdmin,
+                                                            hasFilters: Boolean(filters.search || filters.status),
+                                                        })}
                                                     />
                                                 </TableCell>
                                             </TableRow>

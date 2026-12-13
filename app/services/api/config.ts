@@ -142,6 +142,7 @@ export const API_CONFIG = {
     // Admin — /api/admin/
     ADMIN: {
       USERS: '/admin/users/',
+      ORDERS: '/admin/orders/',
       USER_DETAIL: (id: number) => `/admin/users/${id}/`,
       USER_UPDATE: (id: number) => `/admin/users/${id}/`,
       USER_DELETE: (id: number) => `/admin/users/${id}/`,

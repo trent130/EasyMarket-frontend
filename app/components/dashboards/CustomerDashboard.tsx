@@ -2,17 +2,16 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Box } from '@mui/material';
-import { ShoppingCart, Heart, Store, TrendingUp, Plus, Eye } from 'lucide-react';
+import { ShoppingCart, Heart, Store, TrendingUp, Eye } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { productsApiService } from '@/services/api/products';
 import { marketplaceApiService } from '@/services/api/marketplace';
+import type { WishlistItem } from '@/types/api';
 import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDashboard';
 import { fetchAllOrders } from './orderTotals';
 
 interface CustomerStats {
   totalOrders: number;
   totalSpent: number;
-  activeListings: number;
   wishlistItems: number;
   recentOrders: Array<{
     id?: number;
@@ -21,14 +20,7 @@ interface CustomerStats {
     created_at?: string;
     items?: Array<{ product_name?: string }>;
   }>;
-  recentListings: Array<{
-    id?: number;
-    title?: string;
-    price?: number;
-    isActive?: boolean;
-    createdAt?: string;
-    imageUrl?: string;
-  }>;
+  savedItems: WishlistItem[];
 }
 
 export const CustomerDashboard: React.FC = () => {
@@ -38,10 +30,9 @@ export const CustomerDashboard: React.FC = () => {
   const [stats, setStats] = useState<CustomerStats>({
     totalOrders: 0,
     totalSpent: 0,
-    activeListings: 0,
     wishlistItems: 0,
     recentOrders: [],
-    recentListings: []
+    savedItems: []
   });
   const router = useRouter();
 
@@ -50,9 +41,8 @@ export const CustomerDashboard: React.FC = () => {
     setFatalError(null);
     setPartialErrors([]);
 
-    const [ordersResult, productsResult, wishlistResult] = await Promise.allSettled([
+    const [ordersResult, wishlistResult] = await Promise.allSettled([
       fetchAllOrders(),
-      productsApiService.getMyProducts({ page: 1 }),
       marketplaceApiService.getWishlist()
     ]);
 
@@ -61,27 +51,18 @@ export const CustomerDashboard: React.FC = () => {
       console.error('Failed to fetch customer orders:', ordersResult.reason);
       errors.push('Your orders could not be loaded.');
     }
-    if (productsResult.status === 'rejected') {
-      console.error('Failed to fetch customer listings:', productsResult.reason);
-      errors.push('Your listings could not be loaded.');
-    }
     if (wishlistResult.status === 'rejected') {
       console.error('Failed to fetch wishlist:', wishlistResult.reason);
       errors.push('Your wishlist could not be loaded.');
     }
 
-    if (
-      ordersResult.status === 'rejected' &&
-      productsResult.status === 'rejected' &&
-      wishlistResult.status === 'rejected'
-    ) {
+    if (ordersResult.status === 'rejected' && wishlistResult.status === 'rejected') {
       setFatalError('Could not load your dashboard. Check your connection and try again.');
       setLoading(false);
       return;
     }
 
     const orders = ordersResult.status === 'fulfilled' ? ordersResult.value : null;
-    const listings = productsResult.status === 'fulfilled' ? productsResult.value.results : [];
     const wishlist = wishlistResult.status === 'fulfilled' ? wishlistResult.value : [];
 
     const totalSpent = orders?.orders.reduce(
@@ -92,10 +73,9 @@ export const CustomerDashboard: React.FC = () => {
     setStats({
       totalOrders: orders?.total ?? 0,
       totalSpent,
-      activeListings: listings.filter(listing => listing.isActive).length,
       wishlistItems: Array.isArray(wishlist) ? wishlist.length : 0,
       recentOrders: orders?.orders.slice(0, 3) ?? [],
-      recentListings: listings.slice(0, 3)
+      savedItems: Array.isArray(wishlist) ? wishlist.slice(0, 3) : []
     });
     setPartialErrors(errors);
     setLoading(false);
@@ -119,12 +99,6 @@ export const CustomerDashboard: React.FC = () => {
       color: 'success'
     },
     {
-      title: 'Active Listings',
-      value: stats.activeListings,
-      icon: <Store size={24} />,
-      color: 'secondary'
-    },
-    {
       title: 'Wishlist Items',
       value: stats.wishlistItems,
       icon: <Heart size={24} />,
@@ -141,10 +115,10 @@ export const CustomerDashboard: React.FC = () => {
       color: 'bg-primary/10 text-primary'
     },
     {
-      title: 'Sell Item',
-      description: 'List a new product',
-      icon: <Plus />,
-      action: () => router.push('/dashboard/my-product'),
+      title: 'Saved Items',
+      description: 'Review your wishlist',
+      icon: <Heart />,
+      action: () => router.push('/wishlist'),
       color: 'bg-accent/20 text-accent-foreground'
     },
     {
@@ -172,17 +146,16 @@ export const CustomerDashboard: React.FC = () => {
       viewAllLabel: 'View All'
     },
     {
-      title: 'My Recent Listings',
-      items: stats.recentListings.map(listing => ({
-        id: listing.id,
-        title: listing.title,
-        subtitle: `Ksh ${Number(listing.price ?? 0).toLocaleString()}`,
-        date: listing.createdAt,
-        status: listing.isActive ? 'active' : 'inactive',
-        imageUrl: listing.imageUrl
+      title: 'Saved Items',
+      items: stats.savedItems.map(item => ({
+        id: item.id,
+        title: item.product?.title,
+        subtitle: `Ksh ${Number(item.product?.price ?? 0).toLocaleString()}`,
+        date: item.added_at,
+        imageUrl: item.product?.imageUrl
       })),
-      emptyMessage: 'No listings yet. Start selling!',
-      viewAllAction: () => router.push('/dashboard/my-product'),
+      emptyMessage: 'No saved items yet. Browse products and save what you like.',
+      viewAllAction: () => router.push('/wishlist'),
       viewAllLabel: 'View All'
     }
   ];

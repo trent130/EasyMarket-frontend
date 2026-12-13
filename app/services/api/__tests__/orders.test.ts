@@ -36,3 +36,52 @@ describe('ordersApiService.getOrders', () => {
         });
     });
 });
+
+describe('ordersApiService.getAdminOrders', () => {
+    it('maps the admin {results,total,page} envelope into pagination meta', async () => {
+        get.mockResolvedValueOnce({
+            data: { results: [{ id: 1 }], total: 25, page: 2 },
+        });
+
+        const result = await ordersApiService.getAdminOrders({ page: 2, per_page: 10 });
+
+        expect(get).toHaveBeenLastCalledWith('/admin/orders/', {
+            params: { page: 2, page_size: 10 },
+        });
+        expect(result.data).toEqual([{ id: 1 }]);
+        expect(result.meta).toEqual({
+            current_page: 2,
+            last_page: 3,
+            per_page: 10,
+            total: 25,
+        });
+    });
+
+    it('forwards the supported admin filters', async () => {
+        get.mockResolvedValueOnce({ data: { results: [], total: 0, page: 1 } });
+
+        await ordersApiService.getAdminOrders({
+            page: 1,
+            status: 'pending',
+            payment_status: 'completed',
+            start_date: '2026-01-01',
+            end_date: '2026-01-31',
+        });
+
+        expect(get).toHaveBeenLastCalledWith('/admin/orders/', {
+            params: {
+                page: 1,
+                status: 'pending',
+                payment_status: 'completed',
+                start_date: '2026-01-01',
+                end_date: '2026-01-31',
+            },
+        });
+    });
+
+    it('propagates API failures instead of returning an empty page', async () => {
+        get.mockRejectedValueOnce(new Error('forbidden'));
+
+        await expect(ordersApiService.getAdminOrders()).rejects.toThrow('forbidden');
+    });
+});
