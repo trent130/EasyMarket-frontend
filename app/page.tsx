@@ -33,24 +33,23 @@ import { FeaturedProducts } from "@/components/FeaturedProducts";
 import { TrendingProducts } from "@/components/TrendingProducts";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { useAuth } from "@/contexts/AuthContext";
+import { productsApiService } from "@/services/api/products";
+import type { Product } from "@/types/product";
 
-const listings = [
-  { title: "Engineering Mathematics I", course: "MAT 101", price: "Ksh 850", condition: "Good", campus: "UoN Main" },
-  { title: "Organic Chemistry, 8th Ed.", course: "CHE 201", price: "Ksh 1,200", condition: "Like New", campus: "KU Science" },
-  { title: "Introduction to Economics", course: "ECO 101", price: "Ksh 600", condition: "Fair", campus: "Strathmore" },
-  { title: "African History & Politics", course: "HIS 301", price: "Ksh 450", condition: "Good", campus: "UoN Chiromo" },
-  { title: "Computer Science Fundamentals", course: "CCS 101", price: "Ksh 950", condition: "Like New", campus: "JKUAT" },
-  { title: "Business Statistics", course: "STA 102", price: "Ksh 700", condition: "Good", campus: "KU Business" },
-  { title: "Medical Biochemistry", course: "MED 201", price: "Ksh 1,400", condition: "Good", campus: "UoN Medicine" },
-  { title: "Principles of Management", course: "MGT 101", price: "Ksh 550", condition: "Fair", campus: "Strathmore CBD" },
-  { title: "Cell Biology & Genetics", course: "BIO 211", price: "Ksh 800", condition: "Like New", campus: "KU Kitui" },
-  { title: "Financial Accounting I", course: "ACC 201", price: "Ksh 650", condition: "Good", campus: "Strathmore" },
-];
+const conditionLabel: Record<string, string> = {
+  new: "New",
+  likeNew: "Like New",
+  good: "Good",
+  fair: "Fair",
+  poor: "Poor",
+};
 
 const conditionStyle: Record<string, string> = {
-  "Like New": "bg-primary/10 text-primary",
-  "Good": "bg-accent/10 text-accent-foreground",
-  "Fair": "bg-muted text-muted-foreground",
+  new: "bg-primary/10 text-primary",
+  likeNew: "bg-primary/10 text-primary",
+  good: "bg-accent/10 text-accent-foreground",
+  fair: "bg-muted text-muted-foreground",
+  poor: "bg-muted text-muted-foreground",
 };
 
 const ProductsSection = () => {
@@ -110,6 +109,22 @@ const ProductsSection = () => {
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
   const [tickerPaused, setTickerPaused] = React.useState(false);
+  const [tickerItems, setTickerItems] = React.useState<Product[]>([]);
+
+  React.useEffect(() => {
+    let active = true;
+    productsApiService
+      .getFeaturedProducts()
+      .then((items) => {
+        if (active) setTickerItems(items);
+      })
+      .catch(() => {
+        if (active) setTickerItems([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const stats = [
     { label: "Active listings", value: "18k+", icon: Package },
@@ -256,9 +271,9 @@ export default function HomePage() {
                   <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-background/90 to-transparent z-10 pointer-events-none rounded-t-2xl" />
                   <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background/90 to-transparent z-10 pointer-events-none rounded-b-2xl" />
                   <div className={`listing-ticker-track flex flex-col gap-2 p-3 ${tickerPaused ? 'is-paused' : ''}`} aria-hidden="true">
-                    {[...listings, ...listings].map((item, i) => (
+                    {[...tickerItems, ...tickerItems].map((item, i) => (
                       <div
-                        key={i}
+                        key={`${item.id}-${i}`}
                         className="glass-sheen rounded-xl px-3 py-2.5 flex items-center gap-3 shrink-0"
                       >
                         <div className="flex-1 min-w-0">
@@ -266,17 +281,22 @@ export default function HomePage() {
                             {item.title}
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            {item.course} · {item.campus}
+                            {item.categoryName || "General"} · {conditionLabel[item.condition] ?? "Good"}
                           </p>
                         </div>
                         <div className="flex flex-col items-end gap-1 shrink-0">
-                          <span className="font-mono text-sm font-bold text-primary">{item.price}</span>
+                          <span className="font-mono text-sm font-bold text-primary">Ksh {item.price.toLocaleString()}</span>
                           <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${conditionStyle[item.condition] ?? "bg-muted text-muted-foreground"}`}>
-                            {item.condition}
+                            {conditionLabel[item.condition] ?? "Good"}
                           </span>
                         </div>
                       </div>
                     ))}
+                    {tickerItems.length === 0 && (
+                      <p className="px-3 py-2 text-xs text-muted-foreground">
+                        No featured listings yet.
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -302,10 +322,6 @@ export default function HomePage() {
                     </div>
                   </div>
                 </div>
-              </div>
-              <div className="absolute -bottom-6 -left-6 hidden rounded-2xl border border-border bg-card/90 px-4 py-3 text-sm shadow-lg backdrop-blur sm:flex">
-                <ClientSafeIcon icon={BadgeCheck} className="mr-2 h-4 w-4 text-primary" />
-                4.9 average rating campus-wide
               </div>
             </div>
           </div>
@@ -450,9 +466,6 @@ export default function HomePage() {
             <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl font-display">
               Real students, real campuses
             </h2>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <ClientSafeIcon icon={Star} className="h-4 w-4 text-accent" /> Rated 4.9 out of 5 by students
           </div>
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-3">

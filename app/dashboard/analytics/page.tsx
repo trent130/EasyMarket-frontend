@@ -63,7 +63,7 @@ function AnalyticsContent() {
   const [salesData, setSalesData] = useState<Array<{
     name: string;
     sales: number;
-    profit: number;
+    profit: number | null;
     orders: number;
   }>>([]);
   const [categoryData, setCategoryData] = useState<Array<{
@@ -88,8 +88,9 @@ function AnalyticsContent() {
       // Transform API data for charts
       if (data.sales_data && Array.isArray(data.sales_data)) {
         const sortedSalesData = [...data.sales_data].sort((a, b) => {
-          const aValue = a[sortBy as keyof typeof a] as number;
-          const bValue = b[sortBy as keyof typeof b] as number;
+          // Profit may be null (no cost data); sort it like zero.
+          const aValue = Number(a[sortBy as keyof typeof a] ?? 0);
+          const bValue = Number(b[sortBy as keyof typeof b] ?? 0);
           return sortOrder === 'asc' ? aValue - bValue : bValue - aValue;
         });
         setSalesData(sortedSalesData);
@@ -130,10 +131,14 @@ function AnalyticsContent() {
     ? ['#4FC3F7', '#66BB6A', '#FFCA28', '#FF7043', '#AB47BC', '#26A69A']
     : ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
 
+  // The backend reports profit as null when no cost data exists; an empty
+  // series is not rendered at all rather than drawn as a flat zero line.
+  const hasProfitData = salesData.some((entry) => entry.profit !== null);
+
   const handleExport = () => {
     const rows = [
       ['Period', 'Sales (KES)', 'Profit (KES)', 'Orders'],
-      ...salesData.map(d => [d.name, d.sales, d.profit, d.orders]),
+      ...salesData.map(d => [d.name, d.sales, d.profit ?? '', d.orders]),
     ];
     const csv = rows.map(r => r.join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
@@ -287,13 +292,15 @@ function AnalyticsContent() {
                       activeDot={{ r: 8 }} 
                       name="Sales ($)" 
                     />
-                    <Line 
-                      type="monotone" 
-                      dataKey="profit" 
-                      stroke={COLORS[1]} 
-                      strokeWidth={2}
-                      name="Profit ($)" 
-                    />
+                    {hasProfitData && (
+                      <Line 
+                        type="monotone" 
+                        dataKey="profit" 
+                        stroke={COLORS[1]} 
+                        strokeWidth={2}
+                        name="Profit ($)" 
+                      />
+                    )}
                     <Line 
                       type="monotone" 
                       dataKey="orders" 

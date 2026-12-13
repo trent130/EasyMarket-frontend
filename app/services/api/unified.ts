@@ -339,6 +339,15 @@ export class ProductsApiService extends ApiService<ApiProduct, CreateProductData
     }
   }
 
+  async getFeatured() {
+    try {
+      const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.FEATURED);
+      return response.data;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  }
+
   async getReviews(productId: number) {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.REVIEWS(productId));

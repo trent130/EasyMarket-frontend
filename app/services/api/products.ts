@@ -212,6 +212,16 @@ export const productsApiService = {
         }
     },
 
+    async getFeaturedProducts(): Promise<Product[]> {
+        try {
+            const response = await productsApi.getFeatured();
+            const products = ensureArray(response);
+            return products.map(transformProduct);
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
+
     async getProduct(id: number): Promise<Product> {
         try {
             const response = await productsApi.get(id);
@@ -461,6 +471,7 @@ export const productsApiService = {
 // Export individual functions for convenience
 export const {
     getProducts,
+    getFeaturedProducts,
     getProduct,
     getProductBySlug,
     searchProducts,
