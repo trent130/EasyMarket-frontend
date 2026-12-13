@@ -23,15 +23,16 @@ export function formatDate(date: string | undefined | null): string {
     return 'Unknown';
   }
 
-  try {
-    return new Date(date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  } catch (error) {
-    throw new Error(`Invalid date format, ${error}`);
+  const parsed = new Date(date);
+  if (isNaN(parsed.getTime())) {
+    return 'Unknown';
   }
+
+  return parsed.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
 }
 
 export function formatNumber(num: number | undefined | null): string {
