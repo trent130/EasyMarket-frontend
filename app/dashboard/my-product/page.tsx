@@ -246,30 +246,30 @@ function MyProductsContent() {
           />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6">
           {products.map((product) => {
             const status = getProductStatus(product);
             const statusInfo = status ? getStatusInfo(status) : null;
 
             return (
-              <div key={product.id} className="bg-card text-card-foreground rounded-lg shadow-md overflow-hidden border border-border">
+              <div key={product.id} className="bg-card text-card-foreground flex h-full flex-col rounded-lg shadow-md overflow-hidden border border-border">
                 <div className="relative h-48">
                   <Image
                     src={product.imageUrl || '/placeholder.jpg'}
                     alt={product.title || 'Product'}
                     fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    sizes="(max-width: 1024px) 100vw, (max-width: 1536px) 50vw, 33vw"
                     className="object-cover"
                   />
                 </div>
 
-                <div className="p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-lg font-medium text-foreground">{product.title}</h3>
-                    <span className="text-lg font-bold text-primary">{`Ksh ${product.price?.toLocaleString()}`}</span>
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <h3 className="min-w-0 line-clamp-1 text-lg font-medium text-foreground">{product.title}</h3>
+                    <span className="shrink-0 text-lg font-bold text-primary">{`Ksh ${product.price?.toLocaleString()}`}</span>
                   </div>
 
-                  <p className="text-sm text-muted-foreground mb-4">{product.description}</p>
+                  <p className="mb-4 text-sm text-muted-foreground line-clamp-2">{product.description}</p>
 
                   <div className="flex items-center justify-between mb-4">
                     <span className="text-sm text-muted-foreground">Stock: {product.availableStock || 0}</span>
@@ -281,7 +281,7 @@ function MyProductsContent() {
                     )}
                   </div>
 
-                  <div className="flex justify-end space-x-2">
+                  <div className="mt-auto flex justify-end space-x-2">
                     <button
                       type="button"
                       aria-label={`View ${product.title || 'product'}`}
