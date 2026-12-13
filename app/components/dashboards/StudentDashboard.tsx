@@ -88,9 +88,7 @@ export const StudentDashboard: React.FC = () => {
     }
 
     const orders = ordersResult.status === 'fulfilled' ? ordersResult.value : null;
-    const listings = productsResult.status === 'fulfilled'
-      ? (Array.isArray(productsResult.value) ? productsResult.value : [])
-      : [];
+    const listings = productsResult.status === 'fulfilled' ? productsResult.value.results : [];
 
     const totalSpent = orders?.orders.reduce(
       (sum, order) => sum + Number(order.total_amount || 0),

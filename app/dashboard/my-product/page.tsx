@@ -38,8 +38,9 @@ function MyProductsContent() {
   const [pagination, setPagination] = useState({
     page: 1,
     total: 0,
-    limit: 12
+    limit: 10
   });
+  const [hasNext, setHasNext] = useState(false);
 
   // Debounce the search box so we don't hit the API on every keystroke.
   useEffect(() => {
@@ -84,20 +85,17 @@ function MyProductsContent() {
       // The service forwards status/search/category/page/page_size to the backend.
       const response = await productsApiService.getMyProducts(params);
 
-      // Response is already an array
-      if (Array.isArray(response)) {
-        setProducts(response);
-        setPagination(prev => ({
-          ...prev,
-          total: response.length
-        }));
-      } else {
-        console.warn('My Products API returned non-array results:', response);
-        setProducts([]);
-      }
+      setProducts(response.results);
+      setPagination(prev => ({
+        ...prev,
+        total: response.count
+      }));
+      // The backend's `next` link is authoritative; page size may be lower than requested.
+      setHasNext(response.next !== null);
     } catch (err) {
       console.error('Failed to fetch my products:', err);
       setProducts([]);
+      setHasNext(false);
       setError('Your products could not be loaded. Check your connection and try again.');
     } finally {
       setLoading(false);
@@ -160,8 +158,6 @@ function MyProductsContent() {
         };
     }
   };
-
-  const hasNextPage = products.length >= pagination.limit;
 
   return (
     <div className="container mx-auto px-4 space-y-6">
@@ -324,7 +320,7 @@ function MyProductsContent() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm text-muted-foreground">
-          Page {pagination.page}
+          Page {pagination.page} · {pagination.total} product{pagination.total === 1 ? '' : 's'}
         </div>
         <div className="flex gap-2">
           <button
@@ -338,7 +334,7 @@ function MyProductsContent() {
           <button
             type="button"
             className="min-h-11 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-50"
-            disabled={!hasNextPage}
+            disabled={!hasNext}
             onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
           >
             Next

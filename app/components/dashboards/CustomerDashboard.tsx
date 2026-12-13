@@ -81,9 +81,7 @@ export const CustomerDashboard: React.FC = () => {
     }
 
     const orders = ordersResult.status === 'fulfilled' ? ordersResult.value : null;
-    const listings = productsResult.status === 'fulfilled'
-      ? (Array.isArray(productsResult.value) ? productsResult.value : [])
-      : [];
+    const listings = productsResult.status === 'fulfilled' ? productsResult.value.results : [];
     const wishlist = wishlistResult.status === 'fulfilled' ? wishlistResult.value : [];
 
     const totalSpent = orders?.orders.reduce(

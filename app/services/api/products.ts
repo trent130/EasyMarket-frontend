@@ -184,6 +184,13 @@ export interface ProductSearchApiFilters {
     page_size?: number;
 }
 
+export interface MyProductsPage {
+    results: Product[];
+    count: number;
+    next: string | null;
+    previous: string | null;
+}
+
 export const productsApiService = {
     // ========== PUBLIC PRODUCT OPERATIONS ==========
     async getProducts(params?: Record<string, any>): Promise<Product[]> {
@@ -283,11 +290,21 @@ export const productsApiService = {
         category?: number;
         page?: number;
         page_size?: number;
-    }): Promise<Product[]> {
+    }): Promise<MyProductsPage> {
         try {
             const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCTS, { params });
-            const products = ensureArray(response.data);
-            return products.map(transformProduct);
+            const raw = response.data;
+            const products = ensureArray(raw);
+            const page = raw && typeof raw === 'object' && !Array.isArray(raw)
+                ? raw as { count?: unknown; next?: unknown; previous?: unknown }
+                : null;
+
+            return {
+                results: products.map(transformProduct),
+                count: typeof page?.count === 'number' ? page.count : products.length,
+                next: typeof page?.next === 'string' ? page.next : null,
+                previous: typeof page?.previous === 'string' ? page.previous : null,
+            };
         } catch (error) {
             throw handleApiError(error);
         }
