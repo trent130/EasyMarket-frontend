@@ -35,6 +35,27 @@ export function formatDate(date: string | undefined | null): string {
   });
 }
 
+/**
+ * Compact date for tables and lists. Returns an em dash for missing or
+ * invalid values so a malformed API date cannot crash the render.
+ */
+export function formatDateShort(date: string | number | Date | undefined | null): string {
+  if (date === undefined || date === null || date === '') {
+    return '—';
+  }
+
+  const parsed = new Date(date);
+  if (isNaN(parsed.getTime())) {
+    return '—';
+  }
+
+  return parsed.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
 export function formatNumber(num: number | undefined | null): string {
   if (num === undefined || num === null || isNaN(num)) {
     return '0';
