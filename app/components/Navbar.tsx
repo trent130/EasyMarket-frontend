@@ -61,7 +61,7 @@ export default function Navbar() {
               <Link
                 key={href}
                 href={href}
-                className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+                className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors duration-fast ease-standard active:opacity-70 ${
                   active
                     ? 'text-primary bg-primary/10'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
@@ -81,7 +81,7 @@ export default function Navbar() {
         <Link
           href="/search"
           aria-label="Search listings"
-          className="hidden lg:flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground w-48"
+          className="hidden lg:flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-fast ease-standard hover:bg-muted hover:text-foreground active:opacity-70 w-48"
         >
           <Search className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">Search listings…</span>
@@ -100,7 +100,7 @@ export default function Navbar() {
               </Link>
               <Link
                 href="/dashboard"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors duration-fast ease-standard active:opacity-70"
               >
                 <User className="h-4 w-4 shrink-0" />
                 <span className="max-w-[96px] truncate">{user?.first_name || user?.username}</span>
@@ -117,13 +117,13 @@ export default function Navbar() {
             <div className="flex items-center gap-2">
               <Link
                 href="/auth/signin"
-                className="px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+                className="px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-fast ease-standard active:opacity-70"
               >
                 Sign in
               </Link>
               <Link
                 href="/auth/signup"
-                className="px-4 py-1.5 text-sm font-semibold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+                className="px-4 py-1.5 text-sm font-semibold bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors duration-fast ease-standard active:opacity-70"
               >
                 Get started
               </Link>
@@ -165,7 +165,7 @@ export default function Navbar() {
                 <Link
                   key={href}
                   href={href}
-                  className={`flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${
+                  className={`flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors duration-fast ease-standard active:opacity-70 ${
                     active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
                   }`}
                 >

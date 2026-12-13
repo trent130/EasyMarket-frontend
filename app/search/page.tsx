@@ -11,6 +11,7 @@ import { Category, Product, ProductSearchFilters } from "@/types/product";
 import { Button } from "@/components/ui/button";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Filter, Heart, Search, ShoppingCart } from "lucide-react";
 
 function SearchPageContent() {
@@ -330,13 +331,13 @@ function SearchPageFallback() {
   return (
     <div className="min-h-[100dvh] bg-background">
       <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-muted/70 rounded w-1/3"></div>
-          <div className="h-12 bg-muted/70 rounded"></div>
-          <div className="h-8 bg-muted/70 rounded w-1/4"></div>
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-1/3 rounded" />
+          <Skeleton className="h-12 rounded" />
+          <Skeleton className="h-8 w-1/4 rounded" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="bg-muted/70 rounded-3xl h-64"></div>
+              <Skeleton key={i} className="h-64 rounded-3xl" />
             ))}
           </div>
         </div>

@@ -24,7 +24,6 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
-import { useMediaQuery } from "@mui/material";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/Footer";
 import { Suspense } from "react";
@@ -111,7 +110,6 @@ const ProductsSection = () => {
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
   const [tickerPaused, setTickerPaused] = React.useState(false);
-  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   const stats = [
     { label: "Active listings", value: "18k+", icon: Package },
@@ -244,18 +242,16 @@ export default function HomePage() {
                     <h2 id="listing-preview-title" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground font-display">
                       Listing preview
                     </h2>
-                    {!prefersReducedMotion && (
-                      <button
-                        type="button"
-                        aria-pressed={tickerPaused}
-                        aria-label={tickerPaused ? 'Play listing preview' : 'Pause listing preview'}
-                        onClick={() => setTickerPaused((paused) => !paused)}
-                        className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card/80 px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-fast ease-standard hover:bg-card hover:text-foreground active:scale-95"
-                      >
-                        {tickerPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
-                        <span>{tickerPaused ? 'Play' : 'Pause'}</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      aria-pressed={tickerPaused}
+                      aria-label={tickerPaused ? 'Play listing preview' : 'Pause listing preview'}
+                      onClick={() => setTickerPaused((paused) => !paused)}
+                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card/80 px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-fast ease-standard hover:bg-card hover:text-foreground active:scale-95 motion-reduce:hidden"
+                    >
+                      {tickerPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+                      <span>{tickerPaused ? 'Play' : 'Pause'}</span>
+                    </button>
                   </div>
                   <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-background/90 to-transparent z-10 pointer-events-none rounded-t-2xl" />
                   <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background/90 to-transparent z-10 pointer-events-none rounded-b-2xl" />

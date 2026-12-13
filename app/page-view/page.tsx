@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { staticPagesApi } from '@/services/api/staticpages';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface StaticPage {
   id: number;
@@ -40,11 +41,11 @@ function StaticPageContent() {
   if (loading) {
     return (
       <div className="container mx-auto px-6 py-12">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 w-64 bg-muted/70 rounded"></div>
-          <div className="h-4 w-full bg-muted/70 rounded"></div>
-          <div className="h-4 w-full bg-muted/70 rounded"></div>
-          <div className="h-4 w-3/4 bg-muted/70 rounded"></div>
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-64 rounded" />
+          <Skeleton className="h-4 w-full rounded" />
+          <Skeleton className="h-4 w-full rounded" />
+          <Skeleton className="h-4 w-3/4 rounded" />
         </div>
       </div>
     );
@@ -82,11 +83,11 @@ export default function StaticPage() {
   return (
     <Suspense fallback={
       <div className="container mx-auto px-6 py-12">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 w-64 bg-muted/70 rounded"></div>
-          <div className="h-4 w-full bg-muted/70 rounded"></div>
-          <div className="h-4 w-full bg-muted/70 rounded"></div>
-          <div className="h-4 w-3/4 bg-muted/70 rounded"></div>
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-64 rounded" />
+          <Skeleton className="h-4 w-full rounded" />
+          <Skeleton className="h-4 w-full rounded" />
+          <Skeleton className="h-4 w-3/4 rounded" />
         </div>
       </div>
     }>

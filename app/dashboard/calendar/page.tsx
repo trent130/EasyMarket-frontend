@@ -274,7 +274,7 @@ export default function CalendarPage() {
                         >
                             <ChevronLeft className="w-5 h-5" />
                         </Button>
-                        <h3 className="min-w-[9.5rem] text-center text-base sm:text-xl font-semibold text-foreground">
+                        <h3 className="min-w-[9.5rem] text-center text-base font-medium text-foreground">
                             {MONTH_NAMES[month] ?? ''} {year}
                         </h3>
                         <Button

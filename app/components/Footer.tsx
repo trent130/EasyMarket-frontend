@@ -59,7 +59,7 @@ const Footer = () => {
               <h4 className="text-xl font-semibold text-foreground">Contact Us</h4>
               <ul className="space-y-6">
                 <li className="flex items-start space-x-4">
-                  <MapPin className="h-6 w-6 text-muted-foreground flex-shrink-0 mt-1" />
+                  <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
                   <span className="text-muted-foreground text-sm">Nairobi, Kenya</span>
                 </li>
               </ul>
@@ -119,7 +119,7 @@ const Footer = () => {
             <ul className="space-y-6">
               {footerData?.contactInfo?.address && (
                 <li className="flex items-start space-x-4">
-                  <MapPin className="h-6 w-6 text-muted-foreground flex-shrink-0 mt-1" />
+                  <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
                   <span className="text-muted-foreground text-sm">
                     {footerData.contactInfo.address.street && (
                       <>{footerData.contactInfo.address.street},<br /></>
@@ -130,7 +130,7 @@ const Footer = () => {
               )}
               {footerData?.contactInfo?.phone && (
                 <li className="flex items-center space-x-4">
-                  <Phone className="h-6 w-6 text-muted-foreground flex-shrink-0" />
+                  <Phone className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                   <span className="text-muted-foreground text-sm">
                     {footerData.contactInfo.phone}
                   </span>
@@ -138,7 +138,7 @@ const Footer = () => {
               )}
               {footerData?.contactInfo?.email && (
                 <li className="flex items-center space-x-4">
-                  <Mail className="h-6 w-6 text-muted-foreground flex-shrink-0" />
+                  <Mail className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                   <span className="text-muted-foreground text-sm">
                     {footerData.contactInfo.email}
                   </span>

@@ -4,6 +4,7 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import ProductList from "@/components/Product/ProductList";
 import { ProductGridSkeleton } from "@/components/ui/skeletons";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { ArrowUpRight } from "lucide-react";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
@@ -11,7 +12,7 @@ import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 function ProductListFallback() {
   return (
     <div className="lg:col-span-3">
-      <div className="mb-6 h-8 w-1/3 rounded-full bg-muted/70 animate-pulse" />
+      <Skeleton className="mb-6 h-8 w-1/3 rounded-full" />
       <ProductGridSkeleton count={9} />
     </div>
   );

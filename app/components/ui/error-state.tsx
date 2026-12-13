@@ -4,9 +4,9 @@ import { AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './alert';
 import { Button } from './button';
 
-interface ErrorStateProps {
+export interface ErrorStateProps {
   title?: string;
-  message?: string;
+  message: string;
   onRetry?: () => void;
 }
 
