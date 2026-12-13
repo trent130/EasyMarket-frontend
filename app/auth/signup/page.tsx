@@ -17,6 +17,7 @@ export default function SignUp() {
   const [lastName, setLastName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [role, setRole] = useState<RegisterData["user_type"]>("customer");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -62,6 +63,7 @@ export default function SignUp() {
         password_confirm: confirmPassword,
         first_name: firstName,
         last_name: lastName,
+        user_type: role,
       };
 
       await register(userData);
@@ -165,6 +167,35 @@ export default function SignUp() {
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                 />
+              </div>
+            </div>
+
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                I&apos;m joining as
+              </span>
+              <div role="radiogroup" aria-label="Account type" className="mt-2 grid gap-3 sm:grid-cols-2">
+                {([
+                  { value: "customer", label: "Customer", hint: "Buy from the marketplace" },
+                  { value: "student", label: "Student", hint: "Buy and sell on campus" },
+                ] as const).map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={role === option.value}
+                    disabled={isLoading}
+                    onClick={() => setRole(option.value)}
+                    className={`rounded-2xl border px-4 py-3 text-left transition-colors ${
+                      role === option.value
+                        ? "border-primary bg-primary/10 text-foreground"
+                        : "border-border bg-background/70 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                    }`}
+                  >
+                    <span className="block text-sm font-semibold">{option.label}</span>
+                    <span className="block text-xs text-muted-foreground">{option.hint}</span>
+                  </button>
+                ))}
               </div>
             </div>
 

@@ -59,7 +59,7 @@ const emptyNewUser = {
   email: '',
   first_name: '',
   last_name: '',
-  user_type: 'student' as UserRole,
+  user_type: '' as UserRole | '',
   password: ''
 };
 
@@ -140,10 +140,14 @@ export default function UserManagement() {
   };
 
   const handleCreateUser = async () => {
+    if (!newUser.user_type) {
+      setError('Please choose a role for the new user.');
+      return;
+    }
     try {
       setCreatingUser(true);
       setError(null);
-      await adminApi.createUser(newUser);
+      await adminApi.createUser({ ...newUser, user_type: newUser.user_type });
       setAddDialogOpen(false);
       setNewUser(emptyNewUser);
       fetchUsers();
@@ -491,7 +495,7 @@ export default function UserManagement() {
                   onChange={(e) => setNewUser(prev => ({ ...prev, last_name: e.target.value }))}
                 />
               </Box>
-              <FormControl fullWidth>
+              <FormControl fullWidth required>
                 <InputLabel>Role</InputLabel>
                 <Select
                   value={newUser.user_type}
@@ -519,7 +523,7 @@ export default function UserManagement() {
             <Button
               onClick={handleCreateUser}
               variant="contained"
-              disabled={creatingUser || !newUser.username || !newUser.email || !newUser.password}
+              disabled={creatingUser || !newUser.username || !newUser.email || !newUser.password || !newUser.user_type}
             >
               {creatingUser ? 'Creating...' : 'Create User'}
             </Button>

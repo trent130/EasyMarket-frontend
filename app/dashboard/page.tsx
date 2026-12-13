@@ -2,11 +2,11 @@
 
 import React from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { UserRole } from '@/types/common';
 import { LoadingState } from '@/components/LoadingState';
 import { AdminDashboard } from '@/components/dashboards/AdminDashboard';
 import { CustomerDashboard } from '@/components/dashboards/CustomerDashboard';
 import { StudentDashboard } from '@/components/dashboards/StudentDashboard';
+import { effectiveRole } from '@/utils/roles';
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -22,7 +22,7 @@ export default function DashboardPage() {
     );
   }
 
-  const userRole = (user?.user_type as UserRole) || 'customer';
+  const userRole = effectiveRole(user);
 
   // Render role-specific dashboard
   return (

@@ -2,6 +2,7 @@
 
 import { useAuth } from '@/contexts/AuthContext';
 import { UserRole } from '@/types/common';
+import { effectiveRole } from '@/utils/roles';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { CircularProgress, Box } from '@mui/material';
@@ -26,7 +27,7 @@ export function RoleGuard({ children, allowedRoles, redirectTo = '/dashboard' }:
       return;
     }
 
-    const userRole = user.user_type as UserRole;
+    const userRole = effectiveRole(user);
     if (!allowedRoles.includes(userRole)) {
       router.push(redirectTo);
     }
@@ -40,7 +41,7 @@ export function RoleGuard({ children, allowedRoles, redirectTo = '/dashboard' }:
     );
   }
 
-  const userRole = user.user_type as UserRole;
+  const userRole = effectiveRole(user);
   if (!allowedRoles.includes(userRole)) {
     return null;
   }
@@ -58,5 +59,5 @@ export function StudentOnly({ children }: { children: React.ReactNode }) {
 }
 
 export function SellerOnly({ children }: { children: React.ReactNode }) {
-  return <RoleGuard allowedRoles={['admin', 'student']}>{children}</RoleGuard>;
+  return <RoleGuard allowedRoles={['student']}>{children}</RoleGuard>;
 }
