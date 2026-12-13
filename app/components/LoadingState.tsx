@@ -19,21 +19,31 @@ export const LoadingState = ({
   rows,
   columns,
   className,
+  style,
   ...props
 }: LoadingStateProps) => {
   const label = props['aria-label'] ?? 'Loading';
 
   if (variant === 'skeleton') {
     const skeletons = Array.from({ length: count });
+    // Tailwind cannot generate `grid-rows-${n}` at runtime, so the grid
+    // template is applied inline when explicit dimensions are requested.
+    const gridStyle =
+      rows && columns
+        ? {
+            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+          }
+        : undefined;
 
     return (
       <div
         className={cn(
           'flex flex-wrap gap-2',
           rows && columns && 'grid',
-          rows && columns && `grid-rows-${rows} grid-cols-${columns}`,
           className
         )}
+        style={{ ...gridStyle, ...style }}
         role="status"
         aria-live="polite"
         aria-label={label}

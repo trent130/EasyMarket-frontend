@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { format } from "date-fns";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { ShoppingCart } from "lucide-react";
 import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -21,12 +20,13 @@ import { ErrorState } from "@/components/ui/error-state";
 import ordersApiService from "@/services/api/orders";
 import { LoadingState } from "@/components/LoadingState";
 import { toast } from "sonner";
-import { formatPrice } from "@/lib/utils";
+import { formatDateShort, formatPrice } from "@/lib/utils";
 import type { OrderFilters, OrderStatus } from "@/types/orders";
 import { useAuth } from "@/contexts/AuthContext";
 import { effectiveRole } from "@/utils/roles";
 import { ordersEmptyState, toAdminOrderRow, toOrderRow, type OrderRow } from "./rows";
 import { STATUS_OPTIONS, statusStyles } from "./status";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 export default function OrdersPage() {
     const { user, loading: authLoading } = useAuth();
@@ -35,14 +35,28 @@ export default function OrdersPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [filters, setFilters] = useState<OrderFilters>({ page: 1, per_page: 10 });
+    const [searchInput, setSearchInput] = useState('');
+    const debouncedSearch = useDebouncedValue(searchInput, 350);
     const [meta, setMeta] = useState({ current_page: 1, last_page: 1, per_page: 10, total: 0 });
     const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
     const [cancelTarget, setCancelTarget] = useState<OrderRow | null>(null);
     const [cancelReason, setCancelReason] = useState('');
     const [cancelling, setCancelling] = useState(false);
+    // Incremented per request so a slow response for old filters cannot
+    // overwrite the results of a newer one.
+    const requestIdRef = useRef(0);
+
+    useEffect(() => {
+        setFilters((prev) =>
+            (prev.search ?? '') === debouncedSearch
+                ? prev
+                : { ...prev, search: debouncedSearch, page: 1 }
+        );
+    }, [debouncedSearch]);
 
     const fetchOrders = useCallback(async () => {
         if (authLoading) return;
+        const requestId = ++requestIdRef.current;
         setLoading(true);
         setError(null);
         try {
@@ -50,19 +64,24 @@ export default function OrdersPage() {
                 // Staff see every marketplace order through the admin endpoint;
                 // /orders/orders/ only contains the admin's own purchases.
                 const res = await ordersApiService.getAdminOrders(filters);
+                if (requestId !== requestIdRef.current) return;
                 setOrders(res.data.map(toAdminOrderRow));
                 setMeta(res.meta);
             } else {
                 const res = await ordersApiService.getOrders(filters);
+                if (requestId !== requestIdRef.current) return;
                 setOrders(res.data.map(toOrderRow));
                 setMeta(res.meta);
             }
         } catch (err) {
+            if (requestId !== requestIdRef.current) return;
             const message = err instanceof Error ? err.message : 'Failed to load orders.';
             setError(message);
             toast.error('Failed to load orders.');
         } finally {
-            setLoading(false);
+            if (requestId === requestIdRef.current) {
+                setLoading(false);
+            }
         }
     }, [filters, isAdmin, authLoading]);
 
@@ -123,8 +142,8 @@ export default function OrdersPage() {
                         {!isAdmin && (
                             <Input
                                 placeholder="Search by reference or product…"
-                                value={filters.search ?? ''}
-                                onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })}
+                                value={searchInput}
+                                onChange={(e) => setSearchInput(e.target.value)}
                                 className="max-w-xs"
                             />
                         )}
@@ -193,7 +212,7 @@ export default function OrdersPage() {
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="text-sm">
-                                                    {format(new Date(order.createdAt), 'MMM d, yyyy')}
+                                                    {formatDateShort(order.createdAt)}
                                                 </TableCell>
                                                 <TableCell>
                                                     <Badge className={statusStyles[order.status]}>

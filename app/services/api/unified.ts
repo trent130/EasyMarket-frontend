@@ -210,11 +210,13 @@ export class AuthApiService extends ApiService<User> {
     }
   }
 
-  async resetPassword(token: string, password: string) {
+  async resetPassword(token: string, password: string, confirmPassword: string) {
     try {
+      // The backend requires the confirmation field (users/views.py).
       const response = await apiClient.post<{ message: string }>(API_CONFIG.ENDPOINTS.AUTH.RESET_PASSWORD, {
         token,
-        new_password: password
+        new_password: password,
+        confirm_password: confirmPassword
       });
       return response.data;
     } catch (error) {

@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { format } from "date-fns";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Table,
   TableBody,
@@ -17,7 +16,10 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { customersApi, type Customer, type CustomerFilters } from "@/services/api/customersApi";
 import { LoadingState } from "@/components/LoadingState";
+import { AdminOnly } from "@/components/RoleGuard";
 import { Users } from "lucide-react";
+import { formatDateShort } from "@/lib/utils";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -29,14 +31,28 @@ export default function CustomersPage() {
     sort_by: "created_at",
     sort_order: "desc",
   });
+  const [searchInput, setSearchInput] = useState("");
+  const debouncedSearch = useDebouncedValue(searchInput, 350);
   const [meta, setMeta] = useState({
     current_page: 1,
     last_page: 1,
     per_page: 10,
     total: 0,
   });
+  // Incremented per request so a slow response for old filters cannot
+  // overwrite the results of a newer one.
+  const requestIdRef = useRef(0);
+
+  useEffect(() => {
+    setFilters((prev) =>
+      (prev.search ?? "") === debouncedSearch
+        ? prev
+        : { ...prev, search: debouncedSearch, page: 1 }
+    );
+  }, [debouncedSearch]);
 
   const fetchCustomers = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     try {
       setLoading(true);
       setError(null);
@@ -45,15 +61,19 @@ export default function CustomersPage() {
         ...filters,
         user_type: "customer",
       });
+      if (requestId !== requestIdRef.current) return;
       setCustomers(response.data);
       setMeta(response.meta);
     } catch (err: unknown) {
+      if (requestId !== requestIdRef.current) return;
       console.error("Failed to fetch customers:", err);
       setCustomers([]);
       setMeta({ current_page: 1, last_page: 1, per_page: filters.per_page ?? 10, total: 0 });
       setError("Customers could not be loaded. Check your connection and try again.");
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [filters]);
 
@@ -71,6 +91,7 @@ export default function CustomersPage() {
   };
 
   return (
+    <AdminOnly>
     <div className="space-y-6">
       <div className="card-surface rounded-3xl p-6">
         <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -89,8 +110,8 @@ export default function CustomersPage() {
               id="customer-search"
               aria-label="Search customers"
               placeholder="Search customers..."
-              value={filters.search || ""}
-              onChange={(e) => setFilters({ ...filters, search: e.target.value, page: 1 })}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               className="max-w-sm"
             />
           </div>
@@ -186,7 +207,7 @@ export default function CustomersPage() {
                         <TableCell>{customer.email}</TableCell>
                         <TableCell>{customer.total_orders}</TableCell>
                         <TableCell>{`Ksh ${customer.total_spent.toLocaleString()}`}</TableCell>
-                        <TableCell>{format(new Date(customer.created_at), "MMM d, yyyy")}</TableCell>
+                        <TableCell>{formatDateShort(customer.created_at)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -221,5 +242,6 @@ export default function CustomersPage() {
         </CardContent>
       </Card>
     </div>
+    </AdminOnly>
   );
 }

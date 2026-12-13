@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { AdminOnly } from '@/components/RoleGuard';
 import {
   Box,
@@ -43,6 +43,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { adminApi } from '@/services/api/admin';
 import { AdminUser } from '@/types/admin';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
 type UserManagementUser = AdminUser;
 type UserRole = 'admin' | 'student' | 'customer';
@@ -82,8 +83,22 @@ export default function UserManagement() {
   const [newUser, setNewUser] = useState(emptyNewUser);
   const [creatingUser, setCreatingUser] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState('');
+  const debouncedSearch = useDebouncedValue(searchInput, 350);
+  // Incremented per request so a slow response for old filters cannot
+  // overwrite the results of a newer one.
+  const requestIdRef = useRef(0);
+
+  useEffect(() => {
+    setFilters((prev) =>
+      (prev.search ?? '') === debouncedSearch
+        ? prev
+        : { ...prev, search: debouncedSearch, page: 1 }
+    );
+  }, [debouncedSearch]);
 
   const fetchUsers = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     try {
       setLoading(true);
       setError(null);
@@ -99,6 +114,7 @@ export default function UserManagement() {
             : undefined,
       };
       const response = await adminApi.getUsers(apiFilters);
+      if (requestId !== requestIdRef.current) return;
 
       // Handle different response structures
       const usersData = response?.results || [];
@@ -111,6 +127,7 @@ export default function UserManagement() {
       setCurrentPage(page);
       setTotalPages(totalPages);
     } catch (err) {
+      if (requestId !== requestIdRef.current) return;
       console.error('Failed to fetch users:', err);
       setUsers([]);
       setTotalUsers(0);
@@ -118,7 +135,9 @@ export default function UserManagement() {
       setTotalPages(1);
       setError('Users could not be loaded. Check your connection and try again.');
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [filters]);
 
@@ -236,8 +255,8 @@ export default function UserManagement() {
                 <TextField
                   fullWidth
                   placeholder="Search users..."
-                  value={filters.search}
-                  onChange={(e) => handleFilterChange('search', e.target.value)}
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
                   InputProps={{
                     startAdornment: <Search sx={{ mr: 1, color: 'text.secondary' }} />
                   }}
@@ -277,7 +296,10 @@ export default function UserManagement() {
                 <Button
                   variant="outlined"
                   startIcon={<FilterList />}
-                  onClick={() => setFilters({ user_type: '', status: '', search: '', page: 1 })}
+                  onClick={() => {
+                    setSearchInput('');
+                    setFilters({ user_type: '', status: '', search: '', page: 1 });
+                  }}
                 >
                   Clear Filters
                 </Button>

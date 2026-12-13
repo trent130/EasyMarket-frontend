@@ -46,11 +46,18 @@ export default function ProductList({ initialProducts = [], initialCategories = 
             default: return undefined;
         }
     };
+    // An absent max_price means "no cap": never invent a price ceiling that
+    // would hide listings from the results.
+    const priceFromQuery = (value: string | null): number | undefined => {
+        if (value === null || value === '') return undefined;
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : undefined;
+    };
     const [filters, setFilters] = useState<ProductSearchFilters>({
         query: searchParams.get('q') || '',
         category: searchParams.get('category') ? Number(searchParams.get('category')) : undefined,
-        min_price: Number(searchParams.get('min_price')) || 0,
-        max_price: Number(searchParams.get('max_price')) || 1000,
+        min_price: priceFromQuery(searchParams.get('min_price')) ?? 0,
+        max_price: priceFromQuery(searchParams.get('max_price')),
         condition: conditionFromQuery(searchParams.get('condition')),
         inStock: searchParams.get('in_stock') === 'true',
         sort_by: (searchParams.get('sort_by') as ProductSortOption) || 'newest',
@@ -127,20 +134,26 @@ export default function ProductList({ initialProducts = [], initialCategories = 
                     setLoading(false);
                 }
             }
-        }, 500),
+        }, 350),
         []
     );
 
-    // Update URL with current filters
+    // Update URL with current filters, omitting defaults so the URL only shows
+    // what the visitor actually chose.
     useEffect(() => {
         const params = new URLSearchParams();
         Object.entries(filters).forEach(([key, value]) => {
-            if (value !== undefined && value !== '') {
-                const urlKey = key === 'inStock' ? 'in_stock' : key;
-                const urlValue = key === 'condition' ? conditionForApi(value as ProductCondition) : value;
-                if (urlValue !== undefined && urlValue !== '') {
-                    params.set(urlKey, urlValue.toString());
-                }
+            if (value === undefined || value === '') return;
+            if (key === 'min_price' && value === 0) return;
+            if (key === 'page' && value === 1) return;
+            if (key === 'page_size') return;
+            if (key === 'sort_by' && value === 'newest') return;
+            if (key === 'inStock' && value === false) return;
+
+            const urlKey = key === 'inStock' ? 'in_stock' : key;
+            const urlValue = key === 'condition' ? conditionForApi(value as ProductCondition) : value;
+            if (urlValue !== undefined && urlValue !== '') {
+                params.set(urlKey, urlValue.toString());
             }
         });
         router.replace(`?${params.toString()}`, { scroll: false });

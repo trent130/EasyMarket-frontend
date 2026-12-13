@@ -188,11 +188,14 @@ interface RefreshResult {
   // True only when the server definitively rejected the session (or there is no
   // refresh token left). Network failures leave the session intact for a retry.
   sessionInvalid: boolean;
+  // The refresh token this result is about, so the session is only cleared when
+  // that exact token is still the stored one.
+  attemptedToken?: string | null;
 }
 
 const refreshAccessToken = async (): Promise<RefreshResult> => {
   const token = getRefreshToken();
-  if (!token) return { accessToken: null, sessionInvalid: true };
+  if (!token) return { accessToken: null, sessionInvalid: true, attemptedToken: null };
 
   const generation = authGeneration;
   try {
@@ -206,31 +209,33 @@ const refreshAccessToken = async (): Promise<RefreshResult> => {
       }
     );
 
-    // Discard the result if a newer login/rotation happened while in flight.
+    // Discard the result if a newer login/rotation happened while in flight;
+    // the caller retries with the newer token instead of failing the session.
     if (generation !== authGeneration || getRefreshToken() !== token) {
-      return { accessToken: null, sessionInvalid: false };
+      return { accessToken: null, sessionInvalid: false, attemptedToken: token };
     }
 
     const nextAccessToken = response.data?.access;
     if (!nextAccessToken) {
-      return { accessToken: null, sessionInvalid: true };
+      return { accessToken: null, sessionInvalid: true, attemptedToken: token };
     }
 
     setAuthToken(nextAccessToken);
     if (response.data.refresh) {
       setRefreshToken(response.data.refresh);
     }
-    return { accessToken: nextAccessToken, sessionInvalid: false };
+    return { accessToken: nextAccessToken, sessionInvalid: false, attemptedToken: token };
   } catch (error) {
     // Another tab may have rotated the refresh token while this request was in
     // flight; in that case the session is still valid and must not be cleared.
     if (generation !== authGeneration || getRefreshToken() !== token) {
-      return { accessToken: null, sessionInvalid: false };
+      return { accessToken: null, sessionInvalid: false, attemptedToken: token };
     }
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
     return {
       accessToken: null,
       sessionInvalid: status === 401 || status === 403,
+      attemptedToken: token,
     };
   }
 };
@@ -247,13 +252,19 @@ const ensureRefreshedAccessToken = async (): Promise<RefreshResult> => {
   // a mid-flight rotation.
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const generation = authGeneration;
+    const tokenBefore = getRefreshToken();
 
     if (!refreshPromise || refreshPromiseGeneration !== generation) {
       refreshPromiseGeneration = generation;
       refreshPromise = refreshAccessToken()
         .then((refreshResult) => {
-          if (!refreshResult.accessToken && refreshResult.sessionInvalid) {
-            clearAuthData();
+          // Compare-and-delete: a 401 for a token another tab has already
+          // rotated must not log every tab out.
+          if (
+            !refreshResult.accessToken &&
+            refreshResult.sessionInvalid &&
+            clearAuthDataIfRefreshTokenMatches(refreshResult.attemptedToken ?? null)
+          ) {
             notifyUnauthorized();
           }
           return refreshResult;
@@ -268,11 +279,17 @@ const ensureRefreshedAccessToken = async (): Promise<RefreshResult> => {
 
     result = await refreshPromise;
 
-    if (result.accessToken || result.sessionInvalid || authGeneration === generation) {
+    if (result.accessToken) {
       return result;
     }
-    // The session was rotated by another tab (or a new login) while this
-    // refresh was in flight: retry against the current refresh token.
+    // The refresh token changed while the request was in flight (another tab
+    // rotated it, or a new login happened): retry with the newer token rather
+    // than treating this tab's stale 401 as a logout.
+    const tokenAfter = getRefreshToken();
+    if (tokenAfter && tokenAfter !== tokenBefore) {
+      continue;
+    }
+    return result;
   }
 
   return result;
@@ -333,10 +350,16 @@ apiClient.interceptors.response.use(
       return error.response;
     }
 
-    // Implement retry logic for failed requests
+    // Implement retry logic for failed requests. Client errors (4xx) are not
+    // transient: retrying a bad request just doubles the load and hides the
+    // real failure from the caller. Only network errors, timeouts, 408, 429
+    // and 5xx are retried.
+    const status = error.response?.status;
+    const retryableStatus =
+      status === undefined || status === 408 || status === 429 || status >= 500;
     const config = error.config as ExtendedAxiosRequestConfig;
     const authStateUnchanged = config?.authTokenAtRequest === getAccessToken();
-    if (config && !config.retried && isRetryableMethod(config.method) && authStateUnchanged) {
+    if (config && !config.retried && retryableStatus && isRetryableMethod(config.method) && authStateUnchanged) {
       config.retried = true;
       config.timeout = config.timeout ? config.timeout * 2 : 5000;
 
@@ -377,6 +400,20 @@ export const clearAuthData = () => {
 
   // Dispatch auth change event
   window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+};
+
+/**
+ * Clears the session only when `usedToken` is still the stored refresh token.
+ * A different tab may have rotated it while a refresh was in flight; in that
+ * case the session is valid and must be left alone. Returns true when the
+ * session was cleared.
+ */
+export const clearAuthDataIfRefreshTokenMatches = (usedToken: string | null): boolean => {
+  if (getRefreshToken() !== usedToken) {
+    return false;
+  }
+  clearAuthData();
+  return true;
 };
 
 // Starts a new auth generation. Call this when a fresh login supersedes any

@@ -153,9 +153,9 @@ export const authApiService = {
     }
   },
 
-  async resetPassword(token: string, password: string): Promise<{ message: string }> {
+  async resetPassword(token: string, password: string, confirmPassword: string): Promise<{ message: string }> {
     try {
-      const response = await authApi.resetPassword(token, password);
+      const response = await authApi.resetPassword(token, password, confirmPassword);
       return response;
     } catch (error) {
       throw handleApiError(error);
@@ -246,7 +246,13 @@ export const authApiService = {
 
   async terminateAllSessions(): Promise<void> {
     try {
-      await apiClient.delete('/users/auth/sessions/');
+      // The backend needs the caller's refresh token to know which session to
+      // keep; without it the request is rejected (users/views.py list_sessions).
+      const refresh = getRefreshToken();
+      await apiClient.delete(
+        '/users/auth/sessions/',
+        refresh ? { headers: { 'X-Refresh-Token': refresh } } : undefined
+      );
     } catch (error) {
       throw handleApiError(error);
     }

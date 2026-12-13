@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -13,6 +13,7 @@ import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Filter, Heart, Search, ShoppingCart } from "lucide-react";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
@@ -31,6 +32,10 @@ function SearchPageContent() {
   });
   const [showFilters, setShowFilters] = useState(false);
   const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const debouncedQuery = useDebouncedValue(filters.query, 350);
+  // Incremented per request so a slow response for an old query cannot
+  // overwrite the results of a newer one.
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -50,10 +55,14 @@ function SearchPageContent() {
   }, []);
 
   useEffect(() => {
+    const requestId = ++requestIdRef.current;
+
     const performSearch = async () => {
-      if (!filters.query && !filters.category) {
-        setProducts([]);
-        setLoading(false);
+      if (!debouncedQuery && !filters.category) {
+        if (requestId === requestIdRef.current) {
+          setProducts([]);
+          setLoading(false);
+        }
         return;
       }
 
@@ -75,24 +84,28 @@ function SearchPageContent() {
         };
 
         const searchResults = await marketplaceApiService.search({
-          q: filters.query || "",
+          q: debouncedQuery || "",
           category: filters.category ? String(filters.category) : undefined,
           min_price: filters.min_price,
           max_price: filters.max_price,
           sort_by: mapSortOption(filters.sort_by),
           page: filters.page,
         });
+        if (requestId !== requestIdRef.current) return;
         setProducts(searchResults);
       } catch (e: unknown) {
+        if (requestId !== requestIdRef.current) return;
         console.error("Failed to fetch search results:", e);
         setProducts([]);
       } finally {
-        setLoading(false);
+        if (requestId === requestIdRef.current) {
+          setLoading(false);
+        }
       }
     };
 
     performSearch();
-  }, [filters]);
+  }, [debouncedQuery, filters.category, filters.min_price, filters.max_price, filters.sort_by, filters.page]);
 
   const handleFilterChange = (field: keyof ProductSearchFilters, value: string | number | boolean | undefined) => {
     setFilters((prev) => ({
