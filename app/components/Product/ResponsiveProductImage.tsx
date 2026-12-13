@@ -87,14 +87,19 @@ export function ResponsiveProductImage({
           Enlarged product image. Press Escape or use the close button to return to the listing.
         </DialogDescription>
 
-        <div className="absolute inset-0 p-4 sm:p-8">
-          <Image
-            src={imageSrc}
-            alt={imageAlt}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1200px) 92vw, 1200px"
-            className="object-contain object-center"
-          />
+        <div className="absolute inset-0 px-4 pb-4 pt-16 sm:px-8 sm:pb-8 sm:pt-16">
+          {/* In-flow wrapper: `fill` resolves against the padding box of an
+              absolutely positioned parent, so the image itself must be inset
+              by a real layout box. Top padding clears the 44px close button. */}
+          <div className="relative h-full w-full">
+            <Image
+              src={imageSrc}
+              alt={imageAlt}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1200px) 92vw, 1200px"
+              className="object-contain object-center"
+            />
+          </div>
         </div>
       </DialogContent>
     </Dialog>

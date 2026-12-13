@@ -34,7 +34,7 @@ function renderViewer() {
 }
 
 describe('ResponsiveProductImage', () => {
-  it('exposes the image as a keyboard-operable dialog trigger', () => {
+  it('renders a button trigger with dialog ARIA state', () => {
     const { trigger } = renderViewer();
 
     expect(trigger.tagName).toBe('BUTTON');
