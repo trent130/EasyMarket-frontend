@@ -35,7 +35,7 @@ export function DashboardMobileNav({ open, onOpenChange }: DashboardMobileNavPro
       <SheetContent side="left" className="w-[min(18rem,85vw)] p-0">
         <div className="flex h-full flex-col bg-background">
           <SheetHeader className="border-b border-border px-6 pb-4 pt-6 text-left">
-            <SheetTitle style={{ fontFamily: 'var(--font-display)' }}>EasyMarket</SheetTitle>
+            <SheetTitle className="font-display">EasyMarket</SheetTitle>
             <SheetDescription>Dashboard navigation</SheetDescription>
           </SheetHeader>
 

@@ -142,7 +142,7 @@ export default function Analytics() {
             <Typography variant="overline" color="text.secondary">
               Dashboard
             </Typography>
-            <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: 'text.primary' }}>
+            <Typography variant="h4" component="h2" sx={{ fontWeight: 600, color: 'text.primary' }}>
               Analytics
             </Typography>
             <Typography variant="body1" color="text.secondary">

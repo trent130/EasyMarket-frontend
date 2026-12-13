@@ -93,7 +93,7 @@ export default function SignUp() {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Join EasyMarket
             </div>
-            <h2 className="mt-5 text-3xl font-semibold text-foreground" style={{ fontFamily: 'var(--font-display)' }}>Create your account</h2>
+            <h1 className="mt-5 text-3xl font-semibold text-foreground font-display">Create your account</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Start listing, trading, and saving with your campus community.
             </p>

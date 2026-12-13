@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { marketplaceApiService } from "@/services/api/marketplace";
 import { productsApiService } from "@/services/api/products";
 import { Category, Product, ProductSearchFilters } from "@/types/product";
@@ -30,7 +30,6 @@ function SearchPageContent() {
   });
   const [showFilters, setShowFilters] = useState(false);
   const [pendingAction, setPendingAction] = useState<string | null>(null);
-  const { toast } = useToast();
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -109,16 +108,10 @@ function SearchPageContent() {
     setPendingAction(`cart-${product.id}`);
     try {
       await marketplaceApiService.addToCart({ product: product.id, quantity: 1 });
-      toast({
-        description: "Product added to cart successfully.",
-      });
+      toast.success("Product added to cart successfully.");
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to add to cart";
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: errorMessage,
-      });
+      toast.error("Uh oh! Something went wrong.", { description: errorMessage });
     } finally {
       setPendingAction(null);
     }
@@ -128,23 +121,17 @@ function SearchPageContent() {
     setPendingAction(`wishlist-${product.id}`);
     try {
       await marketplaceApiService.addToWishlist(product.id);
-      toast({
-        description: "Product added to wishlist successfully.",
-      });
+      toast.success("Product added to wishlist successfully.");
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to add to wishlist";
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: errorMessage,
-      });
+      toast.error("Uh oh! Something went wrong.", { description: errorMessage });
     } finally {
       setPendingAction(null);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
         <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -152,7 +139,7 @@ function SearchPageContent() {
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Search
               </div>
-              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl">
+              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl font-display">
                 Search results {query && `for "${query}"`}
               </h1>
               <p className="mt-2 text-sm text-muted-foreground sm:text-base">
@@ -341,7 +328,7 @@ function SearchPageContent() {
 
 function SearchPageFallback() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
         <div className="animate-pulse space-y-4">
           <div className="h-8 bg-muted/70 rounded w-1/3"></div>

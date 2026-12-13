@@ -67,7 +67,7 @@ function StaticPageContent() {
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Page
           </div>
-          <h1 className="mt-4 text-4xl font-semibold text-foreground mb-4">{page.title}</h1>
+          <h1 className="mt-4 text-4xl font-semibold text-foreground mb-4 font-display">{page.title}</h1>
           <div className="text-muted-foreground mb-8">
             Last updated: {new Date(page.updated_at).toLocaleDateString()}
           </div>

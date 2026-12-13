@@ -17,7 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import ordersApiService from "@/services/api/orders";
 import { LoadingState as LoadingSpinner } from "@/components/LoadingState";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import type { Order, OrderFilters, OrderStatus } from "@/types/orders";
 
@@ -50,7 +50,6 @@ export default function OrdersPage() {
     const [cancelTarget, setCancelTarget] = useState<Order | null>(null);
     const [cancelReason, setCancelReason] = useState('');
     const [cancelling, setCancelling] = useState(false);
-    const { toast } = useToast();
 
     const fetchOrders = useCallback(async () => {
         setLoading(true);
@@ -59,11 +58,11 @@ export default function OrdersPage() {
             setOrders(res.data);
             setMeta(res.meta);
         } catch {
-            toast({ variant: 'destructive', description: 'Failed to load orders.' });
+            toast.error('Failed to load orders.');
         } finally {
             setLoading(false);
         }
-    }, [filters, toast]);
+    }, [filters]);
 
     useEffect(() => { fetchOrders(); }, [fetchOrders]);
 
@@ -78,11 +77,11 @@ export default function OrdersPage() {
         setCancelling(true);
         try {
             await ordersApiService.cancelOrder(cancelTarget.id, cancelReason.trim());
-            toast({ description: 'Order canceled.' });
+            toast.success('Order canceled.');
             setCancelDialogOpen(false);
             fetchOrders();
         } catch {
-            toast({ variant: 'destructive', description: 'Failed to cancel order.' });
+            toast.error('Failed to cancel order.');
         } finally {
             setCancelling(false);
         }
@@ -91,10 +90,10 @@ export default function OrdersPage() {
     const handleConfirmDelivery = async (order: Order) => {
         try {
             await ordersApiService.confirmDelivery(order.id);
-            toast({ description: 'Delivery confirmed.' });
+            toast.success('Delivery confirmed.');
             fetchOrders();
         } catch {
-            toast({ variant: 'destructive', description: 'Failed to confirm delivery.' });
+            toast.error('Failed to confirm delivery.');
         }
     };
 
@@ -104,12 +103,11 @@ export default function OrdersPage() {
                 <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                     Orders
                 </div>
-                <h1
-                    className="mt-4 text-2xl font-semibold text-foreground"
-                    style={{ fontFamily: 'var(--font-display)' }}
+                <h2
+                    className="mt-4 text-2xl font-semibold text-foreground font-display"
                 >
                     Order management
-                </h1>
+                </h2>
                 <p className="mt-2 text-sm text-muted-foreground">
                     Track, update, and manage every marketplace order.
                 </p>

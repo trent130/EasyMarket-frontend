@@ -33,7 +33,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-shadow duration-200 ${
+      className={`sticky top-0 z-50 w-full transition-shadow duration-standard ${
         scrolled ? 'shadow-sm' : ''
       } bg-background border-b border-border`}
     >
@@ -42,14 +42,12 @@ export default function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 shrink-0 group">
           <span
-            className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shrink-0 transition-transform duration-150 group-hover:scale-105"
-            style={{ fontFamily: 'var(--font-display)' }}
+            className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shrink-0 transition-transform duration-fast group-hover:scale-105 font-display"
           >
             EM
           </span>
           <span
-            className="font-bold text-foreground text-base tracking-tight hidden sm:block"
-            style={{ fontFamily: 'var(--font-display)' }}
+            className="font-bold text-foreground text-base tracking-tight hidden sm:block font-display"
           >
             EasyMarket
           </span>

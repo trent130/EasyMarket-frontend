@@ -234,10 +234,10 @@ const QuickActionComponent = memo<QuickAction>(({
   <button
     onClick={action}
     disabled={disabled}
-    className={`w-full p-6 text-left border border-border rounded-2xl transition-[background-color,border-color,box-shadow,transform] duration-200 bg-card relative
+    className={`w-full p-6 text-left border border-border rounded-2xl transition-[background-color,border-color,box-shadow,transform] duration-standard bg-card relative
       ${disabled
         ? 'opacity-50 cursor-not-allowed'
-        : 'hover:border-primary/40 hover:bg-accent/40 cursor-pointer'
+        : 'hover:border-primary/40 hover:bg-accent/40 cursor-pointer active:scale-[0.99]'
       }`}
   >
     {badge && (
@@ -286,8 +286,8 @@ const RecentItemComponent = memo<RecentItem>(({
   onClick 
 }) => (
   <div
-    className={`flex items-center p-3 border border-border rounded-2xl bg-background/70 transition-[background-color,border-color,box-shadow,transform] duration-200
-      ${onClick ? 'hover:border-primary/40 cursor-pointer' : ''}`}
+    className={`flex items-center p-3 border border-border rounded-2xl bg-background/70 transition-[background-color,border-color,box-shadow,transform] duration-standard
+      ${onClick ? 'hover:border-primary/40 cursor-pointer active:scale-[0.99]' : ''}`}
     onClick={onClick}
   >
     {imageUrl && (

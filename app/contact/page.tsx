@@ -41,7 +41,7 @@ export default function ContactPage() {
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Contact
           </div>
-          <h1 className="mt-4 text-3xl font-semibold text-foreground" style={{ fontFamily: 'var(--font-display)' }}>Contact Us</h1>
+          <h1 className="mt-4 text-3xl font-semibold text-foreground font-display">Contact Us</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             We respond quickly to student inquiries.
           </p>
@@ -50,7 +50,7 @@ export default function ContactPage() {
         <div className="grid md:grid-cols-2 gap-12">
           {/* Contact Form */}
           <div className="card-surface p-8 rounded-3xl">
-            <h2 className="text-2xl font-semibold mb-6 text-foreground">Send us a message</h2>
+            <h2 className="text-2xl font-semibold mb-6 text-foreground font-display">Send us a message</h2>
             
             {success && (
               <div className="mb-4 p-4 bg-green-500/10 text-green-700 rounded-2xl">
@@ -108,7 +108,7 @@ export default function ContactPage() {
           {/* Contact Info */}
           <div className="card-surface rounded-3xl p-8 space-y-8">
             <div>
-              <h2 className="text-2xl font-semibold mb-6 text-foreground">Get in touch</h2>
+              <h2 className="text-2xl font-semibold mb-6 text-foreground font-display">Get in touch</h2>
               <p className="text-muted-foreground mb-8">
                 Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
               </p>

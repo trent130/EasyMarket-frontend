@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { marketplaceApiService } from "@/services/api/marketplace";
 import { WishlistItem } from "@/types/api";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,6 @@ import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 export default function WishlistPage() {
   const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const { toast } = useToast();
 
   useEffect(() => {
     const fetchWishlist = async () => {
@@ -40,38 +39,26 @@ export default function WishlistPage() {
     try {
       await marketplaceApiService.removeFromWishlist(itemId);
       setWishlistItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
-      toast({
-        description: "Product removed from wishlist.",
-      });
+      toast.success("Product removed from wishlist.");
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to remove product from wishlist";
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: errorMessage,
-      });
+      toast.error("Error", { description: errorMessage });
     }
   };
 
   const handleAddToCart = async (productId: number) => {
     try {
       await marketplaceApiService.addToCart({ product: productId, quantity: 1 });
-      toast({
-        description: "Product added to cart.",
-      });
+      toast.success("Product added to cart.");
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to add product to cart";
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: errorMessage,
-      });
+      toast.error("Error", { description: errorMessage });
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
           <LoadingState variant="skeleton" count={6} className="h-[280px]" />
         </div>
@@ -80,7 +67,7 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
           <Link href="/product" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary">
@@ -90,7 +77,7 @@ export default function WishlistPage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Wishlist
             </div>
-            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">My wishlist</h1>
+            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl font-display">My wishlist</h1>
             <p className="text-sm text-muted-foreground">
               {wishlistItems.length} {wishlistItems.length === 1 ? "item" : "items"} saved
             </p>

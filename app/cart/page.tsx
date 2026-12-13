@@ -20,7 +20,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { useRouter } from "next/navigation";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
 export default function CartPage() {
   const router = useRouter();
@@ -31,7 +31,6 @@ export default function CartPage() {
   const [cartError, setCartError] = useState<string | null>(null);
   const [pendingItem, setPendingItem] = useState<number | string | null>(null);
   const checkoutInProgress = useRef(false);
-  const { toast } = useToast();
 
   useEffect(() => {
     loadCart();
@@ -71,14 +70,10 @@ export default function CartPage() {
       setCart((prevCart) =>
         Array.isArray(prevCart) ? prevCart.filter((item) => item.id !== id && item.product.id !== id) : []
       );
-      toast({ description: "Product removed from cart." });
+      toast.success("Product removed from cart.");
     } catch (e: unknown) {
       console.error("Failed to remove item from cart:", e);
-      toast({
-        variant: "destructive",
-        title: "Could not remove item",
-        description: "Please try again.",
-      });
+      toast.error("Could not remove item", { description: "Please try again." });
     } finally {
       setPendingItem(null);
     }
@@ -110,14 +105,10 @@ export default function CartPage() {
             )
           : []
       );
-      toast({ description: "Cart quantity updated." });
+      toast.success("Cart quantity updated.");
     } catch (e: unknown) {
       console.error("Failed to update cart quantity:", e);
-      toast({
-        variant: "destructive",
-        title: "Could not update quantity",
-        description: "Please try again.",
-      });
+      toast.error("Could not update quantity", { description: "Please try again." });
     } finally {
       setPendingItem(null);
     }
@@ -186,7 +177,7 @@ export default function CartPage() {
 
   if (!Array.isArray(cart) || cart.length === 0) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-[100dvh] bg-background">
         <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-16">
           <EmptyState
             icon={ShoppingCart}
@@ -201,7 +192,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
         <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
           <Link href="/product" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary">
@@ -211,7 +202,7 @@ export default function CartPage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Cart
             </div>
-            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">Shopping cart</h1>
+            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl font-display">Shopping cart</h1>
             <p className="text-sm text-muted-foreground">
               {Array.isArray(cart) ? cart.length : 0} {Array.isArray(cart) && cart.length === 1 ? "item" : "items"} in your cart
             </p>
@@ -304,7 +295,7 @@ export default function CartPage() {
           </div>
 
           <div className="card-surface rounded-3xl p-6 h-fit">
-            <h2 className="text-lg font-semibold text-foreground mb-4">Order summary</h2>
+            <h2 className="text-lg font-semibold text-foreground mb-4 font-display">Order summary</h2>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between text-muted-foreground">
                 <span>Subtotal</span>

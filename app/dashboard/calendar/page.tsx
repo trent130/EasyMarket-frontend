@@ -134,7 +134,7 @@ export default function CalendarPage() {
                         <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                             Calendar
                         </div>
-                        <h2 className="mt-3 text-2xl font-semibold text-foreground">Events overview</h2>
+                        <h2 className="mt-3 text-2xl font-semibold text-foreground font-display">Events overview</h2>
                     </div>
                 </div>
                 <div className="flex items-center space-x-4">

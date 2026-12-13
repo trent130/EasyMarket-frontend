@@ -64,7 +64,7 @@ export default function CustomersPage() {
         <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           Customers
         </div>
-        <h1 className="mt-4 text-2xl font-semibold text-foreground">Customer directory</h1>
+        <h2 className="mt-4 text-2xl font-semibold text-foreground font-display">Customer directory</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Review and manage student buyers across your marketplace.
         </p>

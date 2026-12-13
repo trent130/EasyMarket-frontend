@@ -24,10 +24,10 @@
     --muted-foreground: 226 12% 38%;
     --accent: 38 88% 58%;
     --accent-foreground: 20 20% 15%;
-    --destructive: 0 78% 54%;
+    --destructive: 0 78% 44%;
     --destructive-foreground: 0 0% 98%;
     --border: 24 20% 86%;
-    --input: 24 20% 86%;
+    --input: 24 12% 55%;
     --ring: 143 55% 23%;
     --chart-1: 143 55% 23%;
     --chart-2: 38 88% 58%;
@@ -65,10 +65,10 @@
     --muted-foreground: 216 16% 70%;
     --accent: 38 88% 58%;
     --accent-foreground: 222 39% 6%;
-    --destructive: 0 72% 55%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 65%;
+    --destructive-foreground: 0 0% 10%;
     --border: 220 18% 22%;
-    --input: 220 18% 22%;
+    --input: 220 14% 42%;
     --ring: 143 55% 52%;
     --chart-1: 143 55% 52%;
     --chart-2: 38 88% 58%;
@@ -100,10 +100,7 @@
   }
 }
 
-/* Display typography — Bitter slab serif for h1/h2 gives academic authority */
-h1, h2 {
-  font-family: var(--font-display, var(--font-sans)), "Georgia", serif;
-}
+/* Display typography is opt-in via the `font-display` utility (see tailwind.config.ts). */
 
 /* Listing ticker animation — signature element on homepage hero */
 @keyframes ticker-up {
@@ -340,27 +337,27 @@ h1, h2 {
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: hsl(222, 84%, 4.9%);
+  background: hsl(var(--background));
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: hsl(217.2, 32.6%, 17.5%);
+  background: hsl(var(--border));
   border-radius: 4px;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: hsl(217.2, 91.2%, 59.8%);
+  background: hsl(var(--ring));
 }
 
 /* Selection colors for dark theme */
 .dark ::selection {
-  background: hsl(217.2, 91.2%, 59.8%);
-  color: hsl(222, 84%, 4.9%);
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
 }
 
 /* Focus ring improvements */
 .dark *:focus-visible {
-  outline: 2px solid hsl(217.2, 91.2%, 59.8%);
+  outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
 
@@ -477,7 +474,7 @@ h1, h2 {
   background-color: hsl(var(--card)) !important;
   color: hsl(var(--card-foreground)) !important;
   border: 1px solid hsl(var(--border)) !important;
-  border-radius: 20px !important;
+  border-radius: var(--radius) !important;
 }
 
 .MuiAppBar-root {
@@ -568,13 +565,30 @@ h1, h2 {
     scroll-behavior: auto;
   }
 
+  /* Continuous or purely decorative motion is removed entirely. */
+  .listing-ticker-track,
+  .animate-glow,
+  .animate-rise,
+  .animate-slide,
+  .search-overlay {
+    animation: none !important;
+  }
+
+  /* One-shot entry/exit animations collapse to an instant state change. */
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+  }
+
+  /* Keep fades and color changes; drop movement from transitions. */
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke, box-shadow !important;
+    transition-duration: var(--motion-fast) !important;
   }
 }
 

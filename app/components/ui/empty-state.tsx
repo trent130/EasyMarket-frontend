@@ -24,7 +24,7 @@ export function EmptyState({
       <div className="mb-4 rounded-full bg-primary/10 p-6" aria-hidden="true">
         <Icon className="h-12 w-12 text-primary" />
       </div>
-      <h3 className="text-lg font-semibold text-foreground mb-2" style={{ fontFamily: 'var(--font-display)' }}>
+      <h3 className="text-lg font-semibold text-foreground mb-2 font-display">
         {title}
       </h3>
       <p className="text-muted-foreground mb-6 max-w-sm">

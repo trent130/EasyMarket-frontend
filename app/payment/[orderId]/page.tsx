@@ -47,9 +47,9 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+      <div className="min-h-[100dvh] bg-background flex items-center justify-center px-4">
         <div className="card-surface w-full max-w-md rounded-3xl p-8 text-center">
-          <h1 className="text-xl font-semibold text-destructive">Payment error</h1>
+          <h1 className="text-xl font-semibold text-destructive font-display">Payment error</h1>
           <p className="mt-3 text-sm text-muted-foreground">{error}</p>
           <Button onClick={() => router.back()} className="mt-6 w-full">
             Go Back
@@ -61,14 +61,14 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
 
   if (!order) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-[100dvh] bg-background flex items-center justify-center">
         <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
         <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
           <div className="card-surface rounded-3xl p-8">
@@ -76,7 +76,7 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Checkout
               </div>
-              <h1 className="mt-4 text-2xl font-semibold text-foreground sm:text-3xl">
+              <h1 className="mt-4 text-2xl font-semibold text-foreground sm:text-3xl font-display">
                 Complete your payment
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">Order #{orderId}</p>
@@ -84,7 +84,7 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
 
             <div className="border-t border-border pt-8">
               <div className="mb-8">
-                <h2 className="text-lg font-semibold text-foreground mb-2">Order summary</h2>
+                <h2 className="text-lg font-semibold text-foreground mb-2 font-display">Order summary</h2>
                 <div className="rounded-2xl border border-border bg-background/70 p-4">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Order total</span>

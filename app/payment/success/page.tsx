@@ -36,9 +36,9 @@ function PaymentSuccessContent() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+      <div className="min-h-[100dvh] bg-background flex items-center justify-center px-4">
         <div className="card-surface w-full max-w-md rounded-3xl p-8 text-center">
-          <h1 className="text-xl font-semibold text-destructive">Payment error</h1>
+          <h1 className="text-xl font-semibold text-destructive font-display">Payment error</h1>
           <p className="mt-3 text-sm text-muted-foreground">{error}</p>
           <Button onClick={() => router.push("/")} className="mt-6 w-full">
             Return to Home
@@ -50,14 +50,14 @@ function PaymentSuccessContent() {
 
   if (!receipt) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-[100dvh] bg-background flex items-center justify-center">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[100dvh] bg-background">
       <section className="bg-background">
         <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
           <div className="card-surface rounded-3xl p-8">
@@ -65,14 +65,14 @@ function PaymentSuccessContent() {
               <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-500/10">
                 <CheckCircle2 className="h-8 w-8 text-green-500" />
               </div>
-              <h1 className="text-2xl font-semibold text-foreground">Payment successful</h1>
+              <h1 className="text-2xl font-semibold text-foreground font-display">Payment successful</h1>
               <p className="mt-2 text-sm text-muted-foreground">
                 Thank you for your payment. Your transaction has been completed.
               </p>
             </div>
 
             <div className="mt-8 border-t border-border pt-8">
-              <h2 className="text-lg font-semibold text-foreground mb-4">Payment receipt</h2>
+              <h2 className="text-lg font-semibold text-foreground mb-4 font-display">Payment receipt</h2>
               <div className="space-y-4 text-sm">
                 <div className="flex justify-between text-muted-foreground">
                   <span>M-Pesa Reference</span>
@@ -116,7 +116,7 @@ function PaymentSuccessContent() {
 
 function LoadingFallback() {
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
+    <div className="min-h-[100dvh] bg-background flex items-center justify-center">
       <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
     </div>
   );
