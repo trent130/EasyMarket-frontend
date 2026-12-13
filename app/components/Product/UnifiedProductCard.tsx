@@ -313,11 +313,11 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 variant={stock > 0 ? "default" : "outline"}
                 disabled={stock <= 0 || pendingAction !== null}
                 onClick={handleAddToCart}
-                className="flex-1 whitespace-nowrap"
+                className="flex-1 whitespace-nowrap px-2"
                 aria-busy={pendingAction === 'cart'}
               >
                 <ShoppingCart className="mr-1 h-3 w-3" aria-hidden="true" />
-                {stock <= 0 ? "Out of Stock" : pendingAction === 'cart' ? "Adding…" : "Add to Cart"}
+                {stock <= 0 ? "Sold out" : pendingAction === 'cart' ? "Adding…" : "Add"}
               </Button>
               <Button
                 size="default"

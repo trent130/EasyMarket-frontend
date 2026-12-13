@@ -11,9 +11,14 @@ import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 
 function ProductListFallback() {
   return (
-    <div>
-      <Skeleton className="mb-6 h-8 w-1/3 rounded-full" />
-      <ProductGridSkeleton count={9} />
+    <div className="flex flex-col gap-6 lg:flex-row">
+      <div className="w-full lg:w-1/4">
+        <Skeleton className="h-96 w-full rounded-3xl" />
+      </div>
+      <div className="w-full lg:w-3/4">
+        <Skeleton className="mb-6 h-8 w-1/3 rounded-full" />
+        <ProductGridSkeleton count={9} />
+      </div>
     </div>
   );
 }

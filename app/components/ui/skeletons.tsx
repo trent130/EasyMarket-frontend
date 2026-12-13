@@ -16,7 +16,7 @@ export function ProductCardSkeleton() {
 export function ProductGridSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div
-      className="grid gap-6"
+      className="grid gap-4 sm:gap-6"
       style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))' }}
     >
       {Array.from({ length: count }).map((_, i) => (
