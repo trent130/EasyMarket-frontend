@@ -35,6 +35,9 @@ interface WebSocketOptions {
     reconnectAttempts?: number;
     reconnectDelay?: number;
     heartbeatInterval?: number;
+    // Read when a connection is (re)opened so reconnects always use the
+    // current access token instead of the one captured at mount.
+    getToken?: () => string | null;
 }
 
 type Timer = ReturnType<typeof setTimeout>;
@@ -89,6 +92,14 @@ export class WebSocketService {
         this.heartbeatIntervalMs = options.heartbeatInterval ?? 15000;
     }
 
+    /** Builds the socket URL, reading the token at connect time. */
+    private buildUrl(): string {
+        const token = this.options.getToken?.();
+        if (!token) return this.options.url;
+        const separator = this.options.url.includes('?') ? '&' : '?';
+        return `${this.options.url}${separator}token=${encodeURIComponent(token)}`;
+    }
+
     /**
      * Connects to the WebSocket endpoint and sets up event listeners.
      * Reconnection is attempted with exponential backoff until
@@ -105,7 +116,7 @@ export class WebSocketService {
             return;
         }
 
-        this.socket = new WebSocket(this.options.url);
+        this.socket = new WebSocket(this.buildUrl());
 
         this.socket.onopen = () => {
             this.reconnectAttempts = 0;
