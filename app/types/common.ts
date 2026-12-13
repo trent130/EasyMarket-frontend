@@ -118,7 +118,7 @@ export interface AnalyticsData {
   sales_data: Array<{
     name: string;
     sales: number;
-    profit: number;
+    profit: number | null;
     orders: number;
   }>;
   category_data: Array<{
