@@ -102,7 +102,7 @@ function PaymentSuccessContent() {
             </div>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              <Button onClick={() => router.push("/orders")}>View Orders</Button>
+              <Button onClick={() => router.push("/dashboard/orders")}>View Orders</Button>
               <Button variant="outline" onClick={() => router.push("/product")}>
                 Continue Shopping
               </Button>

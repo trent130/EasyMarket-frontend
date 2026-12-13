@@ -28,8 +28,8 @@ const Footer = () => {
 
   const staticQuickLinks = [
     { id: 'browse', title: 'Browse', url: '/product' },
-    { id: 'categories', title: 'Categories', url: '/categories' },
-    { id: 'about', title: 'About', url: '/about' },
+    { id: 'categories', title: 'Categories', url: '/category' },
+    { id: 'about', title: 'About', url: '/page-view?slug=about' },
   ];
 
   if (isLoading || error) {
@@ -52,7 +52,7 @@ const Footer = () => {
             <div className="space-y-8">
               <h4 className="text-xl font-semibold text-foreground">Categories</h4>
               <ul className="space-y-4">
-                <li><a href="/categories" className="text-muted-foreground hover:text-foreground transition-colors duration-fast ease-standard text-sm">Browse all</a></li>
+                <li><a href="/category" className="text-muted-foreground hover:text-foreground transition-colors duration-fast ease-standard text-sm">Browse all</a></li>
               </ul>
             </div>
             <div className="space-y-8">

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useMemo, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { productsApiService } from "@/services/api/products";
 import { Category } from "@/types/product";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -11,9 +12,24 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 
-const CategoryPage = () => {
+const CategoryPageContent = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const searchParams = useSearchParams();
+  const filter = searchParams.get("category") ?? searchParams.get("q") ?? "";
+
+  // Deep links such as /category?category=3 (or ?q=books) filter the grid
+  // instead of being silently ignored.
+  const visibleCategories = useMemo(() => {
+    if (!filter) return categories;
+    const needle = filter.toLowerCase();
+    return categories.filter(
+      (category) =>
+        String(category.id) === filter ||
+        category.slug?.toLowerCase() === needle ||
+        category.name.toLowerCase().includes(needle)
+    );
+  }, [categories, filter]);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -59,6 +75,22 @@ const CategoryPage = () => {
     );
   }
 
+  if (visibleCategories.length === 0) {
+    return (
+      <div className="min-h-[100dvh] bg-background">
+        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+          <EmptyState
+            icon={Folder}
+            title="No matching categories"
+            description={`Nothing matches “${filter}”. Try another filter or browse them all.`}
+            actionLabel="View all categories"
+            actionHref="/category"
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
@@ -74,6 +106,14 @@ const CategoryPage = () => {
               <p className="mt-2 text-sm text-muted-foreground sm:text-base">
                 Jump straight to the gear you need for this semester.
               </p>
+              {filter && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Showing categories matching “{filter}”.{" "}
+                  <Link href="/category" className="font-semibold text-primary hover:text-primary/80">
+                    Clear filter
+                  </Link>
+                </p>
+              )}
             </div>
             <Button variant="outline" className="border-border" asChild>
               <Link href="/product">
@@ -86,7 +126,7 @@ const CategoryPage = () => {
 
       <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {categories.map((category) => (
+          {visibleCategories.map((category) => (
             <Link key={category.id} href={`/product?category=${category.id}`}>
               <div className="card-surface group h-full rounded-3xl p-6 transition-transform duration-slow ease-standard hover:-translate-y-1 active:scale-[0.99]">
                 <div className="flex flex-col items-center text-center">
@@ -124,4 +164,10 @@ const CategoryPage = () => {
   );
 };
 
-export default CategoryPage;
+export default function CategoryPage() {
+  return (
+    <Suspense fallback={null}>
+      <CategoryPageContent />
+    </Suspense>
+  );
+}
