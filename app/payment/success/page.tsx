@@ -62,8 +62,8 @@ function PaymentSuccessContent() {
         <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
           <div className="card-surface rounded-3xl p-8">
             <div className="text-center">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-500/10">
-                <CheckCircle2 className="h-8 w-8 text-green-500" />
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-success/10">
+                <CheckCircle2 className="h-8 w-8 text-success" />
               </div>
               <h1 className="text-2xl font-semibold text-foreground font-display">Payment successful</h1>
               <p className="mt-2 text-sm text-muted-foreground">
