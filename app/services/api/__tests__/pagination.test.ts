@@ -49,6 +49,19 @@ describe('toPaginated', () => {
     });
   });
 
+  it('falls back to total/page from custom paginated bodies', () => {
+    expect(toPaginated<string>({ results: ['a'], total: 9, page: 2 }, 1)).toEqual({
+      results: ['a'],
+      count: 9,
+      page: 2,
+    });
+    expect(toPaginated<string>({ results: ['a', 'b'] }, 1)).toEqual({
+      results: ['a', 'b'],
+      count: 2,
+      page: 1,
+    });
+  });
+
   it('synthesizes metadata for plain arrays', () => {
     expect(toPaginated<number>([1, 2, 3])).toEqual({
       results: [1, 2, 3],
