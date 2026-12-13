@@ -41,7 +41,7 @@ export default function ContactPage() {
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Contact
           </div>
-          <h1 className="mt-4 text-3xl font-semibold text-foreground" style={{ fontFamily: 'var(--font-display)' }}>Contact Us</h1>
+          <h1 className="mt-4 text-3xl font-semibold text-foreground font-display">Contact Us</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             We respond quickly to student inquiries.
           </p>

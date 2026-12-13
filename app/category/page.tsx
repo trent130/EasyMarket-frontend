@@ -67,7 +67,7 @@ const CategoryPage = () => {
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Categories
               </div>
-              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
+              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl font-display">
                 Browse by category
               </h1>
               <p className="mt-2 text-sm text-muted-foreground sm:text-base">
@@ -87,7 +87,7 @@ const CategoryPage = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {categories.map((category) => (
             <Link key={category.id} href={`/product?category=${category.id}`}>
-              <div className="card-surface group h-full rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1">
+              <div className="card-surface group h-full rounded-3xl p-6 transition-transform duration-slow hover:-translate-y-1">
                 <div className="flex flex-col items-center text-center">
                   {category.image ? (
                     <Image

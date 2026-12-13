@@ -192,7 +192,7 @@ export default function HomePage() {
                 EasyMarket
                 <ClientSafeIcon icon={BadgeCheck} className="h-4 w-4 text-primary" />
               </div>
-              <h1 className="mt-6 text-4xl font-semibold leading-tight text-foreground sm:text-5xl lg:text-6xl">
+              <h1 className="mt-6 text-4xl font-semibold leading-tight text-foreground sm:text-5xl lg:text-6xl font-display">
                 Buy, sell, and study for less.
               </h1>
               <p className="mt-4 text-lg text-muted-foreground sm:text-xl">
@@ -401,7 +401,7 @@ export default function HomePage() {
             {categories.map((category, index) => (
               <div
                 key={category.title}
-                className={`card-surface rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1 animate-rise stagger-${index + 1}`}
+                className={`card-surface rounded-3xl p-6 transition-transform duration-slow hover:-translate-y-1 animate-rise stagger-${index + 1}`}
               >
                 <div className="flex items-center justify-between">
                   <ClientSafeIcon icon={category.icon} className="h-7 w-7 text-primary" />

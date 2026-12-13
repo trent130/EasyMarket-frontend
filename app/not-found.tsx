@@ -34,9 +34,9 @@ export default function NotFound() {
           <ClientSafeIcon icon={ShoppingCart} className="h-24 w-24 text-primary" aria-hidden="true" />
         </div>
         {/* Main Title */}
-        <h1 className="text-7xl font-bold text-foreground mb-4" style={{ fontFamily: 'var(--font-display)' }}>404</h1>
+        <h1 className="text-7xl font-bold text-foreground mb-4 font-display">404</h1>
         {/* Subheading */}
-        <h2 className="text-3xl font-semibold text-foreground/80 mb-6" style={{ fontFamily: 'var(--font-display)' }}>Oops! Lost in the Store</h2>
+        <h2 className="text-3xl font-semibold text-foreground/80 mb-6 font-display">Oops! Lost in the Store</h2>
         {/* Description Text */}
         <p className="text-muted-foreground max-w-md mx-auto mb-8">
         It seems the page you&apos;re looking for is out of stock. Let&apos;s help you continue shopping.
@@ -46,7 +46,7 @@ export default function NotFound() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/"
-            className="inline-flex items-center px-6 py-3 text-lg font-medium text-primary-foreground bg-primary/80 rounded-full hover:bg-primary transition-colors duration-200 backdrop-blur-sm group"
+            className="inline-flex items-center px-6 py-3 text-lg font-medium text-primary-foreground bg-primary/80 rounded-full hover:bg-primary transition-colors duration-standard backdrop-blur-sm group"
           >
             <ClientSafeIcon icon={Home} className="mr-2 h-5 w-5 transition-transform group-hover:scale-110 motion-reduce:transition-none" aria-hidden="true" />
             Go to Homepage
@@ -55,7 +55,7 @@ export default function NotFound() {
           {/* Suggestion Button: Shop Now */}
           <Link
             href="/product"
-            className="inline-flex items-center px-6 py-3 text-lg font-medium text-foreground bg-accent/70 rounded-full hover:bg-accent transition-colors duration-200 backdrop-blur-sm group"
+            className="inline-flex items-center px-6 py-3 text-lg font-medium text-foreground bg-accent/70 rounded-full hover:bg-accent transition-colors duration-standard backdrop-blur-sm group"
           >
             <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-5 w-5" aria-hidden="true" />
             Start Shopping

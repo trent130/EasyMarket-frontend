@@ -151,7 +151,7 @@ function MyProductsContent() {
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Seller
           </div>
-          <h1 className="mt-4 text-2xl font-semibold text-foreground">My products</h1>
+          <h1 className="mt-4 text-2xl font-semibold text-foreground font-display">My products</h1>
           <p className="text-sm text-muted-foreground">Manage your product listings</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">

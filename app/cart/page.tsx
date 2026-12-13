@@ -202,7 +202,7 @@ export default function CartPage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Cart
             </div>
-            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">Shopping cart</h1>
+            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl font-display">Shopping cart</h1>
             <p className="text-sm text-muted-foreground">
               {Array.isArray(cart) ? cart.length : 0} {Array.isArray(cart) && cart.length === 1 ? "item" : "items"} in your cart
             </p>

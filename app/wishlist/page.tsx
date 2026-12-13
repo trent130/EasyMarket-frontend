@@ -77,7 +77,7 @@ export default function WishlistPage() {
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               Wishlist
             </div>
-            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">My wishlist</h1>
+            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl font-display">My wishlist</h1>
             <p className="text-sm text-muted-foreground">
               {wishlistItems.length} {wishlistItems.length === 1 ? "item" : "items"} saved
             </p>

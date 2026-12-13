@@ -14,6 +14,20 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      container: {
+        center: true,
+        padding: '1rem',
+      },
+      transitionDuration: {
+        fast: '150ms',
+        standard: '200ms',
+        slow: '300ms',
+      },
+      transitionTimingFunction: {
+        standard: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        decelerate: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        accelerate: 'cubic-bezier(0.7, 0, 0.84, 0)',
+      },
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
@@ -81,6 +95,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       keyframes: {

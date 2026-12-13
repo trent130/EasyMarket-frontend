@@ -27,7 +27,7 @@ export default function ProductsPage() {
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Marketplace
               </div>
-              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
+              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl font-display">
                 Browse the campus marketplace
               </h1>
               <p className="mt-2 text-sm text-muted-foreground sm:text-base">

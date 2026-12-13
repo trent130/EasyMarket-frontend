@@ -2,23 +2,23 @@
 
 export const animations = {
   // Fade animations
-  fadeIn: "animate-in fade-in duration-200",
-  fadeOut: "animate-out fade-out duration-200",
+  fadeIn: "animate-in fade-in duration-standard",
+  fadeOut: "animate-out fade-out duration-standard",
   
   // Slide animations
-  slideInFromTop: "animate-in slide-in-from-top duration-300",
-  slideInFromBottom: "animate-in slide-in-from-bottom duration-300",
-  slideInFromLeft: "animate-in slide-in-from-left duration-300",
-  slideInFromRight: "animate-in slide-in-from-right duration-300",
+  slideInFromTop: "animate-in slide-in-from-top duration-slow",
+  slideInFromBottom: "animate-in slide-in-from-bottom duration-slow",
+  slideInFromLeft: "animate-in slide-in-from-left duration-slow",
+  slideInFromRight: "animate-in slide-in-from-right duration-slow",
   
   // Scale animations
-  scaleIn: "animate-in zoom-in duration-200",
-  scaleOut: "animate-out zoom-out duration-200",
+  scaleIn: "animate-in zoom-in duration-standard",
+  scaleOut: "animate-out zoom-out duration-standard",
   
   // Hover effects
-  hoverScale: "transition-transform hover:scale-[1.02] duration-150 ease-out",
-  hoverLift: "transition-transform hover:-translate-y-1 duration-200 ease-out",
-  hoverGlow: "transition-shadow hover:shadow-xl duration-200 ease-out",
+  hoverScale: "transition-transform hover:scale-[1.02] duration-fast ease-out",
+  hoverLift: "transition-transform hover:-translate-y-1 duration-standard ease-out",
+  hoverGlow: "transition-shadow hover:shadow-xl duration-standard ease-out",
   
   // Loading animations
   pulse: "animate-pulse",
@@ -26,9 +26,9 @@ export const animations = {
   bounce: "animate-bounce",
   
   // Smooth transitions
-  smooth: "transition-colors duration-200 ease-out",
-  smoothSlow: "transition-opacity duration-300 ease-out",
-  smoothFast: "transition-transform duration-150 ease-out",
+  smooth: "transition-colors duration-standard ease-out",
+  smoothSlow: "transition-opacity duration-slow ease-out",
+  smoothFast: "transition-transform duration-fast ease-out",
 };
 
 // Helper to combine animation classes

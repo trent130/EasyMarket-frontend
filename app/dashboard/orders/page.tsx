@@ -104,8 +104,7 @@ export default function OrdersPage() {
                     Orders
                 </div>
                 <h1
-                    className="mt-4 text-2xl font-semibold text-foreground"
-                    style={{ fontFamily: 'var(--font-display)' }}
+                    className="mt-4 text-2xl font-semibold text-foreground font-display"
                 >
                     Order management
                 </h1>

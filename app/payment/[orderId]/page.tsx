@@ -49,7 +49,7 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="card-surface w-full max-w-md rounded-3xl p-8 text-center">
-          <h1 className="text-xl font-semibold text-destructive">Payment error</h1>
+          <h1 className="text-xl font-semibold text-destructive font-display">Payment error</h1>
           <p className="mt-3 text-sm text-muted-foreground">{error}</p>
           <Button onClick={() => router.back()} className="mt-6 w-full">
             Go Back
@@ -76,7 +76,7 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Checkout
               </div>
-              <h1 className="mt-4 text-2xl font-semibold text-foreground sm:text-3xl">
+              <h1 className="mt-4 text-2xl font-semibold text-foreground sm:text-3xl font-display">
                 Complete your payment
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">Order #{orderId}</p>

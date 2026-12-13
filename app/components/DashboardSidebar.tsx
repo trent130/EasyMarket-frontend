@@ -42,14 +42,12 @@ export function DashboardSidebar() {
       <div className="flex items-center gap-2.5 h-16 px-4 border-b border-border shrink-0">
         <Link href="/" className="flex items-center gap-2 group">
           <span
-            className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shrink-0"
-            style={{ fontFamily: 'var(--font-display)' }}
+            className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs shrink-0 font-display"
           >
             EM
           </span>
           <span
-            className="font-bold text-foreground text-base tracking-tight"
-            style={{ fontFamily: 'var(--font-display)' }}
+            className="font-bold text-foreground text-base tracking-tight font-display"
           >
             EasyMarket
           </span>

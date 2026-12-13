@@ -164,7 +164,7 @@ export default function ProductDetail() {
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 Listing details
               </div>
-              <h1 className="mt-5 text-3xl font-semibold text-foreground sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
+              <h1 className="mt-5 text-3xl font-semibold text-foreground sm:text-4xl font-display">
                 {product.title}
               </h1>
               <div className="mt-4 flex flex-wrap items-center gap-3">

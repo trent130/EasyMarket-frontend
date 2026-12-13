@@ -2,19 +2,19 @@
 
 export const buttonVariants = {
   // Primary actions
-  primary: "bg-primary hover:bg-primary/90 text-primary-foreground font-medium px-4 py-2 rounded-md transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed",
+  primary: "bg-primary hover:bg-primary/90 text-primary-foreground font-medium px-4 py-2 rounded-md transition-colors duration-standard disabled:opacity-50 disabled:cursor-not-allowed",
   
   // Secondary actions
-  secondary: "bg-secondary hover:bg-secondary/80 text-secondary-foreground font-medium px-4 py-2 rounded-md transition-colors duration-200",
+  secondary: "bg-secondary hover:bg-secondary/80 text-secondary-foreground font-medium px-4 py-2 rounded-md transition-colors duration-standard",
   
   // Destructive actions
-  destructive: "bg-destructive hover:bg-destructive/90 text-destructive-foreground font-medium px-4 py-2 rounded-md transition-colors duration-200",
+  destructive: "bg-destructive hover:bg-destructive/90 text-destructive-foreground font-medium px-4 py-2 rounded-md transition-colors duration-standard",
   
   // Outline buttons
-  outline: "border-2 border-border hover:bg-accent/50 text-foreground font-medium px-4 py-2 rounded-md transition-colors duration-200",
+  outline: "border-2 border-border hover:bg-accent/50 text-foreground font-medium px-4 py-2 rounded-md transition-colors duration-standard",
   
   // Ghost buttons
-  ghost: "hover:bg-accent/50 text-foreground font-medium px-4 py-2 rounded-md transition-colors duration-200",
+  ghost: "hover:bg-accent/50 text-foreground font-medium px-4 py-2 rounded-md transition-colors duration-standard",
   
   // Link style
   link: "text-primary hover:text-primary/80 font-medium underline-offset-4 hover:underline",
@@ -25,7 +25,7 @@ export const buttonVariants = {
   lg: "px-6 py-3 text-lg",
   
   // Icon buttons
-  icon: "p-2 rounded-md hover:bg-accent/50 transition-colors duration-200",
+  icon: "p-2 rounded-md hover:bg-accent/50 transition-colors duration-standard",
 };
 
 // Helper function to combine button classes

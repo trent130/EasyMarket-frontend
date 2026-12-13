@@ -45,7 +45,7 @@ export default function SearchBar({
   );
 
   const inputClasses = cn(
-    "w-full pr-10 bg-background border-border focus:border-primary focus:ring-primary transition-colors duration-200",
+    "w-full pr-10 bg-background border-border focus:border-primary focus:ring-primary transition-colors duration-standard",
     sizeClasses[size],
     variant === 'mobile' && "text-base", // Prevent zoom on iOS
     variant !== 'mobile' && "text-sm"

@@ -100,10 +100,7 @@
   }
 }
 
-/* Display typography — Bitter slab serif for h1/h2 gives academic authority */
-h1, h2 {
-  font-family: var(--font-display, var(--font-sans)), "Georgia", serif;
-}
+/* Display typography is opt-in via the `font-display` utility (see tailwind.config.ts). */
 
 /* Listing ticker animation — signature element on homepage hero */
 @keyframes ticker-up {
