@@ -122,8 +122,7 @@ const normalizeStatistics = (apiProduct: any): ProductStatistics => {
         lastSaleDate: stats.last_sale_date ?? apiProduct.last_sale_date ?? '',
         averageRating: toNumber(stats.average_rating, toNumber(apiProduct.average_rating)),
         reviewCount: toNumber(stats.review_count),
-        viewsCount: toNumber(stats.views_count, toNumber(apiProduct.views_count)),
-        avatar: {} as File
+        viewsCount: toNumber(stats.views_count, toNumber(apiProduct.views_count))
     };
 };
 

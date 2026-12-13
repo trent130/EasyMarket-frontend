@@ -100,8 +100,7 @@ const transformProduct = (apiProduct: any): Product => {
             lastSaleDate: '',
             averageRating: apiProduct.average_rating || 0,
             reviewCount: 0,
-            viewsCount: 0,
-            avatar: {} as File
+            viewsCount: 0
         },
         reviews: [] as any
   };

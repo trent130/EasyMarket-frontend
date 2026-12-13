@@ -143,17 +143,6 @@ export interface PaginatedResponse<T> {
   };
 }
 
-export interface TwoFactorAuthResponse {
-  secret: string;
-  qr_code_url: string;
-  message?: string;
-}
-
-export interface TwoFactorStatusResponse {
-  two_factor_enabled: boolean;
-  two_factor_verified: boolean;
-}
-
 export interface SignInResponse {
   message: string;
   token: string;
