@@ -150,7 +150,15 @@ const transformProduct = (apiProduct: any): Product => {
         categoryName: category.name || apiProduct.category_name || '',
         imageUrl: apiProduct.image_url || apiProduct.image || '/placeholder.jpg',
         image: apiProduct.image || apiProduct.image_url,
-        isActive: apiProduct.is_active ?? true,
+        isActive: apiProduct.is_active ?? (apiProduct.status ? apiProduct.status === 'active' : true),
+        status: apiProduct.status
+            ?? (apiProduct.is_draft
+                ? 'draft'
+                : apiProduct.is_active === false
+                    ? 'inactive'
+                    : apiProduct.is_active === true
+                        ? 'active'
+                        : undefined),
         student: normalizeStudent(apiProduct),
         isWishlisted: apiProduct.is_wishlisted || false,
         availableStock: toNumber(apiProduct.available_stock),
@@ -269,10 +277,16 @@ export const productsApiService = {
     },
 
     // ========== MY PRODUCTS ==========
-    async getMyProducts(_params?: { status?: string; page?: number }): Promise<Product[]> {
+    async getMyProducts(params?: {
+        status?: string;
+        search?: string;
+        category?: number;
+        page?: number;
+        page_size?: number;
+    }): Promise<Product[]> {
         try {
-            const response = await productsApi.getMyProducts();
-            const products = ensureArray(response);
+            const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.MY_PRODUCTS, { params });
+            const products = ensureArray(response.data);
             return products.map(transformProduct);
         } catch (error) {
             throw handleApiError(error);

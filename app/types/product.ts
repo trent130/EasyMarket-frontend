@@ -58,6 +58,8 @@ export interface ProductBase {
     imageUrl: string;
     image?: string; // Backend sometimes returns 'image' instead of 'imageUrl'
     isActive: boolean;
+    /** Backend product status when the serializer exposes it (active/sold/draft/inactive). */
+    status?: string;
     student: ProductSeller;
     isWishlisted: boolean;
     availableStock: number;
