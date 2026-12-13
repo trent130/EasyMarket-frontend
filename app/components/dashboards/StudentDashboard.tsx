@@ -16,9 +16,9 @@ import {
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import ordersApiService from '@/services/api/orders';
 import { productsApiService } from '@/services/api/products';
 import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDashboard';
+import { fetchAllOrders } from './orderTotals';
 
 interface StudentOrder {
   id?: number;
@@ -45,22 +45,6 @@ interface StudentStats {
   recentOrders: StudentOrder[];
   recentListings: StudentListing[];
 }
-
-const MAX_ORDER_PAGES = 20;
-const ORDERS_PER_PAGE = 100;
-
-const fetchAllOrders = async () => {
-  const firstPage = await ordersApiService.getOrders({ page: 1, per_page: ORDERS_PER_PAGE });
-  const orders = [...firstPage.data];
-  const lastPage = Math.min(firstPage.meta.last_page, MAX_ORDER_PAGES);
-
-  for (let page = 2; page <= lastPage; page += 1) {
-    const nextPage = await ordersApiService.getOrders({ page, per_page: ORDERS_PER_PAGE });
-    orders.push(...nextPage.data);
-  }
-
-  return { orders, total: firstPage.meta.total };
-};
 
 export const StudentDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
