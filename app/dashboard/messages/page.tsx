@@ -35,12 +35,15 @@ import { effectiveRole } from "@/utils/roles";
 
 type FilterType = 'all' | 'unread';
 
+const CONVERSATIONS_PER_PAGE = 10;
+
 export default function MessageList() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filter, setFilter] = useState<FilterType>('all');
+  const [listPage, setListPage] = useState(1);
   const router = useRouter();
   const { user } = useAuth();
   const isAdmin = effectiveRole(user) === 'admin';
@@ -138,6 +141,21 @@ export default function MessageList() {
       return dateB - dateA;
     });
   }, [conversations, searchQuery, filter]);
+
+  // Client-side pagination over the (fully loaded) filtered list.
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredConversations.length / CONVERSATIONS_PER_PAGE)
+  );
+  const currentPage = Math.min(listPage, totalPages);
+  const pagedConversations = filteredConversations.slice(
+    (currentPage - 1) * CONVERSATIONS_PER_PAGE,
+    currentPage * CONVERSATIONS_PER_PAGE
+  );
+
+  useEffect(() => {
+    setListPage(1);
+  }, [searchQuery, filter]);
 
   const unreadCount = conversations.filter(c => c.unread_count > 0).length;
 
@@ -255,7 +273,7 @@ export default function MessageList() {
             />
           </div>
         ) : (
-          filteredConversations.map((conversation) => {
+          pagedConversations.map((conversation) => {
             const isUnread = conversation.unread_count > 0;
 
             return (
@@ -379,6 +397,30 @@ export default function MessageList() {
           })
         )}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={currentPage <= 1}
+            onClick={() => setListPage(currentPage - 1)}
+          >
+            Previous
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            Page {currentPage} of {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={currentPage >= totalPages}
+            onClick={() => setListPage(currentPage + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      )}
 
       {/* Quick Stats Footer */}
       {conversations.length > 0 && (

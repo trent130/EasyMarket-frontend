@@ -236,6 +236,7 @@ export interface TextbookSearchParams {
   min_price?: number;
   max_price?: number;
   page?: number;
+  page_size?: number;
   limit?: number;
   /** Free-text search across title/author/ISBN/course/subject (backend SearchFilter). */
   search?: string;
