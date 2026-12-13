@@ -130,8 +130,9 @@ export default function MessageList() {
       );
     }
 
-    // Sort by date (most recent first)
-    return filtered.sort((a, b) => {
+    // Sort by date (most recent first). Copy first: `filtered` can be the
+    // conversations state array itself and sorting it would mutate state.
+    return [...filtered].sort((a, b) => {
       const dateA = a.last_message?.created_at ? new Date(a.last_message.created_at).getTime() : 0;
       const dateB = b.last_message?.created_at ? new Date(b.last_message.created_at).getTime() : 0;
       return dateB - dateA;
