@@ -16,6 +16,13 @@ describe('LoadingState', () => {
     expect(container.querySelectorAll('.animate-pulse')).toHaveLength(3);
   });
 
+  it('applies explicit grid dimensions inline instead of dynamic classes', () => {
+    const { container } = render(<LoadingState variant="skeleton" count={6} rows={2} columns={3} />);
+    const status = container.querySelector('[role="status"]') as HTMLElement;
+    expect(status.style.gridTemplateRows).toBe('repeat(2, minmax(0px, 1fr))');
+    expect(status.style.gridTemplateColumns).toBe('repeat(3, minmax(0px, 1fr))');
+  });
+
   it('renders a progress bar with a custom label', () => {
     render(<LoadingState variant="progress" aria-label="Uploading" />);
     expect(screen.getByRole('progressbar').getAttribute('aria-label')).toBe(
