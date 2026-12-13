@@ -181,7 +181,7 @@ export default function MessageList() {
               <MessageCircle className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-semibold text-foreground font-display">Message center</h1>
+              <h2 className="text-2xl font-semibold text-foreground font-display">Message center</h2>
               <p className="text-sm text-muted-foreground">Manage your conversations</p>
             </div>
           </div>
@@ -202,7 +202,7 @@ export default function MessageList() {
             <MessageCircle className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-2xl font-semibold text-foreground font-display">Message center</h1>
+            <h2 className="text-2xl font-semibold text-foreground font-display">Message center</h2>
             <p className="text-sm text-muted-foreground">
               {conversations.length} conversation{conversations.length !== 1 ? "s" : ""}
               {unreadCount > 0 && ` • ${unreadCount} unread`}

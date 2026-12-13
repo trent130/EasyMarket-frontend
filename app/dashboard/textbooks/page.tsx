@@ -112,7 +112,7 @@ export default function TextbookExchange() {
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Exchange
           </div>
-          <h1 className="mt-4 text-2xl font-semibold text-foreground font-display">Textbook exchange</h1>
+          <h2 className="mt-4 text-2xl font-semibold text-foreground font-display">Textbook exchange</h2>
           <p className="text-sm text-muted-foreground">Find, sell, or exchange textbooks with other students</p>
         </div>
         <div>

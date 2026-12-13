@@ -36,11 +36,11 @@ export function DashboardHeader({ onMenuOpen }: DashboardHeaderProps) {
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
-      <p
+      <h1
         className="text-lg font-semibold text-foreground tracking-tight font-display"
       >
         {title}
-      </p>
+      </h1>
 
       <div className="flex-1" />
 
