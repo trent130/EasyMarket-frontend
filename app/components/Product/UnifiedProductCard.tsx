@@ -185,6 +185,8 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
       <Card
         sx={{
           height: '100%',
+          width: '100%',
+          minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
           textDecoration: 'none',
@@ -209,7 +211,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
               src={product.image || product.imageUrl || "/placeholder.jpg"}
               alt={product.title || 'Product image'}
               fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
               style={{
                 objectFit: 'cover',
                 objectPosition: 'center',
@@ -321,7 +323,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical',
-                minHeight: '3rem',
+                minHeight: '3.375rem',
                 lineHeight: 1.5,
                 '@media (hover: hover) and (pointer: fine)': {
                   '&:hover': { textDecoration: 'underline' },
@@ -372,17 +374,17 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 variant={canAdd ? "default" : "outline"}
                 disabled={!canAdd || pendingAction !== null}
                 onClick={handleAddToCart}
-                className="flex-1"
+                className="flex-1 whitespace-nowrap px-2"
                 aria-busy={pendingAction === 'cart'}
               >
                 <ShoppingCart className="mr-1 h-3 w-3" aria-hidden="true" />
                 {stock <= 0
-                  ? "Out of Stock"
+                  ? "Sold out"
                   : !canAdd
-                    ? "Max in Cart"
+                    ? "Max in cart"
                     : pendingAction === 'cart'
                       ? "Adding…"
-                      : "Add to Cart"}
+                      : "Add"}
               </Button>
               <Button
                 size="default"
@@ -392,7 +394,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                   e.stopPropagation();
                   router.push(`/product/${productSlug}`);
                 }}
-                className="flex-1"
+                className="flex-1 whitespace-nowrap"
               >
                 View
               </Button>
@@ -450,25 +452,26 @@ function SimpleProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <Link href={`/product/${productSlug}`}>
-      <div className="group relative card-surface rounded-3xl overflow-hidden transition-transform duration-standard ease-standard hover:scale-[1.02] active:scale-[0.99] h-full">
+    <Link href={`/product/${productSlug}`} className="flex h-full min-w-0 flex-col">
+      <div className="group relative card-surface rounded-3xl overflow-hidden transition-transform duration-standard ease-standard hover:scale-[1.02] active:scale-[0.99] flex flex-1 flex-col">
         <div className="aspect-square w-full overflow-hidden">
           <Image
             src={productImage}
             alt={product.title || 'Product image'}
             width={400}
             height={400}
-            className="object-cover object-center [@media(hover:hover)]:group-hover:opacity-75 transition-opacity duration-standard ease-standard"
+            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
+            className="h-full w-full object-cover object-center [@media(hover:hover)]:group-hover:opacity-75 transition-opacity duration-standard ease-standard"
           />
         </div>
-        <div className="p-4 flex flex-col h-full">
+        <div className="p-4 flex flex-1 flex-col">
           <h3 className="text-base sm:text-lg font-medium text-foreground line-clamp-2">
             {product.title || 'Untitled Product'}
           </h3>
           <p className="mt-1 text-xs sm:text-sm text-muted-foreground line-clamp-2 flex-grow">
             {product.description || 'No description available'}
           </p>
-          <div className="mt-3 flex items-center justify-between">
+          <div className="mt-auto flex items-center justify-between gap-2 pt-3">
             <p className="text-base sm:text-lg font-semibold text-primary">
               Ksh {productPrice.toLocaleString()}
             </p>

@@ -271,7 +271,7 @@ function SearchPageContent() {
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((product: Product) => (
-                <div key={product.id} className="card-surface rounded-3xl overflow-hidden">
+                <div key={product.id} className="card-surface flex h-full flex-col rounded-3xl overflow-hidden">
                   <div className="h-48 w-full overflow-hidden relative">
                     <Image
                       src={product.imageUrl || "/placeholder.jpg"}
@@ -282,7 +282,7 @@ function SearchPageContent() {
                       className="object-cover"
                     />
                   </div>
-                  <div className="p-5">
+                  <div className="flex flex-1 flex-col p-5">
                     <h3 className="text-lg font-semibold text-foreground line-clamp-2">{product.title}</h3>
                     <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
                       {product.description
@@ -292,7 +292,7 @@ function SearchPageContent() {
                     <p className="mt-4 text-xl font-semibold text-primary">
                       Ksh {product.price.toLocaleString()}
                     </p>
-                    <div className="mt-5 grid gap-2">
+                    <div className="mt-auto grid gap-2 pt-5">
                       <Button
                         onClick={() => handleAddToCart(product)}
                         disabled={pendingAction !== null || (product.availableStock ?? 0) <= 0}
