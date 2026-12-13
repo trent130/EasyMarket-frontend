@@ -25,10 +25,10 @@ export const dashboardLinks: DashboardLink[] = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/dashboard/my-product', label: 'My Products', icon: Package, roles: ['student'] },
   { href: '/dashboard/orders', label: 'Orders', icon: ShoppingCart },
-  { href: '/dashboard/textbooks', label: 'Textbooks', icon: BookOpen, roles: ['student'] },
+  { href: '/dashboard/textbooks', label: 'Textbooks', icon: BookOpen },
   { href: '/dashboard/messages', label: 'Messages', icon: MessageSquare },
   { href: '/dashboard/analytics', label: 'Analytics', icon: TrendingUp, roles: ['admin'] },
-  { href: '/dashboard/calendar', label: 'Calendar', icon: Calendar, roles: ['student'] },
+  { href: '/dashboard/calendar', label: 'Calendar', icon: Calendar },
   { href: '/dashboard/users', label: 'Users', icon: Users, roles: ['admin'] },
   { href: '/dashboard/settings', label: 'Settings', icon: Settings },
 ];

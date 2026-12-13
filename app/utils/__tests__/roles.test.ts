@@ -18,4 +18,9 @@ describe('effectiveRole', () => {
     expect(effectiveRole({ user_type: 'customer', is_superuser: true })).toBe('admin');
     expect(effectiveRole({ user_type: 'admin' })).toBe('admin');
   });
+
+  it('discards unknown role strings', () => {
+    // @ts-expect-error -- the API may return a role outside the known enum
+    expect(effectiveRole({ user_type: 'superuser' })).toBe('customer');
+  });
 });

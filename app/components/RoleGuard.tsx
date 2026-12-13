@@ -59,5 +59,5 @@ export function StudentOnly({ children }: { children: React.ReactNode }) {
 }
 
 export function SellerOnly({ children }: { children: React.ReactNode }) {
-  return <RoleGuard allowedRoles={['admin', 'student']}>{children}</RoleGuard>;
+  return <RoleGuard allowedRoles={['student']}>{children}</RoleGuard>;
 }
