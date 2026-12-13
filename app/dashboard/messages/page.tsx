@@ -30,6 +30,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/contexts/AuthContext";
+import { effectiveRole } from "@/utils/roles";
 
 type FilterType = 'all' | 'unread';
 
@@ -40,6 +42,8 @@ export default function MessageList() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filter, setFilter] = useState<FilterType>('all');
   const router = useRouter();
+  const { user } = useAuth();
+  const isAdmin = effectiveRole(user) === 'admin';
 
   const loadConversations = useCallback(async () => {
     try {
@@ -243,7 +247,9 @@ export default function MessageList() {
               description={
                 searchQuery || filter !== 'all'
                   ? 'Try adjusting your search or filters.'
-                  : "When customers message you about your products, they'll appear here."
+                  : isAdmin
+                    ? 'Conversations you take part in will appear here.'
+                    : "When customers message you about your products, they'll appear here."
               }
             />
           </div>

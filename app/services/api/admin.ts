@@ -15,7 +15,7 @@ import {
   UserManagementFilters,
   VerificationRequest,
 } from '@/types/admin';
-import { Orders } from "@/types/orders";
+import { AdminOrder } from "@/types/orders";
 import { handleApiError } from "@/utils/errorHandling";
 
 
@@ -119,19 +119,20 @@ export const adminApi = {
 
   // Order Management
   getOrders: async (params?: {
-    status?: Orders["status"];
+    status?: AdminOrder["status"];
     payment_status?: "pending" | "completed" | "failed";
     start_date?: string;
     end_date?: string;
     page?: number;
+    page_size?: number;
   }): Promise<{
-    results: Orders[];
+    results: AdminOrder[];
     total: number;
     page: number;
   }> => {
     try {
       const response = await apiClient.get<{
-        results: Orders[];
+        results: AdminOrder[];
         total: number;
         page: number;
       }>("/admin/orders/", { params });

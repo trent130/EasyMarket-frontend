@@ -75,14 +75,16 @@ export class Cache<T> {
   }
 }
 
-// Create cache instances for different types of data
-export const productCache = new Cache<any>({ ttl: 5 * 60 * 1000 }); // 5 minutes
-export const categoryCache = new Cache<any>({ ttl: 15 * 60 * 1000 }); // 15 minutes
-export const userCache = new Cache<any>({ ttl: 30 * 60 * 1000 }); // 30 minutes
-export const settingsCache = new Cache<any>({ ttl: 60 * 60 * 1000 }); // 1 hour
+// Create cache instances for different types of data. Values are opaque here:
+// callers use the generic getter (`cache.get<Product>(key)`) to read them back
+// with the type they expect.
+export const productCache = new Cache<unknown>({ ttl: 5 * 60 * 1000 }); // 5 minutes
+export const categoryCache = new Cache<unknown>({ ttl: 15 * 60 * 1000 }); // 15 minutes
+export const userCache = new Cache<unknown>({ ttl: 30 * 60 * 1000 }); // 30 minutes
+export const settingsCache = new Cache<unknown>({ ttl: 60 * 60 * 1000 }); // 1 hour
 
 // Helper function to generate cache keys
-export function generateCacheKey(prefix: string, params?: Record<string, any>): string {
+export function generateCacheKey(prefix: string, params?: Record<string, unknown>): string {
   if (!params) return prefix;
   
   const sortedParams = Object.keys(params)
@@ -92,7 +94,7 @@ export function generateCacheKey(prefix: string, params?: Record<string, any>): 
         acc[key] = params[key];
       }
       return acc;
-    }, {} as Record<string, any>);
+    }, {} as Record<string, unknown>);
 
   return `${prefix}:${JSON.stringify(sortedParams)}`;
 } 

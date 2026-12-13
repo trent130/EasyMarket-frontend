@@ -1,4 +1,5 @@
 import { CartItem } from "./marketplace";
+import type { User } from "./api";
 
 /**
  * Valid product condition values
@@ -279,7 +280,7 @@ export interface AppContextType {
     getCartQuantity: (productId: number) => number;
     checkout: () => Promise<void>;
     isAuthenticated: boolean;
-    user: any;
+    user: User | null;
 }
 
 /**
@@ -346,7 +347,7 @@ export interface ApiProduct {
     title?: string;
     description?: string;
     price: string;
-    category: number;
+    category: number | ApiCategory;
     category_name?: string;
     image_url?: string;
     image?: string;
@@ -369,5 +370,5 @@ export interface ApiProduct {
     views_count?: number;
     total_sales?: number;
     total_revenue?: number;
-    last_sale_date?: string;
+    last_sale_date?: string | null;
 }

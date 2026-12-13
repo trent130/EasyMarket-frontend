@@ -38,6 +38,15 @@ const transformCategory = (raw: unknown): Category => {
     };
 };
 
+/**
+ * The product list serializer sends the category pk, while the detail
+ * serializer embeds the full CategorySerializer object.
+ */
+const resolveCategoryId = (category: ApiProduct['category'] | undefined): number => {
+    if (typeof category === 'number') return category;
+    return category?.id ?? 0;
+};
+
 const extractList = <T>(data: unknown): T[] => {
   if (Array.isArray(data)) return data as T[];
   if (data && typeof data === 'object' && 'results' in data) {
@@ -68,7 +77,7 @@ export const transformProduct = (raw: unknown): Product => {
         title: apiProduct.title,
         description: apiProduct.description || '',
         price: parseFloat(apiProduct.price) || 0,
-        categoryId: apiProduct.category,
+        categoryId: resolveCategoryId(apiProduct.category),
         categoryName: apiProduct.category_name || '',
         imageUrl: apiProduct.image_url || apiProduct.image || '/placeholder.jpg',
     image: apiProduct.image || apiProduct.image_url,

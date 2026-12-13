@@ -40,6 +40,26 @@ describe('marketplaceApiService.getProducts', () => {
         expect(product.student.username).toBe('');
     });
 
+    it('uses the category id when the detail serializer embeds a category object', async () => {
+        productsList.mockResolvedValueOnce({
+            results: [
+                {
+                    id: 3,
+                    title: 'Detailed',
+                    slug: 'detailed',
+                    price: '5.00',
+                    category: { id: 9, name: 'Textbooks', slug: 'textbooks' },
+                    student: 7,
+                },
+            ],
+        });
+
+        const [product] = await marketplaceApiService.getProducts();
+        if (!product) throw new Error('expected a product');
+
+        expect(product.categoryId).toBe(9);
+    });
+
     it('passes through the statistics the detail endpoint returns', async () => {
         productsList.mockResolvedValueOnce({
             results: [
