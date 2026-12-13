@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useTheme } from '@mui/material/styles';
 import {
   Box,
@@ -41,13 +41,23 @@ import {
 } from '@mui/icons-material';
 import { analyticsApi } from '@/services/api/analyticsApi';
 import { AnalyticsData } from '@/types/common';
+import { AdminOnly } from '@/components/RoleGuard';
 
 export default function Analytics() {
+  return (
+    <AdminOnly>
+      <AnalyticsContent />
+    </AdminOnly>
+  );
+}
+
+function AnalyticsContent() {
   const theme = useTheme();
   const [timeframe, setTimeframe] = useState('month');
   const [sortBy, setSortBy] = useState('sales');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null);
   const [salesData, setSalesData] = useState<Array<{
     name: string;
@@ -64,55 +74,55 @@ export default function Analytics() {
     value: number;
   }>>([]);
 
-  useEffect(() => {
-    const fetchAnalyticsData = async () => {
-      setLoading(true);
-      try {
-        // Fetch analytics data from API
-        const params = { period: timeframe };
+  const fetchAnalyticsData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // Fetch analytics data from API
+      const params = { period: timeframe };
 
-        const data = await analyticsApi.getDashboardMetrics(params);
-        setAnalyticsData(data);
+      const data = await analyticsApi.getDashboardMetrics(params);
+      setAnalyticsData(data);
 
-        // Transform API data for charts
-        if (data.sales_data && Array.isArray(data.sales_data)) {
-          const sortedSalesData = [...data.sales_data].sort((a, b) => {
-            const aValue = a[sortBy as keyof typeof a] as number;
-            const bValue = b[sortBy as keyof typeof b] as number;
-            return sortOrder === 'asc' ? aValue - bValue : bValue - aValue;
-          });
-          setSalesData(sortedSalesData);
-        }
-
-        if (data.category_data && Array.isArray(data.category_data)) {
-          const sortedCategoryData = [...data.category_data].sort((a, b) => {
-            return sortOrder === 'asc' ? a.value - b.value : b.value - a.value;
-          });
-          setCategoryData(sortedCategoryData);
-        }
-
-        if (data.customer_data && Array.isArray(data.customer_data)) {
-          const sortedCustomerData = [...data.customer_data].sort((a, b) => {
-            return sortOrder === 'asc' ? a.value - b.value : b.value - a.value;
-          });
-          setCustomerData(sortedCustomerData);
-        }
-
-      } catch (error) {
-        // Log error for debugging but don't show to user
-        console.error('Failed to fetch analytics data:', error);
-        // Keep empty data - component will render empty state
-        setAnalyticsData(null);
-        setSalesData([]);
-        setCategoryData([]);
-        setCustomerData([]);
-      } finally {
-        setLoading(false);
+      // Transform API data for charts
+      if (data.sales_data && Array.isArray(data.sales_data)) {
+        const sortedSalesData = [...data.sales_data].sort((a, b) => {
+          const aValue = a[sortBy as keyof typeof a] as number;
+          const bValue = b[sortBy as keyof typeof b] as number;
+          return sortOrder === 'asc' ? aValue - bValue : bValue - aValue;
+        });
+        setSalesData(sortedSalesData);
       }
-    };
 
-    fetchAnalyticsData();
+      if (data.category_data && Array.isArray(data.category_data)) {
+        const sortedCategoryData = [...data.category_data].sort((a, b) => {
+          return sortOrder === 'asc' ? a.value - b.value : b.value - a.value;
+        });
+        setCategoryData(sortedCategoryData);
+      }
+
+      if (data.customer_data && Array.isArray(data.customer_data)) {
+        const sortedCustomerData = [...data.customer_data].sort((a, b) => {
+          return sortOrder === 'asc' ? a.value - b.value : b.value - a.value;
+        });
+        setCustomerData(sortedCustomerData);
+      }
+
+    } catch (err) {
+      console.error('Failed to fetch analytics data:', err);
+      setError('Analytics could not be loaded. Check your connection and try again.');
+      setAnalyticsData(null);
+      setSalesData([]);
+      setCategoryData([]);
+      setCustomerData([]);
+    } finally {
+      setLoading(false);
+    }
   }, [timeframe, sortBy, sortOrder]);
+
+  useEffect(() => {
+    fetchAnalyticsData();
+  }, [fetchAnalyticsData]);
 
   // Theme-aware colors
   const COLORS = theme.palette.mode === 'dark' 
@@ -201,7 +211,7 @@ export default function Analytics() {
           </Tooltip>
 
           <Tooltip title="Refresh Data">
-            <IconButton aria-label="Refresh data" onClick={() => window.location.reload()}>
+            <IconButton aria-label="Refresh data" onClick={fetchAnalyticsData}>
               <Refresh />
             </IconButton>
           </Tooltip>
@@ -222,6 +232,22 @@ export default function Analytics() {
         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
           <CircularProgress />
         </Box>
+      ) : error ? (
+        <Card>
+          <CardContent>
+            <Box sx={{ textAlign: 'center', py: 6 }}>
+              <Typography variant="h6" color="error" gutterBottom>
+                Unable to load analytics
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                {error}
+              </Typography>
+              <Button variant="contained" onClick={fetchAnalyticsData}>
+                Retry
+              </Button>
+            </Box>
+          </CardContent>
+        </Card>
       ) : (
         <>
           {/* Sales Performance Chart */}
