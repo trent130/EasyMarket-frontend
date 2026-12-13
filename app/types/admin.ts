@@ -1,7 +1,8 @@
 import { Orders } from "./orders";
 
 export interface AdminUser {
-    id: number;
+    /** CustomUser pk is a UUID. */
+    id: string;
     username: string;
     email: string;
     first_name: string;

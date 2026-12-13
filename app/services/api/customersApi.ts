@@ -53,11 +53,11 @@ export const customersApi = {
     }
   },
 
-  async getCustomer(_id: number): Promise<Customer> {
+  async getCustomer(_id: string): Promise<Customer> {
     throw new Error('Fetching a single customer is not supported by the backend API.');
   },
 
-  async getCustomerOrders(id: number): Promise<any> {
+  async getCustomerOrders(id: string): Promise<any> {
     try {
       const response = await apiClient.get(`/orders/orders/?user=${id}`);
       return response.data;
@@ -66,7 +66,7 @@ export const customersApi = {
     }
   },
 
-  async updateCustomer(_id: number, _data: Partial<Customer>): Promise<Customer> {
+  async updateCustomer(_id: string, _data: Partial<Customer>): Promise<Customer> {
     throw new Error('Updating a customer is not supported by the backend API.');
   },
 };

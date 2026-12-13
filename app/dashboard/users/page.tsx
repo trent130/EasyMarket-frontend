@@ -46,7 +46,7 @@ type UserRole = 'admin' | 'student' | 'customer';
 
 interface UserFilters {
   user_type?: 'admin' | 'student' | 'customer' | '';
-  status?: 'active' | 'inactive' | 'pending' | 'all' | '';
+  status?: 'active' | 'inactive' | '';
   search?: string;
   page?: number;
 }
@@ -123,7 +123,7 @@ export default function UserManagement() {
     fetchUsers();
   }, [fetchUsers]);
 
-  const handleRoleChange = async (userId: number, role: UserRole) => {
+  const handleRoleChange = async (userId: string, role: UserRole) => {
     try {
       setError(null);
       await adminApi.updateUserRole(userId, role);
@@ -152,7 +152,7 @@ export default function UserManagement() {
     }
   };
 
-  const handleStatusChange = async (userId: number, action: 'suspend' | 'activate') => {
+  const handleStatusChange = async (userId: string, action: 'suspend' | 'activate') => {
     try {
       if (action === 'suspend') {
         await adminApi.suspendUser(userId, 'Admin action');
@@ -260,7 +260,6 @@ export default function UserManagement() {
                     <MenuItem value="">All Status</MenuItem>
                     <MenuItem value="active">Active</MenuItem>
                     <MenuItem value="inactive">Inactive</MenuItem>
-                    <MenuItem value="pending">Pending</MenuItem>
                   </Select>
                 </FormControl>
               </Box>

@@ -46,7 +46,7 @@ export const adminApi = {
   },
 
   updateUserRole: async (
-    userId: number,
+    userId: string,
     role: 'admin' | 'student' | 'customer'
   ): Promise<void> => {
     try {
@@ -56,17 +56,17 @@ export const adminApi = {
     }
   },
 
-  updateUserStatus: (userId: number, status: string): Promise<void> =>
+  updateUserStatus: (userId: string, status: string): Promise<void> =>
     apiClient.put<void>(`/admin/users/${userId}/status/`, { status }).then(() => { }),
 
-  suspendUser: async (userId: number, reason: string): Promise<any> => {
+  suspendUser: async (userId: string, reason: string): Promise<any> => {
     const response = await apiClient.post(`/admin/users/${userId}/suspend/`, {
       reason,
     });
     return response.data;
   },
 
-  activateUser: async (userId: number): Promise<any> => {
+  activateUser: async (userId: string): Promise<any> => {
     const response = await apiClient.post(`/admin/users/${userId}/activate/`);
     return response.data;
   },
