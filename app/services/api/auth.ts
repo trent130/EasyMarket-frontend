@@ -246,7 +246,13 @@ export const authApiService = {
 
   async terminateAllSessions(): Promise<void> {
     try {
-      await apiClient.delete('/users/auth/sessions/');
+      // The backend needs the caller's refresh token to know which session to
+      // keep; without it the request is rejected (users/views.py list_sessions).
+      const refresh = getRefreshToken();
+      await apiClient.delete(
+        '/users/auth/sessions/',
+        refresh ? { headers: { 'X-Refresh-Token': refresh } } : undefined
+      );
     } catch (error) {
       throw handleApiError(error);
     }

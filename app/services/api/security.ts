@@ -4,7 +4,7 @@ import {
 } from '@/types/security';
 import { AuthTokens, ForgotPasswordResponse, TwoFactorVerifyResponse } from '@/types/api';
 import { UserSettings } from '@/types/common';
-import apiClient from '@/services/api-client';
+import apiClient, { getRefreshToken } from '@/services/api-client';
 
 export const securityApi = {
     // Security Settings
@@ -68,8 +68,15 @@ export const securityApi = {
     terminateSession: (sessionId: string): Promise<{ message: string }> =>
         apiClient.delete<{ message: string }>(`/users/auth/sessions/${sessionId}/`).then(response => response.data),
 
-    terminateAllOtherSessions: (): Promise<{ message: string }> =>
-        apiClient.delete<{ message: string }>('/users/auth/sessions/').then(response => response.data),
+    terminateAllOtherSessions: (): Promise<{ message: string }> => {
+        const refresh = getRefreshToken();
+        return apiClient
+            .delete<{ message: string }>(
+                '/users/auth/sessions/',
+                refresh ? { headers: { 'X-Refresh-Token': refresh } } : undefined
+            )
+            .then(response => response.data);
+    },
 
     // Login Verification
     requestLoginVerification: (email: string): Promise<ForgotPasswordResponse> =>
