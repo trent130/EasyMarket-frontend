@@ -2,6 +2,7 @@
  * Tests for array utility functions
  */
 
+import { describe, expect, it } from 'vitest';
 import { ensureArray, extractArrayFromResponse, safeMap, safeFilter, isNonEmptyArray, safeLength } from '../arrayUtils';
 
 describe('arrayUtils', () => {
