@@ -44,9 +44,9 @@ export const authApiService = {
       // A new login supersedes any refresh that is still in flight.
       beginAuthSession();
       setAuthToken(token);
-      if (response.refresh) {
-        setRefreshToken(response.refresh);
-      }
+      // Always overwrite: a previous session's refresh token must not survive
+      // when the response does not include a new one.
+      setRefreshToken(response.refresh ?? null);
 
       return response;
     } catch (error: any) {
@@ -72,9 +72,7 @@ export const authApiService = {
       // A completed challenge supersedes any refresh that is still in flight.
       beginAuthSession();
       setAuthToken(response.access);
-      if (response.refresh) {
-        setRefreshToken(response.refresh);
-      }
+      setRefreshToken(response.refresh ?? null);
       return response;
     } catch (error) {
       throw handleApiError(error);

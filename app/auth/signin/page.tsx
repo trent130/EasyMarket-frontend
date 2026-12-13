@@ -123,7 +123,11 @@ export default function SignIn() {
               <button
                 type="button"
                 className="w-full text-sm font-semibold text-muted-foreground hover:text-foreground"
-                onClick={cancel2FA}
+                onClick={() => {
+                  cancel2FA();
+                  setError("");
+                  setTwoFactorCode("");
+                }}
                 disabled={loading}
               >
                 Back to sign in

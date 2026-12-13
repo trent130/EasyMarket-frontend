@@ -28,11 +28,6 @@ export const searchApi = {
         }).then(response => response.data);
     },
 
-    getAutoComplete: (query: string): Promise<string[]> =>
-        apiClient.get<string[]>(`${API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH}autocomplete/`, {
-            params: { query }
-        }).then(response => response.data),
-
 
     // Search and recommendations
     // reviewing this

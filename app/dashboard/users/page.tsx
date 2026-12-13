@@ -156,7 +156,7 @@ export default function UserManagement() {
           <Typography variant="overline" color="text.secondary">
             Admin
           </Typography>
-          <Typography variant="h4" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', mt: 1 }}>
+          <Typography variant="h4" component="h2" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', mt: 1 }}>
             <People sx={{ mr: 1 }} />
             User Management
           </Typography>

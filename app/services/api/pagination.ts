@@ -11,6 +11,10 @@ export interface DrfPaginatedResponse<T> {
   next: string | null;
   previous: string | null;
   results: T[];
+  // Some custom actions return `{ results, total, page }` instead of the
+  // standard DRF metadata.
+  total?: number;
+  page?: number;
 }
 
 export const isDrfPaginated = <T>(data: unknown): data is DrfPaginatedResponse<T> =>
@@ -31,7 +35,11 @@ export const toPaginated = <T>(
   page = 1
 ): { results: T[]; count: number; page: number } => {
   if (isDrfPaginated<T>(data)) {
-    return { results: data.results, count: data.count, page };
+    return {
+      results: data.results,
+      count: data.count ?? data.total ?? data.results.length,
+      page: data.page ?? page,
+    };
   }
   const results = toList<T>(data);
   return { results, count: results.length, page };

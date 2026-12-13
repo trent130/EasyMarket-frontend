@@ -96,7 +96,7 @@ export default function SettingsPage() {
                 <Typography variant="overline" color="text.secondary">
                     Preferences
                 </Typography>
-                <Typography variant="h4" sx={{ fontWeight: 600, mt: 1 }}>
+                <Typography variant="h4" component="h2" sx={{ fontWeight: 600, mt: 1 }}>
                     Settings
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>

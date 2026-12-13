@@ -217,7 +217,6 @@ export interface ProductStatistics {
     averageRating: number;
     reviewCount: number;
     viewsCount: number;
-    avatar: File;
 }
 /**
  * Form data for creating or updating a product

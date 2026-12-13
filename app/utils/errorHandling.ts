@@ -49,8 +49,20 @@ export function handleApiError(error: unknown): never {
     if (isAxiosError(error)) {
         console.log('Error is AxiosError. Status:', error.response?.status, 'Data:', error.response?.data);
         const status = error.response?.status || 500;
-        const message = error.response?.data?.message || error.message;
-        const details = error.response?.data;
+        const data = error.response?.data;
+        // Backend errors come in different envelopes: DRF uses `detail` (or a
+        // field map), our views use `message` or `error`.
+        const backendMessage =
+            (typeof data?.message === 'string' && data.message) ||
+            (typeof data?.error === 'string' && data.error) ||
+            (typeof data?.detail === 'string' && data.detail) ||
+            undefined;
+        const message =
+            backendMessage ||
+            (status === 429
+                ? 'Too many attempts. Please wait a moment and try again.'
+                : error.message);
+        const details = data;
 
         switch (status) {
             case 400:
@@ -98,6 +110,8 @@ function isAxiosError(error: unknown): error is {
         status?: number;
         data?: {
             message?: string;
+            error?: string;
+            detail?: string;
             errors?: Record<string, string[]>;
             [key: string]: any;
         };

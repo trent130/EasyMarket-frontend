@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { WebSocketService, WebSocketMessageType } from '../lib/websocket';
 import { marketplaceApiService } from '@/services/api/marketplace';
-import { STORAGE_KEYS } from '@/services/api-client';
+import { getAccessToken } from '@/services/api-client';
 import { useAuth } from '@/contexts/AuthContext';
 import { AppContextType, Product } from '@/types/product';
 import { CartItem } from '@/types/marketplace';
@@ -52,17 +52,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
-    if (!token) return;
-
     // Get WebSocket URL from environment or use default
     const baseUrl = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/ws/marketplace/';
-    const separator = baseUrl.includes('?') ? '&' : '?';
-    const wsUrl = `${baseUrl}${separator}token=${encodeURIComponent(token)}`;
 
     try {
       const ws = new WebSocketService({
-        url: wsUrl,
+        url: baseUrl,
+        // The access token lives in memory and rotates on refresh; read it when
+        // the socket (re)connects instead of capturing it here.
+        getToken: getAccessToken,
         compression: false,
         reconnectAttempts: 3,
         reconnectDelay: 1000,
