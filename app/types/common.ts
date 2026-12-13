@@ -173,6 +173,7 @@ export interface CustomerFilters {
   page?: number;
   per_page?: number;
   search?: string;
+  user_type?: 'customer' | 'student' | 'admin';
   sort_by?: 'name' | 'email' | 'total_orders' | 'total_spent' | 'created_at';
   sort_order?: 'asc' | 'desc';
 }
@@ -236,6 +237,12 @@ export interface TextbookSearchParams {
   max_price?: number;
   page?: number;
   limit?: number;
+  /** Free-text search across title/author/ISBN/course/subject (backend SearchFilter). */
+  search?: string;
+  subject?: string;
+  exchangeOption?: 'sell' | 'exchange' | 'both';
+  /** Backend OrderingFilter, e.g. `-created_at`, `price`, `-price`, `title`. */
+  ordering?: string;
 }
 
 export interface UserSettings {
