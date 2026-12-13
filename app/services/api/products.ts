@@ -141,7 +141,6 @@ const transformProduct = (raw: unknown): Product => {
             case 'new': return 'new';
             case 'good': return 'good';
             case 'fair': return 'fair';
-            case 'poor': return 'poor';
             default: return 'good';
         }
     };
