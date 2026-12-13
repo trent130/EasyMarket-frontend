@@ -16,7 +16,13 @@ import {
 } from '@mui/icons-material';
 import { useRouter } from 'next/navigation';
 import { adminApi } from '@/services/api/admin';
+import { AdminDashboardData } from '@/types/admin';
 import { BaseDashboard, StatCard, QuickAction, DashboardSection } from './BaseDashboard';
+
+type AdminDashboardPayload = AdminDashboardData & {
+  active_users?: number;
+  pending_orders?: number;
+};
 
 interface RecentActivityItem {
   id?: number;
@@ -108,11 +114,18 @@ export const AdminDashboard: React.FC = () => {
       return;
     }
 
-    const adminData = dashboardResult.value;
+    const adminData = dashboardResult.value as AdminDashboardPayload;
     const health: SystemHealthData | null =
       healthResult.status === 'fulfilled' ? healthResult.value : null;
-    const pendingOrders: number | null =
+    const pendingOrdersTotal: number | null =
       pendingOrdersResult.status === 'fulfilled' ? pendingOrdersResult.value.total : null;
+
+    const activeUsers = typeof adminData.active_users === 'number'
+      ? adminData.active_users
+      : typeof health?.active_users === 'number' ? health.active_users : null;
+    const pendingOrders = typeof adminData.pending_orders === 'number'
+      ? adminData.pending_orders
+      : pendingOrdersTotal;
 
     const revenueValues = adminData.revenue_chart?.map(entry => Number(entry.revenue) || 0);
     const userValues = adminData.user_growth_chart?.map(entry => Number(entry.users) || 0);
@@ -122,7 +135,7 @@ export const AdminDashboard: React.FC = () => {
       totalOrders: adminData.total_orders ?? 0,
       totalRevenue: Number(adminData.total_revenue) || 0,
       totalProducts: adminData.total_products ?? 0,
-      activeUsers: typeof health?.active_users === 'number' ? health.active_users : null,
+      activeUsers,
       pendingOrders,
       health,
       recentActivity: adminData.recent_orders?.slice(0, 5) || [],
