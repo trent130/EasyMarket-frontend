@@ -13,8 +13,10 @@ import Link from "next/link";
 import { LoadingState } from "@/components/LoadingState";
 import { ensureArray } from "@/utils/arrayUtils";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
+import { useAppContext } from "@/AppContext";
 
 export default function WishlistPage() {
+  const { removeFromWishlist } = useAppContext();
   const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [pendingItem, setPendingItem] = useState<number | null>(null);
@@ -36,12 +38,13 @@ export default function WishlistPage() {
     fetchWishlist();
   }, []);
 
-  const handleRemoveFromWishlist = async (itemId: number) => {
+  const handleRemoveFromWishlist = async (item: WishlistItem) => {
     if (pendingItem !== null) return;
-    setPendingItem(itemId);
+    setPendingItem(item.id);
     try {
-      await marketplaceApiService.removeFromWishlist(itemId);
-      setWishlistItems((prevItems) => prevItems.filter((item) => item.id !== itemId));
+      // Update AppContext as well so hearts elsewhere clear immediately.
+      await removeFromWishlist(item.product.id);
+      setWishlistItems((prevItems) => prevItems.filter((entry) => entry.id !== item.id));
       toast.success("Product removed from wishlist.");
     } catch (e: unknown) {
       const errorMessage = e instanceof Error ? e.message : "Failed to remove product from wishlist";
@@ -153,7 +156,7 @@ export default function WishlistPage() {
                       variant="outline"
                       size="icon"
                       aria-label={`Remove ${item.product.title || 'item'} from wishlist`}
-                      onClick={() => handleRemoveFromWishlist(item.id)}
+                      onClick={() => handleRemoveFromWishlist(item)}
                       disabled={pendingItem !== null}
                       aria-busy={pendingItem === item.id}
                       className="text-destructive hover:text-destructive/80 hover:bg-destructive/10"

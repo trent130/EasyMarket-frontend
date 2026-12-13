@@ -208,13 +208,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const removeFromWishlist = async (productId: number) => {
     try {
-      // First get the wishlist to find the item ID
-      const wishlistData = await marketplaceApiService.getWishlist();
-      const item = wishlistData.find(item => item.product.id === productId);
-      if (item) {
-        await marketplaceApiService.removeFromWishlist(item.id);
-        setWishlist(prev => prev.filter(item => item.id !== productId));
-      }
+      // The backend removes by product id, so no extra wishlist round-trip.
+      await marketplaceApiService.removeFromWishlist(productId);
+      setWishlist(prev => prev.filter(item => item.id !== productId));
     } catch (error) {
       console.error('Failed to remove from wishlist:', error);
       throw error;

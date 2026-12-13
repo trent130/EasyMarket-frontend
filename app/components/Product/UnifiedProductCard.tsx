@@ -67,12 +67,17 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
     setIsWishlisted(Boolean(product.isWishlisted));
   }, [product.id, product.isWishlisted]);
 
-  // Adopt the wishlist AppContext loads after mount, but never let a stale
-  // context entry resurrect an item the user just removed.
+  // Adopt wishlist changes from AppContext (the initial load, or removals made
+  // on the wishlist page), but never let a stale context entry override an
+  // optimistic toggle. `pendingAction` is a dependency so a context change
+  // that arrived mid-toggle is replayed once the request settles.
+  const lastWishlistRef = useRef(wishlist);
   useEffect(() => {
     if (wishlistToggled.current) return;
-    if (wishlist.some(item => item.id === product.id)) setIsWishlisted(true);
-  }, [wishlist, product.id]);
+    if (lastWishlistRef.current === wishlist) return;
+    lastWishlistRef.current = wishlist;
+    setIsWishlisted(wishlist.some(item => item.id === product.id));
+  }, [wishlist, product.id, pendingAction]);
 
   const viewerIsSeller = isViewerSeller(user?.id, product.sellerUserId);
   const canContactSeller =
@@ -141,6 +146,8 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
         : "Failed to update wishlist. Please try again.";
       toast.error("Error", { description });
     } finally {
+      // Re-arm context syncing once the optimistic update has settled.
+      wishlistToggled.current = false;
       setPendingAction(null);
     }
   };
