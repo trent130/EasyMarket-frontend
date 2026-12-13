@@ -326,9 +326,9 @@ const RecentItemComponent = memo<RecentItem>(({
           sx={{ mb: amount || type ? 0.5 : 0 }}
         />
       )}
-      {amount !== undefined && (
+      {amount !== undefined && Number.isFinite(amount) && (
         <Typography variant="body2" className="font-medium text-foreground">
-          ${amount.toFixed(2)}
+          Ksh {amount.toLocaleString()}
         </Typography>
       )}
       {type && (
