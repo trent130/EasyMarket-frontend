@@ -15,7 +15,7 @@ import Image from 'next/image';
 import { AddProductButton } from '@/components/Product/addProductButton';
 import { LoadingState } from '@/components/LoadingState';
 import { EmptyState } from '@/components/ui/empty-state';
-import { ErrorState } from '@/components/dashboards/ErrorState';
+import { ErrorState } from '@/components/ui/error-state';
 
 /**
  * Shape returned by ProductListSerializer for /marketplace/textbooks/search/.

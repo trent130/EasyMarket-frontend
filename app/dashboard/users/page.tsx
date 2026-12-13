@@ -40,7 +40,7 @@ import {
 import { Users } from 'lucide-react';
 import { LoadingState } from '@/components/LoadingState';
 import { EmptyState } from '@/components/ui/empty-state';
-import { ErrorState } from '@/components/dashboards/ErrorState';
+import { ErrorState } from '@/components/ui/error-state';
 import { adminApi } from '@/services/api/admin';
 import { AdminUser } from '@/types/admin';
 
@@ -401,7 +401,7 @@ export default function UserManagement() {
                           <div className="p-4">
                             <LoadingState variant="skeleton" count={4} aria-label="Loading users" />
                           </div>
-                        ) : (
+                        ) : error ? null : (
                           <EmptyState
                             icon={Users}
                             title="No users found"

@@ -17,7 +17,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ErrorState } from "@/components/dashboards/ErrorState";
+import { ErrorState } from "@/components/ui/error-state";
 import ordersApiService from "@/services/api/orders";
 import { LoadingState } from "@/components/LoadingState";
 import { toast } from "sonner";

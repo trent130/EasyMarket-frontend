@@ -14,7 +14,7 @@ import { Product, Category } from '@/types/product';
 import { productsApiService } from '@/services/api/products';
 import { LoadingState } from '@/components/LoadingState';
 import { EmptyState } from '@/components/ui/empty-state';
-import { ErrorState } from '@/components/dashboards/ErrorState';
+import { ErrorState } from '@/components/ui/error-state';
 import { Package } from 'lucide-react';
 import Image from 'next/image';
 import { AddProductButton } from '@/components/Product/addProductButton';

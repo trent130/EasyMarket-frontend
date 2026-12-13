@@ -52,7 +52,7 @@ export function DashboardHeader({ onMenuOpen }: DashboardHeaderProps) {
       {/* Search */}
       <Link
         href="/search"
-        className="hidden sm:flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground bg-muted/50 hover:bg-muted rounded-lg border border-border transition-colors w-44"
+        className="hidden sm:flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground bg-muted/50 hover:bg-muted rounded-lg border border-border transition-colors duration-fast ease-standard w-44"
       >
         <Search className="h-3.5 w-3.5 shrink-0" />
         <span>Search…</span>
@@ -62,7 +62,7 @@ export function DashboardHeader({ onMenuOpen }: DashboardHeaderProps) {
       <Link
         href="/dashboard/settings"
         aria-label="Notification settings"
-        className="relative flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+        className="relative flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-standard hover:bg-muted/60 hover:text-foreground"
       >
         <Bell className="h-5 w-5" />
         <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />

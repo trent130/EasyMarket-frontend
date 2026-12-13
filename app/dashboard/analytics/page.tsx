@@ -42,7 +42,7 @@ import { analyticsApi } from '@/services/api/analyticsApi';
 import { AnalyticsData } from '@/types/common';
 import { AdminOnly } from '@/components/RoleGuard';
 import { LoadingState } from '@/components/LoadingState';
-import { ErrorState } from '@/components/dashboards/ErrorState';
+import { ErrorState } from '@/components/ui/error-state';
 
 export default function Analytics() {
   return (

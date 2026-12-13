@@ -5,7 +5,7 @@ import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-
 import { toast } from 'sonner';
 
 import { LoadingState } from '@/components/LoadingState';
-import { ErrorState } from '@/components/dashboards/ErrorState';
+import { ErrorState } from '@/components/ui/error-state';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,

@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ErrorState } from "@/components/dashboards/ErrorState";
+import { ErrorState } from "@/components/ui/error-state";
 import { customersApi, type Customer, type CustomerFilters } from "@/services/api/customersApi";
 import { LoadingState } from "@/components/LoadingState";
 import { Users } from "lucide-react";

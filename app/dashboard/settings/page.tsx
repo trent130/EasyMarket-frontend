@@ -29,7 +29,7 @@ import { ApplicationError } from '@/utils/errorHandling';
 import { formatPrice } from '@/lib/utils';
 import { pickChangedSettings } from '@/utils/settings';
 import { LoadingState } from '@/components/LoadingState';
-import { ErrorState } from '@/components/dashboards/ErrorState';
+import { ErrorState } from '@/components/ui/error-state';
 import type { UserSettings } from '@/types/common';
 import type { Transaction } from '@/types/payment';
 

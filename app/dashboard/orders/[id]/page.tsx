@@ -11,7 +11,7 @@ import type { Order } from "@/types/orders";
 import { formatPrice } from "@/lib/utils";
 import { LoadingState } from "@/components/LoadingState";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ErrorState } from "@/components/dashboards/ErrorState";
+import { ErrorState } from "@/components/ui/error-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
