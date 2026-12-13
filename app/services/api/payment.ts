@@ -13,6 +13,7 @@ import type {
   Transaction,
 } from '@/types/payment';
 import { handleApiError } from '@/utils/errorHandling';
+import apiClient from '@/services/api-client';
 import { toList } from './pagination';
 
 const POLL_MAX_ATTEMPTS = 24;
@@ -82,6 +83,16 @@ export const paymentApiService = {
     }
   },
 
+  // Read-only transaction list used by the settings page's payment summary.
+  async getTransactions(): Promise<Transaction[]> {
+    try {
+      const response = await apiClient.get('/payment/transactions/');
+      return toList<Transaction>(response.data);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
   // M-Pesa specific operations
   async mpesaStkPush(data: MpesaPaymentRequest): Promise<PaymentResponse> {
     try {
@@ -134,6 +145,7 @@ export const {
   getPaymentReceipt,
   refund,
   getPaymentHistory,
+  getTransactions,
   mpesaStkPush,
   mpesaQuery,
   pollPaymentStatus,

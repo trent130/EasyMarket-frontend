@@ -13,6 +13,7 @@ import { UpdateSettingsData, UserSettings } from '@/types/common';
 import apiClient, { 
   beginAuthSession,
   clearAuthData, 
+  getRefreshToken,
   setAuthToken,
   setRefreshToken,
 } from '@/services/api-client';
@@ -164,12 +165,16 @@ export const authApiService = {
     }
   },
 
-  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  // The backend requires the confirmation field and returns a fresh token pair
+  // (it revokes every session after a password change), so return the payload.
+  async changePassword(currentPassword: string, newPassword: string, confirmPassword: string): Promise<AuthTokens> {
     try {
-      await apiClient.post('/users/auth/change-password/', {
+      const response = await apiClient.post('/users/auth/change-password/', {
         current_password: currentPassword,
-        new_password: newPassword
+        new_password: newPassword,
+        confirm_password: confirmPassword,
       });
+      return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
@@ -203,7 +208,14 @@ export const authApiService = {
 
   async getSessions(): Promise<Array<{ id: string; ip_address: string; device: string; last_active: string; created_at: string; is_current: boolean }>> {
     try {
-      const response = await apiClient.get('/users/auth/sessions/');
+      // The backend identifies the caller's session from this header; without
+      // it every session looks like someone else's and the UI would offer to
+      // terminate the current one. It is sent only for this endpoint.
+      const refresh = getRefreshToken();
+      const response = await apiClient.get(
+        '/users/auth/sessions/',
+        refresh ? { headers: { 'X-Refresh-Token': refresh } } : undefined
+      );
       return response.data;
     } catch (error) {
       throw handleApiError(error);
