@@ -25,7 +25,9 @@ function SearchPageContent() {
     query: query || "",
     category: undefined,
     min_price: 0,
-    max_price: 50000,
+    // Unset means "no cap": sending the slider's display maximum would hide
+    // every listing above it.
+    max_price: undefined,
     page: 1,
     page_size: 12,
     sort_by: "popularity",

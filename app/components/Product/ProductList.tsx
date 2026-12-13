@@ -54,7 +54,9 @@ export default function ProductList({ initialProducts = [], initialCategories = 
         return Number.isFinite(parsed) ? parsed : undefined;
     };
     const [filters, setFilters] = useState<ProductSearchFilters>({
-        query: searchParams.get('q') || '',
+        // `q` is the canonical URL key (the /search page and links use it);
+        // `query` is still read for older bookmarked URLs.
+        query: searchParams.get('q') || searchParams.get('query') || '',
         category: searchParams.get('category') ? Number(searchParams.get('category')) : undefined,
         min_price: priceFromQuery(searchParams.get('min_price')) ?? 0,
         max_price: priceFromQuery(searchParams.get('max_price')),
@@ -150,7 +152,7 @@ export default function ProductList({ initialProducts = [], initialCategories = 
             if (key === 'sort_by' && value === 'newest') return;
             if (key === 'inStock' && value === false) return;
 
-            const urlKey = key === 'inStock' ? 'in_stock' : key;
+            const urlKey = key === 'inStock' ? 'in_stock' : key === 'query' ? 'q' : key;
             const urlValue = key === 'condition' ? conditionForApi(value as ProductCondition) : value;
             if (urlValue !== undefined && urlValue !== '') {
                 params.set(urlKey, urlValue.toString());
