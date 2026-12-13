@@ -31,8 +31,11 @@ export const AUTH_UNAUTHORIZED_EVENT = 'authUnauthorized';
  */
 let accessToken: string | null = null;
 let refreshToken: string | null = null;
-// Single-flight promise: concurrent 401s share one refresh request.
+// Single-flight promise: concurrent 401s share one refresh request. It is
+// tagged with the auth generation it was started in so a cross-tab rotation
+// cannot hand a stale result to waiting 401s.
 let refreshPromise: Promise<RefreshResult> | null = null;
+let refreshPromiseGeneration = 0;
 // Bumped whenever auth is cleared so an in-flight refresh cannot resurrect a
 // session that was logged out in the meantime.
 let authGeneration = 0;
@@ -233,22 +236,46 @@ const refreshAccessToken = async (): Promise<RefreshResult> => {
 };
 
 // Concurrent 401s await the same refresh request; auth is cleared exactly once
-// when the refresh definitively fails.
-const ensureRefreshedAccessToken = (): Promise<RefreshResult> => {
-  if (!refreshPromise) {
-    refreshPromise = refreshAccessToken()
-      .then((result) => {
-        if (!result.accessToken && result.sessionInvalid) {
-          clearAuthData();
-          notifyUnauthorized();
-        }
-        return result;
-      })
-      .finally(() => {
-        refreshPromise = null;
-      });
+// when the refresh definitively fails. The single-flight promise is scoped to
+// an auth generation: if another tab rotates the session while a refresh is in
+// flight, waiting 401s retry with the current token instead of failing with a
+// generic error.
+const ensureRefreshedAccessToken = async (): Promise<RefreshResult> => {
+  let result: RefreshResult = { accessToken: null, sessionInvalid: false };
+
+  // At most two refreshes: one for the current generation and one retry after
+  // a mid-flight rotation.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const generation = authGeneration;
+
+    if (!refreshPromise || refreshPromiseGeneration !== generation) {
+      refreshPromiseGeneration = generation;
+      refreshPromise = refreshAccessToken()
+        .then((refreshResult) => {
+          if (!refreshResult.accessToken && refreshResult.sessionInvalid) {
+            clearAuthData();
+            notifyUnauthorized();
+          }
+          return refreshResult;
+        })
+        .finally(() => {
+          if (refreshPromiseGeneration === generation) {
+            refreshPromise = null;
+            refreshPromiseGeneration = 0;
+          }
+        });
+    }
+
+    result = await refreshPromise;
+
+    if (result.accessToken || result.sessionInvalid || authGeneration === generation) {
+      return result;
+    }
+    // The session was rotated by another tab (or a new login) while this
+    // refresh was in flight: retry against the current refresh token.
   }
-  return refreshPromise;
+
+  return result;
 };
 
 // Add response interceptor for handling auth errors
