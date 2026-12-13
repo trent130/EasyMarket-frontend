@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from 'next/image';
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,7 +23,8 @@ import {
 } from '@mui/material';
 import { Favorite, Chat } from '@mui/icons-material';
 import { toast } from "sonner";
-import { marketplaceApiService } from '@/services/api/marketplace';
+import { messagesApi } from '@/services/api/messages';
+import { contactSeller, isViewerSeller } from '@/utils/cardActions';
 import { Product } from "@/types/product";
 
 type ConditionInfo = {
@@ -48,12 +49,25 @@ interface ProductCardProps {
 
 export default function UnifiedProductCard({ product, variant = 'full' }: ProductCardProps) {
   // All hooks must be called unconditionally at the top level
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const { addToCart, wishlist, addToWishlist, removeFromWishlist, user } = useAppContext();
+  const [isWishlisted, setIsWishlisted] = useState(() => Boolean(product.isWishlisted));
   const [showChat, setShowChat] = useState(false);
   const [message, setMessage] = useState('');
   const [pendingAction, setPendingAction] = useState<'cart' | 'wishlist' | null>(null);
-  const { addToCart } = useAppContext();
+  const [sendingMessage, setSendingMessage] = useState(false);
   const router = useRouter();
+
+  // Adopt the wishlist AppContext loads after mount; never force an item back
+  // on after the user removed it.
+  useEffect(() => {
+    if (wishlist.some(item => item.id === product.id)) setIsWishlisted(true);
+  }, [wishlist, product.id]);
+
+  const viewerIsSeller = isViewerSeller(user?.id, product.sellerUserId);
+  const canContactSeller =
+    product.sellerUserId !== undefined &&
+    product.sellerUserId !== null &&
+    !viewerIsSeller;
 
   // Simple variant for TrendingProducts/FeaturedProducts - render after hooks
   if (variant === 'simple') {
@@ -87,38 +101,53 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
     e.preventDefault();
     e.stopPropagation();
     if (pendingAction) return;
+
+    const next = !isWishlisted;
     setPendingAction('wishlist');
-    
+    setIsWishlisted(next); // optimistic
+
     try {
-      if (isWishlisted) {
-        // First get the wishlist to find the item ID
-        const wishlistData = await marketplaceApiService.getWishlist();
-        const item = wishlistData.find(item => item.product.id === product.id);
-        if (item) {
-          await marketplaceApiService.removeFromWishlist(item.id);
-          setIsWishlisted(false);
-          toast.success("Removed from wishlist", {
-            description: `${product.title} has been removed from your wishlist.`,
-          });
-        }
-      } else {
-        await marketplaceApiService.addToWishlist(product.id);
-        setIsWishlisted(true);
+      if (next) {
+        await addToWishlist(product);
         toast.success("Added to wishlist", {
           description: `${product.title} has been added to your wishlist.`,
         });
+      } else {
+        await removeFromWishlist(product.id);
+        toast.success("Removed from wishlist", {
+          description: `${product.title} has been removed from your wishlist.`,
+        });
       }
     } catch {
+      setIsWishlisted(!next); // rollback
       toast.error("Error", { description: "Failed to update wishlist. Please try again." });
     } finally {
       setPendingAction(null);
     }
   };
 
-  const handleSendMessage = () => {
-    setShowChat(false);
-    setMessage('');
-    toast("Message sent", { description: "Your message has been sent to the seller." });
+  const handleSendMessage = async () => {
+    const content = message.trim();
+    if (!content || sendingMessage) return;
+
+    setSendingMessage(true);
+    try {
+      await contactSeller(messagesApi, {
+        sellerUserId: product.sellerUserId,
+        productId: product.id,
+        message: content,
+      });
+      setShowChat(false);
+      setMessage('');
+      toast.success("Message sent", { description: "Your message has been sent to the seller." });
+    } catch (error) {
+      // Keep the dialog open so the message is not lost.
+      toast.error("Message not sent", {
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
+    } finally {
+      setSendingMessage(false);
+    }
   };
 
   // Safely access product properties with fallbacks
@@ -209,8 +238,21 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 e.stopPropagation();
                 setShowChat(true);
               }}
-              disabled={pendingAction !== null}
-              aria-label={`Contact seller about ${product.title}`}
+              disabled={!canContactSeller || pendingAction !== null}
+              title={
+                viewerIsSeller
+                  ? 'This is your own listing'
+                  : canContactSeller
+                    ? undefined
+                    : 'Seller contact is unavailable for this listing'
+              }
+              aria-label={
+                viewerIsSeller
+                  ? `You cannot message yourself about ${product.title}`
+                  : canContactSeller
+                    ? `Contact seller about ${product.title}`
+                    : `Seller contact unavailable for ${product.title}`
+              }
               sx={{
                 backgroundColor: 'rgba(255, 255, 255, 0.9)',
                 '@media (hover: hover) and (pointer: fine)': {
@@ -350,13 +392,20 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
             onChange={(e) => setMessage(e.target.value)}
             placeholder={`Hi, I'm interested in your ${product.title}...`}
           />
+          {!canContactSeller && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              {viewerIsSeller
+                ? 'This is your own listing, so you cannot message yourself.'
+                : 'Seller contact is unavailable for this listing.'}
+            </Typography>
+          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setShowChat(false)} variant="outline">
             Cancel
           </Button>
-          <Button onClick={handleSendMessage} disabled={!message.trim()}>
-            Send Message
+          <Button onClick={handleSendMessage} disabled={!message.trim() || sendingMessage || !canContactSeller}>
+            {sendingMessage ? 'Sending…' : 'Send Message'}
           </Button>
         </DialogActions>
       </Dialog>

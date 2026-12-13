@@ -1,16 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 import {
   Search,
+  Bookmark,
   BookmarkBorder,
   Share,
   Message
 } from '@mui/icons-material';
 import { BookOpen } from 'lucide-react';
+import { toast } from 'sonner';
 import { textbookExchangeApi } from '@/services/api/textbook-exchange';
+import { marketplaceApiService } from '@/services/api/marketplace';
+import { messagesApi } from '@/services/api/messages';
+import { useAuth } from '@/contexts/AuthContext';
 import { TextbookSearchParams } from '@/types/common';
+import { buildProductShareUrl, isViewerSeller, shareProduct } from '@/utils/cardActions';
 import Image from 'next/image';
 import { AddProductButton } from '@/components/Product/addProductButton';
 import { LoadingState } from '@/components/LoadingState';
@@ -32,6 +39,8 @@ interface TextbookListing {
   image_url: string | null;
   student: number;
   student_name: string | null;
+  /** CustomUser id of the seller, used for the Contact action. */
+  seller_user_id: string;
   average_rating: number;
   is_wishlisted: boolean;
   available_stock: number;
@@ -75,6 +84,9 @@ export default function TextbookExchange() {
   const [subjectFilter, setSubjectFilter] = useState('all');
   const [exchangeFilter, setExchangeFilter] = useState('all');
   const [ordering, setOrdering] = useState('-created_at');
+  const [contactingId, setContactingId] = useState<number | null>(null);
+  const router = useRouter();
+  const { user } = useAuth();
 
   // Debounce the search box so we don't hit the API on every keystroke.
   useEffect(() => {
@@ -110,6 +122,59 @@ export default function TextbookExchange() {
   useEffect(() => {
     fetchTextbooks();
   }, [fetchTextbooks]);
+
+  const setWishlisted = (id: number, wishlisted: boolean) => {
+    setTextbooks(prev =>
+      prev.map(item => (item.id === id ? { ...item, is_wishlisted: wishlisted } : item))
+    );
+  };
+
+  const handleSave = async (textbook: TextbookListing) => {
+    const next = !textbook.is_wishlisted;
+    setWishlisted(textbook.id, next); // optimistic
+    try {
+      if (next) {
+        await marketplaceApiService.addToWishlist(textbook.id);
+      } else {
+        await marketplaceApiService.removeFromWishlist(textbook.id);
+      }
+      toast.success(next ? 'Saved to wishlist' : 'Removed from wishlist', {
+        description: textbook.title,
+      });
+    } catch {
+      setWishlisted(textbook.id, !next); // rollback
+      toast.error('Could not update saved items', { description: 'Please try again.' });
+    }
+  };
+
+  const handleShare = async (textbook: TextbookListing) => {
+    const url = buildProductShareUrl(window.location.origin, textbook.slug || textbook.id);
+    try {
+      const result = await shareProduct({ title: textbook.title, url });
+      if (result === 'copied') {
+        toast.success('Link copied', {
+          description: 'The textbook link is on your clipboard.',
+        });
+      }
+    } catch {
+      toast.error('Could not share this textbook', { description: 'Please try again.' });
+    }
+  };
+
+  const handleContact = async (textbook: TextbookListing) => {
+    if (!textbook.seller_user_id || isViewerSeller(user?.id, textbook.seller_user_id)) return;
+    setContactingId(textbook.id);
+    try {
+      const conversation = await messagesApi.startConversation(textbook.seller_user_id, textbook.id);
+      router.push(`/dashboard/messages/${conversation.id}`);
+    } catch (error) {
+      toast.error('Could not start the conversation', {
+        description: error instanceof Error ? error.message : 'Please try again.',
+      });
+    } finally {
+      setContactingId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -205,6 +270,7 @@ export default function TextbookExchange() {
           {textbooks.map((textbook) => {
             const condition = getConditionBadge(textbook.condition);
             const rating = Math.round(Number(textbook.average_rating) || 0);
+            const viewerIsSeller = isViewerSeller(user?.id, textbook.seller_user_id);
 
             return (
               <div key={textbook.id} className="bg-card text-card-foreground rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow border border-border">
@@ -217,10 +283,29 @@ export default function TextbookExchange() {
                     className="object-cover"
                   />
                   <div className="absolute top-2 right-2 flex space-x-2">
-                    <button type="button" aria-label={`Save ${textbook.title || 'textbook'}`} className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors">
-                      <BookmarkBorder className="text-muted-foreground" fontSize="small" aria-hidden="true" />
+                    <button
+                      type="button"
+                      aria-label={
+                        textbook.is_wishlisted
+                          ? `Remove ${textbook.title || 'textbook'} from saved`
+                          : `Save ${textbook.title || 'textbook'}`
+                      }
+                      aria-pressed={textbook.is_wishlisted}
+                      onClick={() => handleSave(textbook)}
+                      className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors"
+                    >
+                      {textbook.is_wishlisted ? (
+                        <Bookmark className="text-primary" fontSize="small" aria-hidden="true" />
+                      ) : (
+                        <BookmarkBorder className="text-muted-foreground" fontSize="small" aria-hidden="true" />
+                      )}
                     </button>
-                    <button type="button" aria-label={`Share ${textbook.title || 'textbook'}`} className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors">
+                    <button
+                      type="button"
+                      aria-label={`Share ${textbook.title || 'textbook'}`}
+                      onClick={() => handleShare(textbook)}
+                      className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors"
+                    >
                       <Share className="text-muted-foreground" fontSize="small" aria-hidden="true" />
                     </button>
                   </div>
@@ -278,9 +363,29 @@ export default function TextbookExchange() {
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <button type="button" className="min-h-11 flex items-center rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90 transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => handleContact(textbook)}
+                      disabled={
+                        !textbook.seller_user_id ||
+                        viewerIsSeller ||
+                        contactingId === textbook.id
+                      }
+                      title={
+                        viewerIsSeller
+                          ? 'This is your own listing'
+                          : !textbook.seller_user_id
+                            ? 'Seller contact is unavailable for this listing'
+                            : undefined
+                      }
+                      className="min-h-11 flex items-center rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                    >
                       <Message className="mr-1" fontSize="small" aria-hidden="true" />
-                      Contact
+                      {viewerIsSeller
+                        ? 'Your listing'
+                        : contactingId === textbook.id
+                          ? 'Opening…'
+                          : 'Contact'}
                     </button>
                   </div>
                 </div>

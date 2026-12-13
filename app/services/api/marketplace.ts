@@ -85,6 +85,7 @@ const transformProduct = (apiProduct: any): Product => {
                 joined_date: ''
               },
         isWishlisted: apiProduct.is_wishlisted || false,
+        sellerUserId: apiProduct.seller_user_id ?? undefined,
         availableStock: apiProduct.available_stock || 0,
         condition: mapCondition(apiProduct.condition || 'good'),
         createdAt: apiProduct.created_at ?? '',
