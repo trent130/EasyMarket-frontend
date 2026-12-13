@@ -3,6 +3,9 @@ import { productsApi, categoriesApi } from './unified';
 import apiClient from '@/services/api-client';
 import { API_CONFIG } from './config';
 import type {
+    ApiCategory,
+    ApiProduct,
+    ApiProductStatistics,
     ProductSearchResponse,
     CreateProductData,
     UpdateProductData,
@@ -11,6 +14,7 @@ import type {
     ProductCondition,
     ProductConditionsResponse,
     ProductDraft,
+    ProductReview,
     ProductReviews,
     ProductSeller,
     ProductStatistics,
@@ -33,7 +37,9 @@ const ensureArray = <T>(data: unknown): T[] => {
     return [];
 };
 
-const transformCategory = (apiCategory: any): Category => {
+const transformCategory = (raw: unknown): Category => {
+    // Raw products.serializers.CategorySerializer payload.
+    const apiCategory = raw as ApiCategory;
     return {
         id: apiCategory.id,
         name: apiCategory.name,
@@ -62,7 +68,7 @@ const normalizeCategory = (category: unknown): { id: number; name: string } => {
     return { id: typeof category === 'number' ? category : 0, name: '' };
 };
 
-const normalizeStudent = (apiProduct: any): ProductSeller => {
+const normalizeStudent = (apiProduct: ApiProduct): ProductSeller => {
     if (apiProduct.student && typeof apiProduct.student === 'object') {
         const student = apiProduct.student;
         return {
@@ -82,7 +88,7 @@ const normalizeStudent = (apiProduct: any): ProductSeller => {
     };
 };
 
-const normalizeVariant = (apiProduct: any): ProductVariant => {
+const normalizeVariant = (apiProduct: ApiProduct): ProductVariant => {
     const variant = Array.isArray(apiProduct.variants) ? apiProduct.variants[0] : apiProduct.variants;
     return {
         id: variant?.id ?? 0,
@@ -95,7 +101,7 @@ const normalizeVariant = (apiProduct: any): ProductVariant => {
     };
 };
 
-const normalizeReviews = (apiProduct: any): ProductReviews => {
+const normalizeReviews = (apiProduct: ApiProduct): ProductReviews => {
     const raw = apiProduct.reviews;
     if (Array.isArray(raw)) {
         return {
@@ -104,7 +110,7 @@ const normalizeReviews = (apiProduct: any): ProductReviews => {
             recent: raw as ProductReviews['recent']
         };
     }
-    const reviews = raw && typeof raw === 'object' ? raw : {};
+    const reviews = raw && typeof raw === 'object' ? raw : ({} as Partial<ProductReviews>);
     return {
         average: toNumber(reviews.average, toNumber(apiProduct.average_rating)),
         count: toNumber(reviews.count),
@@ -112,10 +118,10 @@ const normalizeReviews = (apiProduct: any): ProductReviews => {
     };
 };
 
-const normalizeStatistics = (apiProduct: any): ProductStatistics => {
+const normalizeStatistics = (apiProduct: ApiProduct): ProductStatistics => {
     const stats = apiProduct.statistics && typeof apiProduct.statistics === 'object'
         ? apiProduct.statistics
-        : {};
+        : ({} as Partial<ApiProductStatistics>);
     return {
         totalSales: toNumber(stats.total_sales, toNumber(apiProduct.total_sales)),
         totalRevenue: toNumber(stats.total_revenue, toNumber(apiProduct.total_revenue)),
@@ -126,7 +132,9 @@ const normalizeStatistics = (apiProduct: any): ProductStatistics => {
     };
 };
 
-const transformProduct = (apiProduct: any): Product => {
+const transformProduct = (raw: unknown): Product => {
+    // Raw product payload from the products serializers.
+    const apiProduct = raw as ApiProduct;
     const mapCondition = (condition: string): ProductCondition => {
         switch (condition) {
             case 'like_new': return 'likeNew';
@@ -194,7 +202,7 @@ export interface MyProductsPage {
 
 export const productsApiService = {
     // ========== PUBLIC PRODUCT OPERATIONS ==========
-    async getProducts(params?: Record<string, any>): Promise<Product[]> {
+    async getProducts(params?: Record<string, unknown>): Promise<Product[]> {
         try {
             const response = await productsApi.list(params);
             const products = ensureArray(response);
@@ -224,7 +232,7 @@ export const productsApiService = {
 
     async searchProducts(filters: ProductSearchApiFilters): Promise<ProductSearchResponse> {
         try {
-            const response = await productsApi.search(filters);
+            const response = await productsApi.search({ ...filters });
             const products = ensureArray(response);
             const responseRecord = response && typeof response === 'object'
                 ? response as { count?: unknown; next?: unknown; previous?: unknown }
@@ -248,10 +256,10 @@ export const productsApiService = {
         }
     },
 
-    async getProductReviews(productId: number): Promise<any[]> {
+    async getProductReviews(productId: number): Promise<ProductReview[]> {
         try {
             const response = await productsApi.getReviews(productId);
-            return ensureArray(response);
+            return ensureArray<ProductReview>(response);
         } catch (error) {
             throw handleApiError(error);
         }

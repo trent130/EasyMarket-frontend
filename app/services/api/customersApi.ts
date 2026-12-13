@@ -2,6 +2,8 @@ import { Customer, CustomerFilters, CustomersResponse } from '@/types/common';
 import { apiClient } from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
 import type { AdminUser } from '@/types/admin';
+import type { Order } from '@/types/orders';
+import type { DrfPaginatedResponse } from './pagination';
 
 /** Shape returned by GET /admin/users/ (adminapp.views.admin_users_list). */
 interface AdminUsersListResponse {
@@ -57,9 +59,9 @@ export const customersApi = {
     throw new Error('Fetching a single customer is not supported by the backend API.');
   },
 
-  async getCustomerOrders(id: string): Promise<any> {
+  async getCustomerOrders(id: string): Promise<DrfPaginatedResponse<Order>> {
     try {
-      const response = await apiClient.get(`/orders/orders/?user=${id}`);
+      const response = await apiClient.get<DrfPaginatedResponse<Order>>(`/orders/orders/?user=${id}`);
       return response.data;
     } catch (error) {
       throw handleApiError(error);

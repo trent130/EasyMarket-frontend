@@ -9,17 +9,28 @@ import type {
   PaymentResponse,
   PaymentVerification,
   PaymentVerificationResponse,
+  RefundRequest,
+  RefundResponse,
   Transaction,
 } from '@/types/payment';
+import type { AuthTokens, ForgotPasswordResponse, RegisterData, User } from '@/types/api';
+import type {
+  ApiCategory,
+  ApiProduct,
+  CreateProductData,
+  UpdateProductData,
+} from '@/types/product';
+import type { Order } from '@/types/orders';
+import type { AdminUser } from '@/types/admin';
 
 // Generic API response types
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   data: T;
   message?: string;
   status: number;
 }
 
-export interface PaginatedResponse<T = any> {
+export interface PaginatedResponse<T = unknown> {
   data: T[];
   meta: {
     current_page: number;
@@ -38,7 +49,7 @@ export interface ApiError {
 
 // Generic CRUD operations interface
 interface _CrudOperations<T, CreateData = Partial<T>, UpdateData = Partial<T>> {
-  list: (params?: Record<string, any>) => Promise<PaginatedResponse<T>>;
+  list: (params?: Record<string, unknown>) => Promise<PaginatedResponse<T>>;
   get: (id: number | string) => Promise<ApiResponse<T>>;
   create: (data: CreateData) => Promise<ApiResponse<T>>;
   update: (id: number | string, data: UpdateData) => Promise<ApiResponse<T>>;
@@ -56,7 +67,7 @@ export class ApiService<T, CreateData = Partial<T>, UpdateData = Partial<T>> {
   ) {}
 
   // Generic CRUD operations
-  async list(params?: Record<string, any>): Promise<PaginatedResponse<T> | ApiResponse<T[]>> {
+  async list(params?: Record<string, unknown>): Promise<PaginatedResponse<T> | ApiResponse<T[]>> {
     try {
       const response = await apiClient.get(this.baseEndpoint, { params });
       return response.data;
@@ -102,14 +113,14 @@ export class ApiService<T, CreateData = Partial<T>, UpdateData = Partial<T>> {
   }
 
   // Custom endpoint method
-  async customRequest(
+  async customRequest<T = unknown>(
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
     endpoint: string,
-    data?: any,
-    params?: Record<string, any>
-  ): Promise<ApiResponse<any>> {
+    data?: unknown,
+    params?: Record<string, unknown>
+  ): Promise<ApiResponse<T>> {
     try {
-      const response = await apiClient.request({
+      const response = await apiClient.request<ApiResponse<T>>({
         method,
         url: `${this.baseEndpoint}${endpoint}`,
         data,
@@ -123,14 +134,14 @@ export class ApiService<T, CreateData = Partial<T>, UpdateData = Partial<T>> {
 }
 
 // Specialized API services
-export class AuthApiService extends ApiService<any> {
+export class AuthApiService extends ApiService<User> {
   constructor() {
     super(API_CONFIG.ENDPOINTS.AUTH.ME);
   }
 
   async login(credentials: { username: string; password: string }) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.SIGNIN, {
+      const response = await apiClient.post<AuthTokens>(API_CONFIG.ENDPOINTS.AUTH.SIGNIN, {
         username_or_email: credentials.username,
         password: credentials.password,
       });
@@ -140,7 +151,7 @@ export class AuthApiService extends ApiService<any> {
     }
   }
 
-  async register(data: any) {
+  async register(data: RegisterData) {
     try {
       const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.REGISTER, data);
       return response.data;
@@ -163,7 +174,7 @@ export class AuthApiService extends ApiService<any> {
 
   async refreshToken(refreshToken: string) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.REFRESH, {
+      const response = await apiClient.post<AuthTokens>(API_CONFIG.ENDPOINTS.AUTH.REFRESH, {
         refresh: refreshToken
       });
       return response.data;
@@ -174,14 +185,14 @@ export class AuthApiService extends ApiService<any> {
 
   async getCurrentUser() {
     try {
-      const response = await apiClient.get(API_CONFIG.ENDPOINTS.AUTH.ME);
+      const response = await apiClient.get<User>(API_CONFIG.ENDPOINTS.AUTH.ME);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
     }
   }
 
-  async updateProfile(data: any) {
+  async updateProfile(data: Partial<User>) {
     try {
       const response = await apiClient.patch(API_CONFIG.ENDPOINTS.AUTH.PROFILE, data);
       return response.data;
@@ -192,7 +203,7 @@ export class AuthApiService extends ApiService<any> {
 
   async forgotPassword(email: string) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.FORGOT_PASSWORD, { email });
+      const response = await apiClient.post<ForgotPasswordResponse>(API_CONFIG.ENDPOINTS.AUTH.FORGOT_PASSWORD, { email });
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -201,7 +212,7 @@ export class AuthApiService extends ApiService<any> {
 
   async resetPassword(token: string, password: string) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.AUTH.RESET_PASSWORD, {
+      const response = await apiClient.post<{ message: string }>(API_CONFIG.ENDPOINTS.AUTH.RESET_PASSWORD, {
         token,
         new_password: password
       });
@@ -219,7 +230,7 @@ export class TwoFactorApiService {
    */
   async challenge(challengeToken: string, token: string) {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.TWO_FA.CHALLENGE, {
+      const response = await apiClient.post<AuthTokens>(API_CONFIG.ENDPOINTS.TWO_FA.CHALLENGE, {
         challenge_token: challengeToken,
         token,
       });
@@ -287,12 +298,12 @@ export class TwoFactorApiService {
   }
 }
 
-export class ProductsApiService extends ApiService<any> {
+export class ProductsApiService extends ApiService<ApiProduct, CreateProductData, UpdateProductData> {
   constructor() {
     super(API_CONFIG.ENDPOINTS.PRODUCTS.LIST);
   }
 
-  async search(params: Record<string, any>) {
+  async search(params: Record<string, unknown>) {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.SEARCH, { params });
       return response.data;
@@ -338,17 +349,17 @@ export class ProductsApiService extends ApiService<any> {
   }
 }
 
-export class CategoriesApiService extends ApiService<any> {
+export class CategoriesApiService extends ApiService<ApiCategory> {
   constructor() {
     super(API_CONFIG.ENDPOINTS.CATEGORIES.LIST);
   }
 
   // The backend category endpoint is read-only (ReadOnlyModelViewSet).
-  override async create(): Promise<ApiResponse<any>> {
+  override async create(): Promise<ApiResponse<ApiCategory>> {
     throw new Error('Creating categories is not supported by the backend API.');
   }
 
-  override async update(): Promise<ApiResponse<any>> {
+  override async update(): Promise<ApiResponse<ApiCategory>> {
     throw new Error('Updating categories is not supported by the backend API.');
   }
 
@@ -375,7 +386,7 @@ export class CategoriesApiService extends ApiService<any> {
   }
 }
 
-export class OrdersApiService extends ApiService<any> {
+export class OrdersApiService extends ApiService<Order> {
   constructor() {
     super(API_CONFIG.ENDPOINTS.ORDERS.LIST);
   }
@@ -445,9 +456,9 @@ export class PaymentsApiService {
     }
   }
 
-  async refund(transactionId: string | number, data?: any) {
+  async refund(transactionId: string | number, data?: RefundRequest): Promise<RefundResponse> {
     try {
-      const response = await apiClient.post(API_CONFIG.ENDPOINTS.PAYMENTS.REFUND(transactionId), data);
+      const response = await apiClient.post<RefundResponse>(API_CONFIG.ENDPOINTS.PAYMENTS.REFUND(transactionId), data);
       return response.data;
     } catch (error) {
       throw handleApiError(error);
@@ -524,7 +535,7 @@ export class MarketplaceApiService {
     }
   }
 
-  async addToCart(data: any) {
+  async addToCart(data: { product_id: number; quantity?: number }) {
     try {
       const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_ADD, data);
       return response.data;
@@ -533,7 +544,7 @@ export class MarketplaceApiService {
     }
   }
 
-  async updateCartItem(id: number, data: any) {
+  async updateCartItem(id: number, data: { quantity: number }) {
     try {
       const response = await apiClient.post(API_CONFIG.ENDPOINTS.MARKETPLACE.CART_UPDATE_QUANTITY, { product_id: id, ...data });
       return response.data;
@@ -564,7 +575,7 @@ export class MarketplaceApiService {
     }
   }
 
-  async search(params: Record<string, any>) {
+  async search(params: Record<string, unknown>) {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.SEARCH, { params });
       return response.data;
@@ -621,7 +632,7 @@ export class ChatApiService {
   }
 }
 
-export class AdminApiService extends ApiService<any> {
+export class AdminApiService extends ApiService<AdminUser> {
   constructor() {
     super(API_CONFIG.ENDPOINTS.ADMIN.USERS);
   }
@@ -664,7 +675,7 @@ export class AnalyticsApiService {
     }
   }
 
-  async getSales(params?: Record<string, any>) {
+  async getSales(params?: Record<string, unknown>) {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.SALES, { params });
       return response.data;
@@ -673,7 +684,7 @@ export class AnalyticsApiService {
     }
   }
 
-  async getProducts(params?: Record<string, any>) {
+  async getProducts(params?: Record<string, unknown>) {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.PRODUCTS, { params });
       return response.data;
@@ -682,7 +693,7 @@ export class AnalyticsApiService {
     }
   }
 
-  async getUsers(params?: Record<string, any>) {
+  async getUsers(params?: Record<string, unknown>) {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.USERS, { params });
       return response.data;
@@ -691,7 +702,7 @@ export class AnalyticsApiService {
     }
   }
 
-  async getOrders(params?: Record<string, any>) {
+  async getOrders(params?: Record<string, unknown>) {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.ORDERS, { params });
       return response.data;
@@ -700,7 +711,7 @@ export class AnalyticsApiService {
     }
   }
 
-  async getRevenue(params?: Record<string, any>) {
+  async getRevenue(params?: Record<string, unknown>) {
     try {
       const response = await apiClient.get(API_CONFIG.ENDPOINTS.ANALYTICS.REVENUE, { params });
       return response.data;

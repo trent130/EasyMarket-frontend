@@ -2,6 +2,8 @@ import {
     SecurityLog, 
     SecuritySettings 
 } from '@/types/security';
+import { AuthTokens, ForgotPasswordResponse, TwoFactorVerifyResponse } from '@/types/api';
+import { UserSettings } from '@/types/common';
 import apiClient from '@/services/api-client';
 
 export const securityApi = {
@@ -9,8 +11,8 @@ export const securityApi = {
     getSecuritySettings: (settings?: Partial<SecuritySettings>): Promise<SecuritySettings> =>
         apiClient.get<SecuritySettings>('/users/auth/settings/', { params: settings }).then(response => response.data),
 
-    updateSecuritySettings: (settings: Partial<SecuritySettings>): Promise<any> =>
-        apiClient.patch('/users/auth/settings/', settings).then(response => response.data),
+    updateSecuritySettings: (settings: Partial<SecuritySettings>): Promise<UserSettings> =>
+        apiClient.patch<UserSettings>('/users/auth/settings/', settings).then(response => response.data),
 
     // Activity Logging
     getActivityLogs: (params?: {
@@ -23,11 +25,11 @@ export const securityApi = {
         apiClient.get<SecurityLog[]>('/admin/audit-logs/', { params }).then(response => response.data),
 
     // Password Management
-    changePassword: (currentPassword: string, newPassword: string): Promise<any> =>
-        apiClient.patch('/users/auth/change-password/', { current_password: currentPassword, new_password: newPassword }).then(response => response.data),
+    changePassword: (currentPassword: string, newPassword: string): Promise<AuthTokens> =>
+        apiClient.patch<AuthTokens>('/users/auth/change-password/', { current_password: currentPassword, new_password: newPassword }).then(response => response.data),
 
-    setupSecurityQuestions: (questions: Array<{ question: string; answer: string }>): Promise<any> =>
-        apiClient.post('/users/auth/security-questions/', { securityQuestions: questions }).then(response => response.data),
+    setupSecurityQuestions: (questions: Array<{ question: string; answer: string }>): Promise<{ message: string; count: number }> =>
+        apiClient.post<{ message: string; count: number }>('/users/auth/security-questions/', { securityQuestions: questions }).then(response => response.data),
 
     // Device Management
     getTrustedDevices: (): Promise<Array<{
@@ -38,10 +40,12 @@ export const securityApi = {
         os: string;
         isCurrent: boolean;
     }>> =>
-        Promise.resolve({ data: [] } as any),
+        // Stub: the trusted-devices endpoint is not implemented yet.
+        Promise.resolve([]),
 
-    removeTrustedDevice: (_deviceId: string): Promise<any> =>
-        Promise.resolve({ data: {} } as any),
+    removeTrustedDevice: (_deviceId: string): Promise<void> =>
+        // Stub: the trusted-devices endpoint is not implemented yet.
+        Promise.resolve(),
 
     // Session Management
     getActiveSessions: (): Promise<Array<{
@@ -61,18 +65,18 @@ export const securityApi = {
             is_current: boolean;
         }>>('/users/auth/sessions/').then(response => response.data),
 
-    terminateSession: (sessionId: string): Promise<any> =>
-        apiClient.delete(`/users/auth/sessions/${sessionId}/`).then(response => response.data),
+    terminateSession: (sessionId: string): Promise<{ message: string }> =>
+        apiClient.delete<{ message: string }>(`/users/auth/sessions/${sessionId}/`).then(response => response.data),
 
-    terminateAllOtherSessions: (): Promise<any> =>
-        apiClient.delete('/users/auth/sessions/').then(response => response.data),
+    terminateAllOtherSessions: (): Promise<{ message: string }> =>
+        apiClient.delete<{ message: string }>('/users/auth/sessions/').then(response => response.data),
 
     // Login Verification
-    requestLoginVerification: (email: string): Promise<any> =>
-        apiClient.post('/users/auth/forgot-password/', { email }).then(response => response.data),
+    requestLoginVerification: (email: string): Promise<ForgotPasswordResponse> =>
+        apiClient.post<ForgotPasswordResponse>('/users/auth/forgot-password/', { email }).then(response => response.data),
 
-    verifyLoginCode: (_email: string, code: string): Promise<any> =>
-        apiClient.post('/users/auth/2fa/validate/', { code }).then(response => response.data)
+    verifyLoginCode: (_email: string, code: string): Promise<TwoFactorVerifyResponse> =>
+        apiClient.post<TwoFactorVerifyResponse>('/users/auth/2fa/validate/', { code }).then(response => response.data)
 };
 
 export type SecurityApi = typeof securityApi;

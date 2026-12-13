@@ -4,12 +4,15 @@ import {
   FAQ, 
   FAQCategory, 
   ContactMessage, 
+  ContactMessageResponse,
+  SubmissionResponse,
   Testimonial, 
   SiteSettings 
 } from '@/types/staticpages';
+import { AdminAnalytics } from '@/types/admin';
 import apiClient from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
-import { toList } from './pagination';
+import { DrfPaginatedResponse, toList } from './pagination';
 
 
 export const staticPagesApi = {
@@ -72,9 +75,9 @@ export const staticPagesApi = {
   },
 
   // Contact
-  sendContactMessage: async (data: ContactMessage): Promise<any> => {
+  sendContactMessage: async (data: ContactMessage): Promise<ContactMessageResponse> => {
     try {
-      const response = await apiClient.post('/contact/', data);
+      const response = await apiClient.post<ContactMessageResponse>('/contact/', data);
       return response.data;
     } catch (error) {
       throw handleApiError(error)
@@ -120,9 +123,9 @@ export const staticPagesApi = {
   },
 
   // Newsletter
-  subscribeNewsletter: async (email: string, name?: string): Promise<any> => {
+  subscribeNewsletter: async (email: string, name?: string): Promise<SubmissionResponse> => {
     try {
-      const response = await apiClient.post('/newsletter/subscribe/', {
+      const response = await apiClient.post<SubmissionResponse>('/newsletter/subscribe/', {
         email,
         name
       });
@@ -138,7 +141,7 @@ export const staticPagesApi = {
     subject: string;
     description: string;
     screenshot?: File;
-  }): Promise<any> => {
+  }): Promise<SubmissionResponse> => {
     try {
       const formData = new FormData();
       Object.entries(data).forEach(([key, value]) => {
@@ -147,7 +150,7 @@ export const staticPagesApi = {
         }
       });
   
-      const response = await apiClient.post('/feedback/', formData, {
+      const response = await apiClient.post<SubmissionResponse>('/feedback/', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -159,9 +162,9 @@ export const staticPagesApi = {
   },
 
   // Analytics
-  getPageViews: async (slug: string): Promise<any> => {
+  getPageViews: async (slug: string): Promise<AdminAnalytics> => {
     try {
-      const response = await apiClient.get(`/admin/analytics/`, {
+      const response = await apiClient.get<AdminAnalytics>(`/admin/analytics/`, {
         params: { slug }
       });
       return response.data;
@@ -170,9 +173,9 @@ export const staticPagesApi = {
     }
   },
 
-  getPopularPages: async (): Promise<any> => {
+  getPopularPages: async (): Promise<StaticPage[] | DrfPaginatedResponse<StaticPage>> => {
     try {
-      const response = await apiClient.get('/pages/');
+      const response = await apiClient.get<StaticPage[] | DrfPaginatedResponse<StaticPage>>('/pages/');
       return response.data;
     } catch (error) {
       throw handleApiError(error)

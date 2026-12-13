@@ -1,4 +1,5 @@
 import { SearchResults } from '@/types/common';
+import { ApiProduct } from '@/types/product';
 import apiClient from '@/services/api-client';
 import { SearchParams } from '@/types/index';
 import { handleApiError } from '@/utils/errorHandling';
@@ -40,10 +41,13 @@ export const searchApi = {
     //     }
     // },
 
-    getRecommendations: async (): Promise<any[]> => {
+    getRecommendations: async (): Promise<ApiProduct[]> => {
         try {
-            const response = await apiClient.get(API_CONFIG.ENDPOINTS.MARKETPLACE.RECOMMENDATIONS);
-            return ensureArray(response.data?.results || response.data);
+            const response = await apiClient.get<ApiProduct[] | { results: ApiProduct[] }>(
+                API_CONFIG.ENDPOINTS.MARKETPLACE.RECOMMENDATIONS
+            );
+            const raw = response.data;
+            return ensureArray(Array.isArray(raw) ? raw : raw?.results);
         } catch (error) {
             throw handleApiError(error);
         }

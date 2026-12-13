@@ -1,9 +1,9 @@
 // Simplified Marketplace API using unified service
 import { marketplaceApi, productsApi, categoriesApi } from './unified';
-import { Product, ProductCondition } from '@/types/product';
+import { ApiProduct, Product, ProductCondition } from '@/types/product';
 import { WishlistItem } from '@/types/api';
-import { Review, CartItem } from '@/types/marketplace';
-import { Category } from '@/types/product';
+import { ApiCart, ApiCartItem, ApiWishList, Review, CartItem } from '@/types/marketplace';
+import { ApiCategory, Category } from '@/types/product';
 import { categoryCache, cartCache, wishlistCache, generateCacheKey } from './cache';
 import { handleApiError } from '@/utils/errorHandling';
 
@@ -24,7 +24,9 @@ const mapCondition = (condition: string): ProductCondition => {
 /**
  * Transform category API response to match frontend interface
  */
-const transformCategory = (apiCategory: any): Category => {
+const transformCategory = (raw: unknown): Category => {
+    // Raw products.serializers.CategorySerializer payload.
+    const apiCategory = raw as ApiCategory;
     return {
         id: apiCategory.id,
         name: apiCategory.name,
@@ -52,7 +54,9 @@ const extractList = <T>(data: unknown): T[] => {
 /**
  * Transform API response to match frontend interface
  */
-export const transformProduct = (apiProduct: any): Product => {
+export const transformProduct = (raw: unknown): Product => {
+    // Raw product payload from the products/marketplace serializers.
+    const apiProduct = raw as ApiProduct;
     const seller = apiProduct.seller;
     const student = apiProduct.student;
     const apiVariant = Array.isArray(apiProduct.variants) ? apiProduct.variants[0] : apiProduct.variants;
@@ -120,7 +124,7 @@ export const transformProduct = (apiProduct: any): Product => {
  * Transform a WishListItemSerializer product (has "seller" object) into a WishlistItem.
  * The product's id is used as the wishlist item id for removal operations.
  */
-const transformWishlistProduct = (apiProduct: any): WishlistItem => {
+const transformWishlistProduct = (apiProduct: ApiProduct): WishlistItem => {
   return {
     id: apiProduct.id,
     product: transformProduct(apiProduct),
@@ -131,7 +135,7 @@ const transformWishlistProduct = (apiProduct: any): WishlistItem => {
 /**
  * Transform cart item API response
  */
-const transformCartItem = (apiItem: any): CartItem => {
+const transformCartItem = (apiItem: ApiCartItem): CartItem => {
     return {
         id: apiItem.id,
         product: transformProduct(apiItem.product),
@@ -147,12 +151,12 @@ export const marketplaceApiService = {
   async getWishlist(): Promise<WishlistItem[]> {
     try {
       const cacheKey = generateCacheKey('wishlist');
-      const cached = wishlistCache.get(cacheKey);
+      const cached = wishlistCache.get<WishlistItem[]>(cacheKey);
       if (cached && Array.isArray(cached)) return cached;
 
       // Backend returns a single WishList object: { id, user, products: [...], total_items }
-      const raw = await marketplaceApi.getWishlist();
-      const products: any[] = raw?.products ?? [];
+      const raw: ApiWishList = await marketplaceApi.getWishlist();
+      const products: ApiProduct[] = raw?.products ?? [];
       const transformedItems = products.map(transformWishlistProduct);
 
       wishlistCache.set(cacheKey, transformedItems);
@@ -184,12 +188,12 @@ export const marketplaceApiService = {
   async getCart(): Promise<CartItem[]> {
     try {
       const cacheKey = generateCacheKey('cart');
-      const cached = cartCache.get(cacheKey);
+      const cached = cartCache.get<CartItem[]>(cacheKey);
       if (cached && Array.isArray(cached)) return cached;
 
       // Backend returns a single Cart object: { id, user, items: [...CartItem], total_items, total_price }
-      const raw = await marketplaceApi.getCart();
-      const items: any[] = raw?.items ?? [];
+      const raw: ApiCart = await marketplaceApi.getCart();
+      const items: ApiCartItem[] = raw?.items ?? [];
       const transformedItems = items.map(transformCartItem);
 
       cartCache.set(cacheKey, transformedItems);
@@ -228,7 +232,7 @@ export const marketplaceApiService = {
   },
 
   // Search and recommendations
-  async search(params: Record<string, any>): Promise<Product[]> {
+  async search(params: Record<string, unknown>): Promise<Product[]> {
     try {
       const response = await marketplaceApi.search(params);
       const products = extractList(response);
@@ -252,7 +256,7 @@ export const marketplaceApiService = {
   async getCategories(): Promise<Category[]> {
     try {
       const cacheKey = generateCacheKey('categories');
-      const cached = categoryCache.get(cacheKey);
+      const cached = categoryCache.get<Category[]>(cacheKey);
       if (cached && Array.isArray(cached)) return cached;
 
       const response = await categoriesApi.list();
@@ -276,7 +280,7 @@ export const marketplaceApiService = {
   },
 
   // Products
-  async getProducts(params?: Record<string, any>): Promise<Product[]> {
+  async getProducts(params?: Record<string, unknown>): Promise<Product[]> {
     try {
       const response = await productsApi.list(params);
       const products = extractList(response);
@@ -295,7 +299,7 @@ export const marketplaceApiService = {
     }
   },
 
-  async searchProducts(params: Record<string, any>): Promise<Product[]> {
+  async searchProducts(params: Record<string, unknown>): Promise<Product[]> {
     try {
       const response = await productsApi.search(params);
       const products = extractList(response);
