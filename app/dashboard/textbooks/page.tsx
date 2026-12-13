@@ -8,10 +8,14 @@ import {
   Share,
   Message
 } from '@mui/icons-material';
+import { BookOpen } from 'lucide-react';
 import { textbookExchangeApi } from '@/services/api/textbook-exchange';
 import { TextbookSearchParams } from '@/types/common';
 import Image from 'next/image';
 import { AddProductButton } from '@/components/Product/addProductButton';
+import { LoadingState } from '@/components/LoadingState';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/dashboards/ErrorState';
 
 /**
  * Shape returned by ProductListSerializer for /marketplace/textbooks/search/.
@@ -40,19 +44,19 @@ interface TextbookListing {
 const CONDITION_STYLES: Record<string, { label: string; className: string }> = {
   new: {
     label: 'New',
-    className: 'bg-green-500/20 text-green-700 dark:text-green-300 border border-green-500/30'
+    className: 'bg-success/20 text-success border border-success/30'
   },
   like_new: {
     label: 'Like New',
-    className: 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30'
+    className: 'bg-info/20 text-info border border-info/30'
   },
   good: {
     label: 'Good',
-    className: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30'
+    className: 'bg-warning/20 text-warning border border-warning/30'
   },
   fair: {
     label: 'Fair',
-    className: 'bg-orange-500/20 text-orange-700 dark:text-orange-300 border border-orange-500/30'
+    className: 'bg-destructive/10 text-destructive border border-destructive/30'
   }
 };
 
@@ -108,13 +112,13 @@ export default function TextbookExchange() {
   }, [fetchTextbooks]);
 
   return (
-    <div className="container mx-auto px-4 space-y-6">
+    <div className="space-y-6">
       <div className="card-surface rounded-3xl p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Exchange
           </div>
-          <h2 className="mt-4 text-2xl font-semibold text-foreground font-display">Textbook exchange</h2>
+          <h2 className="mt-4 text-lg font-semibold text-foreground font-display">Textbook exchange</h2>
           <p className="text-sm text-muted-foreground">Find, sell, or exchange textbooks with other students</p>
         </div>
         <div>
@@ -141,7 +145,7 @@ export default function TextbookExchange() {
 
           <select
             aria-label="Filter textbooks by subject"
-            className="block w-full pl-3 pr-10 py-2 border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
+            className="block min-h-11 w-full pl-3 pr-10 py-2 border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
           >
@@ -154,7 +158,7 @@ export default function TextbookExchange() {
 
           <select
             aria-label="Filter textbooks by exchange option"
-            className="block w-full pl-3 pr-10 py-2 border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
+            className="block min-h-11 w-full pl-3 pr-10 py-2 border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
             value={exchangeFilter}
             onChange={(e) => setExchangeFilter(e.target.value)}
           >
@@ -166,7 +170,7 @@ export default function TextbookExchange() {
 
           <select
             aria-label="Sort textbooks"
-            className="block w-full pl-3 pr-10 py-2 border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
+            className="block min-h-11 w-full pl-3 pr-10 py-2 border border-input bg-background text-foreground rounded-md focus:outline-none focus:ring-ring focus:border-ring sm:text-sm"
             value={ordering}
             onChange={(e) => setOrdering(e.target.value)}
           >
@@ -180,33 +184,21 @@ export default function TextbookExchange() {
 
       {/* Textbooks Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[...Array(6)].map((_, index) => (
-            <div key={index} className="bg-card rounded-lg shadow-md p-4 animate-pulse border border-border">
-              <div className="w-full h-48 bg-muted rounded-md mb-4"></div>
-              <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
-              <div className="h-4 bg-muted rounded w-1/2"></div>
-            </div>
-          ))}
-        </div>
+        <LoadingState
+          variant="skeleton"
+          count={6}
+          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 [&>div]:h-40"
+          aria-label="Loading textbooks"
+        />
       ) : error ? (
-        <div className="card-surface rounded-3xl p-8 text-center">
-          <h3 className="text-lg font-medium text-foreground mb-2">Unable to load textbooks</h3>
-          <p className="text-sm text-muted-foreground mb-4">{error}</p>
-          <button
-            type="button"
-            onClick={fetchTextbooks}
-            className="min-h-11 rounded-md bg-primary px-4 py-2 text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            Retry
-          </button>
-        </div>
+        <ErrorState title="Unable to load textbooks" message={error} onRetry={fetchTextbooks} />
       ) : textbooks.length === 0 ? (
-        <div className="card-surface rounded-3xl p-8 text-center">
-          <h3 className="text-lg font-medium text-foreground mb-2">No textbooks found</h3>
-          <p className="text-sm text-muted-foreground">
-            Try a different search term or filter.
-          </p>
+        <div className="card-surface rounded-3xl">
+          <EmptyState
+            icon={BookOpen}
+            title="No textbooks found"
+            description="Try a different search term or filter."
+          />
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -250,7 +242,7 @@ export default function TextbookExchange() {
                       {condition.label}
                     </span>
                     {textbook.category_name && (
-                      <span className="px-2 py-1 bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 rounded-full text-xs font-medium">
+                      <span className="px-2 py-1 bg-primary/10 text-primary border border-primary/20 rounded-full text-xs font-medium">
                         {textbook.category_name}
                       </span>
                     )}
@@ -272,7 +264,7 @@ export default function TextbookExchange() {
                           {[...Array(5)].map((_, i) => (
                             <span
                               key={i}
-                              className={`text-xs ${i < rating ? 'text-yellow-500 dark:text-yellow-400' : 'text-muted-foreground'}`}
+                              className={`text-xs ${i < rating ? 'text-warning' : 'text-muted-foreground'}`}
                             >
                               ★
                             </span>

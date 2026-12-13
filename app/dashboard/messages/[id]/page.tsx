@@ -10,10 +10,11 @@ import type { Conversation, Message } from "@/types/message";
 import { messagesApi } from "@/services/api/messages";
 import { useAuth } from "@/contexts/AuthContext";
 import { LoadingState } from "@/components/LoadingState";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/dashboards/ErrorState";
 import { Textarea } from "@/components/ui/textarea";
 
 const getInitials = (username?: string) =>
@@ -112,7 +113,7 @@ export default function ConversationPage() {
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <h2 className="truncate text-2xl font-semibold text-foreground font-display">
+            <h2 className="truncate text-lg font-semibold text-foreground font-display">
               {conversation?.other_user?.username ?? "Conversation"}
             </h2>
             <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
@@ -130,23 +131,22 @@ export default function ConversationPage() {
               <LoadingState variant="skeleton" count={4} />
             </div>
           ) : error ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-4 py-12">
-              <Alert variant="destructive" className="max-w-md">
-                <AlertTitle>Could not load conversation</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-              <Button variant="outline" onClick={() => void loadConversation()}>
-                Try again
-              </Button>
+            <div className="flex flex-1 items-center justify-center py-12">
+              <ErrorState
+                title="Could not load conversation"
+                message={error}
+                onRetry={() => void loadConversation()}
+              />
             </div>
           ) : (
             <>
               <div className="flex-1 space-y-3 overflow-y-auto pr-1">
                 {messages.length === 0 ? (
-                  <div className="flex h-full flex-col items-center justify-center gap-2 py-12 text-center text-muted-foreground">
-                    <MessageCircle className="h-8 w-8" />
-                    <p className="text-sm">No messages yet. Say hello.</p>
-                  </div>
+                  <EmptyState
+                    icon={MessageCircle}
+                    title="No messages yet"
+                    description="Say hello to start the conversation."
+                  />
                 ) : (
                   messages.map((message) => {
                     const own = isOwnMessage(message);

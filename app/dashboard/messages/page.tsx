@@ -18,6 +18,8 @@ import { LoadingState } from "@/components/LoadingState";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/dashboards/ErrorState";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -95,6 +97,16 @@ export default function MessageList() {
     router.push(`/dashboard/messages/${conversationId}`);
   };
 
+  const handleConversationKeyDown = (conversationId: number) =>
+    (event: React.KeyboardEvent<HTMLDivElement>) => {
+      // Ignore keys bubbling from nested interactive elements.
+      if (event.target !== event.currentTarget) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        handleViewConversation(conversationId);
+      }
+    };
+
   // Filter and search conversations
   const filteredConversations = useMemo(() => {
     let filtered = conversations;
@@ -158,7 +170,7 @@ export default function MessageList() {
               <MessageCircle className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-2xl font-semibold text-foreground font-display">Message center</h2>
+              <h2 className="text-lg font-semibold text-foreground font-display">Message center</h2>
               <p className="text-sm text-muted-foreground">Manage your conversations</p>
             </div>
           </div>
@@ -179,7 +191,7 @@ export default function MessageList() {
             <MessageCircle className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h2 className="text-2xl font-semibold text-foreground font-display">Message center</h2>
+            <h2 className="text-lg font-semibold text-foreground font-display">Message center</h2>
             <p className="text-sm text-muted-foreground">
               {conversations.length} conversation{conversations.length !== 1 ? "s" : ""}
               {unreadCount > 0 && ` • ${unreadCount} unread`}
@@ -218,33 +230,23 @@ export default function MessageList() {
       {/* Conversations List */}
       <div className="space-y-2">
         {error ? (
-          <Card className="card-surface">
-            <CardContent className="p-8 text-center">
-              <h3 className="text-lg font-semibold text-foreground mb-2">Unable to load conversations</h3>
-              <p className="text-muted-foreground mb-4">{error}</p>
-              <Button variant="outline" size="sm" onClick={loadConversations}>
-                Retry
-              </Button>
-            </CardContent>
-          </Card>
+          <ErrorState
+            title="Unable to load conversations"
+            message={error}
+            onRetry={() => void loadConversations()}
+          />
         ) : filteredConversations.length === 0 ? (
-          <Card className="card-surface">
-            <CardContent className="p-8 text-center">
-              <div className="inline-flex p-3 bg-muted rounded-full mb-3">
-                <MessageCircle className="w-6 h-6 text-muted-foreground" />
-              </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                {searchQuery || filter !== 'all' 
-                  ? 'No conversations found' 
-                  : 'No conversations yet'}
-              </h3>
-              <p className="text-muted-foreground max-w-sm mx-auto">
-                {searchQuery || filter !== 'all'
-                  ? 'Try adjusting your search or filters'
-                  : 'When customers message you about your products, they\'ll appear here.'}
-              </p>
-            </CardContent>
-          </Card>
+          <div className="card-surface rounded-3xl">
+            <EmptyState
+              icon={MessageCircle}
+              title={searchQuery || filter !== 'all' ? 'No conversations found' : 'No conversations yet'}
+              description={
+                searchQuery || filter !== 'all'
+                  ? 'Try adjusting your search or filters.'
+                  : "When customers message you about your products, they'll appear here."
+              }
+            />
+          </div>
         ) : (
           filteredConversations.map((conversation) => {
             const isUnread = conversation.unread_count > 0;
@@ -252,10 +254,13 @@ export default function MessageList() {
             return (
               <Card
                 key={conversation.id} 
-                className={`card-surface hover:shadow-md transition-shadow cursor-pointer border-l-4 ${
+                className={`card-surface hover:shadow-md transition-shadow duration-fast ease-standard cursor-pointer border-l-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isUnread ? 'border-l-primary bg-primary/5' : 'border-l-transparent'
                 }`}
                 onClick={() => handleViewConversation(conversation.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={handleConversationKeyDown(conversation.id)}
               >
                 <CardContent className="p-3">
                   <div className="flex items-start gap-4">
@@ -313,7 +318,7 @@ export default function MessageList() {
                               <DropdownMenuSeparator />
                               <DropdownMenuItem 
                                 onClick={(e) => handleDeleteConversation(conversation.id, e)}
-                                className="text-red-600 focus:text-red-600"
+                                className="text-destructive focus:text-destructive"
                               >
                                 <Trash2 className="w-4 h-4 mr-2" />
                                 Delete

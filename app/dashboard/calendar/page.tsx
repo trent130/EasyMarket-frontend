@@ -5,7 +5,7 @@ import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-
 import { toast } from 'sonner';
 
 import { LoadingState } from '@/components/LoadingState';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { ErrorState } from '@/components/dashboards/ErrorState';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -47,16 +47,16 @@ const WEEKDAY_NAMES = [
 
 const EVENT_TYPE_STYLES: Record<CalendarEventType, { chip: string; dot: string }> = {
     product_launch: {
-        chip: 'border-blue-500/30 bg-blue-500/20 text-blue-700 dark:text-blue-300',
-        dot: 'bg-blue-500 dark:bg-blue-400',
+        chip: 'border-info/30 bg-info/20 text-info',
+        dot: 'bg-info',
     },
     sale: {
-        chip: 'border-green-500/30 bg-green-500/20 text-green-700 dark:text-green-300',
-        dot: 'bg-green-500 dark:bg-green-400',
+        chip: 'border-success/30 bg-success/20 text-success',
+        dot: 'bg-success',
     },
     promotion: {
-        chip: 'border-purple-500/30 bg-purple-500/20 text-purple-700 dark:text-purple-300',
-        dot: 'bg-purple-500 dark:bg-purple-400',
+        chip: 'border-warning/30 bg-warning/20 text-warning',
+        dot: 'bg-warning',
     },
     other: {
         chip: 'border-border bg-muted text-muted-foreground',
@@ -255,7 +255,7 @@ export default function CalendarPage() {
                         <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                             Calendar
                         </div>
-                        <h2 className="mt-3 text-xl sm:text-2xl font-semibold text-foreground font-display">
+                        <h2 className="mt-3 text-lg font-semibold text-foreground font-display">
                             Events overview
                         </h2>
                     </div>
@@ -295,20 +295,21 @@ export default function CalendarPage() {
 
             <div className="card-surface rounded-3xl overflow-hidden">
                 {isLoading ? (
-                    <div className="flex h-64 items-center justify-center">
-                        <LoadingState aria-label="Loading calendar events" />
+                    <div className="p-6">
+                        <LoadingState
+                            variant="skeleton"
+                            count={5}
+                            className="flex-col"
+                            aria-label="Loading calendar events"
+                        />
                     </div>
                 ) : error ? (
                     <div className="p-6">
-                        <Alert variant="destructive">
-                            <AlertTitle>Could not load events</AlertTitle>
-                            <AlertDescription className="space-y-3">
-                                <p>{error}</p>
-                                <Button variant="outline" size="sm" onClick={() => void fetchEvents()}>
-                                    Try again
-                                </Button>
-                            </AlertDescription>
-                        </Alert>
+                        <ErrorState
+                            title="Could not load events"
+                            message={error}
+                            onRetry={() => void fetchEvents()}
+                        />
                     </div>
                 ) : (
                     <>
@@ -343,8 +344,19 @@ export default function CalendarPage() {
                                 return (
                                     <div
                                         key={dateKey}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-label={`Add event on ${formatDateKey(dateKey)}`}
                                         onClick={() => openCreateDialog(dateKey)}
-                                        className="group relative min-h-[88px] sm:min-h-[120px] cursor-pointer bg-card p-1 sm:p-2 text-card-foreground transition-colors hover:bg-accent/40"
+                                        onKeyDown={(event) => {
+                                            // Nested buttons (add, event chips) handle their own keys.
+                                            if (event.target !== event.currentTarget) return;
+                                            if (event.key === 'Enter' || event.key === ' ') {
+                                                event.preventDefault();
+                                                openCreateDialog(dateKey);
+                                            }
+                                        }}
+                                        className="group relative min-h-[88px] sm:min-h-[120px] cursor-pointer bg-card p-1 sm:p-2 text-card-foreground transition-colors duration-fast ease-standard hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                                     >
                                         <div className="flex items-center justify-between gap-1">
                                             <span

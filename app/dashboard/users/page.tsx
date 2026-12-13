@@ -26,8 +26,7 @@ import {
   DialogContent,
   DialogActions,
   IconButton,
-  Pagination,
-  Alert
+  Pagination
 } from '@mui/material';
 import {
   People,
@@ -38,6 +37,10 @@ import {
   FilterList,
   PersonAdd
 } from '@mui/icons-material';
+import { Users } from 'lucide-react';
+import { LoadingState } from '@/components/LoadingState';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/dashboards/ErrorState';
 import { adminApi } from '@/services/api/admin';
 import { AdminUser } from '@/types/admin';
 
@@ -198,7 +201,7 @@ export default function UserManagement() {
           <Typography variant="overline" color="text.secondary">
             Admin
           </Typography>
-          <Typography variant="h4" component="h2" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', mt: 1 }}>
+          <Typography variant="h6" component="h2" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', mt: 1 }}>
             <People sx={{ mr: 1 }} />
             User Management
           </Typography>
@@ -208,9 +211,11 @@ export default function UserManagement() {
         </Box>
 
         {error && (
-          <Alert severity="error" onClose={() => setError(null)}>
-            {error}
-          </Alert>
+          <ErrorState
+            title="User management error"
+            message={error}
+            onRetry={() => void fetchUsers()}
+          />
         )}
 
         {/* Filters */}
@@ -304,7 +309,7 @@ export default function UserManagement() {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {users && Array.isArray(users) ? users.map((user) => (
+                  {users && Array.isArray(users) && users.length > 0 ? users.map((user) => (
                     <TableRow key={user.id}>
                       <TableCell>
                         <Box display="flex" alignItems="center">
@@ -391,10 +396,18 @@ export default function UserManagement() {
                     </TableRow>
                   )) : (
                     <TableRow>
-                      <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
-                        <Typography variant="body2" color="text.secondary">
-                          {loading ? 'Loading users...' : 'No users found'}
-                        </Typography>
+                      <TableCell colSpan={6} sx={{ p: 0 }}>
+                        {loading ? (
+                          <div className="p-4">
+                            <LoadingState variant="skeleton" count={4} aria-label="Loading users" />
+                          </div>
+                        ) : (
+                          <EmptyState
+                            icon={Users}
+                            title="No users found"
+                            description="Try adjusting your search or filters."
+                          />
+                        )}
                       </TableCell>
                     </TableRow>
                   )}

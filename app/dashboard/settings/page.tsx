@@ -28,6 +28,8 @@ import paymentApiService from '@/services/api/payment';
 import { ApplicationError } from '@/utils/errorHandling';
 import { formatPrice } from '@/lib/utils';
 import { pickChangedSettings } from '@/utils/settings';
+import { LoadingState } from '@/components/LoadingState';
+import { ErrorState } from '@/components/dashboards/ErrorState';
 import type { UserSettings } from '@/types/common';
 import type { Transaction } from '@/types/payment';
 
@@ -340,8 +342,13 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
-        <CircularProgress />
+      <Box className="card-surface" sx={{ p: 3 }}>
+        <LoadingState
+          variant="skeleton"
+          count={6}
+          className="flex-col"
+          aria-label="Loading settings"
+        />
       </Box>
     );
   }
@@ -349,16 +356,11 @@ export default function SettingsPage() {
   if (loadError || !settings) {
     return (
       <Box className="card-surface" sx={{ p: 3 }}>
-        <Alert
-          severity="error"
-          action={
-            <Button color="inherit" size="small" onClick={() => void loadSettings()}>
-              Retry
-            </Button>
-          }
-        >
-          Could not load your settings. {loadError ?? 'Please try again.'}
-        </Alert>
+        <ErrorState
+          title="Could not load your settings"
+          message={loadError ?? 'Please try again.'}
+          onRetry={() => void loadSettings()}
+        />
       </Box>
     );
   }
@@ -394,7 +396,7 @@ export default function SettingsPage() {
         <Typography variant="overline" color="text.secondary">
           Preferences
         </Typography>
-        <Typography variant="h4" component="h2" sx={{ fontWeight: 600, mt: 1 }}>
+        <Typography variant="h6" component="h2" sx={{ fontWeight: 600, mt: 1 }}>
           Settings
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>

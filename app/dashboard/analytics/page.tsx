@@ -12,7 +12,6 @@ import {
   IconButton,
   Tooltip,
   Paper,
-  CircularProgress,
   FormControl,
   InputLabel,
   Select,
@@ -42,6 +41,8 @@ import {
 import { analyticsApi } from '@/services/api/analyticsApi';
 import { AnalyticsData } from '@/types/common';
 import { AdminOnly } from '@/components/RoleGuard';
+import { LoadingState } from '@/components/LoadingState';
+import { ErrorState } from '@/components/dashboards/ErrorState';
 
 export default function Analytics() {
   return (
@@ -152,7 +153,7 @@ function AnalyticsContent() {
             <Typography variant="overline" color="text.secondary">
               Dashboard
             </Typography>
-            <Typography variant="h4" component="h2" sx={{ fontWeight: 600, color: 'text.primary' }}>
+            <Typography variant="h6" component="h2" sx={{ fontWeight: 600, color: 'text.primary' }}>
               Analytics
             </Typography>
             <Typography variant="body1" color="text.secondary">
@@ -203,7 +204,7 @@ function AnalyticsContent() {
               onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
               sx={{ 
                 transform: sortOrder === 'asc' ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 0.2s'
+                transition: 'transform var(--motion-standard) var(--ease-standard)'
               }}
             >
               <Sort />
@@ -229,23 +230,20 @@ function AnalyticsContent() {
       </Box>
 
       {loading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
-          <CircularProgress />
-        </Box>
+        <LoadingState
+          variant="skeleton"
+          count={5}
+          className="min-h-[400px] flex-col"
+          aria-label="Loading analytics"
+        />
       ) : error ? (
         <Card>
           <CardContent>
-            <Box sx={{ textAlign: 'center', py: 6 }}>
-              <Typography variant="h6" color="error" gutterBottom>
-                Unable to load analytics
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {error}
-              </Typography>
-              <Button variant="contained" onClick={fetchAnalyticsData}>
-                Retry
-              </Button>
-            </Box>
+            <ErrorState
+              title="Unable to load analytics"
+              message={error}
+              onRetry={() => void fetchAnalyticsData()}
+            />
           </CardContent>
         </Card>
       ) : (

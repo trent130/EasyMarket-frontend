@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { format } from "date-fns";
-import { ArrowLeft, MapPin, RefreshCw, Truck } from "lucide-react";
+import { ArrowLeft, MapPin, PackageOpen, RefreshCw, Truck } from "lucide-react";
 import { toast } from "sonner";
 import ordersApiService, { type OrderTracking } from "@/services/api/orders";
 import type { Order } from "@/types/orders";
 import { formatPrice } from "@/lib/utils";
 import { LoadingState } from "@/components/LoadingState";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/dashboards/ErrorState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -120,7 +121,7 @@ export default function OrderDetailPage() {
                 </Button>
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-2xl font-semibold text-foreground font-display">
+                        <h2 className="text-lg font-semibold text-foreground font-display">
                             Order {order ? `#${order.reference || order.id}` : `#${params?.id}`}
                         </h2>
                         <p className="mt-1 text-sm text-muted-foreground">
@@ -135,8 +136,8 @@ export default function OrderDetailPage() {
                             <Badge
                                 className={
                                     order.payment_status
-                                        ? "bg-green-500/15 text-green-700 dark:text-green-300 border border-green-500/30"
-                                        : "bg-yellow-500/15 text-yellow-700 dark:text-yellow-300 border border-yellow-500/30"
+                                        ? "bg-success/15 text-success border border-success/30"
+                                        : "bg-warning/15 text-warning border border-warning/30"
                                 }
                             >
                                 {order.payment_status ? "Paid" : "Unpaid"}
@@ -180,14 +181,12 @@ export default function OrderDetailPage() {
                 </Card>
             ) : error ? (
                 <Card className="card-surface">
-                    <CardContent className="space-y-3 p-6">
-                        <Alert variant="destructive">
-                            <AlertTitle>Could not load order</AlertTitle>
-                            <AlertDescription>{error}</AlertDescription>
-                        </Alert>
-                        <Button variant="outline" onClick={() => void loadOrder()}>
-                            Try again
-                        </Button>
+                    <CardContent className="p-6">
+                        <ErrorState
+                            title="Could not load order"
+                            message={error}
+                            onRetry={() => void loadOrder()}
+                        />
                     </CardContent>
                 </Card>
             ) : order ? (
@@ -217,8 +216,12 @@ export default function OrderDetailPage() {
                                     ))}
                                     {(!order.items || order.items.length === 0) && (
                                         <TableRow>
-                                            <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
-                                                No items on this order.
+                                            <TableCell colSpan={4} className="p-0">
+                                                <EmptyState
+                                                    icon={PackageOpen}
+                                                    title="No items on this order"
+                                                    description="This order has no line items."
+                                                />
                                             </TableCell>
                                         </TableRow>
                                     )}
