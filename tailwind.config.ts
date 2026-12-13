@@ -5,6 +5,9 @@ import animate from 'tailwindcss-animate';
 
 const config: Config = {
   darkMode: ["class"],
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -19,14 +22,14 @@ const config: Config = {
         padding: '1rem',
       },
       transitionDuration: {
-        fast: '150ms',
-        standard: '200ms',
-        slow: '300ms',
+        fast: 'var(--motion-fast)',
+        standard: 'var(--motion-standard)',
+        slow: 'var(--motion-slow)',
       },
       transitionTimingFunction: {
-        standard: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-        decelerate: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        accelerate: 'cubic-bezier(0.7, 0, 0.84, 0)',
+        standard: 'var(--ease-standard)',
+        decelerate: 'var(--ease-decelerate)',
+        accelerate: 'var(--ease-accelerate)',
       },
       colors: {
         background: "hsl(var(--background))",
@@ -115,10 +118,16 @@ const config: Config = {
             height: "0",
           },
         },
+        "progress-indeterminate": {
+          "0%": { transform: "translateX(-100%)" },
+          "100%": { transform: "translateX(400%)" },
+        },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
+        "accordion-down": "accordion-down var(--motion-standard) var(--ease-decelerate)",
+        "accordion-up": "accordion-up var(--motion-fast) var(--ease-accelerate)",
+        "progress-indeterminate":
+          "progress-indeterminate calc(var(--motion-slow) * 4) var(--ease-standard) infinite",
       },
     },
   },

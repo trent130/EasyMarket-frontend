@@ -411,7 +411,7 @@
 }
 
 .animate-rise {
-  animation: rise var(--motion-slow) var(--ease-decelerate) both;
+  animation: rise var(--motion-slow) var(--ease-decelerate) backwards;
 }
 
 .animate-slide {
