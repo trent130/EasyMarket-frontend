@@ -74,16 +74,9 @@ export const paymentApiService = {
     }
   },
 
-  async getPaymentHistory(): Promise<Transaction[]> {
-    try {
-      const response = await paymentsApi.getHistory();
-      return toList<Transaction>(response);
-    } catch (error) {
-      throw handleApiError(error);
-    }
-  },
-
   // Read-only transaction list used by the settings page's payment summary.
+  // It uses the transactions endpoint because the history action returns a
+  // narrower serializer without description/status_display.
   async getTransactions(): Promise<Transaction[]> {
     try {
       const response = await apiClient.get('/payment/transactions/');
@@ -144,7 +137,6 @@ export const {
   getReceipt,
   getPaymentReceipt,
   refund,
-  getPaymentHistory,
   getTransactions,
   mpesaStkPush,
   mpesaQuery,
