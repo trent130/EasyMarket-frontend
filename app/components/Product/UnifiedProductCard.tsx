@@ -180,6 +180,14 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   const info = conditionInfo[condition] || conditionInfo.good;
   const stock = product.availableStock ?? 0;
   const productSlug = product.slug || product.id?.toString() || '';
+  const productName = product.title || 'this product';
+  const cartActionLabel = viewerIsSeller
+    ? `This is your own listing, so you cannot add ${productName} to your cart`
+    : stock <= 0
+      ? `${productName} is sold out`
+      : !canAdd
+        ? `Maximum quantity of ${productName} already in cart`
+        : `Add ${productName} to cart`;
 
   // Don't render if essential data is missing
   if (!product.id && !product.slug) {
@@ -383,11 +391,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 className="flex-1 whitespace-nowrap px-2"
                 aria-busy={pendingAction === 'cart'}
                 title={viewerIsSeller ? 'This is your own listing' : undefined}
-                aria-label={
-                  viewerIsSeller
-                    ? `This is your own listing, so you cannot add ${product.title} to your cart`
-                    : undefined
-                }
+                aria-label={cartActionLabel}
               >
                 <ShoppingCart className="mr-1 h-3 w-3" aria-hidden="true" />
                 {viewerIsSeller

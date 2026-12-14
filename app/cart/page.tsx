@@ -23,6 +23,7 @@ import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { isViewerSeller } from "@/utils/cardActions";
+import { canBuyProduct } from "@/utils/cart";
 
 export default function CartPage() {
   const router = useRouter();
@@ -228,6 +229,12 @@ export default function CartPage() {
                     const quantity = item.quantity || 1;
                     const price = item.price || 0;
                     const isOwnListing = isViewerSeller(user?.id, product.sellerUserId);
+                    const canIncrease = canBuyProduct(
+                      user?.id,
+                      product.sellerUserId,
+                      product.availableStock,
+                      quantity
+                    );
 
                     return (
                       <div key={itemId}>
@@ -272,8 +279,14 @@ export default function CartPage() {
                               size="icon"
                               onClick={() => handleUpdateQuantity(itemId, quantity + 1)}
                               aria-label={`Increase quantity of ${product.title || "product"}`}
-                              disabled={pendingItem === itemId || isOwnListing}
-                              title={isOwnListing ? 'This is your own listing' : undefined}
+                              disabled={pendingItem === itemId || !canIncrease}
+                              title={
+                                isOwnListing
+                                  ? 'This is your own listing'
+                                  : !canIncrease
+                                    ? 'Maximum available quantity reached'
+                                    : undefined
+                              }
                             >
                               <Plus className="h-3 w-3" aria-hidden="true" />
                             </Button>

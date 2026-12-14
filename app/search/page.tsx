@@ -16,10 +16,11 @@ import { Filter, Heart, Search, ShoppingCart } from "lucide-react";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useAppContext } from "@/AppContext";
 import { isViewerSeller } from "@/utils/cardActions";
+import { canBuyProduct } from "@/utils/cart";
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
-  const { user } = useAppContext();
+  const { user, getCartQuantity } = useAppContext();
   const query = searchParams.get("q");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -290,6 +291,21 @@ function SearchPageContent() {
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((product: Product) => {
                 const viewerIsSeller = isViewerSeller(user?.id, product.sellerUserId);
+                const canAdd = canBuyProduct(
+                  user?.id,
+                  product.sellerUserId,
+                  product.availableStock,
+                  getCartQuantity(product.id)
+                );
+                const outOfStock = (product.availableStock ?? 0) <= 0;
+                const productName = product.title || 'this product';
+                const cartActionLabel = viewerIsSeller
+                  ? `This is your own listing, so you cannot add ${productName} to your cart`
+                  : outOfStock
+                    ? `${productName} is out of stock`
+                    : !canAdd
+                      ? `Maximum quantity of ${productName} already in cart`
+                      : `Add ${productName} to cart`;
                 return (
                 <div key={product.id} className="card-surface flex h-full flex-col rounded-3xl overflow-hidden">
                   <div className="h-48 w-full overflow-hidden relative">
@@ -315,23 +331,21 @@ function SearchPageContent() {
                     <div className="mt-auto grid gap-2 pt-5">
                       <Button
                         onClick={() => handleAddToCart(product)}
-                        disabled={pendingAction !== null || (product.availableStock ?? 0) <= 0 || viewerIsSeller}
+                        disabled={pendingAction !== null || !canAdd}
                         aria-busy={pendingAction === `cart-${product.id}`}
                         title={viewerIsSeller ? 'This is your own listing' : undefined}
-                        aria-label={
-                          viewerIsSeller
-                            ? `This is your own listing, so you cannot add ${product.title} to your cart`
-                            : undefined
-                        }
+                        aria-label={cartActionLabel}
                       >
                         <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" />
                         {viewerIsSeller
                           ? "Your listing"
-                          : (product.availableStock ?? 0) <= 0
+                          : outOfStock
                             ? "Out of Stock"
-                            : pendingAction === `cart-${product.id}`
-                              ? "Adding…"
-                              : "Add to Cart"}
+                            : !canAdd
+                              ? "Max in cart"
+                              : pendingAction === `cart-${product.id}`
+                                ? "Adding…"
+                                : "Add to Cart"}
                       </Button>
                       <Button
                         variant="outline"

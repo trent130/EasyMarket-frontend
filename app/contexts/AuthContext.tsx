@@ -133,7 +133,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         } else if (e.newValue !== e.oldValue) {
           // Another tab has newer tokens: discard any refresh in flight here.
           beginAuthSession();
-          void refreshUserData().catch(() => undefined);
+          // Background refresh: do not flip the global loading flag, which
+          // would replace the whole page with a spinner for a no-op sync.
+          void refreshUserData(false, { silent: true }).catch(() => undefined);
         }
       }
     };
@@ -283,8 +285,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const refreshUserData = async (forceRefresh = false) => {
-    setLoading(true);
+  const refreshUserData = async (
+    forceRefresh = false,
+    options: { silent?: boolean } = {}
+  ) => {
+    // Background callers (cross-tab sync) must not flash the global spinner.
+    if (!options.silent) setLoading(true);
     try {
       // If force refresh, clear stored user data first
       if (forceRefresh) {
@@ -316,7 +322,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
       throw err;
     } finally {
-      setLoading(false);
+      if (!options.silent) setLoading(false);
     }
   };
 
