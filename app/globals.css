@@ -286,6 +286,16 @@
     radial-gradient(circle at 80% 80%, hsl(var(--accent) / 0.12), transparent 40%);
 }
 
+.paper-rules {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    hsl(var(--foreground) / 0.04) 0px,
+    hsl(var(--foreground) / 0.04) 1px,
+    transparent 1px,
+    transparent 32px
+  );
+}
+
 .card-surface {
   background: linear-gradient(150deg, hsl(var(--card)) 0%, hsl(var(--secondary)) 100%);
   border: 1px solid hsl(var(--border));

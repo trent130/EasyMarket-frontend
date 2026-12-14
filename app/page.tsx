@@ -18,7 +18,6 @@ import {
   ShieldCheck,
   ShoppingCart,
   Sparkles,
-  Star,
   TrendingUp,
   Users,
   Wallet,
@@ -53,13 +52,10 @@ const conditionStyle: Record<string, string> = {
 const ProductsSection = () => {
   return (
     <>
-      <section className="container mx-auto px-4 py-16">
+      <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Curated picks
-            </div>
-            <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl font-display">
+            <h2 className="text-3xl font-semibold text-foreground md:text-4xl font-display">
               Featured listings, ready to go
             </h2>
             <p className="mt-2 text-muted-foreground md:max-w-2xl">
@@ -77,13 +73,10 @@ const ProductsSection = () => {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 pb-20">
+      <section className="mx-auto w-full max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Trending now
-            </div>
-            <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl font-display">
+            <h2 className="text-3xl font-semibold text-foreground md:text-4xl font-display">
               What the campus is buying
             </h2>
             <p className="mt-2 text-muted-foreground md:max-w-2xl">
@@ -195,20 +188,15 @@ export default function HomePage() {
 
   return (
     <div className="w-full bg-background">
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-hero" aria-hidden="true" />
-        <div className="absolute inset-0 noise-overlay" aria-hidden="true" />
-        <div className="container mx-auto px-4 py-16 sm:px-6 md:px-12 lg:px-16 lg:py-24 relative">
+      <section className="relative overflow-hidden border-b border-border">
+        <div className="absolute inset-0 paper-rules" aria-hidden="true" />
+        <div className="relative mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <div className="grid gap-10 lg:grid-cols-[1.1fr,0.9fr] lg:items-center">
             <div className="animate-rise">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                EasyMarket
-                <ClientSafeIcon icon={BadgeCheck} className="h-4 w-4 text-primary" />
-              </div>
-              <h1 className="mt-6 text-4xl font-semibold leading-tight text-foreground sm:text-5xl lg:text-6xl font-display">
+              <h1 className="text-4xl font-semibold leading-[1.05] tracking-[-0.01em] text-foreground sm:text-5xl lg:text-6xl font-display">
                 Buy, sell, and study for less.
               </h1>
-              <p className="mt-4 text-lg text-muted-foreground sm:text-xl">
+              <p className="mt-5 text-lg text-muted-foreground sm:text-xl">
                 Trade textbooks and study materials with students at your university.
                 Verified listings, campus pickup, and instant M-Pesa payments.
               </p>
@@ -224,35 +212,28 @@ export default function HomePage() {
                   </Link>
                 </Button>
               </div>
-              <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {stats.map((stat, index) => (
-                  <div
-                    key={stat.label}
-                    className={`card-surface rounded-2xl p-4 animate-rise stagger-${index + 1}`}
-                  >
-                    <ClientSafeIcon icon={stat.icon} className="h-5 w-5 text-primary" />
-                    <div className="mt-3 text-xl font-semibold text-foreground">{stat.value}</div>
-                    <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              <dl className="mt-10 grid grid-cols-2 gap-px border-y border-border bg-border sm:grid-cols-4">
+                {stats.map((stat) => (
+                  <div key={stat.label} className="flex flex-col gap-1 bg-background px-4 py-4">
+                    <dt className="text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
                       {stat.label}
-                    </div>
+                    </dt>
+                    <dd className="font-mono text-xl font-semibold text-foreground">{stat.value}</dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             </div>
 
             {/* Hero right panel — animated listing ticker */}
             <div className="relative">
-              <div className="card-surface relative rounded-3xl p-6 lg:p-8">
-                <div className="absolute -right-10 -top-12 hidden h-32 w-32 rounded-full bg-primary/20 blur-3xl lg:block" aria-hidden="true" />
-                <div className="absolute -left-16 bottom-0 hidden h-24 w-24 rounded-full bg-accent/30 blur-3xl lg:block" aria-hidden="true" />
-
+              <div className="rounded-3xl border border-border bg-card p-5 lg:p-6">
                 <div
-                  className="listing-ticker-container rounded-2xl border border-border bg-background/60 h-[360px] sm:h-[420px]"
+                  className="listing-ticker-container rounded-2xl border border-border bg-background h-[380px] sm:h-[440px]"
                   aria-labelledby="listing-preview-title"
                   role="region"
                 >
-                  <div className="flex items-center justify-between gap-3 px-4 pt-3">
-                    <h2 id="listing-preview-title" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground font-display">
+                  <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
+                    <h2 id="listing-preview-title" className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                       Listing preview
                     </h2>
                     <button
@@ -260,7 +241,7 @@ export default function HomePage() {
                       aria-pressed={tickerPaused}
                       aria-label={tickerPaused ? 'Play listing preview' : 'Pause listing preview'}
                       onClick={() => setTickerPaused((paused) => !paused)}
-                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card/80 px-2.5 text-xs font-medium text-muted-foreground transition-[color,background-color,transform] duration-fast ease-standard hover:bg-card hover:text-foreground active:scale-95 motion-reduce:hidden"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-[color,background-color,transform] duration-fast ease-standard hover:text-foreground active:scale-[0.98] motion-reduce:hidden"
                     >
                       {tickerPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
                       <span>{tickerPaused ? 'Play' : 'Pause'}</span>
@@ -272,7 +253,7 @@ export default function HomePage() {
                     {[...tickerItems, ...tickerItems].map((item, i) => (
                       <div
                         key={`${item.id}-${i}`}
-                        className="glass-sheen rounded-xl px-3 py-2.5 flex items-center gap-3 shrink-0"
+                        className="rounded-xl border border-border bg-card px-3 py-2.5 flex items-center gap-3 shrink-0"
                       >
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-semibold text-foreground truncate leading-tight">
@@ -284,7 +265,7 @@ export default function HomePage() {
                         </div>
                         <div className="flex flex-col items-end gap-1 shrink-0">
                           <span className="font-mono text-sm font-bold text-primary">Ksh {item.price.toLocaleString()}</span>
-                          <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${conditionStyle[item.condition] ?? "bg-muted text-muted-foreground"}`}>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded-sm border border-current/20 font-mono uppercase tracking-[0.08em] ${conditionStyle[item.condition] ?? "bg-muted text-muted-foreground"}`}>
                             {conditionLabel[item.condition] ?? "Good"}
                           </span>
                         </div>
@@ -298,11 +279,11 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  <div className="glass-sheen rounded-2xl p-4">
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-border bg-background p-4">
                     <div className="flex items-center gap-3">
-                      <div className="h-6 w-6 rounded bg-success text-success-foreground flex items-center justify-center flex-shrink-0">
-                        <span className="text-white text-xs font-bold leading-none">M</span>
+                      <div className="h-6 w-6 rounded-sm bg-success text-success-foreground flex items-center justify-center flex-shrink-0">
+                        <span className="font-mono text-xs font-bold leading-none">M</span>
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-foreground">M-Pesa payments</p>
@@ -310,7 +291,7 @@ export default function HomePage() {
                       </div>
                     </div>
                   </div>
-                  <div className="glass-sheen rounded-2xl p-4">
+                  <div className="rounded-2xl border border-border bg-background p-4">
                     <div className="flex items-center gap-3">
                       <ClientSafeIcon icon={MapPin} className="h-6 w-6 text-primary flex-shrink-0" />
                       <div>
@@ -326,20 +307,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-16 sm:px-6 md:px-12">
-        <div className="grid gap-6 md:grid-cols-[1.2fr,1fr]">
-          <div className="card-surface rounded-3xl p-8 md:p-10">
-            <div className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-secondary-foreground">
-              Why EasyMarket
-            </div>
-            <h2 className="mt-5 text-3xl font-semibold text-foreground md:text-4xl font-display">
+      <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="grid gap-12 md:grid-cols-[1.2fr,1fr]">
+          <div>
+            <h2 className="text-3xl font-semibold text-foreground md:text-4xl font-display">
               Built for Kenyan campus life.
             </h2>
-            <p className="mt-4 text-muted-foreground">
+            <p className="mt-4 max-w-prose text-muted-foreground">
               Connect with verified classmates at your university, pay with M-Pesa, and never overpay
               for the materials you need to get through the semester.
             </p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            <div className="mt-10 grid sm:grid-cols-2">
               {[
                 {
                   title: "Campus verified",
@@ -361,44 +339,43 @@ export default function HomePage() {
                   description: "Get paid to your M-Pesa the moment the deal closes.",
                   icon: Wallet,
                 },
-              ].map((item) => (
-                <div key={item.title} className="rounded-2xl border border-border bg-background/70 p-4">
-                  <ClientSafeIcon icon={item.icon} className="h-6 w-6 text-primary" />
+              ].map((item, index) => (
+                <div
+                  key={item.title}
+                  className={`border-t border-border py-5 ${index % 2 === 0 ? 'sm:pr-6' : 'sm:border-l sm:pl-6'}`}
+                >
+                  <ClientSafeIcon icon={item.icon} className="h-5 w-5 text-primary" />
                   <h3 className="mt-3 text-base font-semibold text-foreground">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="grid gap-4">
+          <ol className="border-b border-border">
             {steps.map((step, index) => (
-              <div key={step.title} className={`card-surface rounded-2xl p-6 animate-rise stagger-${index + 1}`}>
+              <li key={step.title} className="border-t border-border py-6">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10">
-                    <ClientSafeIcon icon={step.icon} className="h-6 w-6 text-primary" />
-                  </div>
+                  <span className="pt-1 font-mono text-xs font-semibold text-muted-foreground">
+                    0{index + 1}
+                  </span>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                      Step 0{index + 1}
-                    </p>
-                    <h3 className="text-lg font-semibold text-foreground">{step.title}</h3>
-                    <p className="text-sm text-muted-foreground">{step.description}</p>
+                    <h3 className="text-lg font-semibold text-foreground font-display">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
                   </div>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      <section className="bg-mesh">
-        <div className="container mx-auto px-4 py-16 sm:px-6 md:px-12">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+      <section className="border-y border-border bg-mesh">
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Explore
-              </div>
-              <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl font-display">
+              <h2 className="text-3xl font-semibold text-foreground md:text-4xl font-display">
                 Shop by category
               </h2>
               <p className="mt-2 text-muted-foreground md:max-w-2xl">
@@ -412,26 +389,24 @@ export default function HomePage() {
             </Button>
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {categories.map((category, index) => (
-              <div
+            {categories.map((category) => (
+              <Link
                 key={category.title}
-                className={`card-surface rounded-3xl p-6 transition-transform duration-fast ease-standard hover:-translate-y-1 animate-rise stagger-${index + 1}`}
+                href="/category"
+                className="group rounded-2xl border border-border bg-card p-6 transition-[transform,border-color] duration-fast ease-standard hover:-translate-y-0.5 hover:border-primary/40 active:scale-[0.99]"
               >
                 <div className="flex items-center justify-between">
                   <ClientSafeIcon icon={category.icon} className="h-7 w-7 text-primary" />
-                  <ClientSafeIcon icon={ArrowUpRight} className="h-4 w-4 text-muted-foreground" />
+                  <ClientSafeIcon icon={ArrowUpRight} className="h-4 w-4 text-muted-foreground transition-transform duration-fast ease-standard group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
                 <h3 className="mt-6 text-xl font-semibold text-foreground">{category.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{category.description}</p>
-              </div>
+              </Link>
             ))}
-            <div className="card-surface rounded-3xl p-6 md:col-span-3">
+            <div className="rounded-2xl border border-border bg-card p-6 md:col-span-3">
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    Save your searches
-                  </p>
-                  <h3 className="mt-2 text-2xl font-semibold text-foreground">
+                  <h3 className="text-2xl font-semibold text-foreground font-display">
                     Get notified when new items drop
                   </h3>
                   <p className="mt-2 text-sm text-muted-foreground">
@@ -455,48 +430,36 @@ export default function HomePage() {
         </Suspense>
       </ErrorBoundary>
 
-      <section className="container mx-auto px-4 py-16 sm:px-6 md:px-12">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Student proof
-            </div>
-            <h2 className="mt-4 text-3xl font-semibold text-foreground md:text-4xl font-display">
-              Real students, real campuses
-            </h2>
-          </div>
-        </div>
+      <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <h2 className="text-3xl font-semibold text-foreground md:text-4xl font-display">
+          Real students, real campuses
+        </h2>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {testimonials.map((item, index) => (
-            <div key={item.name} className={`card-surface rounded-3xl p-6 animate-rise stagger-${index + 1}`}>
-              <p className="text-sm text-muted-foreground">"{item.quote}"</p>
-              <div className="mt-6 flex items-center justify-between">
-                <div>
-                  <p className="text-base font-semibold text-foreground">{item.name}</p>
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{item.detail}</p>
-                </div>
-                <ClientSafeIcon icon={Star} className="h-5 w-5 text-accent" />
-              </div>
-            </div>
+          {testimonials.map((item) => (
+            <figure key={item.name} className="rounded-2xl border border-border bg-card p-6">
+              <blockquote className="font-display text-lg leading-relaxed text-foreground">
+                “{item.quote}”
+              </blockquote>
+              <figcaption className="mt-6">
+                <p className="text-base font-semibold text-foreground">{item.name}</p>
+                <p className="mt-1 text-xs uppercase tracking-[0.1em] text-muted-foreground">{item.detail}</p>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </section>
 
       {!isAuthenticated && (
-        <section className="relative overflow-hidden bg-mesh">
-          <div className="absolute inset-0 noise-overlay opacity-40" aria-hidden />
-          <div className="container mx-auto relative z-10 px-4 py-16 sm:px-6 md:px-12">
-            <div className="mx-auto max-w-3xl card-surface rounded-3xl p-8 shadow-xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                New? Start here
-              </div>
-              <h2 className="mt-5 text-3xl font-semibold text-foreground sm:text-4xl font-display">
+        <section className="border-t border-border">
+          <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl">
+              <h2 className="text-3xl font-semibold text-foreground sm:text-4xl font-display">
                 Join students across Kenya saving on study materials
               </h2>
               <p className="mt-3 text-muted-foreground">
                 Verified sellers, campus pickup points, and M-Pesa payments make trading on EasyMarket effortless.
               </p>
-              <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
                 <Button size="lg" className="w-full sm:w-auto" asChild>
                   <Link href="/auth/signup">
                     <ClientSafeIcon icon={Users} className="mr-2 h-4 w-4" />
@@ -510,17 +473,11 @@ export default function HomePage() {
                   </Link>
                 </Button>
               </div>
-              <div className="mt-8 grid gap-3 md:grid-cols-3">
-                {[
-                  'M-Pesa verified',
-                  'Campus pickup points',
-                  'Student-rated sellers',
-                ].map((label) => (
-                  <div key={label} className="rounded-2xl border border-border bg-background/60 px-4 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    {label}
-                  </div>
-                ))}
-              </div>
+              <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+                <span>M-Pesa verified</span>
+                <span>Campus pickup points</span>
+                <span>Student-rated sellers</span>
+              </p>
             </div>
           </div>
         </section>
