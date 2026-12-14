@@ -25,6 +25,9 @@ import { LoadingState } from '@/components/LoadingState';
 import { AuthenticatedOnly } from '@/components/RoleGuard';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { Button } from '@/components/ui/button';
+
+const TEXTBOOKS_PER_PAGE = 12;
 
 /**
  * Shape returned by ProductListSerializer for /marketplace/textbooks/search/.
@@ -86,6 +89,8 @@ export default function TextbookExchange() {
   const [subjectFilter, setSubjectFilter] = useState('all');
   const [exchangeFilter, setExchangeFilter] = useState('all');
   const [ordering, setOrdering] = useState('-created_at');
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [contactingId, setContactingId] = useState<number | null>(null);
   const [savingIds, setSavingIds] = useState<number[]>([]);
   const savingRef = useRef<Set<number>>(new Set());
@@ -110,18 +115,26 @@ export default function TextbookExchange() {
           ? undefined
           : exchangeFilter as TextbookSearchParams['exchangeOption'],
         ordering,
-        page: 1
+        page,
+        page_size: TEXTBOOKS_PER_PAGE
       };
 
       const response = await textbookExchangeApi.searchTextbooks(params);
       setTextbooks(response.results as unknown as TextbookListing[]);
+      setTotal(response.total);
     } catch (err) {
       console.error('Error fetching textbooks:', err);
       setTextbooks([]);
+      setTotal(0);
       setError('Textbooks could not be loaded. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
+  }, [searchTerm, subjectFilter, exchangeFilter, ordering, page]);
+
+  // A filter change invalidates the current page.
+  useEffect(() => {
+    setPage(1);
   }, [searchTerm, subjectFilter, exchangeFilter, ordering]);
 
   useEffect(() => {
@@ -410,6 +423,28 @@ export default function TextbookExchange() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {!loading && !error && Math.ceil(total / TEXTBOOKS_PER_PAGE) > 1 && (
+        <div className="flex items-center justify-center gap-3">
+          <Button
+            variant="outline"
+            disabled={page <= 1}
+            onClick={() => setPage((prev) => prev - 1)}
+          >
+            Previous
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            Page {page} of {Math.ceil(total / TEXTBOOKS_PER_PAGE)}
+          </span>
+          <Button
+            variant="outline"
+            disabled={page >= Math.ceil(total / TEXTBOOKS_PER_PAGE)}
+            onClick={() => setPage((prev) => prev + 1)}
+          >
+            Next
+          </Button>
         </div>
       )}
     </div>

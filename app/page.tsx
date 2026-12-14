@@ -41,7 +41,6 @@ const conditionLabel: Record<string, string> = {
   likeNew: "Like New",
   good: "Good",
   fair: "Fair",
-  poor: "Poor",
 };
 
 const conditionStyle: Record<string, string> = {
@@ -49,7 +48,6 @@ const conditionStyle: Record<string, string> = {
   likeNew: "bg-primary/10 text-primary",
   good: "bg-accent/10 text-accent-foreground",
   fair: "bg-muted text-muted-foreground",
-  poor: "bg-muted text-muted-foreground",
 };
 
 const ProductsSection = () => {

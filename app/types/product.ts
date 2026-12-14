@@ -4,7 +4,7 @@ import type { User } from "./api";
 /**
  * Valid product condition values
  */
-export type ProductCondition = 'new' | 'likeNew' | 'good' | 'fair' | 'poor';
+export type ProductCondition = 'new' | 'likeNew' | 'good' | 'fair';
 
 /**
  * Product condition option from API

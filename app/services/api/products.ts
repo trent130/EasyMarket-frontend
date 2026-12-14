@@ -141,7 +141,6 @@ const transformProduct = (raw: unknown): Product => {
             case 'new': return 'new';
             case 'good': return 'good';
             case 'fair': return 'fair';
-            case 'poor': return 'poor';
             default: return 'good';
         }
     };
@@ -217,6 +216,17 @@ export const productsApiService = {
             const response = await productsApi.getFeatured();
             const products = ensureArray(response);
             return products.map(transformProduct);
+        } catch (error) {
+            throw handleApiError(error);
+        }
+    },
+
+    async getTrendingProducts(): Promise<Product[]> {
+        try {
+            // The trending action ranks by views/sales; the list endpoint
+            // ignores a `trending=true` param.
+            const response = await apiClient.get(API_CONFIG.ENDPOINTS.PRODUCTS.TRENDING);
+            return ensureArray(response.data).map(transformProduct);
         } catch (error) {
             throw handleApiError(error);
         }
@@ -472,6 +482,7 @@ export const productsApiService = {
 export const {
     getProducts,
     getFeaturedProducts,
+    getTrendingProducts,
     getProduct,
     getProductBySlug,
     searchProducts,

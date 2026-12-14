@@ -49,3 +49,32 @@ export const toPaginated = <T>(
   const results = toList<T>(data);
   return { results, count: results.length, page };
 };
+
+const nextPageUrl = (data: unknown): string | null => {
+  if (!data || typeof data !== 'object') return null;
+  const next = (data as { next?: unknown }).next;
+  return typeof next === 'string' && next ? next : null;
+};
+
+/**
+ * Collects every page of a DRF list by following `next`.
+ *
+ * `fetchPage` receives the absolute next URL, so callers keep their auth and
+ * retry behaviour. `maxPages` bounds a misbehaving server.
+ */
+export const fetchAllPages = async <T>(
+  first: unknown,
+  fetchPage: (url: string) => Promise<unknown>,
+  maxPages = 50
+): Promise<T[]> => {
+  const items = toList<T>(first);
+  let next = nextPageUrl(first);
+  let pages = 1;
+  while (next && pages < maxPages) {
+    const data = await fetchPage(next);
+    items.push(...toList<T>(data));
+    next = nextPageUrl(data);
+    pages += 1;
+  }
+  return items;
+};

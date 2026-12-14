@@ -40,7 +40,6 @@ const conditionInfo: ConditionInfo = {
   likeNew: { label: 'Like New', color: 'info' },
   good: { label: 'Good', color: 'primary' },
   fair: { label: 'Fair', color: 'warning' },
-  poor: { label: 'Poor', color: 'error' },
 };
 
 interface ProductCardProps {

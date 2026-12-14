@@ -1,6 +1,6 @@
 import { apiClient } from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
-import { toList } from './pagination';
+import { fetchAllPages } from './pagination';
 import type {
   CalendarEvent,
   CalendarEventFilters,
@@ -19,7 +19,10 @@ export const calendarApi = {
   async getEvents(params: CalendarEventFilters = {}): Promise<CalendarEvent[]> {
     try {
       const response = await apiClient.get(EVENTS_ENDPOINT, { params });
-      return toList<CalendarEvent>(response.data);
+      return fetchAllPages<CalendarEvent>(
+        response.data,
+        (url) => apiClient.get(url).then((page) => page.data)
+      );
     } catch (error) {
       throw handleApiError(error);
     }

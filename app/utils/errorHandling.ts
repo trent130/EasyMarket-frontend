@@ -38,6 +38,27 @@ export class NotFoundError extends ApplicationError {
     }
 }
 
+/** Flatten a DRF error value (string, list or nested list) into messages. */
+function asMessages(value: unknown): string[] {
+    if (typeof value === 'string') return value ? [value] : [];
+    if (Array.isArray(value)) return value.flatMap(asMessages);
+    return [];
+}
+
+/**
+ * Turn a DRF field-error payload ({field: ["..."], non_field_errors: [...]})
+ * into a field map. Returns undefined when nothing looks like an error list.
+ */
+function extractFieldErrors(data: unknown): Record<string, string[]> | undefined {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return undefined;
+    const errors: Record<string, string[]> = {};
+    for (const [field, value] of Object.entries(data as Record<string, unknown>)) {
+        const messages = asMessages(value);
+        if (messages.length > 0) errors[field] = messages;
+    }
+    return Object.keys(errors).length > 0 ? errors : undefined;
+}
+
 export function handleApiError(error: unknown): never {
     console.log('handleApiError called with:', error);
     
@@ -50,12 +71,18 @@ export function handleApiError(error: unknown): never {
         console.log('Error is AxiosError. Status:', error.response?.status, 'Data:', error.response?.data);
         const status = error.response?.status || 500;
         const data = error.response?.data;
-        // Backend errors come in different envelopes: DRF uses `detail` (or a
-        // field map), our views use `message` or `error`.
+        // Backend errors come in different envelopes: DRF uses `detail`, a
+        // field map ({field: [messages]}) or a list; our views use `message`
+        // or `error`.
+        const fieldErrors = status === 400 ? extractFieldErrors(data) : undefined;
+        const listMessages = asMessages(data);
         const backendMessage =
             (typeof data?.message === 'string' && data.message) ||
             (typeof data?.error === 'string' && data.error) ||
             (typeof data?.detail === 'string' && data.detail) ||
+            fieldErrors?.non_field_errors?.[0] ||
+            (fieldErrors && Object.values(fieldErrors)[0]?.[0]) ||
+            listMessages[0] ||
             undefined;
         const message =
             backendMessage ||
@@ -68,6 +95,12 @@ export function handleApiError(error: unknown): never {
             case 400:
                 if (details?.errors) {
                     throw new ValidationError(message, details.errors);
+                }
+                if (fieldErrors) {
+                    throw new ValidationError(message, fieldErrors);
+                }
+                if (listMessages.length > 0) {
+                    throw new ValidationError(message, { non_field_errors: listMessages });
                 }
                 throw new ApplicationError(message, 'BAD_REQUEST', status, details);
             case 401:

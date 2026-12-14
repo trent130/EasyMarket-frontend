@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isDrfPaginated, toList, toPaginated } from '../pagination';
+import { fetchAllPages, isDrfPaginated, toList, toPaginated } from '../pagination';
 
 const drfPage = {
   count: 3,
@@ -84,5 +84,60 @@ describe('toPaginated', () => {
 
   it('defaults to an empty page for unknown shapes', () => {
     expect(toPaginated(null)).toEqual({ results: [], count: 0, page: 1 });
+  });
+});
+
+describe('fetchAllPages', () => {
+  it('follows next links until the last page', async () => {
+    const pages: Record<string, unknown> = {
+      'https://api.example/items?page=2': {
+        count: 4,
+        next: 'https://api.example/items?page=3',
+        results: ['c'],
+      },
+      'https://api.example/items?page=3': {
+        count: 4,
+        next: null,
+        results: ['d'],
+      },
+    };
+    const requested: string[] = [];
+    const fetchPage = async (url: string) => {
+      requested.push(url);
+      return pages[url];
+    };
+
+    const items = await fetchAllPages<string>(
+      { count: 4, next: 'https://api.example/items?page=2', results: ['a', 'b'] },
+      fetchPage
+    );
+
+    expect(items).toEqual(['a', 'b', 'c', 'd']);
+    expect(requested).toEqual([
+      'https://api.example/items?page=2',
+      'https://api.example/items?page=3',
+    ]);
+  });
+
+  it('returns the first page when there is no next link', async () => {
+    const items = await fetchAllPages<number>([1, 2], async () => {
+      throw new Error('should not be called');
+    });
+    expect(items).toEqual([1, 2]);
+  });
+
+  it('stops at maxPages even if the server keeps paginating', async () => {
+    let calls = 0;
+    const items = await fetchAllPages<number>(
+      { next: 'https://api.example/items?page=2', results: [1] },
+      async () => {
+        calls += 1;
+        return { next: 'https://api.example/items?page=3', results: [2] };
+      },
+      3
+    );
+
+    expect(items).toEqual([1, 2, 2]);
+    expect(calls).toBe(2);
   });
 });

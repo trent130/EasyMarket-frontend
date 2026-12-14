@@ -55,6 +55,7 @@ export const API_CONFIG = {
       DELETE: (id: number) => `/products/products/${id}/`,
       SEARCH: '/products/products/search/',
       CONDITIONS: '/products/products/conditions/',
+      TRENDING: '/products/products/trending/',
       // Reviews are served by the marketplace app, not the products viewset.
       REVIEWS: (productId: number) => `/marketplace/products/${productId}/reviews/`,
       MY_PRODUCTS: '/products/products/my-products/',

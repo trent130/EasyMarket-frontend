@@ -87,6 +87,47 @@ describe('handleApiError', () => {
     expect(thrown.code).toBe('UNKNOWN_ERROR');
     expect(thrown.message).toMatch(/unknown error/i);
   });
+
+  it('parses DRF field errors into a ValidationError', () => {
+    const error = capture(
+      axiosError(400, {
+        email: ['Already exists'],
+        non_field_errors: ['Bad combination'],
+      })
+    ) as ValidationError;
+
+    expect(error).toBeInstanceOf(ValidationError);
+    expect(error.message).toBe('Bad combination');
+    expect(error.errors).toEqual({
+      email: ['Already exists'],
+      non_field_errors: ['Bad combination'],
+    });
+  });
+
+  it('falls back to the first field message', () => {
+    const error = capture(axiosError(400, { price: ['Must be positive'] }));
+
+    expect((error as Error).message).toBe('Must be positive');
+  });
+
+  it('handles list-valued error bodies', () => {
+    const error = capture(axiosError(400, ['Invalid input']));
+
+    expect(error).toBeInstanceOf(ValidationError);
+    expect((error as Error).message).toBe('Invalid input');
+  });
+
+  it('keeps DRF detail messages', () => {
+    const error = capture(axiosError(404, { detail: 'Not found.' }));
+
+    expect((error as Error).message).toBe('Not found.');
+  });
+
+  it('falls back to the axios message for an empty 400 body', () => {
+    const error = capture(axiosError(400, {}));
+
+    expect((error as Error).message).toBe('Request failed with status code 400');
+  });
 });
 
 describe('logError', () => {

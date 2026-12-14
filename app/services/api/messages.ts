@@ -1,7 +1,7 @@
 import { Conversation, Message } from '@/types/message';
 import apiClient from '@/services/api-client';
 import { handleApiError } from '@/utils/errorHandling';
-import { toList } from './pagination';
+import { fetchAllPages, toList } from './pagination';
 
 const BASE = '/chat/conversations/';
 
@@ -9,7 +9,10 @@ export const messagesApi = {
   async getConversations(): Promise<Conversation[]> {
     try {
       const response = await apiClient.get<unknown>(BASE);
-      return toList<Conversation>(response.data);
+      return fetchAllPages<Conversation>(
+        response.data,
+        (url) => apiClient.get(url).then((page) => page.data)
+      );
     } catch (error) {
       throw handleApiError(error);
     }

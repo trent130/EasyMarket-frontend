@@ -16,7 +16,13 @@ const CategoryPageContent = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const searchParams = useSearchParams();
-  const filter = searchParams.get("category") ?? searchParams.get("q") ?? "";
+  // Seeded footer links use /category?name=...; older deep links use
+  // ?category= or ?q=.
+  const filter =
+    searchParams.get("category") ??
+    searchParams.get("name") ??
+    searchParams.get("q") ??
+    "";
 
   // Deep links such as /category?category=3 (or ?q=books) filter the grid
   // instead of being silently ignored.
