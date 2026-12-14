@@ -164,6 +164,13 @@ export default function CalendarPage() {
 
     const goToToday = () => {
         const now = new Date();
+        // Already on the current month: the date does not change, so the
+        // fetch effect will not re-run. Refresh explicitly instead of leaving
+        // the calendar on its loading skeleton.
+        if (now.getFullYear() === year && now.getMonth() === month) {
+            void fetchEvents();
+            return;
+        }
         setIsLoading(true);
         setCurrentDate(new Date(now.getFullYear(), now.getMonth(), 1));
     };
