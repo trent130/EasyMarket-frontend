@@ -11,6 +11,7 @@
     "type-check": "tsc --noEmit",
     "type-check:watch": "tsc --noEmit --watch",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "check-all": "npm run type-check && npm run lint",
     "analyze": "ANALYZE=true npm run build"
@@ -66,6 +67,7 @@
     "@types/react-dom": "^19.0.0",
     "@types/zxcvbn": "^4.4.5",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "^9.0.0",
     "eslint-config-next": "^15.5.29",
     "jsdom": "^31.2.0",
