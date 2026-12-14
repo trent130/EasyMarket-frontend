@@ -156,11 +156,15 @@ export default function CalendarPage() {
     const todayKey = toDateKey(new Date());
 
     const goToMonth = (offset: number) => {
+        // Mark loading before the date change so the render for the new month
+        // never shows the previous month's "no events" empty state.
+        setIsLoading(true);
         setCurrentDate((previous) => new Date(previous.getFullYear(), previous.getMonth() + offset, 1));
     };
 
     const goToToday = () => {
         const now = new Date();
+        setIsLoading(true);
         setCurrentDate(new Date(now.getFullYear(), now.getMonth(), 1));
     };
 
