@@ -59,9 +59,8 @@ const formatDateTime = (value: string | undefined | null): string => {
 
 export default function SettingsPage() {
   const { user, refreshUserData } = useAuth();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { setTheme } = useTheme();
 
-  const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState(ACCOUNT_TAB);
 
   // Preferences (notifications + appearance) come from /users/auth/settings/.
@@ -105,10 +104,6 @@ export default function SettingsPage() {
   const loadedTabs = useRef<Set<number>>(new Set());
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
     if (user) {
       setFirstName(user.first_name ?? '');
       setLastName(user.last_name ?? '');
@@ -144,6 +139,15 @@ export default function SettingsPage() {
   useEffect(() => {
     void loadSettings();
   }, [loadSettings]);
+
+  // The stored account preference is the single source of truth for dark
+  // mode; keep the applied next-themes value in sync with it instead of
+  // reading the active theme back into the switch.
+  const storedDarkMode = settings?.dark_mode;
+  useEffect(() => {
+    if (storedDarkMode === undefined) return;
+    setTheme(storedDarkMode ? 'dark' : 'light');
+  }, [storedDarkMode, setTheme]);
 
   const loadTwoFactorStatus = useCallback(async () => {
     setTwoFactorLoading(true);
@@ -201,7 +205,7 @@ export default function SettingsPage() {
   );
   const hasPreferenceChanges = Object.keys(changedSettings).length > 0;
 
-  const isDarkMode = mounted ? resolvedTheme === 'dark' : Boolean(settings?.dark_mode);
+  const isDarkMode = Boolean(settings?.dark_mode);
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
     setActiveTab(newValue);
@@ -213,9 +217,6 @@ export default function SettingsPage() {
     value: boolean
   ) => {
     setSettings((prev) => (prev ? { ...prev, [setting]: value } : prev));
-    if (setting === 'dark_mode') {
-      setTheme(value ? 'dark' : 'light');
-    }
   };
 
   const applyAuthTokens = (payload: { access?: string; refresh?: string } | undefined) => {
