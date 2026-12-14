@@ -14,9 +14,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Filter, Heart, Search, ShoppingCart } from "lucide-react";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useAppContext } from "@/AppContext";
+import { isViewerSeller } from "@/utils/cardActions";
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
+  const { user } = useAppContext();
   const query = searchParams.get("q");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -285,7 +288,9 @@ function SearchPageContent() {
             </div>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((product: Product) => (
+              {products.map((product: Product) => {
+                const viewerIsSeller = isViewerSeller(user?.id, product.sellerUserId);
+                return (
                 <div key={product.id} className="card-surface flex h-full flex-col rounded-3xl overflow-hidden">
                   <div className="h-48 w-full overflow-hidden relative">
                     <Image
@@ -310,15 +315,23 @@ function SearchPageContent() {
                     <div className="mt-auto grid gap-2 pt-5">
                       <Button
                         onClick={() => handleAddToCart(product)}
-                        disabled={pendingAction !== null || (product.availableStock ?? 0) <= 0}
+                        disabled={pendingAction !== null || (product.availableStock ?? 0) <= 0 || viewerIsSeller}
                         aria-busy={pendingAction === `cart-${product.id}`}
+                        title={viewerIsSeller ? 'This is your own listing' : undefined}
+                        aria-label={
+                          viewerIsSeller
+                            ? `This is your own listing, so you cannot add ${product.title} to your cart`
+                            : undefined
+                        }
                       >
                         <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" />
-                        {(product.availableStock ?? 0) <= 0
-                          ? "Out of Stock"
-                          : pendingAction === `cart-${product.id}`
-                            ? "Adding…"
-                            : "Add to Cart"}
+                        {viewerIsSeller
+                          ? "Your listing"
+                          : (product.availableStock ?? 0) <= 0
+                            ? "Out of Stock"
+                            : pendingAction === `cart-${product.id}`
+                              ? "Adding…"
+                              : "Add to Cart"}
                       </Button>
                       <Button
                         variant="outline"
@@ -337,7 +350,8 @@ function SearchPageContent() {
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
