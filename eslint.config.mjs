@@ -14,6 +14,7 @@ export default tseslint.config(
       'out/**',
       'public/**',
       'design-system/**',
+      'worktrees/**',
       '*.config.js',
       'next-env.d.ts',
     ],
