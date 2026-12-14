@@ -16,6 +16,7 @@ import { Filter, Heart, Search, ShoppingCart } from "lucide-react";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useAppContext } from "@/AppContext";
 import { isViewerSeller } from "@/utils/cardActions";
+import { canBuyProduct } from "@/utils/cart";
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
@@ -290,6 +291,7 @@ function SearchPageContent() {
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((product: Product) => {
                 const viewerIsSeller = isViewerSeller(user?.id, product.sellerUserId);
+                const canAdd = canBuyProduct(user?.id, product.sellerUserId, product.availableStock, 0);
                 return (
                 <div key={product.id} className="card-surface flex h-full flex-col rounded-3xl overflow-hidden">
                   <div className="h-48 w-full overflow-hidden relative">
@@ -315,7 +317,7 @@ function SearchPageContent() {
                     <div className="mt-auto grid gap-2 pt-5">
                       <Button
                         onClick={() => handleAddToCart(product)}
-                        disabled={pendingAction !== null || (product.availableStock ?? 0) <= 0 || viewerIsSeller}
+                        disabled={pendingAction !== null || !canAdd}
                         aria-busy={pendingAction === `cart-${product.id}`}
                         title={viewerIsSeller ? 'This is your own listing' : undefined}
                         aria-label={

@@ -15,6 +15,7 @@ import { ensureArray } from "@/utils/arrayUtils";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { useAppContext } from "@/AppContext";
 import { isViewerSeller } from "@/utils/cardActions";
+import { canBuyProduct } from "@/utils/cart";
 
 export default function WishlistPage() {
   const { removeFromWishlist, user } = useAppContext();
@@ -111,6 +112,7 @@ export default function WishlistPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {wishlistItems.map((item: WishlistItem) => {
               const viewerIsSeller = isViewerSeller(user?.id, item.product.sellerUserId);
+              const canAdd = canBuyProduct(user?.id, item.product.sellerUserId, item.product.availableStock, 0);
               return (
               <div key={item.id} className="card-surface group flex h-full flex-col rounded-3xl overflow-hidden">
                 <div className="relative">
@@ -149,7 +151,7 @@ export default function WishlistPage() {
                   <div className="mt-auto flex gap-2">
                     <Button
                       onClick={() => handleAddToCart(item.product.id)}
-                      disabled={pendingItem !== null || viewerIsSeller}
+                      disabled={pendingItem !== null || !canAdd}
                       aria-busy={pendingItem === item.product.id}
                       title={viewerIsSeller ? 'This is your own listing' : undefined}
                       aria-label={
