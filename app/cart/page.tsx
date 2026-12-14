@@ -280,7 +280,13 @@ export default function CartPage() {
                               onClick={() => handleUpdateQuantity(itemId, quantity + 1)}
                               aria-label={`Increase quantity of ${product.title || "product"}`}
                               disabled={pendingItem === itemId || !canIncrease}
-                              title={isOwnListing ? 'This is your own listing' : undefined}
+                              title={
+                                isOwnListing
+                                  ? 'This is your own listing'
+                                  : !canIncrease
+                                    ? 'Maximum available quantity reached'
+                                    : undefined
+                              }
                             >
                               <Plus className="h-3 w-3" aria-hidden="true" />
                             </Button>
