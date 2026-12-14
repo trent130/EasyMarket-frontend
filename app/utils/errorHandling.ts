@@ -52,7 +52,10 @@ function asMessages(value: unknown): string[] {
 function extractFieldErrors(data: unknown): Record<string, string[]> | undefined {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return undefined;
     const errors: Record<string, string[]> = {};
+    // `message`, `error` and `detail` are envelope-level messages, not fields.
+    const envelopeKeys = new Set(['message', 'error', 'detail']);
     for (const [field, value] of Object.entries(data as Record<string, unknown>)) {
+        if (envelopeKeys.has(field)) continue;
         const messages = asMessages(value);
         if (messages.length > 0) errors[field] = messages;
     }
