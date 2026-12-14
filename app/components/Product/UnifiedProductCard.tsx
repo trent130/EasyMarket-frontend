@@ -26,7 +26,7 @@ import { toast } from "sonner";
 import { messagesApi } from '@/services/api/messages';
 import { contactSeller, isViewerSeller } from '@/utils/cardActions';
 import { Product } from "@/types/product";
-import { canAddToCart } from '@/utils/cart';
+import { canBuyProduct } from '@/utils/cart';
 
 type ConditionInfo = {
   [K in Product['condition']]: {
@@ -58,7 +58,8 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
   const wishlistToggled = useRef(false);
   const router = useRouter();
   const quantityInCart = getCartQuantity(product.id);
-  const canAdd = canAddToCart(product.availableStock, quantityInCart);
+  const viewerIsSeller = isViewerSeller(user?.id, product.sellerUserId);
+  const canAdd = canBuyProduct(user?.id, product.sellerUserId, product.availableStock, quantityInCart);
 
   // A fresh product prop is the source of truth and re-arms context syncing.
   useEffect(() => {
@@ -78,7 +79,6 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
     setIsWishlisted(wishlist.some(item => item.id === product.id));
   }, [wishlist, product.id, pendingAction]);
 
-  const viewerIsSeller = isViewerSeller(user?.id, product.sellerUserId);
   const canContactSeller =
     product.sellerUserId !== undefined &&
     product.sellerUserId !== null &&
@@ -382,15 +382,23 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 onClick={handleAddToCart}
                 className="flex-1 whitespace-nowrap px-2"
                 aria-busy={pendingAction === 'cart'}
+                title={viewerIsSeller ? 'This is your own listing' : undefined}
+                aria-label={
+                  viewerIsSeller
+                    ? `This is your own listing, so you cannot add ${product.title} to your cart`
+                    : undefined
+                }
               >
                 <ShoppingCart className="mr-1 h-3 w-3" aria-hidden="true" />
-                {stock <= 0
-                  ? "Sold out"
-                  : !canAdd
-                    ? "Max in cart"
-                    : pendingAction === 'cart'
-                      ? "Adding…"
-                      : "Add"}
+                {viewerIsSeller
+                  ? "Your listing"
+                  : stock <= 0
+                    ? "Sold out"
+                    : !canAdd
+                      ? "Max in cart"
+                      : pendingAction === 'cart'
+                        ? "Adding…"
+                        : "Add"}
               </Button>
               <Button
                 size="default"

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CartItem } from '@/types/marketplace';
 import { Product } from '@/types/product';
-import { canAddToCart, getCartQuantity } from '../cart';
+import { canAddToCart, canBuyProduct, getCartQuantity } from '../cart';
 
 const cartItem = (productId: number, quantity: number): CartItem => ({
   id: productId,
@@ -35,5 +35,22 @@ describe('canAddToCart', () => {
 
   it('treats unknown stock as unavailable', () => {
     expect(canAddToCart(undefined, 0)).toBe(false);
+  });
+});
+
+describe('canBuyProduct', () => {
+  it('blocks the viewer from buying their own listing', () => {
+    expect(canBuyProduct(7, 7, 10, 0)).toBe(false);
+    expect(canBuyProduct('abc-uuid', 'abc-uuid', 10, 0)).toBe(false);
+  });
+
+  it('allows another seller\'s listing when stock allows', () => {
+    expect(canBuyProduct(7, 8, 3, 0)).toBe(true);
+    expect(canBuyProduct(7, 8, 1, 1)).toBe(false);
+  });
+
+  it('falls back to the stock gate when the seller is unknown', () => {
+    expect(canBuyProduct(7, undefined, 3, 0)).toBe(true);
+    expect(canBuyProduct(undefined, 7, 0, 0)).toBe(false);
   });
 });

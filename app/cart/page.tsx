@@ -22,10 +22,11 @@ import Image from "next/image";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { isViewerSeller } from "@/utils/cardActions";
 
 export default function CartPage() {
   const router = useRouter();
-  const { refreshCart } = useAppContext();
+  const { refreshCart, user } = useAppContext();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
@@ -226,6 +227,7 @@ export default function CartPage() {
                     const itemId = item.id || index;
                     const quantity = item.quantity || 1;
                     const price = item.price || 0;
+                    const isOwnListing = isViewerSeller(user?.id, product.sellerUserId);
 
                     return (
                       <div key={itemId}>
@@ -270,7 +272,8 @@ export default function CartPage() {
                               size="icon"
                               onClick={() => handleUpdateQuantity(itemId, quantity + 1)}
                               aria-label={`Increase quantity of ${product.title || "product"}`}
-                              disabled={pendingItem === itemId}
+                              disabled={pendingItem === itemId || isOwnListing}
+                              title={isOwnListing ? 'This is your own listing' : undefined}
                             >
                               <Plus className="h-3 w-3" aria-hidden="true" />
                             </Button>

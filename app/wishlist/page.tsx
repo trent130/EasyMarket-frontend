@@ -14,9 +14,10 @@ import { LoadingState } from "@/components/LoadingState";
 import { ensureArray } from "@/utils/arrayUtils";
 import { ClientSafeIcon } from "@/components/ClientSafeIcon";
 import { useAppContext } from "@/AppContext";
+import { isViewerSeller } from "@/utils/cardActions";
 
 export default function WishlistPage() {
-  const { removeFromWishlist } = useAppContext();
+  const { removeFromWishlist, user } = useAppContext();
   const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [pendingItem, setPendingItem] = useState<number | null>(null);
@@ -108,7 +109,9 @@ export default function WishlistPage() {
           />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {wishlistItems.map((item: WishlistItem) => (
+            {wishlistItems.map((item: WishlistItem) => {
+              const viewerIsSeller = isViewerSeller(user?.id, item.product.sellerUserId);
+              return (
               <div key={item.id} className="card-surface group flex h-full flex-col rounded-3xl overflow-hidden">
                 <div className="relative">
                   <Image
@@ -146,11 +149,18 @@ export default function WishlistPage() {
                   <div className="mt-auto flex gap-2">
                     <Button
                       onClick={() => handleAddToCart(item.product.id)}
-                      disabled={pendingItem !== null}
+                      disabled={pendingItem !== null || viewerIsSeller}
                       aria-busy={pendingItem === item.product.id}
+                      title={viewerIsSeller ? 'This is your own listing' : undefined}
+                      aria-label={
+                        viewerIsSeller
+                          ? `This is your own listing, so you cannot add ${item.product.title} to your cart`
+                          : undefined
+                      }
                       className="flex-1"
                     >
-                      <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" /> Add to Cart
+                      <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-4 w-4" />
+                      {viewerIsSeller ? "Your listing" : "Add to Cart"}
                     </Button>
                     <Button
                       variant="outline"
@@ -166,7 +176,8 @@ export default function WishlistPage() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
