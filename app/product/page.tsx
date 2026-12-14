@@ -13,7 +13,9 @@ function ProductListFallback() {
   return (
     <div className="flex flex-col gap-6 lg:flex-row">
       <div className="w-full lg:w-1/4">
-        <Skeleton className="h-96 w-full rounded-3xl" />
+        {/* ProductFilter is a 48px icon button below 900px, a full panel until
+            lg, then the sidebar. Match each so the fallback does not shift. */}
+        <Skeleton className="h-12 w-12 rounded-full min-[900px]:h-96 min-[900px]:w-full min-[900px]:rounded-3xl" />
       </div>
       <div className="w-full lg:w-3/4">
         <Skeleton className="mb-6 h-8 w-1/3 rounded-full" />
