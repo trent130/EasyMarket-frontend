@@ -15,7 +15,7 @@ function ProductListFallback() {
       <div className="w-full lg:w-1/4">
         {/* ProductFilter is a 48px icon button below 900px, a full panel until
             lg, then the sidebar. Match each so the fallback does not shift. */}
-        <Skeleton className="h-12 w-12 rounded-full min-[900px]:h-96 min-[900px]:w-full min-[900px]:rounded-3xl" />
+        <Skeleton className="h-12 w-12 rounded-full min-[900px]:h-96 min-[900px]:w-full min-[900px]:rounded-2xl" />
       </div>
       <div className="w-full lg:w-3/4">
         <Skeleton className="mb-6 h-8 w-1/3 rounded-full" />
@@ -29,16 +29,13 @@ export default function ProductsPage() {
   return (
     <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
-        <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Marketplace
-              </div>
-              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl font-display">
+              <h1 className="font-display text-3xl font-semibold tracking-[-0.01em] text-foreground sm:text-4xl">
                 Browse the campus marketplace
               </h1>
-              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+              <p className="mt-2 text-muted-foreground">
                 Discover verified listings, compare prices, and grab the best student deals.
               </p>
             </div>
@@ -51,7 +48,7 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <Suspense fallback={<ProductListFallback />}>
           <ProductList />
         </Suspense>

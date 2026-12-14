@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { LoadingState } from '@/components/LoadingState';
@@ -261,17 +261,12 @@ export default function CalendarPage() {
     return (
         <AuthenticatedOnly>
         <div className="space-y-6">
-            <div className="card-surface rounded-3xl p-4 sm:p-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex items-center gap-3 sm:gap-4">
-                    <Calendar className="w-6 h-6 shrink-0 text-primary" />
-                    <div>
-                        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                            Calendar
-                        </div>
-                        <h2 className="mt-3 text-lg font-semibold text-foreground font-display">
-                            Events overview
-                        </h2>
-                    </div>
+            <div className="flex flex-col gap-4 border-b border-border pb-6 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h1 className="font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">
+                        Calendar
+                    </h1>
+                    <p className="mt-1 text-sm text-muted-foreground">Events overview</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -306,7 +301,7 @@ export default function CalendarPage() {
                 </div>
             </div>
 
-            <div className="card-surface rounded-3xl overflow-hidden">
+            <div className="card-surface rounded-2xl overflow-hidden">
                 {isLoading ? (
                     <div className="p-6">
                         <LoadingState
@@ -421,7 +416,7 @@ export default function CalendarPage() {
             </div>
 
             {!isLoading && !error && monthEvents.length === 0 && (
-                <div className="card-surface rounded-3xl">
+                <div className="rounded-2xl border border-border bg-card">
                     <EmptyState
                         icon={CalendarDays}
                         title="No events this month"
@@ -432,8 +427,8 @@ export default function CalendarPage() {
                 </div>
             )}
 
-            <div className="card-surface rounded-3xl p-4 sm:p-6">
-                <h4 className="mb-4 text-lg font-semibold text-foreground">Event types</h4>
+            <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+                <h4 className="mb-4 font-display text-lg font-semibold text-foreground">Event types</h4>
                 <div className="flex flex-wrap gap-x-4 gap-y-2">
                     {CALENDAR_EVENT_TYPES.map(({ value, label }) => (
                         <div key={value} className="flex items-center space-x-2">

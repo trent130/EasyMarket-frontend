@@ -88,15 +88,12 @@ export default function SignUp() {
   }
 
   return (
-    <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-mesh">
-      <div className="absolute inset-0 noise-overlay pointer-events-none" aria-hidden="true" />
+    <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-background">
+      <div className="absolute inset-0 paper-rules pointer-events-none" aria-hidden="true" />
       <div className="container relative z-10 mx-auto flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
-        <div className="w-full max-w-2xl card-surface rounded-3xl p-8 shadow-xl sm:p-10">
+        <div className="w-full max-w-2xl rounded-3xl border border-border bg-card p-8 sm:p-10">
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Join EasyMarket
-            </div>
-            <h1 className="mt-5 text-3xl font-semibold text-foreground font-display">Create your account</h1>
+            <h1 className="text-3xl font-semibold tracking-[-0.01em] text-foreground font-display">Create your account</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Start listing, trading, and saving with your campus community.
             </p>
@@ -105,7 +102,7 @@ export default function SignUp() {
           <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label htmlFor="username" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="username" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Username
                 </label>
                 <Input
@@ -121,7 +118,7 @@ export default function SignUp() {
                 />
               </div>
               <div>
-                <label htmlFor="email" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="email" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Email
                 </label>
                 <Input
@@ -138,7 +135,7 @@ export default function SignUp() {
                 />
               </div>
               <div>
-                <label htmlFor="firstName" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="firstName" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   First name
                 </label>
                 <Input
@@ -154,7 +151,7 @@ export default function SignUp() {
                 />
               </div>
               <div>
-                <label htmlFor="lastName" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="lastName" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Last name
                 </label>
                 <Input
@@ -172,7 +169,7 @@ export default function SignUp() {
             </div>
 
             <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                 I&apos;m joining as
               </span>
               <div role="radiogroup" aria-label="Account type" className="mt-2 grid gap-3 sm:grid-cols-2">
@@ -202,7 +199,7 @@ export default function SignUp() {
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Password
                 </label>
                 <Input
@@ -219,7 +216,7 @@ export default function SignUp() {
                 />
               </div>
               <div>
-                <label htmlFor="confirmPassword" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="confirmPassword" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Confirm password
                 </label>
                 <Input
@@ -298,7 +295,7 @@ export default function SignUp() {
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
             Already have an account?
-            <Link href="/auth/signin" className="ml-2 font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:opacity-70">
+            <Link href="/auth/signin" className="ml-2 font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:scale-[0.98]">
               Sign in
             </Link>
           </div>

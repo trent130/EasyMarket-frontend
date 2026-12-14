@@ -89,7 +89,7 @@ export function PaymentForm({ orderId, amount, onSuccess, onError }: PaymentForm
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">
-          <label htmlFor="phone_number" className="block text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <label htmlFor="phone_number" className="block text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
             M-Pesa phone number
           </label>
           <Input

@@ -153,16 +153,13 @@ function SearchPageContent() {
   return (
     <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
-        <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Search
-              </div>
-              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl font-display">
+              <h1 className="font-display text-3xl font-semibold tracking-[-0.01em] text-foreground sm:text-4xl">
                 Search results {query && `for "${query}"`}
               </h1>
-              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+              <p className="mt-2 text-muted-foreground">
                 Find verified listings from students across your campus.
               </p>
             </div>
@@ -194,12 +191,12 @@ function SearchPageContent() {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {showFilters && (
-          <div id="search-filters" className="card-surface rounded-3xl p-6">
+          <div id="search-filters" className="rounded-2xl border border-border bg-card p-6">
             <div className="grid gap-4 md:grid-cols-3">
               <div>
-                <label htmlFor="search-category" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="search-category" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Category
                 </label>
                 <select
@@ -218,7 +215,7 @@ function SearchPageContent() {
               </div>
 
               <div>
-                <label htmlFor="search-sort" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="search-sort" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Sort by
                 </label>
                 <select
@@ -236,13 +233,13 @@ function SearchPageContent() {
               </div>
 
               <div>
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Price range
                 </span>
                 <div className="mt-3 grid gap-2">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>Ksh {filters.min_price ?? 0}</span>
-                    <span>Ksh {filters.max_price ?? 50000}</span>
+                    <span className="font-mono">Ksh {filters.min_price ?? 0}</span>
+                    <span className="font-mono">Ksh {filters.max_price ?? 50000}</span>
                   </div>
                   <div className="grid gap-2">
                     <input
@@ -277,13 +274,13 @@ function SearchPageContent() {
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-live="polite">
               <span className="sr-only">Loading products…</span>
               {[...Array(6)].map((_, i) => (
-                <Skeleton key={i} className="h-64 rounded-3xl" />
+                <Skeleton key={i} className="h-64 rounded-2xl" />
               ))}
             </div>
           )}
 
           {!loading && products.length === 0 ? (
-            <div className="card-surface rounded-3xl p-10">
+            <div className="rounded-2xl border border-border bg-card p-10">
               <EmptyState
                 icon={Search}
                 title="No results found"
@@ -310,7 +307,7 @@ function SearchPageContent() {
                       ? `Maximum quantity of ${productName} already in cart`
                       : `Add ${productName} to cart`;
                 return (
-                <div key={product.id} className="card-surface flex h-full flex-col rounded-3xl overflow-hidden">
+                <div key={product.id} className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
                   <div className="h-48 w-full overflow-hidden relative">
                     <Image
                       src={product.imageUrl || "/placeholder.jpg"}
@@ -328,7 +325,7 @@ function SearchPageContent() {
                         ? `${product.description.slice(0, 100)}${product.description.length > 100 ? "…" : ""}`
                         : "No description available"}
                     </p>
-                    <p className="mt-4 text-xl font-semibold text-primary">
+                    <p className="mt-4 font-mono text-xl font-semibold text-primary">
                       Ksh {product.price.toLocaleString()}
                     </p>
                     <div className="mt-auto grid gap-2 pt-5">
@@ -380,14 +377,14 @@ function SearchPageContent() {
 function SearchPageFallback() {
   return (
     <div className="min-h-[100dvh] bg-background">
-      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="space-y-4">
           <Skeleton className="h-8 w-1/3 rounded" />
           <Skeleton className="h-12 rounded" />
           <Skeleton className="h-8 w-1/4 rounded" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
-              <Skeleton key={i} className="h-64 rounded-3xl" />
+              <Skeleton key={i} className="h-64 rounded-2xl" />
             ))}
           </div>
         </div>

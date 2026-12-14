@@ -73,7 +73,7 @@ export default function WishlistPage() {
   if (loading) {
     return (
       <div className="min-h-[100dvh] bg-background">
-        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <LoadingState variant="skeleton" count={6} className="h-[280px]" />
         </div>
       </div>
@@ -82,24 +82,21 @@ export default function WishlistPage() {
 
   return (
     <div className="min-h-[100dvh] bg-background">
-      <section className="bg-mesh">
-        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
-          <Link href="/product" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary">
+      <section>
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <Link href="/product" className="inline-flex items-center text-sm text-muted-foreground transition-colors duration-fast ease-standard hover:text-primary">
             <ArrowLeft className="mr-2 h-4 w-4" /> Continue Shopping
           </Link>
-          <div className="mt-6 flex flex-col gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Wishlist
-            </div>
-            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl font-display">My wishlist</h1>
-            <p className="text-sm text-muted-foreground">
+          <div className="mt-6 border-b border-border pb-6">
+            <h1 className="font-display text-3xl font-semibold tracking-[-0.01em] text-foreground sm:text-4xl">My wishlist</h1>
+            <p className="mt-2 text-muted-foreground">
               {wishlistItems.length} {wishlistItems.length === 1 ? "item" : "items"} saved
             </p>
           </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {wishlistItems.length === 0 ? (
           <EmptyState
             icon={Heart}
@@ -128,7 +125,7 @@ export default function WishlistPage() {
                     ? `Maximum quantity of ${productName} already in cart`
                     : `Add ${productName} to cart`;
               return (
-              <div key={item.id} className="card-surface group flex h-full flex-col rounded-3xl overflow-hidden">
+              <div key={item.id} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
                 <div className="relative">
                   <Image
                     src={item.product.image || item.product.imageUrl || "/placeholder.jpg"}
@@ -156,7 +153,7 @@ export default function WishlistPage() {
                       </Badge>
                     )}
                   </div>
-                  <p className="text-2xl font-semibold text-primary mb-2">
+                  <p className="mb-2 font-mono text-2xl font-semibold text-primary">
                     Ksh {item.product.price?.toLocaleString()}
                   </p>
                   <p className="text-sm text-muted-foreground mb-4">

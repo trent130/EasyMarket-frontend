@@ -38,7 +38,7 @@ function PaymentSuccessContent() {
   if (error) {
     return (
       <div className="min-h-[calc(100dvh-80px)] bg-background flex items-center justify-center px-4">
-        <div className="card-surface w-full max-w-md rounded-3xl p-8 text-center">
+        <div className="card-surface w-full max-w-md rounded-2xl p-8 text-center">
           <h1 className="text-xl font-semibold text-destructive font-display">Payment error</h1>
           <p className="mt-3 text-sm text-muted-foreground">{error}</p>
           <Button onClick={() => router.push("/")} className="mt-6 w-full">
@@ -61,32 +61,32 @@ function PaymentSuccessContent() {
   return (
     <div className="min-h-[calc(100dvh-80px)] bg-background">
       <section className="bg-mesh">
-        <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="card-surface rounded-3xl p-8">
-            <div className="text-center">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-success/10">
+            <div className="border-b border-border pb-6">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-success/10">
                 <CheckCircle2 className="h-8 w-8 text-success" />
               </div>
-              <h1 className="text-2xl font-semibold text-foreground font-display">Payment successful</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
+              <h1 className="font-display text-3xl font-semibold tracking-[-0.01em] text-foreground sm:text-4xl">Payment successful</h1>
+              <p className="mt-2 text-muted-foreground">
                 Thank you for your payment. Your transaction has been completed.
               </p>
             </div>
 
-            <div className="mt-8 border-t border-border pt-8">
+            <div className="mt-4">
               <h2 className="text-lg font-semibold text-foreground mb-4 font-display">Payment receipt</h2>
               <div className="space-y-4 text-sm">
                 <div className="flex justify-between text-muted-foreground">
                   <span>M-Pesa Reference</span>
-                  <span className="font-medium text-foreground">{receipt.transaction_id}</span>
+                  <span className="font-mono font-medium text-foreground">{receipt.transaction_id}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Order ID</span>
-                  <span className="font-medium text-foreground">#{orderId}</span>
+                  <span className="font-mono font-medium text-foreground">#{orderId}</span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Amount paid</span>
-                  <span className="font-medium text-foreground">
+                  <span className="font-mono font-medium text-foreground">
                     {formatPrice(receipt.amount)}
                   </span>
                 </div>
@@ -96,7 +96,7 @@ function PaymentSuccessContent() {
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <span>Date</span>
-                  <span className="font-medium text-foreground">
+                  <span className="font-mono font-medium text-foreground">
                     {new Date(receipt.timestamp).toLocaleDateString()}
                   </span>
                 </div>

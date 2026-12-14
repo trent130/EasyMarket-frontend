@@ -50,12 +50,9 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="w-full max-w-lg card-surface rounded-3xl p-8 shadow-xl sm:p-10">
+      <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-8 sm:p-10">
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Reset access
-          </div>
-          <h1 className="mt-5 text-3xl font-semibold text-foreground font-display">Invalid reset link</h1>
+          <h1 className="text-3xl font-semibold tracking-[-0.01em] text-foreground font-display">Invalid reset link</h1>
         </div>
         <p
           role="alert"
@@ -72,12 +69,9 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="w-full max-w-lg card-surface rounded-3xl p-8 shadow-xl sm:p-10">
+    <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-8 sm:p-10">
       <div className="text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          Reset access
-        </div>
-        <h1 className="mt-5 text-3xl font-semibold text-foreground font-display">Choose a new password</h1>
+        <h1 className="text-3xl font-semibold tracking-[-0.01em] text-foreground font-display">Choose a new password</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Enter a new password for your EasyMarket account.
         </p>
@@ -85,7 +79,7 @@ function ResetPasswordForm() {
 
       <form className="mt-8 space-y-5" onSubmit={handleSubmit} noValidate>
         <div>
-          <label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
             New password
           </label>
           <Input
@@ -109,7 +103,7 @@ function ResetPasswordForm() {
         </div>
 
         <div>
-          <label htmlFor="confirmPassword" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <label htmlFor="confirmPassword" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
             Confirm new password
           </label>
           <Input
@@ -165,7 +159,7 @@ function ResetPasswordForm() {
 
       <div className="mt-6 text-center text-sm text-muted-foreground">
         Need a new link?
-        <Link href="/auth/forgot-password" className="ml-2 font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:opacity-70">
+        <Link href="/auth/forgot-password" className="ml-2 font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:scale-[0.98]">
           Request another email
         </Link>
       </div>
@@ -175,12 +169,12 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-mesh">
-      <div className="absolute inset-0 noise-overlay pointer-events-none" aria-hidden="true" />
+    <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-background">
+      <div className="absolute inset-0 paper-rules pointer-events-none" aria-hidden="true" />
       <div className="container relative z-10 mx-auto flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
         <Suspense
           fallback={
-            <div className="w-full max-w-lg card-surface rounded-3xl p-8 shadow-xl sm:p-10">
+            <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-8 sm:p-10">
               <LoadingState aria-label="Loading reset form" />
             </div>
           }

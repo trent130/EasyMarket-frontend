@@ -228,8 +228,8 @@ export const AdminDashboard: React.FC = () => {
 
   const customContent = (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 1.5, width: '100%' }}>
-      <Box className="card-surface" sx={{ p: 3 }}>
-        <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+      <Box className="rounded-2xl border border-border bg-card" sx={{ p: 3 }}>
+        <Typography variant="h6" gutterBottom className="font-display" sx={{ display: 'flex', alignItems: 'center' }}>
           <CheckCircle sx={{ mr: 2, color: 'success.main' }} />
           System Health
         </Typography>
@@ -288,8 +288,8 @@ export const AdminDashboard: React.FC = () => {
       </Box>
 
       {/* System Status */}
-      <Box className="card-surface" sx={{ p: 3 }}>
-        <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center' }}>
+      <Box className="rounded-2xl border border-border bg-card" sx={{ p: 3 }}>
+        <Typography variant="h6" gutterBottom className="font-display" sx={{ display: 'flex', alignItems: 'center' }}>
           <TrendingUp sx={{ mr: 2, color: 'primary.main' }} />
           System Status
         </Typography>
@@ -331,7 +331,7 @@ export const AdminDashboard: React.FC = () => {
     <BaseDashboard
       title="Admin Dashboard"
       subtitle="System overview and management tools"
-      icon={<People sx={{ mr: 2, color: 'primary.main' }} />}
+      icon={<People sx={{ color: 'primary.main' }} />}
       loading={loading}
       error={error}
       onRetry={fetchAdminData}

@@ -62,15 +62,12 @@ export default function SignIn() {
   };
 
   return (
-    <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-mesh">
-      <div className="absolute inset-0 noise-overlay pointer-events-none" aria-hidden="true" />
+    <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-background">
+      <div className="absolute inset-0 paper-rules pointer-events-none" aria-hidden="true" />
       <div className="container relative z-10 mx-auto flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
-        <div className="w-full max-w-lg card-surface rounded-3xl p-8 shadow-xl sm:p-10">
+        <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-8 sm:p-10">
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Welcome back
-            </div>
-            <h1 className="mt-5 text-3xl font-semibold text-foreground font-display">
+            <h1 className="text-3xl font-semibold tracking-[-0.01em] text-foreground font-display">
               {requires2FA ? "Two-factor verification" : "Sign in to EasyMarket"}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -92,7 +89,7 @@ export default function SignIn() {
           {requires2FA ? (
             <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
               <div>
-                <label htmlFor="two_factor_code" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="two_factor_code" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Authentication code
                 </label>
                 <Input
@@ -123,7 +120,7 @@ export default function SignIn() {
 
               <button
                 type="button"
-                className="w-full text-sm font-semibold text-muted-foreground transition-colors duration-fast ease-standard hover:text-foreground active:opacity-70"
+                className="w-full text-sm font-semibold text-muted-foreground transition-colors duration-fast ease-standard hover:text-foreground active:scale-[0.98]"
                 onClick={() => {
                   cancel2FA();
                   setError("");
@@ -137,7 +134,7 @@ export default function SignIn() {
           ) : (
             <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
               <div>
-                <label htmlFor="username_or_email" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="username_or_email" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Email or username
                 </label>
                 <Input
@@ -154,7 +151,7 @@ export default function SignIn() {
                 />
               </div>
               <div>
-                <label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                <label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Password
                 </label>
                 <div className="relative mt-2">
@@ -172,7 +169,7 @@ export default function SignIn() {
                   />
                   <button
                     type="button"
-                    className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-[color,transform] duration-fast ease-standard hover:text-foreground active:scale-95 active:text-foreground"
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground transition-[color,transform] duration-fast ease-standard hover:text-foreground active:scale-[0.98] active:text-foreground"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
@@ -190,10 +187,10 @@ export default function SignIn() {
               </Button>
 
               <div className="flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                <Link href="/auth/forgot-password" className="font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:opacity-70">
+                <Link href="/auth/forgot-password" className="font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:scale-[0.98]">
                   Forgot your password?
                 </Link>
-                <Link href="/auth/signup" className="font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:opacity-70">
+                <Link href="/auth/signup" className="font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80 active:scale-[0.98]">
                   Don&apos;t have an account?
                 </Link>
               </div>

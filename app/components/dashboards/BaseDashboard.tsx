@@ -164,20 +164,10 @@ const StatCardComponent = memo<StatCard>(({
     <Card
       className={`card-surface ${
         onClick
-          ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          ? 'cursor-pointer transition-colors duration-fast ease-standard hover:border-primary/40 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
           : ''
       }`}
-      sx={{
-        height: '100%',
-        transition:
-          'transform var(--motion-standard) var(--ease-standard), box-shadow var(--motion-standard) var(--ease-standard)',
-        cursor: onClick ? 'pointer' : 'default',
-        '@media (hover: hover) and (pointer: fine)': {
-          '&:hover': {
-            transform: onClick ? 'translateY(-2px)' : 'none',
-          },
-        },
-      }}
+      sx={{ height: '100%' }}
       onClick={onClick}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -203,6 +193,7 @@ const StatCardComponent = memo<StatCard>(({
             </Box>
             <Typography 
               variant="h4" 
+              className="font-mono"
               sx={{ fontWeight: 700, mt: 1 }}
               noWrap
             >
@@ -260,7 +251,7 @@ const QuickActionComponent = memo<QuickAction>(({
   <button
     onClick={action}
     disabled={disabled}
-    className={`w-full p-6 text-left border border-border rounded-2xl transition-[background-color,border-color,box-shadow,transform] duration-standard ease-standard bg-card relative
+    className={`w-full p-6 text-left border border-border rounded-2xl transition-[background-color,border-color,box-shadow,transform] duration-fast ease-standard bg-card relative
       ${disabled
         ? 'opacity-50 cursor-not-allowed'
         : 'hover:border-primary/40 hover:bg-accent/40 cursor-pointer active:scale-[0.98]'
@@ -312,7 +303,7 @@ const RecentItemComponent = memo<RecentItem>(({
   onClick 
 }) => (
   <div
-    className={`flex items-center p-3 border border-border rounded-2xl bg-background/70 transition-[background-color,border-color,box-shadow,transform] duration-standard ease-standard
+    className={`flex items-center p-3 border border-border rounded-2xl bg-background/70 transition-[background-color,border-color,box-shadow,transform] duration-fast ease-standard
       ${onClick ? 'hover:border-primary/40 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' : ''}`}
     onClick={onClick}
     role={onClick ? 'button' : undefined}
@@ -356,7 +347,7 @@ const RecentItemComponent = memo<RecentItem>(({
         />
       )}
       {amount !== undefined && Number.isFinite(amount) && (
-        <Typography variant="body2" className="font-medium text-foreground">
+        <Typography variant="body2" className="font-mono font-medium text-foreground">
           Ksh {amount.toLocaleString()}
         </Typography>
       )}
@@ -373,7 +364,7 @@ const RecentItemComponent = memo<RecentItem>(({
 RecentItemComponent.displayName = 'RecentItemComponent';
 
 const SectionSkeleton = memo(() => (
-  <Card className="card-surface h-full">
+  <Card className="h-full rounded-2xl border border-border bg-card shadow-none">
     <CardContent className="p-6">
       <Skeleton variant="text" width="40%" height={32} sx={{ mb: 3 }} />
       <div className="space-y-3">
@@ -448,34 +439,21 @@ export const BaseDashboard: React.FC<BaseDashboardProps> = ({
 
   return (
     <Box sx={{ width: '100%', maxWidth, px: 0 }}>
-      <Box className="card-surface" sx={{ mb: compactMode ? 2 : 3, p: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <Box>
-            <Typography variant="overline" color="text.secondary">
-              Dashboard
-            </Typography>
-            <Typography
-              variant={compactMode ? 'subtitle1' : 'h6'}
-              gutterBottom
-              sx={{ display: 'flex', alignItems: 'center', fontWeight: 600 }}
-            >
-              {icon}
-              <Box component="span" sx={{ ml: 2 }}>
-                {title}
-              </Box>
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              {subtitle}
-            </Typography>
-          </Box>
-          {headerActions && <Box>{headerActions}</Box>}
-        </Box>
-      </Box>
+      <div className={`flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between ${compactMode ? 'mb-2' : 'mb-3'}`}>
+        <div>
+          <h1 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">
+            {icon}
+            {title}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+        </div>
+        {headerActions && <div>{headerActions}</div>}
+      </div>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: spacing }}>
         {/* User Info Card */}
         {showUserInfo && userInfoContent && (
-          <Card className="card-surface">
+          <Card className="rounded-2xl border border-border bg-card shadow-none">
             <CardContent sx={{ p: cardPadding }}>{userInfoContent}</CardContent>
           </Card>
         )}
@@ -504,11 +482,12 @@ export const BaseDashboard: React.FC<BaseDashboardProps> = ({
 
         {/* Quick Actions */}
         {showQuickActions && quickActions.length > 0 && (
-          <Card className="card-surface">
+          <Card className="rounded-2xl border border-border bg-card shadow-none">
             <CardContent sx={{ p: cardPadding }}>
               <Typography 
                 variant="h6" 
                 gutterBottom 
+                className="font-display"
                 sx={{ fontWeight: 600, mb: compactMode ? 2 : 3 }}
               >
                 Quick Actions
@@ -552,12 +531,12 @@ export const BaseDashboard: React.FC<BaseDashboardProps> = ({
                 : section.items;
 
               return (
-                <Card key={sectionIndex} className="card-surface" sx={{ height: '100%' }}>
+                <Card key={sectionIndex} className="rounded-2xl border border-border bg-card shadow-none" sx={{ height: '100%' }}>
                   <CardContent sx={{ p: cardPadding }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                         {section.icon}
-                        <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                        <Typography variant="h6" className="font-display" sx={{ fontWeight: 600 }}>
                           {section.title}
                         </Typography>
                       </Box>

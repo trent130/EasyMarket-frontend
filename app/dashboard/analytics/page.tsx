@@ -156,21 +156,15 @@ function AnalyticsContent() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <Box className="card-surface" sx={{ p: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Box>
-            <Typography variant="overline" color="text.secondary">
-              Dashboard
-            </Typography>
-            <Typography variant="h6" component="h2" sx={{ fontWeight: 600, color: 'text.primary' }}>
-              Analytics
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              Detailed insights into your business performance
-            </Typography>
-          </Box>
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">Analytics</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Detailed insights into your business performance
+          </p>
+        </div>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
           {/* Timeframe Selector */}
           <ButtonGroup variant="outlined" size="small">
             <Button
@@ -235,8 +229,7 @@ function AnalyticsContent() {
             Export
           </Button>
         </Box>
-        </Box>
-      </Box>
+      </div>
 
       {loading ? (
         <LoadingState
@@ -260,7 +253,7 @@ function AnalyticsContent() {
           {/* Sales Performance Chart */}
           <Card sx={{ mb: 3 }}>
             <CardContent>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+              <Typography variant="h6" className="font-display" sx={{ mb: 2, fontWeight: 600 }}>
                 Sales Performance
               </Typography>
               <Box sx={{ height: 400 }}>
@@ -323,7 +316,7 @@ function AnalyticsContent() {
             <Box>
               <Card sx={{ height: '100%' }}>
                 <CardContent>
-                  <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                  <Typography variant="h6" className="font-display" sx={{ mb: 2, fontWeight: 600 }}>
                     Sales by Category
                   </Typography>
                   <Box sx={{ height: 300 }}>
@@ -363,7 +356,7 @@ function AnalyticsContent() {
             <Box>
               <Card sx={{ height: '100%' }}>
                 <CardContent>
-                  <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>
+                  <Typography variant="h6" className="font-display" sx={{ mb: 2, fontWeight: 600 }}>
                     Customer Breakdown
                   </Typography>
                   <Box sx={{ height: 300 }}>
@@ -407,7 +400,7 @@ function AnalyticsContent() {
           {/* Key Metrics */}
           <Card>
             <CardContent>
-              <Typography variant="h6" sx={{ mb: 3, fontWeight: 600 }}>
+              <Typography variant="h6" className="font-display" sx={{ mb: 3, fontWeight: 600 }}>
                 Key Performance Metrics
               </Typography>
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 3 }}>
@@ -424,7 +417,7 @@ function AnalyticsContent() {
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                       Average Order Value
                     </Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+                    <Typography variant="h4" className="font-mono" sx={{ fontWeight: 700, mb: 1 }}>
                   {`Ksh ${(analyticsData?.metrics?.average_order_value ?? 0).toLocaleString()}`}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -461,7 +454,7 @@ function AnalyticsContent() {
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                       Conversion Rate
                     </Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+                    <Typography variant="h4" className="font-mono" sx={{ fontWeight: 700, mb: 1 }}>
                   {analyticsData?.metrics?.conversion_rate?.toFixed(1) || '0.0'}%
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -498,7 +491,7 @@ function AnalyticsContent() {
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                       Customer Acquisition Cost
                     </Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+                    <Typography variant="h4" className="font-mono" sx={{ fontWeight: 700, mb: 1 }}>
                   {`Ksh ${(analyticsData?.metrics?.customer_acquisition_cost ?? 0).toLocaleString()}`}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -535,7 +528,7 @@ function AnalyticsContent() {
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                       Customer Lifetime Value
                     </Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
+                    <Typography variant="h4" className="font-mono" sx={{ fontWeight: 700, mb: 1 }}>
                   {`Ksh ${(analyticsData?.metrics?.customer_lifetime_value ?? 0).toLocaleString()}`}
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>

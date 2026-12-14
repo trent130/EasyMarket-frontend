@@ -54,10 +54,10 @@ const CategoryPageContent = () => {
   if (loading) {
     return (
       <div className="min-h-[100dvh] bg-background">
-        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[...Array(8)].map((_, i) => (
-              <Skeleton key={i} className="h-48 rounded-3xl" />
+              <Skeleton key={i} className="h-48 rounded-2xl" />
             ))}
           </div>
         </div>
@@ -68,7 +68,7 @@ const CategoryPageContent = () => {
   if (categories.length === 0) {
     return (
       <div className="min-h-[100dvh] bg-background">
-        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <EmptyState
             icon={Folder}
             title="No categories found"
@@ -84,7 +84,7 @@ const CategoryPageContent = () => {
   if (visibleCategories.length === 0) {
     return (
       <div className="min-h-[100dvh] bg-background">
-        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <EmptyState
             icon={Folder}
             title="No matching categories"
@@ -100,22 +100,19 @@ const CategoryPageContent = () => {
   return (
     <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
-        <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-6 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Categories
-              </div>
-              <h1 className="mt-4 text-3xl font-semibold text-foreground sm:text-4xl font-display">
+              <h1 className="font-display text-3xl font-semibold tracking-[-0.01em] text-foreground sm:text-4xl">
                 Browse by category
               </h1>
-              <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+              <p className="mt-2 text-muted-foreground">
                 Jump straight to the gear you need for this semester.
               </p>
               {filter && (
                 <p className="mt-2 text-sm text-muted-foreground">
                   Showing categories matching “{filter}”.{" "}
-                  <Link href="/category" className="font-semibold text-primary hover:text-primary/80">
+                  <Link href="/category" className="font-semibold text-primary transition-colors duration-fast ease-standard hover:text-primary/80">
                     Clear filter
                   </Link>
                 </p>
@@ -130,11 +127,11 @@ const CategoryPageContent = () => {
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {visibleCategories.map((category) => (
             <Link key={category.id} href={`/product?category=${category.id}`}>
-              <div className="card-surface group h-full rounded-3xl p-6 transition-transform duration-fast ease-standard hover:-translate-y-1 active:scale-[0.98]">
+              <div className="group h-full rounded-2xl border border-border bg-card p-6 transition-[transform,border-color] duration-fast ease-standard hover:-translate-y-0.5 hover:border-primary/40 active:scale-[0.98]">
                 <div className="flex flex-col items-center text-center">
                   {category.image ? (
                     <Image
@@ -156,7 +153,7 @@ const CategoryPageContent = () => {
                     </p>
                   )}
                   {category.productCount !== undefined && (
-                    <p className="mt-3 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                    <p className="mt-3 font-mono text-xs text-muted-foreground">
                       {category.productCount} products
                     </p>
                   )}

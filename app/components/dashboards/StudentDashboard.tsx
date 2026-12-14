@@ -230,7 +230,7 @@ export const StudentDashboard: React.FC = () => {
     <BaseDashboard
       title="Student Dashboard"
       subtitle={`Welcome back, ${user?.first_name || user?.username}! Here's your marketplace overview`}
-      icon={<School sx={{ mr: 2, color: 'primary.main' }} />}
+      icon={<School sx={{ color: 'primary.main' }} />}
       loading={loading}
       error={fatalError}
       onRetry={fetchStudentData}

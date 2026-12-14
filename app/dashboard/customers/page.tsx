@@ -93,14 +93,13 @@ export default function CustomersPage() {
   return (
     <AdminOnly>
     <div className="space-y-6">
-      <div className="card-surface rounded-3xl p-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          Customers
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">Customer directory</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Review and manage student buyers across your marketplace.
+          </p>
         </div>
-        <h2 className="mt-4 text-lg font-semibold text-foreground font-display">Customer directory</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Review and manage student buyers across your marketplace.
-        </p>
       </div>
 
       <Card className="card-surface">
@@ -205,8 +204,8 @@ export default function CustomersPage() {
                           <div className="font-medium">{customer.name}</div>
                         </TableCell>
                         <TableCell>{customer.email}</TableCell>
-                        <TableCell>{customer.total_orders}</TableCell>
-                        <TableCell>{`Ksh ${customer.total_spent.toLocaleString()}`}</TableCell>
+                        <TableCell className="font-mono">{customer.total_orders}</TableCell>
+                        <TableCell className="font-mono">{`Ksh ${customer.total_spent.toLocaleString()}`}</TableCell>
                         <TableCell>{formatDateShort(customer.created_at)}</TableCell>
                       </TableRow>
                     ))}

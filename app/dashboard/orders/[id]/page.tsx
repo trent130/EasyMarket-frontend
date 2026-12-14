@@ -112,8 +112,8 @@ export default function OrderDetailPage() {
 
     return (
         <div className="space-y-6">
-            <div className="card-surface rounded-3xl p-6">
-                <Button asChild variant="ghost" size="sm" className="-ml-2 mb-3 text-muted-foreground">
+            <div className="flex flex-col gap-4 border-b border-border pb-6">
+                <Button asChild variant="ghost" size="sm" className="-ml-2 self-start text-muted-foreground">
                     <Link href="/dashboard/orders">
                         <ArrowLeft className="mr-1.5 h-4 w-4" />
                         Back to orders
@@ -121,9 +121,9 @@ export default function OrderDetailPage() {
                 </Button>
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-lg font-semibold text-foreground font-display">
+                        <h1 className="font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">
                             Order {order ? `#${order.reference || order.id}` : `#${params?.id}`}
-                        </h2>
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Placed {formatDate(order?.created_at)}
                         </p>
@@ -166,7 +166,7 @@ export default function OrderDetailPage() {
                     )}
                 </div>
                 {tracking && (
-                    <p className="mt-4 rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+                    <p className="rounded-xl border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
                         Tracking: <span className="font-medium text-foreground">{tracking.status_display ?? tracking.status}</span>
                         {" · "}last update {formatDate(tracking.updated_at)}
                     </p>
@@ -174,13 +174,13 @@ export default function OrderDetailPage() {
             </div>
 
             {loading ? (
-                <Card className="card-surface">
+                <Card className="rounded-2xl border border-border bg-card shadow-none">
                     <CardContent className="p-6">
                         <LoadingState variant="skeleton" count={4} />
                     </CardContent>
                 </Card>
             ) : error ? (
-                <Card className="card-surface">
+                <Card className="rounded-2xl border border-border bg-card shadow-none">
                     <CardContent className="p-6">
                         <ErrorState
                             title="Could not load order"
@@ -210,8 +210,8 @@ export default function OrderDetailPage() {
                                         <TableRow key={item.id}>
                                             <TableCell className="font-medium">{item.product_name}</TableCell>
                                             <TableCell className="text-center">{item.quantity}</TableCell>
-                                            <TableCell className="text-right">{formatPrice(Number(item.price))}</TableCell>
-                                            <TableCell className="text-right">{formatPrice(Number(item.total))}</TableCell>
+                                            <TableCell className="text-right font-mono">{formatPrice(Number(item.price))}</TableCell>
+                                            <TableCell className="text-right font-mono">{formatPrice(Number(item.total))}</TableCell>
                                         </TableRow>
                                     ))}
                                     {(!order.items || order.items.length === 0) && (
@@ -231,14 +231,14 @@ export default function OrderDetailPage() {
                     </Card>
 
                     <div className="space-y-6">
-                        <Card className="card-surface">
+                        <Card className="rounded-2xl border border-border bg-card shadow-none">
                             <CardHeader className="border-b border-border">
                                 <CardTitle className="text-lg">Summary</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-2 p-4 text-sm">
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Total</span>
-                                    <span className="font-semibold">{formatPrice(Number(order.total_amount))}</span>
+                                    <span className="font-mono font-semibold">{formatPrice(Number(order.total_amount))}</span>
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Payment method</span>
@@ -263,7 +263,7 @@ export default function OrderDetailPage() {
                         </Card>
 
                         {order.shipping_address && (
-                            <Card className="card-surface">
+                            <Card className="rounded-2xl border border-border bg-card shadow-none">
                                 <CardHeader className="border-b border-border">
                                     <CardTitle className="flex items-center gap-2 text-lg">
                                         <MapPin className="h-4 w-4" />

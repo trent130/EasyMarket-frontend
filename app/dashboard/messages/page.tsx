@@ -184,17 +184,14 @@ export default function MessageList() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="card-surface rounded-3xl p-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Messages
-          </div>
-          <div className="mt-4 flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <MessageCircle className="w-6 h-6 text-primary" />
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-primary/10 p-2">
+              <MessageCircle className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-foreground font-display">Message center</h2>
-              <p className="text-sm text-muted-foreground">Manage your conversations</p>
+              <h1 className="font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">Message center</h1>
+              <p className="mt-1 text-sm text-muted-foreground">Manage your conversations</p>
             </div>
           </div>
         </div>
@@ -205,17 +202,14 @@ export default function MessageList() {
 
   return (
     <div className="space-y-6">
-      <div className="card-surface rounded-3xl p-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          Messages
-        </div>
-        <div className="mt-4 flex items-center gap-3">
-          <div className="p-2 bg-primary/10 rounded-lg">
-            <MessageCircle className="w-6 h-6 text-primary" />
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-primary/10 p-2">
+            <MessageCircle className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-foreground font-display">Message center</h2>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">Message center</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
               {conversations.length} conversation{conversations.length !== 1 ? "s" : ""}
               {unreadCount > 0 && ` • ${unreadCount} unread`}
             </p>
@@ -224,7 +218,7 @@ export default function MessageList() {
       </div>
 
       {/* Search and Filter Bar */}
-      <Card className="card-surface">
+      <Card className="rounded-2xl border border-border bg-card shadow-none">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
@@ -259,7 +253,7 @@ export default function MessageList() {
             onRetry={() => void loadConversations()}
           />
         ) : filteredConversations.length === 0 ? (
-          <div className="card-surface rounded-3xl">
+          <div className="rounded-2xl border border-border bg-card">
             <EmptyState
               icon={MessageCircle}
               title={searchQuery || filter !== 'all' ? 'No conversations found' : 'No conversations yet'}
@@ -279,7 +273,7 @@ export default function MessageList() {
             return (
               <Card
                 key={conversation.id} 
-                className={`card-surface transition-transform duration-fast ease-standard hover:-translate-y-0.5 cursor-pointer border-l-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`rounded-2xl border border-border shadow-none cursor-pointer border-l-4 transition-colors duration-fast ease-standard hover:border-l-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] ${
                   isUnread ? 'border-l-primary bg-primary/5' : 'border-l-transparent'
                 }`}
                 onClick={() => handleViewConversation(conversation.id)}
@@ -292,7 +286,7 @@ export default function MessageList() {
                     {/* Avatar */}
                     <Avatar className="w-12 h-12 flex-shrink-0">
                       <AvatarImage src={conversation.other_user?.avatar ?? undefined} />
-                      <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground font-semibold">
+                      <AvatarFallback className="bg-primary text-primary-foreground font-semibold">
                         {getUserInitials(conversation.other_user?.username)}
                       </AvatarFallback>
                     </Avatar>
@@ -424,7 +418,7 @@ export default function MessageList() {
 
       {/* Quick Stats Footer */}
       {conversations.length > 0 && (
-        <Card className="card-surface">
+        <Card className="rounded-2xl border border-border bg-card shadow-none">
           <CardContent className="p-3">
             <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
@@ -433,7 +427,7 @@ export default function MessageList() {
               </div>
               {unreadCount > 0 && (
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+                  <div className="h-2 w-2 rounded-full bg-primary" />
                   <span>{unreadCount} Unread</span>
                 </div>
               )}

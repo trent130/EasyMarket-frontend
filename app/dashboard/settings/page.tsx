@@ -343,7 +343,7 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <Box className="card-surface" sx={{ p: 3 }}>
+      <Box className="rounded-2xl border border-border bg-card" sx={{ p: 3 }}>
         <LoadingState
           variant="skeleton"
           count={6}
@@ -356,7 +356,7 @@ export default function SettingsPage() {
 
   if (loadError || !settings) {
     return (
-      <Box className="card-surface" sx={{ p: 3 }}>
+      <Box className="rounded-2xl border border-border bg-card" sx={{ p: 3 }}>
         <ErrorState
           title="Could not load your settings"
           message={loadError ?? 'Please try again.'}
@@ -393,17 +393,14 @@ export default function SettingsPage() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-      <Box className="card-surface" sx={{ p: 3 }}>
-        <Typography variant="overline" color="text.secondary">
-          Preferences
-        </Typography>
-        <Typography variant="h6" component="h2" sx={{ fontWeight: 600, mt: 1 }}>
-          Settings
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          Manage your profile, security, notifications and appearance.
-        </Typography>
-      </Box>
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">Settings</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Manage your profile, security, notifications and appearance.
+          </p>
+        </div>
+      </div>
 
       <Card className="card-surface">
         <CardContent>
@@ -725,7 +722,7 @@ export default function SettingsPage() {
                               {transaction.status_display ?? transaction.status}
                             </Typography>
                           </Box>
-                          <Typography variant="body2" fontWeight={600}>
+                          <Typography variant="body2" className="font-mono" fontWeight={600}>
                             {formatPrice(Number(transaction.amount))}
                           </Typography>
                         </Box>

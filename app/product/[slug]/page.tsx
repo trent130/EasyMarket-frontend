@@ -46,7 +46,7 @@ const RatingStars = ({ value, count = 5 }: { value: number; count?: number }) =>
           />
         ))}
       </div>
-      <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+      <span className="font-mono text-xs tracking-[0.1em] text-muted-foreground">
         {value.toFixed(1)} / 5
       </span>
     </div>
@@ -100,7 +100,7 @@ export default function ProductDetail() {
     return (
       <div className="min-h-[100dvh] bg-background">
         <section className="bg-mesh">
-          <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+          <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr,0.9fr]">
               <Skeleton className="aspect-square w-full rounded-2xl" />
               <div className="flex flex-col gap-4 p-8">
@@ -121,8 +121,8 @@ export default function ProductDetail() {
   if (error || !product) {
     return (
       <div className="min-h-[100dvh] bg-background">
-        <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-16">
-          <div className="card-surface rounded-3xl p-8 text-center">
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <p className="text-sm text-destructive">{error || "Unable to load product details"}</p>
             <Button variant="outline" className="mt-6 border-border" asChild>
               <Link href="/product">
@@ -145,16 +145,16 @@ export default function ProductDetail() {
   return (
     <div className="min-h-[100dvh] bg-background">
       <section className="bg-mesh">
-        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Link href="/product" className="hover:text-primary">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 border-b border-border pb-4 text-sm text-muted-foreground">
+            <Link href="/product" className="transition-colors duration-fast ease-standard hover:text-primary">
               Products
             </Link>
             <ChevronRight className="h-4 w-4" />
             <span aria-current="page">{product.title || "Product"}</span>
           </div>
           <div className="mt-6 grid gap-10 lg:grid-cols-[1.1fr,0.9fr]">
-            <div className="card-surface rounded-3xl p-6">
+            <div className="rounded-2xl border border-border bg-card p-6">
               <ResponsiveProductImage
                 src={product.imageUrl || "/placeholder.jpg"}
                 alt={product.title || "Product image"}
@@ -162,10 +162,7 @@ export default function ProductDetail() {
               />
             </div>
             <div className="card-surface rounded-3xl p-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Listing details
-              </div>
-              <h1 className="mt-5 text-3xl font-semibold text-foreground sm:text-4xl font-display">
+              <h1 className="font-display text-3xl font-semibold tracking-[-0.01em] text-foreground sm:text-4xl">
                 {product.title}
               </h1>
               <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -179,12 +176,12 @@ export default function ProductDetail() {
               {product.reviews && (
                 <div className="mt-4">
                   <RatingStars value={product.reviews.average || 0} />
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="mt-1 font-mono text-xs text-muted-foreground">
                     ({product.reviews.count || 0} reviews)
                   </p>
                 </div>
               )}
-              <p className="mt-6 text-3xl font-semibold text-primary">
+              <p className="mt-6 font-mono text-3xl font-semibold text-primary">
                 {formatPrice(product.price)}
               </p>
               <p className="mt-4 text-sm text-muted-foreground">
@@ -211,11 +208,11 @@ export default function ProductDetail() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span>Products</span>
-                      <span className="text-foreground">{product.student.products_count || 0}</span>
+                      <span className="font-mono text-foreground">{product.student.products_count || 0}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span>Member since</span>
-                      <span className="text-foreground">
+                      <span className="font-mono text-foreground">
                         {product.student.joined_date ? formatDate(product.student.joined_date) : "Unknown"}
                       </span>
                     </div>
@@ -227,18 +224,18 @@ export default function ProductDetail() {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+      <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[1.2fr,0.8fr]">
           {product.variants && (
-            <div className="card-surface rounded-3xl p-6">
-              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <div className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
                 <ClientSafeIcon icon={Package} className="h-4 w-4 text-primary" />
                 Available options
               </div>
               <div className="mt-6 overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                    <tr className="text-xs uppercase tracking-[0.1em] text-muted-foreground">
                       <th className="pb-3">Option</th>
                       <th className="pb-3">SKU</th>
                       <th className="pb-3 text-right">Adjustment</th>
@@ -252,13 +249,13 @@ export default function ProductDetail() {
                         <div className="font-semibold">{product.variants.name}</div>
                       </td>
                       <td className="py-3 text-muted-foreground">{product.variants.sku}</td>
-                      <td className="py-3 text-right text-muted-foreground">
+                      <td className="py-3 text-right font-mono text-muted-foreground">
                         {formatPrice(product.variants.priceAdjustment)}
                       </td>
-                      <td className="py-3 text-right font-semibold">
+                      <td className="py-3 text-right font-mono font-semibold">
                         {formatPrice(product.variants.finalPrice)}
                       </td>
-                      <td className="py-3 text-right">{product.variants.availableStock}</td>
+                      <td className="py-3 text-right font-mono">{product.variants.availableStock}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -267,33 +264,33 @@ export default function ProductDetail() {
           )}
 
           {product.statistics && (
-            <div className="card-surface rounded-3xl p-6">
-              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <div className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
                 <ClientSafeIcon icon={BadgeCheck} className="h-4 w-4 text-primary" />
                 Product statistics
               </div>
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border border-border bg-background/70 p-4">
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Total sales</p>
-                  <p className="mt-2 text-lg font-semibold text-foreground">
+                  <p className="text-xs uppercase tracking-[0.1em] text-muted-foreground">Total sales</p>
+                  <p className="mt-2 font-mono text-lg font-semibold text-foreground">
                     {formatNumber(product.statistics.totalSales || 0)}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-border bg-background/70 p-4">
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Revenue</p>
-                  <p className="mt-2 text-lg font-semibold text-foreground">
+                  <p className="text-xs uppercase tracking-[0.1em] text-muted-foreground">Revenue</p>
+                  <p className="mt-2 font-mono text-lg font-semibold text-foreground">
                     {formatPrice(product.statistics.totalRevenue || 0)}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-border bg-background/70 p-4">
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Views</p>
-                  <p className="mt-2 text-lg font-semibold text-foreground">
+                  <p className="text-xs uppercase tracking-[0.1em] text-muted-foreground">Views</p>
+                  <p className="mt-2 font-mono text-lg font-semibold text-foreground">
                     {formatNumber(product.statistics.viewsCount || 0)}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-border bg-background/70 p-4">
-                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Rating</p>
-                  <p className="mt-2 text-lg font-semibold text-foreground">
+                  <p className="text-xs uppercase tracking-[0.1em] text-muted-foreground">Rating</p>
+                  <p className="mt-2 font-mono text-lg font-semibold text-foreground">
                     {(product.statistics.averageRating || 0).toFixed(1)}
                   </p>
                 </div>
@@ -310,13 +307,13 @@ export default function ProductDetail() {
 
         {product.reviews && product.reviews.recent && product.reviews.recent.length > 0 && (
           <div className="mt-10">
-            <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+            <div className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
               <ClientSafeIcon icon={Star} className="h-4 w-4 text-accent" />
               Recent reviews
             </div>
             <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {product.reviews.recent.map((review) => (
-                <div key={review.id} className="card-surface rounded-3xl p-5">
+                <div key={review.id} className="rounded-2xl border border-border bg-card p-5">
                   <div className="flex items-center justify-between text-xs text-muted-foreground">
                     <span className="font-semibold text-foreground">{review.reviewer_name}</span>
                     <span>{formatDate(review.timestamp)}</span>

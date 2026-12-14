@@ -156,20 +156,17 @@ function MyProductsContent() {
 
   return (
     <div className="space-y-6">
-      <div className="card-surface rounded-3xl p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Seller
-          </div>
-          <h2 className="mt-4 text-lg font-semibold text-foreground font-display">My products</h2>
-          <p className="text-sm text-muted-foreground">Manage your product listings</p>
+          <h1 className="font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">My products</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Manage your product listings</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <AddProductButton />
         </div>
       </div>
 
-      <div className="card-surface rounded-3xl p-6">
+      <div className="rounded-2xl border border-border bg-card p-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -231,7 +228,7 @@ function MyProductsContent() {
       ) : error ? (
         <ErrorState title="Unable to load your products" message={error} onRetry={fetchProducts} />
       ) : products.length === 0 ? (
-        <div className="card-surface rounded-3xl">
+        <div className="rounded-2xl border border-border bg-card">
           <EmptyState
             icon={Package}
             title="No products found"
@@ -249,7 +246,7 @@ function MyProductsContent() {
             const statusInfo = status ? getStatusInfo(status) : null;
 
             return (
-              <div key={product.id} className="bg-card text-card-foreground flex h-full flex-col rounded-lg shadow-md overflow-hidden border border-border">
+              <div key={product.id} className="bg-card text-card-foreground flex h-full flex-col rounded-2xl overflow-hidden border border-border">
                 <div className="relative h-48">
                   <Image
                     src={product.imageUrl || '/placeholder.jpg'}
@@ -263,7 +260,7 @@ function MyProductsContent() {
                 <div className="flex flex-1 flex-col p-4">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <h3 className="min-w-0 line-clamp-1 text-lg font-medium text-foreground">{product.title}</h3>
-                    <span className="shrink-0 text-lg font-bold text-primary">{`Ksh ${product.price?.toLocaleString()}`}</span>
+                    <span className="shrink-0 font-mono text-lg font-bold text-primary">{`Ksh ${product.price?.toLocaleString()}`}</span>
                   </div>
 
                   <p className="mb-4 text-sm text-muted-foreground line-clamp-2">{product.description}</p>
@@ -282,7 +279,7 @@ function MyProductsContent() {
                     <button
                       type="button"
                       aria-label={`View ${product.title || 'product'}`}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-primary transition-colors duration-fast ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
                       onClick={() => window.open(`/product/${product.slug}`, '_blank')}
                       title="View Product"
                     >
@@ -291,7 +288,7 @@ function MyProductsContent() {
                     <button
                       type="button"
                       aria-label={`Delete ${product.title || 'product'}`}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-destructive transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-destructive transition-colors duration-fast ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
                       onClick={() => handleDeleteProduct(product.id)}
                       title="Delete Product"
                     >
@@ -312,7 +309,7 @@ function MyProductsContent() {
         <div className="flex gap-2">
           <button
             type="button"
-            className="min-h-11 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-50"
+            className="min-h-11 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors duration-fast ease-standard active:scale-[0.98] disabled:opacity-50"
             disabled={pagination.page === 1}
             onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
           >
@@ -320,7 +317,7 @@ function MyProductsContent() {
           </button>
           <button
             type="button"
-            className="min-h-11 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-50"
+            className="min-h-11 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors duration-fast ease-standard active:scale-[0.98] disabled:opacity-50"
             disabled={!hasNext}
             onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
           >

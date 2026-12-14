@@ -66,17 +66,16 @@ function StaticPageContent() {
   }
 
   return (
-    <div className="container mx-auto px-6 py-12">
+    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <article className="prose prose-lg max-w-4xl mx-auto">
-        <div className="card-surface rounded-3xl p-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Page
+        <div className="rounded-2xl border border-border bg-card p-8">
+          <div className="border-b border-border pb-6">
+            <h1 className="font-display text-3xl font-semibold tracking-[-0.01em] text-foreground sm:text-4xl">{page.title}</h1>
+            <p className="mt-2 font-mono text-sm text-muted-foreground">
+              Last updated: {new Date(page.updated_at).toLocaleDateString()}
+            </p>
           </div>
-          <h1 className="mt-4 text-4xl font-semibold text-foreground mb-4 font-display">{page.title}</h1>
-          <div className="text-muted-foreground mb-8">
-            Last updated: {new Date(page.updated_at).toLocaleDateString()}
-          </div>
-          <div className="whitespace-pre-wrap text-foreground">{page.content}</div>
+          <div className="mt-8 whitespace-pre-wrap text-foreground">{page.content}</div>
         </div>
       </article>
     </div>

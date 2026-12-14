@@ -65,7 +65,7 @@ export default function Enable2FA() {
 
   if (loading || !user) {
     return (
-      <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-mesh">
+      <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-background">
         <div className="mx-auto w-full max-w-7xl flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
           <LoadingState aria-label="Checking your session" />
         </div>
@@ -139,15 +139,12 @@ export default function Enable2FA() {
   };
 
   return (
-    <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-mesh">
-      <div className="absolute inset-0 noise-overlay pointer-events-none" aria-hidden="true" />
+    <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-background">
+      <div className="absolute inset-0 paper-rules pointer-events-none" aria-hidden="true" />
       <div className="container relative z-10 mx-auto flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
-        <div className="w-full max-w-lg card-surface rounded-3xl p-8 shadow-xl sm:p-10">
+        <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-8 sm:p-10">
           <div className="text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Security
-            </div>
-            <h1 className="mt-5 text-3xl font-semibold text-foreground font-display">Enable two-factor authentication</h1>
+            <h1 className="text-3xl font-semibold tracking-[-0.01em] text-foreground font-display">Enable two-factor authentication</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Add an extra layer of protection to your EasyMarket account.
             </p>
@@ -202,7 +199,7 @@ export default function Enable2FA() {
                   Scan this QR code with your authenticator app, then enter the verification code below.
                 </p>
                 <div>
-                  <label htmlFor="verificationCode" className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  <label htmlFor="verificationCode" className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                     Verification code
                   </label>
                   <Input

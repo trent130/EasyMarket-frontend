@@ -164,19 +164,19 @@ export default function CartPage() {
     return (
       <div className="min-h-[100dvh] bg-background" role="status" aria-live="polite">
         <span className="sr-only">Loading your cart</span>
-        <section className="bg-mesh">
-          <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+        <section>
+          <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <Skeleton className="h-4 w-36 rounded" />
             <div className="mt-6 flex flex-col gap-3">
-              <Skeleton className="h-6 w-16 rounded-full" />
+              <Skeleton className="h-6 w-16 rounded" />
               <Skeleton className="h-9 w-52 rounded" />
               <Skeleton className="h-4 w-28 rounded" />
             </div>
           </div>
         </section>
-        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr,1fr]">
-            <div className="card-surface rounded-3xl p-6">
+            <div className="rounded-2xl border border-border bg-card p-6">
               <div className="space-y-6">
                 {[...Array(3)].map((_, i) => (
                   <div key={i} className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -184,7 +184,7 @@ export default function CartPage() {
                     <div className="flex-1 space-y-2">
                       <Skeleton className="h-5 w-2/3 rounded" />
                       <Skeleton className="h-4 w-full rounded" />
-                      <Skeleton className="h-5 w-20 rounded-full" />
+                      <Skeleton className="h-5 w-20 rounded" />
                     </div>
                     <Skeleton className="h-10 w-28 rounded-md" />
                     <Skeleton className="h-10 w-20 rounded-md" />
@@ -193,7 +193,7 @@ export default function CartPage() {
                 ))}
               </div>
             </div>
-            <div className="card-surface h-fit rounded-3xl p-6">
+            <div className="h-fit rounded-2xl border border-border bg-card p-6">
               <Skeleton className="mb-4 h-6 w-40 rounded" />
               <div className="space-y-3">
                 {[...Array(3)].map((_, i) => (
@@ -219,8 +219,8 @@ export default function CartPage() {
   if (cartError) {
     return (
       <div className="min-h-[100dvh] bg-background">
-        <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-16">
-          <div className="card-surface rounded-3xl p-8 text-center" role="alert">
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-border bg-card p-8 text-center" role="alert">
             <p className="text-sm text-destructive">{cartError}</p>
             <Button type="button" variant="outline" className="mt-6" onClick={loadCart}>
               Try again
@@ -234,7 +234,7 @@ export default function CartPage() {
   if (!Array.isArray(cart) || cart.length === 0) {
     return (
       <div className="min-h-[100dvh] bg-background">
-        <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <EmptyState
             icon={ShoppingCart}
             title="Your cart is empty"
@@ -249,26 +249,23 @@ export default function CartPage() {
 
   return (
     <div className="min-h-[100dvh] bg-background">
-      <section className="bg-mesh">
-        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
-          <Link href="/product" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary">
+      <section>
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <Link href="/product" className="inline-flex items-center text-sm text-muted-foreground transition-colors duration-fast ease-standard hover:text-primary">
             <ArrowLeft className="mr-2 h-4 w-4" /> Continue Shopping
           </Link>
-          <div className="mt-6 flex flex-col gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Cart
-            </div>
-            <h1 className="text-3xl font-semibold text-foreground sm:text-4xl font-display">Shopping cart</h1>
-            <p className="text-sm text-muted-foreground">
+          <div className="mt-6 border-b border-border pb-6">
+            <h1 className="font-display text-3xl font-semibold tracking-[-0.01em] text-foreground sm:text-4xl">Shopping cart</h1>
+            <p className="mt-2 text-muted-foreground">
               {Array.isArray(cart) ? cart.length : 0} {Array.isArray(cart) && cart.length === 1 ? "item" : "items"} in your cart
             </p>
           </div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr,1fr]">
-          <div className="card-surface rounded-3xl p-6">
+          <div className="rounded-2xl border border-border bg-card p-6">
             <div className="space-y-6">
               {Array.isArray(cart)
                 ? cart.map((item, index) => {
@@ -321,7 +318,7 @@ export default function CartPage() {
                             >
                               <Minus className="h-3 w-3" aria-hidden="true" />
                             </Button>
-                            <span className="w-8 text-center text-sm font-medium" aria-live="polite">{quantity}</span>
+                            <span className="w-8 text-center font-mono text-sm font-medium" aria-live="polite">{quantity}</span>
                             <Button
                               variant="outline"
                               size="icon"
@@ -341,8 +338,8 @@ export default function CartPage() {
                           </div>
 
                           <div className="text-right">
-                            <p className="text-lg font-semibold text-foreground">Ksh {(price * quantity).toLocaleString()}</p>
-                            <p className="text-sm text-muted-foreground">Ksh {price.toLocaleString()} each</p>
+                            <p className="font-mono text-lg font-semibold text-foreground">Ksh {(price * quantity).toLocaleString()}</p>
+                            <p className="font-mono text-sm text-muted-foreground">Ksh {price.toLocaleString()} each</p>
                           </div>
 
                           <Button
@@ -364,16 +361,16 @@ export default function CartPage() {
             </div>
           </div>
 
-          <div className="card-surface rounded-3xl p-6 h-fit">
+          <div className="rounded-2xl border border-border bg-card p-6 h-fit">
             <h2 className="text-lg font-semibold text-foreground mb-4 font-display">Order summary</h2>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between text-muted-foreground">
                 <span>Subtotal</span>
-                <span className="font-medium text-foreground">Ksh {subtotal.toLocaleString()}</span>
+                <span className="font-mono font-medium text-foreground">Ksh {subtotal.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Service fee (2%)</span>
-                <span className="font-medium text-foreground">Ksh {serviceFee.toLocaleString()}</span>
+                <span className="font-mono font-medium text-foreground">Ksh {serviceFee.toLocaleString()}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Delivery</span>
@@ -382,7 +379,7 @@ export default function CartPage() {
               <Separator />
               <div className="flex justify-between text-lg font-semibold text-foreground">
                 <span>Total</span>
-                <span>Ksh {total.toLocaleString()}</span>
+                <span className="font-mono">Ksh {total.toLocaleString()}</span>
               </div>
             </div>
 

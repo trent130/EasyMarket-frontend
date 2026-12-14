@@ -37,19 +37,16 @@ export default function ContactPage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div>
-        <div className="card-surface rounded-3xl p-8 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Contact
-          </div>
-          <h1 className="mt-4 text-3xl font-semibold text-foreground font-display">Contact Us</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+        <div className="border-b border-border pb-6">
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.01em] text-foreground sm:text-4xl">Contact Us</h1>
+          <p className="mt-2 text-muted-foreground">
             We respond quickly to student inquiries.
           </p>
         </div>
         
         <div className="mt-8 grid md:grid-cols-2 gap-12">
           {/* Contact Form */}
-          <div className="card-surface p-8 rounded-3xl">
+          <div className="rounded-2xl border border-border bg-card p-8">
             <h2 className="text-2xl font-semibold mb-6 text-foreground font-display">Send us a message</h2>
             
             {success && (
@@ -109,7 +106,7 @@ export default function ContactPage() {
           </div>
 
           {/* Contact Info */}
-          <div className="card-surface rounded-3xl p-8 space-y-8">
+          <div className="rounded-2xl border border-border bg-card p-8 space-y-8">
             <div>
               <h2 className="text-2xl font-semibold mb-6 text-foreground font-display">Get in touch</h2>
               <p className="text-muted-foreground mb-8">
@@ -133,7 +130,7 @@ export default function ContactPage() {
                 <Phone className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
                 <div>
                   <h3 className="font-semibold mb-1 text-foreground">Phone</h3>
-                  <p className="text-muted-foreground">
+                  <p className="font-mono text-muted-foreground">
                     +254 700 000000
                   </p>
                 </div>

@@ -29,7 +29,6 @@ import {
   Pagination
 } from '@mui/material';
 import {
-  People,
   Edit,
   Block,
   CheckCircle,
@@ -220,18 +219,14 @@ export default function UserManagement() {
   return (
     <AdminOnly>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <Box className="card-surface" sx={{ p: 3 }}>
-          <Typography variant="overline" color="text.secondary">
-            Admin
-          </Typography>
-          <Typography variant="h6" component="h2" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', mt: 1 }}>
-            <People sx={{ mr: 1 }} />
-            User Management
-          </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
-            Manage user accounts, roles, and permissions
-          </Typography>
-        </Box>
+        <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">User Management</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Manage user accounts, roles, and permissions
+            </p>
+          </div>
+        </div>
 
         {error && (
           <ErrorState
@@ -242,7 +237,7 @@ export default function UserManagement() {
         )}
 
         {/* Filters */}
-        <Card className="card-surface" sx={{ mb: 0 }}>
+        <Card className="rounded-2xl border border-border bg-card shadow-none" sx={{ mb: 0 }}>
           <CardContent>
             <Box
               display="flex"
@@ -309,7 +304,7 @@ export default function UserManagement() {
         </Card>
 
         {/* Users Table */}
-        <Card>
+        <Card className="card-surface">
           <CardContent>
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
               <Typography variant="h6">Users ({totalUsers})</Typography>

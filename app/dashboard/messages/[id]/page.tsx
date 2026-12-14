@@ -98,8 +98,8 @@ export default function ConversationPage() {
 
   return (
     <div className="space-y-6">
-      <div className="card-surface rounded-3xl p-6">
-        <Button asChild variant="ghost" size="sm" className="-ml-2 mb-3 text-muted-foreground">
+      <div className="flex flex-col gap-4 border-b border-border pb-6">
+        <Button asChild variant="ghost" size="sm" className="-ml-2 self-start text-muted-foreground">
           <Link href="/dashboard/messages">
             <ArrowLeft className="mr-1.5 h-4 w-4" />
             Back to messages
@@ -108,15 +108,15 @@ export default function ConversationPage() {
         <div className="flex items-center gap-3">
           <Avatar className="h-12 w-12">
             <AvatarImage src={conversation?.other_user?.avatar ?? undefined} />
-            <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 font-semibold text-primary-foreground">
+            <AvatarFallback className="bg-primary font-semibold text-primary-foreground">
               {getInitials(conversation?.other_user?.username)}
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold text-foreground font-display">
+            <h1 className="truncate font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">
               {conversation?.other_user?.username ?? "Conversation"}
-            </h2>
-            <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
+            </h1>
+            <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-muted-foreground">
               <Package className="h-3.5 w-3.5 shrink-0" />
               {conversation?.product?.title ?? "No product attached"}
             </p>
@@ -169,7 +169,7 @@ export default function ConversationPage() {
                           )}
                           <p className="whitespace-pre-wrap break-words">{message.content}</p>
                           <p
-                            className={`mt-1 text-right text-[10px] ${
+                            className={`mt-1 text-right font-mono text-[10px] ${
                               own ? "text-primary-foreground/70" : "text-muted-foreground"
                             }`}
                           >

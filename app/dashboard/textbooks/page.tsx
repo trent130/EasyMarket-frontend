@@ -200,20 +200,17 @@ export default function TextbookExchange() {
     // every signed-in role may browse, and write actions gate themselves.
     <AuthenticatedOnly>
     <div className="space-y-6">
-      <div className="card-surface rounded-3xl p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Exchange
-          </div>
-          <h2 className="mt-4 text-lg font-semibold text-foreground font-display">Textbook exchange</h2>
-          <p className="text-sm text-muted-foreground">Find, sell, or exchange textbooks with other students</p>
+          <h1 className="font-display text-2xl font-semibold tracking-[-0.01em] md:text-3xl">Textbook exchange</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Find, sell, or exchange textbooks with other students</p>
         </div>
         <div>
           <AddProductButton />
         </div>
       </div>
 
-      <div className="card-surface rounded-3xl p-6">
+      <div className="rounded-2xl border border-border bg-card p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <div className="relative col-span-2">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -280,7 +277,7 @@ export default function TextbookExchange() {
       ) : error ? (
         <ErrorState title="Unable to load textbooks" message={error} onRetry={fetchTextbooks} />
       ) : textbooks.length === 0 ? (
-        <div className="card-surface rounded-3xl">
+        <div className="rounded-2xl border border-border bg-card">
           <EmptyState
             icon={BookOpen}
             title="No textbooks found"
@@ -295,7 +292,7 @@ export default function TextbookExchange() {
             const viewerIsSeller = isViewerSeller(user?.id, textbook.seller_user_id);
 
             return (
-              <div key={textbook.id} className="bg-card text-card-foreground rounded-lg shadow-md overflow-hidden transition-transform duration-fast ease-standard hover:-translate-y-0.5 border border-border">
+              <div key={textbook.id} className="bg-card text-card-foreground rounded-2xl overflow-hidden border border-border">
                 <div className="relative h-48">
                   <Image
                     src={textbook.image_url || '/placeholder.jpg'}
@@ -316,7 +313,7 @@ export default function TextbookExchange() {
                       onClick={() => handleSave(textbook)}
                       disabled={savingIds.includes(textbook.id)}
                       aria-busy={savingIds.includes(textbook.id)}
-                      className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                      className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 hover:bg-accent transition-colors duration-fast ease-standard active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {textbook.is_wishlisted ? (
                         <Bookmark className="h-4 w-4 text-primary" fill="currentColor" aria-hidden="true" />
@@ -328,7 +325,7 @@ export default function TextbookExchange() {
                       type="button"
                       aria-label={`Share ${textbook.title || 'textbook'}`}
                       onClick={() => handleShare(textbook)}
-                      className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors"
+                      className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 hover:bg-accent transition-colors duration-fast ease-standard active:scale-[0.98]"
                     >
                       <Share2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     </button>
@@ -341,7 +338,7 @@ export default function TextbookExchange() {
                       <h3 className="text-lg font-medium text-foreground mb-1">{textbook.title}</h3>
                       <p className="text-sm text-muted-foreground">{textbook.student_name || 'Student seller'}</p>
                     </div>
-                    <span className="text-lg font-bold text-primary">
+                    <span className="font-mono text-lg font-bold text-primary">
                       {`Ksh ${Number(textbook.price).toLocaleString()}`}
                     </span>
                   </div>
@@ -402,7 +399,7 @@ export default function TextbookExchange() {
                             ? 'Seller contact is unavailable for this listing'
                             : undefined
                       }
-                      className="min-h-11 flex items-center rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                      className="min-h-11 flex items-center rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90 transition-colors duration-fast ease-standard active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <MessageSquare className="mr-1 h-4 w-4" aria-hidden="true" />
                       {viewerIsSeller

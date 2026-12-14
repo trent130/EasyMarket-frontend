@@ -174,7 +174,7 @@ export const CustomerDashboard: React.FC = () => {
     <BaseDashboard
       title="My Dashboard"
       subtitle="Welcome back! Here's your marketplace overview"
-      icon={<Store className="mr-2 text-primary" />}
+      icon={<Store className="text-primary" />}
       loading={loading}
       error={fatalError}
       onRetry={fetchCustomerData}
