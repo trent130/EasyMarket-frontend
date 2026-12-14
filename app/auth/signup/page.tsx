@@ -114,7 +114,7 @@ export default function SignUp() {
                   type="text"
                   required
                   disabled={isLoading}
-                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                  className="mt-2 bg-background/80 px-4 py-3 text-sm"
                   placeholder="campusname"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -128,9 +128,10 @@ export default function SignUp() {
                   id="email"
                   name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   disabled={isLoading}
-                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                  className="mt-2 bg-background/80 px-4 py-3 text-sm"
                   placeholder="you@campus.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -146,7 +147,7 @@ export default function SignUp() {
                   type="text"
                   required
                   disabled={isLoading}
-                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                  className="mt-2 bg-background/80 px-4 py-3 text-sm"
                   placeholder="Alex"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
@@ -162,7 +163,7 @@ export default function SignUp() {
                   type="text"
                   required
                   disabled={isLoading}
-                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                  className="mt-2 bg-background/80 px-4 py-3 text-sm"
                   placeholder="Johnson"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
@@ -186,7 +187,7 @@ export default function SignUp() {
                     aria-checked={role === option.value}
                     disabled={isLoading}
                     onClick={() => setRole(option.value)}
-                    className={`rounded-2xl border px-4 py-3 text-left transition-colors ${
+                    className={`rounded-2xl border px-4 py-3 text-left transition-colors duration-fast ease-standard active:scale-[0.98] ${
                       role === option.value
                         ? "border-primary bg-primary/10 text-foreground"
                         : "border-border bg-background/70 text-muted-foreground hover:border-primary/40 hover:text-foreground"
@@ -211,7 +212,7 @@ export default function SignUp() {
                   autoComplete="new-password"
                   required
                   disabled={isLoading}
-                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                  className="mt-2 bg-background/80 px-4 py-3 text-sm"
                   placeholder="Create a password"
                   value={password}
                   onChange={handlePasswordChange}
@@ -225,9 +226,10 @@ export default function SignUp() {
                   id="confirmPassword"
                   name="confirmPassword"
                   type="password"
+                  autoComplete="new-password"
                   required
                   disabled={isLoading}
-                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                  className="mt-2 bg-background/80 px-4 py-3 text-sm"
                   placeholder="Confirm password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -262,7 +264,7 @@ export default function SignUp() {
             )}
 
             {error && (
-              <p className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <p role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {error}
               </p>
             )}
@@ -273,6 +275,9 @@ export default function SignUp() {
             )}
 
             <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading && (
+                <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+              )}
               {isLoading ? "Creating Account..." : "Sign Up"}
             </Button>
 

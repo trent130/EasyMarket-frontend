@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { staticPagesApi } from '@/services/api/staticpages';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ErrorState } from '@/components/ui/error-state';
 
 interface StaticPage {
   id: number;
@@ -21,11 +22,13 @@ function StaticPageContent() {
   const [page, setPage] = useState<StaticPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
     const fetchPage = async () => {
       try {
         setLoading(true);
+        setError(null);
         const data = await staticPagesApi.getPage(slug);
         setPage(data);
       } catch {
@@ -36,11 +39,11 @@ function StaticPageContent() {
     };
 
     fetchPage();
-  }, [slug]);
+  }, [slug, retryKey]);
 
   if (loading) {
     return (
-      <div className="container mx-auto px-6 py-12">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="space-y-4">
           <Skeleton className="h-8 w-64 rounded" />
           <Skeleton className="h-4 w-full rounded" />
@@ -53,10 +56,11 @@ function StaticPageContent() {
 
   if (error || !page) {
     return (
-      <div className="container mx-auto px-6 py-12">
-        <div className="text-center text-destructive">
-          {error || 'Page not found'}
-        </div>
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <ErrorState
+          message={error || 'Page not found'}
+          onRetry={() => setRetryKey((key) => key + 1)}
+        />
       </div>
     );
   }
@@ -82,7 +86,7 @@ function StaticPageContent() {
 export default function StaticPage() {
   return (
     <Suspense fallback={
-      <div className="container mx-auto px-6 py-12">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="space-y-4">
           <Skeleton className="h-8 w-64 rounded" />
           <Skeleton className="h-4 w-full rounded" />

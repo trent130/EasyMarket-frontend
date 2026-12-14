@@ -30,7 +30,7 @@ const tokens = {
     input: 'hsl(24 12% 55%)',
     ring: 'hsl(143 55% 23%)',
     info: 'hsl(168 64% 36%)',
-    radius: 16, // 1rem, matches --radius
+    radius: 10, // 0.625rem, matches --radius
   },
   dark: {
     background: 'hsl(222 39% 6%)',
@@ -51,7 +51,7 @@ const tokens = {
     input: 'hsl(220 14% 42%)',
     ring: 'hsl(143 55% 52%)',
     info: 'hsl(168 64% 36%)',
-    radius: 16, // 1rem, matches --radius
+    radius: 10, // 0.625rem, matches --radius
   },
 } as const;
 
@@ -107,7 +107,7 @@ const createMuiTheme = (mode: 'light' | 'dark') => {
           root: {
             textTransform: 'none',
             fontWeight: 500,
-            borderRadius: 12,
+            borderRadius: 8,
             transitionDuration: '150ms',
             '&:active': { transform: 'scale(0.98)' },
           },
@@ -117,7 +117,7 @@ const createMuiTheme = (mode: 'light' | 'dark') => {
         styleOverrides: {
           root: {
             '& .MuiOutlinedInput-root': {
-              borderRadius: 12,
+              borderRadius: 8,
               '& fieldset': { borderColor: t.input },
               '&:hover fieldset': { borderColor: t.ring },
             },

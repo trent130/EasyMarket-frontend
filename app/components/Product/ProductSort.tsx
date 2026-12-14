@@ -25,7 +25,7 @@ const sortOptions = [
 export default function ProductSort({ value, onChange }: ProductSortProps) {
     return (
         <Select value={value} onValueChange={onChange}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-44">
                 <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>

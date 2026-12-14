@@ -2,20 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { SellerOnly } from '@/components/RoleGuard';
-import {
-  Search,
-  Edit,
-  Delete,
-  Visibility,
-  CheckCircle,
-
-} from '@mui/icons-material';
 import { Product, Category } from '@/types/product';
 import { productsApiService } from '@/services/api/products';
 import { LoadingState } from '@/components/LoadingState';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
-import { Package } from 'lucide-react';
+import { CheckCircle2, Eye, Package, Pencil, Search, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { AddProductButton } from '@/components/Product/addProductButton';
 
@@ -126,21 +118,21 @@ function MyProductsContent() {
     switch (status) {
       case 'active':
         return {
-          icon: <CheckCircle className="text-success" fontSize="small" />,
+          icon: <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />,
           text: 'Active',
           bgColor: 'bg-success/10',
           textColor: 'text-success'
         };
       case 'sold':
         return {
-          icon: <CheckCircle className="text-info" fontSize="small" />,
+          icon: <CheckCircle2 className="h-4 w-4 text-info" aria-hidden="true" />,
           text: 'Sold',
           bgColor: 'bg-info/10',
           textColor: 'text-info'
         };
       case 'draft':
         return {
-          icon: <Edit className="text-muted-foreground" fontSize="small" />,
+          icon: <Pencil className="h-4 w-4 text-muted-foreground" aria-hidden="true" />,
           text: 'Draft',
           bgColor: 'bg-muted',
           textColor: 'text-muted-foreground'
@@ -181,7 +173,7 @@ function MyProductsContent() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="text-muted-foreground" fontSize="small" />
+              <Search className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </div>
             <input
               id="my-products-search"
@@ -230,7 +222,12 @@ function MyProductsContent() {
 
       {/* Products Grid */}
       {loading ? (
-        <LoadingState variant="skeleton" count={6} />
+        <LoadingState
+          variant="skeleton"
+          count={6}
+          className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6 [&>div]:h-64"
+          aria-label="Loading products"
+        />
       ) : error ? (
         <ErrorState title="Unable to load your products" message={error} onRetry={fetchProducts} />
       ) : products.length === 0 ? (
@@ -285,20 +282,20 @@ function MyProductsContent() {
                     <button
                       type="button"
                       aria-label={`View ${product.title || 'product'}`}
-                      className="p-2 text-muted-foreground hover:text-primary transition-colors"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
                       onClick={() => window.open(`/product/${product.slug}`, '_blank')}
                       title="View Product"
                     >
-                      <Visibility fontSize="small" />
+                      <Eye className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       aria-label={`Delete ${product.title || 'product'}`}
-                      className="p-2 text-muted-foreground hover:text-destructive transition-colors"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:text-destructive transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]"
                       onClick={() => handleDeleteProduct(product.id)}
                       title="Delete Product"
                     >
-                      <Delete fontSize="small" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>

@@ -40,7 +40,8 @@
     --chart-3: 168 64% 36%;
     --chart-4: 300 68% 52%;
     --chart-5: 12 68% 60%;
-    --radius: 1rem;
+    --radius: 0.625rem;
+    --radius-control: calc(var(--radius) - 2px);
     --sidebar-background: 30 33% 97%;
     --sidebar-foreground: 228 15% 20%;
     --sidebar-primary: 143 55% 23%;
@@ -141,204 +142,56 @@
   }
 }
 
-.title {
-  max-height: 40px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Dark theme enhancements */
 .dark {
   color-scheme: dark;
 }
 
-/* Cross-browser compatibility fixes */
-/* Ensure consistent aspect ratio support */
-@supports not (aspect-ratio: 1 / 1) {
-  .aspect-square::before {
-    content: '';
-    display: block;
-    padding-top: 100%;
-  }
-
-  .aspect-square > * {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
-}
-
-/* Ensure consistent line clamping across browsers */
-.line-clamp-2 {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  /* Fallback for browsers that don't support line-clamp */
-  max-height: 3em;
-  line-height: 1.5;
-}
-
-/* Ensure consistent grid behavior */
-.MuiGrid-container {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: stretch !important;
-}
-
-.MuiGrid-item {
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-/* Sidebar link alignment fixes */
-.sidebar-link {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  text-align: left !important;
-}
-
-.sidebar-link svg {
-  display: block !important;
-  margin-right: 0.75rem !important;
-}
-
-/* Product card specific fixes */
+/* MUI alignment with site theme */
 .MuiCard-root {
   height: 100% !important;
   display: flex !important;
   flex-direction: column !important;
 }
 
-/* Fix for aspect ratio in older browsers */
-.product-image-container {
-  position: relative;
-  width: 100%;
-  height: 0;
-  padding-bottom: 100%; /* 1:1 Aspect Ratio */
-  overflow: hidden;
+.MuiPaper-root {
+  background-color: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: var(--radius) !important;
 }
 
-.product-image-container img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.MuiTypography-root {
+  font-family: var(--font-sans), "Segoe UI", system-ui, sans-serif !important;
 }
 
-/* Ensure consistent text truncation */
-.text-truncate-2 {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  line-height: 1.5em;
-  max-height: 3em;
+.MuiButton-contained {
+  background-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
 }
 
-/* Firefox specific fixes */
-@-moz-document url-prefix() {
-  .MuiGrid-item {
-    min-height: 0;
-    min-width: 0;
-  }
-
-  .text-truncate-2 {
-    max-height: 3em;
-    overflow: hidden;
-  }
-
-  /* Fix Firefox grid calculation issues */
-  .MuiGrid-container {
-    width: 100% !important;
-  }
+.MuiButton-outlined {
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
 }
 
-/* Cross-browser grid consistency */
-.product-grid-container {
-  width: 100%;
-  box-sizing: border-box;
+.MuiChip-root {
+  border-color: hsl(var(--border)) !important;
 }
 
-.product-grid-item {
-  min-width: 0;
-  width: 100%;
-  box-sizing: border-box;
+.MuiOutlinedInput-root {
+  background-color: hsl(var(--background)) !important;
+  border-radius: var(--radius-control) !important;
 }
 
-/* Ensure consistent breakpoint behavior */
-@media (min-width: 600px) {
-  .product-grid-sm-6 {
-    flex: 0 0 50%;
-    max-width: 50%;
-  }
+.MuiOutlinedInput-notchedOutline {
+  border-color: hsl(var(--border)) !important;
 }
 
-@media (min-width: 900px) {
-  .product-grid-md-6 {
-    flex: 0 0 50%;
-    max-width: 50%;
-  }
-}
-
-@media (min-width: 1200px) {
-  .product-grid-lg-4 {
-    flex: 0 0 33.333333%;
-    max-width: 33.333333%;
-  }
-}
-
-@media (min-width: 1536px) {
-  .product-grid-xl-3 {
-    flex: 0 0 25%;
-    max-width: 25%;
-  }
-}
-
-/* CSS Grid fallbacks and enhancements */
-.responsive-product-grid {
-  display: grid;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-/* Ensure CSS Grid works in all browsers */
-@supports (display: grid) {
-  .responsive-product-grid {
-    display: grid;
-    grid-template-columns: repeat(var(--columns, 1), 1fr);
-    gap: 24px;
-  }
-}
-
-/* Fallback for browsers without CSS Grid support */
-@supports not (display: grid) {
-  .responsive-product-grid {
-    display: flex;
-    flex-wrap: wrap;
-    margin: -12px;
-  }
-
-  .responsive-product-grid > * {
-    flex: 0 0 calc(100% / var(--columns, 1) - 24px);
-    margin: 12px;
-  }
-}
-
-/* Firefox specific grid fixes */
-@-moz-document url-prefix() {
-  .responsive-product-grid {
-    display: grid !important;
-    grid-template-columns: repeat(var(--columns, 1), 1fr) !important;
-    gap: 24px !important;
+/* Prevent zoom on iOS when focusing search input */
+@media screen and (max-width: 767px) {
+  input[type="text"], input[type="search"] {
+    font-size: 16px !important;
   }
 }
 
@@ -373,22 +226,7 @@
   outline-offset: 2px;
 }
 
-/* 404 page animations */
-@keyframes float {
-  0% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  33% {
-    transform: translateY(-30px) rotate(120deg);
-  }
-  66% {
-    transform: translateY(30px) rotate(240deg);
-  }
-  100% {
-    transform: translateY(0px) rotate(360deg);
-  }
-}
-
+/* One-shot entry animations (404 and shared surfaces) */
 @keyframes rise {
   0% {
     opacity: 0;
@@ -411,27 +249,12 @@
   }
 }
 
-@keyframes glow {
-  0% {
-    opacity: 0.4;
-    transform: translateY(0);
-  }
-  100% {
-    opacity: 0.9;
-    transform: translateY(-8px);
-  }
-}
-
 .animate-rise {
   animation: rise var(--motion-slow) var(--ease-decelerate) backwards;
 }
 
 .animate-slide {
   animation: slide-in var(--motion-slow) var(--ease-decelerate) both;
-}
-
-.animate-glow {
-  animation: glow 2.2s ease-in-out infinite alternate;
 }
 
 .stagger-1 {
@@ -481,97 +304,6 @@
   opacity: 0.15;
 }
 
-/* MUI alignment with site theme */
-.MuiPaper-root {
-  background-color: hsl(var(--card)) !important;
-  color: hsl(var(--card-foreground)) !important;
-  border: 1px solid hsl(var(--border)) !important;
-  border-radius: var(--radius) !important;
-}
-
-.MuiAppBar-root {
-  background-color: hsl(var(--background)) !important;
-  color: hsl(var(--foreground)) !important;
-  border-bottom: 1px solid hsl(var(--border)) !important;
-  box-shadow: 0 12px 32px -28px hsl(var(--foreground) / 0.5) !important;
-}
-
-.MuiTypography-root {
-  font-family: var(--font-sans), "Segoe UI", system-ui, sans-serif !important;
-}
-
-.MuiButton-contained {
-  background-color: hsl(var(--primary)) !important;
-  color: hsl(var(--primary-foreground)) !important;
-}
-
-.MuiButton-outlined {
-  border-color: hsl(var(--border)) !important;
-  color: hsl(var(--foreground)) !important;
-}
-
-.MuiChip-root {
-  border-color: hsl(var(--border)) !important;
-}
-
-.MuiOutlinedInput-root {
-  background-color: hsl(var(--background)) !important;
-  border-radius: 12px !important;
-}
-
-.MuiOutlinedInput-notchedOutline {
-  border-color: hsl(var(--border)) !important;
-}
-
-.MuiTableCell-root {
-  border-color: hsl(var(--border)) !important;
-}
-
-/* Search Bar Responsive Enhancements */
-.search-container {
-  transition: opacity var(--motion-standard) var(--ease-standard),
-    transform var(--motion-standard) var(--ease-standard);
-}
-
-/* Prevent zoom on iOS when focusing search input */
-@media screen and (max-width: 767px) {
-  input[type="text"], input[type="search"] {
-    font-size: 16px !important;
-  }
-}
-
-/* Smooth transitions for search toggle */
-.search-overlay {
-  animation: slideDown var(--motion-standard) var(--ease-decelerate);
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Enhanced focus states for better accessibility */
-.search-input:focus {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 2px;
-}
-
-/* Mobile search improvements */
-@media (max-width: 768px) {
-  .mobile-search-container {
-    padding: 1rem;
-    background: hsl(var(--background));
-    border-radius: 0.5rem;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -579,10 +311,8 @@
 
   /* Continuous or purely decorative motion is removed entirely. */
   .listing-ticker-track,
-  .animate-glow,
   .animate-rise,
-  .animate-slide,
-  .search-overlay {
+  .animate-slide {
     animation: none !important;
   }
 
@@ -601,12 +331,5 @@
   *::after {
     transition-property: opacity, color, background-color, border-color, outline-color, fill, stroke, box-shadow !important;
     transition-duration: var(--motion-fast) !important;
-  }
-}
-
-/* Tablet search optimizations */
-@media (min-width: 768px) and (max-width: 1024px) {
-  .tablet-search {
-    max-width: 300px;
   }
 }

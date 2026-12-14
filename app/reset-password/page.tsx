@@ -93,7 +93,7 @@ function ResetPasswordForm() {
             name="password"
             type="password"
             autoComplete="new-password"
-            className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+            className="mt-2 bg-background/80 px-4 py-3 text-sm"
             placeholder="At least 8 characters"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -117,7 +117,7 @@ function ResetPasswordForm() {
             name="confirmPassword"
             type="password"
             autoComplete="new-password"
-            className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+            className="mt-2 bg-background/80 px-4 py-3 text-sm"
             placeholder="Repeat the password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}

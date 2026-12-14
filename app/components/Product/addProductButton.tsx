@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { AddProductModal } from "./addProductModal";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,13 +17,13 @@ export const AddProductButton = () => {
 
   return (
     <>
-      <button
+      <Button
         onClick={() => setIsOpen(true)}
-        className="group inline-flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg transition-[background-color,transform] duration-fast ease-standard hover:bg-primary/90 active:scale-[0.98]"
+        className="group gap-2"
       >
         <Plus className="w-5 h-5 transition-transform duration-fast ease-standard [@media(hover:hover)]:group-hover:rotate-90" />
         <span className="font-medium">Add Product</span>
-      </button>
+      </Button>
       <AddProductModal open={isOpen} onOpenChange={setIsOpen} />
     </>
   );

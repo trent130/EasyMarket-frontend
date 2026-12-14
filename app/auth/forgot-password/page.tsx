@@ -63,7 +63,7 @@ export default function ForgotPassword() {
                   type="email"
                   autoComplete="email"
                   required
-                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                  className="mt-2 bg-background/80 px-4 py-3 text-sm"
                   placeholder="you@campus.edu"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}

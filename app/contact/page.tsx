@@ -35,8 +35,8 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
-      <div className="max-w-6xl mx-auto">
+    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div>
         <div className="card-surface rounded-3xl p-8 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
             Contact
@@ -66,8 +66,9 @@ export default function ContactPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-2 text-muted-foreground">Name</label>
+                <label htmlFor="contact-name" className="block text-sm font-medium mb-2 text-muted-foreground">Name</label>
                 <Input
+                  id="contact-name"
                   type="text"
                   required
                   value={formData.name}
@@ -76,8 +77,9 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-muted-foreground">Email</label>
+                <label htmlFor="contact-email" className="block text-sm font-medium mb-2 text-muted-foreground">Email</label>
                 <Input
+                  id="contact-email"
                   type="email"
                   required
                   value={formData.email}
@@ -86,8 +88,9 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-2 text-muted-foreground">Message</label>
+                <label htmlFor="contact-message" className="block text-sm font-medium mb-2 text-muted-foreground">Message</label>
                 <Textarea
+                  id="contact-message"
                   required
                   rows={5}
                   value={formData.message}

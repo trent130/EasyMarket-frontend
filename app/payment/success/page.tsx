@@ -6,6 +6,7 @@ import { paymentApiService } from "@/services/api/payment";
 import type { PaymentReceipt } from "@/types/payment";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
+import { formatPrice } from "@/lib/utils";
 
 function PaymentSuccessContent() {
   const router = useRouter();
@@ -36,7 +37,7 @@ function PaymentSuccessContent() {
 
   if (error) {
     return (
-      <div className="min-h-[100dvh] bg-background flex items-center justify-center px-4">
+      <div className="min-h-[calc(100dvh-80px)] bg-background flex items-center justify-center px-4">
         <div className="card-surface w-full max-w-md rounded-3xl p-8 text-center">
           <h1 className="text-xl font-semibold text-destructive font-display">Payment error</h1>
           <p className="mt-3 text-sm text-muted-foreground">{error}</p>
@@ -50,15 +51,16 @@ function PaymentSuccessContent() {
 
   if (!receipt) {
     return (
-      <div className="min-h-[100dvh] bg-background flex items-center justify-center">
+      <div className="min-h-[calc(100dvh-80px)] bg-background flex items-center justify-center" role="status">
         <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
+        <span className="sr-only">Loading payment receipt</span>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[100dvh] bg-background">
-      <section className="bg-background">
+    <div className="min-h-[calc(100dvh-80px)] bg-background">
+      <section className="bg-mesh">
         <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
           <div className="card-surface rounded-3xl p-8">
             <div className="text-center">
@@ -85,7 +87,7 @@ function PaymentSuccessContent() {
                 <div className="flex justify-between text-muted-foreground">
                   <span>Amount paid</span>
                   <span className="font-medium text-foreground">
-                    KES {Number(receipt.amount).toFixed(2)}
+                    {formatPrice(receipt.amount)}
                   </span>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
@@ -116,8 +118,9 @@ function PaymentSuccessContent() {
 
 function LoadingFallback() {
   return (
-    <div className="min-h-[100dvh] bg-background flex items-center justify-center">
+    <div className="min-h-[calc(100dvh-80px)] bg-background flex items-center justify-center" role="status">
       <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
+      <span className="sr-only">Loading payment details</span>
     </div>
   );
 }

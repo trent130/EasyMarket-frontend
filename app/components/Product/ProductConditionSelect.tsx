@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { productsApiService } from '@/services/api/products';
 import { ProductConditionOption } from '@/types/product';
 import { ensureArray } from '@/utils/arrayUtils';
@@ -116,9 +117,7 @@ export const ProductConditionSelect = React.forwardRef<HTMLSelectElement, Produc
           ))}
         </select>
         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted-foreground" aria-hidden="true">
-          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="m19 9-7 7-7-7" />
-          </svg>
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
         </div>
         {error && (
           <p id={errorId} role="alert" className="mt-1 text-sm text-destructive">

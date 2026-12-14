@@ -19,8 +19,7 @@ import {
     CircularProgress,
     SelectChangeEvent
 } from '@mui/material';
-import { X } from 'lucide-react';
-import { FiFilter as FilterList } from 'react-icons/fi';
+import { Filter, X } from 'lucide-react';
 import { ProductSearchFilters, Category, ProductCondition, ProductConditionOption } from '@/types/product';
 import { productsApiService } from '@/services/api/products';
 import { useHydration } from '@/hooks/useHydration';
@@ -237,14 +236,14 @@ export default function ProductFilter({ categories, filters, onChange }: Product
                     aria-controls="product-filter-drawer"
                     sx={{ mb: 2 }}
                 >
-                    <FilterList />
+                    <Filter />
                 </IconButton>
                 <Drawer
                     anchor="right"
                     open={showFilterMenu}
                     onClose={() => setShowFilterMenu(false)}
                 >
-                    <Box id="product-filter-drawer" sx={{ width: 300 }}>
+                    <Box id="product-filter-drawer" sx={{ width: 'min(300px, 85vw)' }}>
                         <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Typography variant="h6">Filters</Typography>
                             <IconButton onClick={() => setShowFilterMenu(false)} aria-label="Close filters">

@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { marketplaceApiService } from "@/services/api/marketplace";
 import ordersApiService from "@/services/api/orders";
 import { useAppContext } from "@/AppContext";
@@ -161,9 +162,56 @@ export default function CartPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-background" role="status" aria-live="polite">
-        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary" aria-hidden="true" />
+      <div className="min-h-[100dvh] bg-background" role="status" aria-live="polite">
         <span className="sr-only">Loading your cart</span>
+        <section className="bg-mesh">
+          <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+            <Skeleton className="h-4 w-36 rounded" />
+            <div className="mt-6 flex flex-col gap-3">
+              <Skeleton className="h-6 w-16 rounded-full" />
+              <Skeleton className="h-9 w-52 rounded" />
+              <Skeleton className="h-4 w-28 rounded" />
+            </div>
+          </div>
+        </section>
+        <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-16">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr,1fr]">
+            <div className="card-surface rounded-3xl p-6">
+              <div className="space-y-6">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    <Skeleton className="h-20 w-20 shrink-0 rounded-2xl" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-5 w-2/3 rounded" />
+                      <Skeleton className="h-4 w-full rounded" />
+                      <Skeleton className="h-5 w-20 rounded-full" />
+                    </div>
+                    <Skeleton className="h-10 w-28 rounded-md" />
+                    <Skeleton className="h-10 w-20 rounded-md" />
+                    <Skeleton className="h-10 w-10 rounded-md" />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="card-surface h-fit rounded-3xl p-6">
+              <Skeleton className="mb-4 h-6 w-40 rounded" />
+              <div className="space-y-3">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="flex justify-between">
+                    <Skeleton className="h-4 w-24 rounded" />
+                    <Skeleton className="h-4 w-16 rounded" />
+                  </div>
+                ))}
+                <Skeleton className="h-px w-full rounded" />
+                <div className="flex justify-between">
+                  <Skeleton className="h-5 w-14 rounded" />
+                  <Skeleton className="h-5 w-24 rounded" />
+                </div>
+              </div>
+              <Skeleton className="mt-6 h-11 w-full rounded-md" />
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

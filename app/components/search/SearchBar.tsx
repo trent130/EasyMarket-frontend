@@ -52,7 +52,7 @@ export default function SearchBar({
   );
 
   const buttonClasses = cn(
-    "absolute right-0 top-0 h-full px-3 hover:bg-transparent transition-colors",
+    "absolute right-0 top-0 h-full px-3 hover:bg-transparent transition-colors duration-fast ease-standard active:opacity-70",
     variant === 'compact' && "px-2"
   );
 
@@ -73,7 +73,7 @@ export default function SearchBar({
           className={buttonClasses}
           aria-label="Search"
         >
-          <Search className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors" />
+          <Search className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors duration-fast ease-standard" />
         </Button>
       </div>
     </form>

@@ -1,6 +1,9 @@
 import React from 'react';
 import { FolderPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 export default function CategoryForm() {
   const handleSubmit = (e: React.FormEvent) => {
@@ -17,27 +20,27 @@ export default function CategoryForm() {
 
       <div className="space-y-4">
         <div>
-          <label htmlFor="categoryName" className="block text-sm font-medium text-muted-foreground">
+          <Label htmlFor="categoryName" className="block text-muted-foreground">
             Category Name
-          </label>
-          <input
+          </Label>
+          <Input
             type="text"
             id="categoryName"
             name="categoryName"
-            className="mt-1 block w-full rounded-md border border-input px-3 py-2 shadow-sm bg-background focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="mt-1"
             required
           />
         </div>
 
         <div>
-          <label htmlFor="categoryDescription" className="block text-sm font-medium text-muted-foreground">
+          <Label htmlFor="categoryDescription" className="block text-muted-foreground">
             Description
-          </label>
-          <textarea
+          </Label>
+          <Textarea
             id="categoryDescription"
             name="categoryDescription"
             rows={3}
-            className="mt-1 block w-full rounded-md border border-input px-3 py-2 shadow-sm bg-background focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="mt-1"
             required
           />
         </div>

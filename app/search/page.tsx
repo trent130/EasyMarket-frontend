@@ -274,9 +274,12 @@ function SearchPageContent() {
 
         <div className="mt-10">
           {loading && (
-            <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
-              Loading products…
-            </p>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-live="polite">
+              <span className="sr-only">Loading products…</span>
+              {[...Array(6)].map((_, i) => (
+                <Skeleton key={i} className="h-64 rounded-3xl" />
+              ))}
+            </div>
           )}
 
           {!loading && products.length === 0 ? (

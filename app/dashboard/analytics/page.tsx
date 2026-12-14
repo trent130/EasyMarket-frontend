@@ -126,10 +126,14 @@ function AnalyticsContent() {
     fetchAnalyticsData();
   }, [fetchAnalyticsData]);
 
-  // Theme-aware colors
-  const COLORS = theme.palette.mode === 'dark' 
-    ? ['#4FC3F7', '#66BB6A', '#FFCA28', '#FF7043', '#AB47BC', '#26A69A']
-    : ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
+  // Theme-aware chart palette; the tokens already switch with the theme.
+  const COLORS = [
+    'hsl(var(--chart-1))',
+    'hsl(var(--chart-2))',
+    'hsl(var(--chart-3))',
+    'hsl(var(--chart-4))',
+    'hsl(var(--chart-5))',
+  ];
 
   // The backend reports profit as null when no cost data exists; an empty
   // series is not rendered at all rather than drawn as a flat zero line.

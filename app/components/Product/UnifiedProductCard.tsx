@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from 'next/image';
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ShoppingCart } from "lucide-react";
+import { Heart, MessageCircle, ShoppingCart, Star } from "lucide-react";
 import { Button } from "../ui/button";
 import { useAppContext } from "../../AppContext";
 import {
@@ -21,7 +21,6 @@ import {
     Box,
     Chip
 } from '@mui/material';
-import { Favorite, Chat } from '@mui/icons-material';
 import { toast } from "sonner";
 import { messagesApi } from '@/services/api/messages';
 import { contactSeller, isViewerSeller } from '@/utils/cardActions';
@@ -204,7 +203,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
           display: 'flex',
           flexDirection: 'column',
           textDecoration: 'none',
-          transition: 'transform var(--motion-standard) var(--ease-standard), box-shadow var(--motion-standard) var(--ease-standard)',
+          transition: 'transform var(--motion-standard) var(--ease-standard)',
           '@media (hover: hover) and (pointer: fine)': {
             '&:hover': {
               transform: 'translateY(-4px)',
@@ -252,18 +251,20 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
               aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
               aria-pressed={isWishlisted}
               sx={{
-                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                color: 'hsl(var(--foreground))',
+                backgroundColor: 'hsl(var(--background) / 0.9)',
                 '@media (hover: hover) and (pointer: fine)': {
                   '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 1)',
+                    backgroundColor: 'hsl(var(--background))',
                   },
                 },
                 '&:active': {
-                  backgroundColor: 'rgba(255, 255, 255, 1)',
+                  backgroundColor: 'hsl(var(--background))',
+                  transform: 'scale(0.95)',
                 },
               }}
             >
-              <Favorite fontSize="small" aria-hidden="true" />
+              <Heart className="h-5 w-5" aria-hidden="true" />
             </IconButton>
             <IconButton
               size="small"
@@ -289,18 +290,20 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                     : `Seller contact unavailable for ${product.title}`
               }
               sx={{
-                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                color: 'hsl(var(--foreground))',
+                backgroundColor: 'hsl(var(--background) / 0.9)',
                 '@media (hover: hover) and (pointer: fine)': {
                   '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 1)',
+                    backgroundColor: 'hsl(var(--background))',
                   },
                 },
                 '&:active': {
-                  backgroundColor: 'rgba(255, 255, 255, 1)',
+                  backgroundColor: 'hsl(var(--background))',
+                  transform: 'scale(0.95)',
                 },
               }}
             >
-              <Chat fontSize="small" aria-hidden="true" />
+              <MessageCircle className="h-5 w-5" aria-hidden="true" />
             </IconButton>
           </Box>
         </Box>
@@ -317,8 +320,9 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
             />
             {product.averageRating && (
               <Box sx={{ display: 'flex', alignItems: 'center', color: 'warning.main' }}>
+                <Star className="h-4 w-4 fill-current" aria-hidden="true" />
                 <Typography variant="caption" sx={{ ml: 0.5 }}>
-                  ★ {(product.averageRating || 0).toFixed(1)}
+                  {(product.averageRating || 0).toFixed(1)}
                 </Typography>
               </Box>
             )}
@@ -337,7 +341,7 @@ export default function UnifiedProductCard({ product, variant = 'full' }: Produc
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical',
-                minHeight: '3.375rem',
+                minHeight: '3.5rem',
                 lineHeight: 1.5,
                 '@media (hover: hover) and (pointer: fine)': {
                   '&:hover': { textDecoration: 'underline' },
@@ -471,7 +475,7 @@ function SimpleProductCard({ product }: { product: Product }) {
 
   return (
     <Link href={`/product/${productSlug}`} className="flex h-full min-w-0 flex-col">
-      <div className="group relative card-surface rounded-3xl overflow-hidden transition-transform duration-standard ease-standard hover:scale-[1.02] active:scale-[0.99] flex flex-1 flex-col">
+      <div className="group relative card-surface rounded-3xl overflow-hidden transition-transform duration-standard ease-standard hover:scale-[1.02] active:scale-[0.98] flex flex-1 flex-col">
         <div className="aspect-square w-full overflow-hidden">
           <Image
             src={productImage}

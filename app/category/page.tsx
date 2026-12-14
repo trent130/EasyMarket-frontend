@@ -134,7 +134,7 @@ const CategoryPageContent = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {visibleCategories.map((category) => (
             <Link key={category.id} href={`/product?category=${category.id}`}>
-              <div className="card-surface group h-full rounded-3xl p-6 transition-transform duration-slow ease-standard hover:-translate-y-1 active:scale-[0.99]">
+              <div className="card-surface group h-full rounded-3xl p-6 transition-transform duration-fast ease-standard hover:-translate-y-1 active:scale-[0.98]">
                 <div className="flex flex-col items-center text-center">
                   {category.image ? (
                     <Image

@@ -252,7 +252,7 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
             id="textbook-toggle"
             checked={showTextbookFields}
             onChange={(e) => setShowTextbookFields(e.target.checked)}
-            className="rounded border-input"
+            className="rounded-sm border-input"
           />
           <label htmlFor="textbook-toggle" className="text-sm font-medium">
             This is a textbook (add ISBN, author, etc.)
@@ -363,7 +363,7 @@ export const AddProductForm = ({ onSuccess }: AddProductFormProps) => {
 
         <Button
           type="submit"
-          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+          className="w-full"
           disabled={form.formState.isSubmitting || loadingCategories}
         >
           {form.formState.isSubmitting ? "Adding..." : "Add Product"}

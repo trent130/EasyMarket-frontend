@@ -125,7 +125,7 @@ export default function ConversationPage() {
       </div>
 
       <Card className="card-surface">
-        <CardContent className="flex min-h-[50vh] flex-col p-4">
+        <CardContent className="flex min-h-[50dvh] flex-col p-4">
           {loading ? (
             <div className="flex flex-1 items-center justify-center py-12">
               <LoadingState variant="skeleton" count={4} />

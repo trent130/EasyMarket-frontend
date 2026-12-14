@@ -50,7 +50,7 @@ export const LoadingState = ({
         {...props}
       >
         {skeletons.map((_, idx) => (
-          <Skeleton key={idx} className="h-4 w-full" />
+          <Skeleton key={idx} className="h-full min-h-4 w-full" />
         ))}
         <span className="sr-only">{label}</span>
       </div>

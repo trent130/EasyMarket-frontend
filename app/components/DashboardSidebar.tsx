@@ -75,7 +75,7 @@ export function DashboardSidebar() {
             <Link
               key={href}
               href={href}
-              className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-fast ease-standard active:opacity-70 ${
                 active
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
@@ -104,7 +104,7 @@ export function DashboardSidebar() {
           type="button"
           onClick={handleLogout}
           aria-label="Sign out"
-          className="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+          className="flex min-h-11 items-center gap-3 w-full px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors duration-fast ease-standard active:opacity-70"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           Sign out

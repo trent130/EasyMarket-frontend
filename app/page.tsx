@@ -260,7 +260,7 @@ export default function HomePage() {
                       aria-pressed={tickerPaused}
                       aria-label={tickerPaused ? 'Play listing preview' : 'Pause listing preview'}
                       onClick={() => setTickerPaused((paused) => !paused)}
-                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card/80 px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-fast ease-standard hover:bg-card hover:text-foreground active:scale-95 motion-reduce:hidden"
+                      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card/80 px-2.5 text-xs font-medium text-muted-foreground transition-[color,background-color,transform] duration-fast ease-standard hover:bg-card hover:text-foreground active:scale-95 motion-reduce:hidden"
                     >
                       {tickerPaused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
                       <span>{tickerPaused ? 'Play' : 'Pause'}</span>
@@ -301,7 +301,7 @@ export default function HomePage() {
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   <div className="glass-sheen rounded-2xl p-4">
                     <div className="flex items-center gap-3">
-                      <div className="h-6 w-6 rounded bg-[#00A550] flex items-center justify-center flex-shrink-0">
+                      <div className="h-6 w-6 rounded bg-success text-success-foreground flex items-center justify-center flex-shrink-0">
                         <span className="text-white text-xs font-bold leading-none">M</span>
                       </div>
                       <div>
@@ -415,7 +415,7 @@ export default function HomePage() {
             {categories.map((category, index) => (
               <div
                 key={category.title}
-                className={`card-surface rounded-3xl p-6 transition-transform duration-slow ease-standard hover:-translate-y-1 animate-rise stagger-${index + 1}`}
+                className={`card-surface rounded-3xl p-6 transition-transform duration-fast ease-standard hover:-translate-y-1 animate-rise stagger-${index + 1}`}
               >
                 <div className="flex items-center justify-between">
                   <ClientSafeIcon icon={category.icon} className="h-7 w-7 text-primary" />

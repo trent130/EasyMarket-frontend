@@ -3,14 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import {
-  Search,
-  Bookmark,
-  BookmarkBorder,
-  Share,
-  Message
-} from '@mui/icons-material';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Bookmark, MessageSquare, Search, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { textbookExchangeApi } from '@/services/api/textbook-exchange';
 import { transformProduct } from '@/services/api/marketplace';
@@ -224,7 +217,7 @@ export default function TextbookExchange() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <div className="relative col-span-2">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="text-muted-foreground" fontSize="small" />
+              <Search className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </div>
             <input
               id="textbook-search"
@@ -302,7 +295,7 @@ export default function TextbookExchange() {
             const viewerIsSeller = isViewerSeller(user?.id, textbook.seller_user_id);
 
             return (
-              <div key={textbook.id} className="bg-card text-card-foreground rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow border border-border">
+              <div key={textbook.id} className="bg-card text-card-foreground rounded-lg shadow-md overflow-hidden transition-transform duration-fast ease-standard hover:-translate-y-0.5 border border-border">
                 <div className="relative h-48">
                   <Image
                     src={textbook.image_url || '/placeholder.jpg'}
@@ -326,9 +319,9 @@ export default function TextbookExchange() {
                       className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {textbook.is_wishlisted ? (
-                        <Bookmark className="text-primary" fontSize="small" aria-hidden="true" />
+                        <Bookmark className="h-4 w-4 text-primary" fill="currentColor" aria-hidden="true" />
                       ) : (
-                        <BookmarkBorder className="text-muted-foreground" fontSize="small" aria-hidden="true" />
+                        <Bookmark className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                       )}
                     </button>
                     <button
@@ -337,7 +330,7 @@ export default function TextbookExchange() {
                       onClick={() => handleShare(textbook)}
                       className="min-h-11 min-w-11 rounded-full border border-border bg-card p-2 shadow-md hover:bg-accent transition-colors"
                     >
-                      <Share className="text-muted-foreground" fontSize="small" aria-hidden="true" />
+                      <Share2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -411,7 +404,7 @@ export default function TextbookExchange() {
                       }
                       className="min-h-11 flex items-center rounded-md bg-primary px-3 py-2 text-primary-foreground hover:bg-primary/90 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <Message className="mr-1" fontSize="small" aria-hidden="true" />
+                      <MessageSquare className="mr-1 h-4 w-4" aria-hidden="true" />
                       {viewerIsSeller
                         ? 'Your listing'
                         : contactingId === textbook.id

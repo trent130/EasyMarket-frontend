@@ -52,7 +52,7 @@ export function DashboardMobileNav({ open, onOpenChange }: DashboardMobileNavPro
                     href={href}
                     aria-current={active ? 'page' : undefined}
                     onClick={() => onOpenChange(false)}
-                    className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-fast ease-standard active:opacity-70 ${
                       active
                         ? 'bg-primary text-primary-foreground'
                         : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
@@ -70,7 +70,7 @@ export function DashboardMobileNav({ open, onOpenChange }: DashboardMobileNavPro
             <button
               type="button"
               onClick={handleLogout}
-              className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-fast ease-standard active:opacity-70 hover:bg-destructive/10 hover:text-destructive"
             >
               <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
               Sign out

@@ -3,6 +3,7 @@
 import { ShoppingCart, Home } from "lucide-react";
 import Link from "next/link";
 import { ClientSafeIcon } from '@/components/ClientSafeIcon';
+import { buttonVariants } from '@/components/ui/button';
 
 export default function NotFound() {
   return (
@@ -14,10 +15,8 @@ export default function NotFound() {
           {[...Array(3)].map((_, i) => (
             <div
               key={i}
-              className="absolute inset-0 transform animate-float"
+              className="absolute inset-0 transform"
               style={{
-                animation: `float ${20 + i * 4}s linear infinite`,
-                animationDelay: `${i * -10}s`,
                 opacity: 0.08,
               }}
             >
@@ -46,7 +45,7 @@ export default function NotFound() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/"
-            className="inline-flex items-center px-6 py-3 text-lg font-medium text-primary-foreground bg-primary/80 rounded-full hover:bg-primary transition-colors duration-standard backdrop-blur-sm group"
+            className={`${buttonVariants({ size: 'lg' })} group`}
           >
             <ClientSafeIcon icon={Home} className="mr-2 h-5 w-5 transition-transform group-hover:scale-110 motion-reduce:transition-none" aria-hidden="true" />
             Go to Homepage
@@ -55,7 +54,7 @@ export default function NotFound() {
           {/* Suggestion Button: Shop Now */}
           <Link
             href="/product"
-            className="inline-flex items-center px-6 py-3 text-lg font-medium text-foreground bg-accent/70 rounded-full hover:bg-accent transition-colors duration-standard backdrop-blur-sm group"
+            className={buttonVariants({ variant: 'outline', size: 'lg' })}
           >
             <ClientSafeIcon icon={ShoppingCart} className="mr-2 h-5 w-5" aria-hidden="true" />
             Start Shopping

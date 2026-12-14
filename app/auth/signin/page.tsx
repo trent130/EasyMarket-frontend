@@ -103,7 +103,7 @@ export default function SignIn() {
                   autoComplete="one-time-code"
                   autoFocus
                   required
-                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                  className="mt-2 bg-background/80 px-4 py-3 text-sm"
                   placeholder="6-digit code or backup code"
                   value={twoFactorCode}
                   onChange={(e) => setTwoFactorCode(e.target.value)}
@@ -144,8 +144,9 @@ export default function SignIn() {
                   id="username_or_email"
                   name="username_or_email"
                   type="text"
+                  autoComplete="username"
                   required
-                  className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                  className="mt-2 bg-background/80 px-4 py-3 text-sm"
                   placeholder="you@campus.edu"
                   value={username_or_email}
                   onChange={(e) => setUsernameOrEmail(e.target.value)}
@@ -161,8 +162,9 @@ export default function SignIn() {
                     id="password"
                     name="password"
                     type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
                     required
-                    className="rounded-xl bg-background/80 px-4 py-3 pr-11 text-sm"
+                    className="bg-background/80 px-4 py-3 pr-11 text-sm"
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

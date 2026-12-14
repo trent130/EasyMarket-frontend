@@ -17,7 +17,7 @@ export default function ClientWrapper({
   return (
     <Providers>
       {!isDashboard && !isAuth && <Navbar />}
-      <main id="main-content" className={isDashboard ? 'min-h-0' : 'pt-5'}>
+      <main id="main-content" className={isDashboard ? 'min-h-0' : undefined}>
         {isDashboard ? children : <Layout>{children}</Layout>}
       </main>
     </Providers>

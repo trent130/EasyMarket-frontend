@@ -279,7 +279,7 @@ export default function MessageList() {
             return (
               <Card
                 key={conversation.id} 
-                className={`card-surface hover:shadow-md transition-shadow duration-fast ease-standard cursor-pointer border-l-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`card-surface transition-transform duration-fast ease-standard hover:-translate-y-0.5 cursor-pointer border-l-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isUnread ? 'border-l-primary bg-primary/5' : 'border-l-transparent'
                 }`}
                 onClick={() => handleViewConversation(conversation.id)}
@@ -329,7 +329,7 @@ export default function MessageList() {
                           
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0" aria-label="Conversation actions">
                                 <MoreVertical className="w-4 h-4" />
                               </Button>
                             </DropdownMenuTrigger>

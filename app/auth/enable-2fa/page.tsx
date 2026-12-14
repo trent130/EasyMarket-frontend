@@ -66,7 +66,7 @@ export default function Enable2FA() {
   if (loading || !user) {
     return (
       <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-mesh">
-        <div className="container mx-auto flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-7xl flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
           <LoadingState aria-label="Checking your session" />
         </div>
       </div>
@@ -140,8 +140,8 @@ export default function Enable2FA() {
 
   return (
     <div className="relative min-h-[calc(100dvh-80px)] overflow-hidden bg-mesh">
-      <div className="absolute inset-0 noise-overlay" aria-hidden="true" />
-      <div className="container mx-auto flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
+      <div className="absolute inset-0 noise-overlay pointer-events-none" aria-hidden="true" />
+      <div className="container relative z-10 mx-auto flex min-h-[calc(100dvh-80px)] items-center justify-center px-4 py-16 sm:px-6">
         <div className="w-full max-w-lg card-surface rounded-3xl p-8 shadow-xl sm:p-10">
           <div className="text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -213,11 +213,14 @@ export default function Enable2FA() {
                     value={verificationCode}
                     onChange={(e) => setVerificationCode(e.target.value)}
                     placeholder="123456"
-                    className="mt-2 rounded-xl bg-background/80 px-4 py-3 text-sm"
+                    className="mt-2 bg-background/80 px-4 py-3 text-sm"
                     disabled={verifying}
                   />
                 </div>
                 <Button className="w-full" onClick={handleVerify} disabled={verifying}>
+                  {verifying && (
+                    <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+                  )}
                   {verifying ? "Verifying…" : "Verify and enable"}
                 </Button>
               </div>

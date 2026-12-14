@@ -33,7 +33,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full transition-shadow duration-standard ${
+      className={`sticky top-0 z-50 w-full transition-shadow duration-standard ease-standard ${
         scrolled ? 'shadow-sm' : ''
       } bg-background border-b border-border`}
     >
@@ -157,7 +157,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div id="mobile-navigation" className="md:hidden border-t border-border bg-background">
+        <div id="mobile-navigation" className="md:hidden border-t border-border bg-background animate-in fade-in-0 slide-in-from-top-1 duration-standard ease-decelerate">
           <div className="px-4 py-3 space-y-1">
             {navLinks.map(({ href, label }) => {
               const active = pathname === href;
@@ -176,7 +176,7 @@ export default function Navbar() {
             <div className="pt-2 border-t border-border space-y-1">
               {isAuthenticated ? (
                 <>
-                  <Link href="/dashboard" className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted/60 rounded-lg">
+                  <Link href="/dashboard" className="flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted/60 rounded-lg transition-colors duration-fast ease-standard">
                     <User className="h-4 w-4" /> Dashboard
                   </Link>
                   <button onClick={handleLogout} className="flex items-center gap-2 w-full px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10 rounded-lg">
@@ -185,8 +185,8 @@ export default function Navbar() {
                 </>
               ) : (
                 <>
-                  <Link href="/auth/signin" className="block px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted/60 rounded-lg">Sign in</Link>
-                  <Link href="/auth/signup" className="block px-3 py-2.5 text-sm font-semibold bg-primary text-primary-foreground rounded-lg text-center">Get started</Link>
+                  <Link href="/auth/signin" className="block px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted/60 rounded-lg transition-colors duration-fast ease-standard">Sign in</Link>
+                  <Link href="/auth/signup" className="block px-3 py-2.5 text-sm font-semibold bg-primary text-primary-foreground rounded-lg text-center transition-colors duration-fast ease-standard">Get started</Link>
                 </>
               )}
             </div>

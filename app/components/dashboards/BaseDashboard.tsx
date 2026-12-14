@@ -263,7 +263,7 @@ const QuickActionComponent = memo<QuickAction>(({
     className={`w-full p-6 text-left border border-border rounded-2xl transition-[background-color,border-color,box-shadow,transform] duration-standard ease-standard bg-card relative
       ${disabled
         ? 'opacity-50 cursor-not-allowed'
-        : 'hover:border-primary/40 hover:bg-accent/40 cursor-pointer active:scale-[0.99]'
+        : 'hover:border-primary/40 hover:bg-accent/40 cursor-pointer active:scale-[0.98]'
       }`}
   >
     {badge && (
@@ -276,7 +276,7 @@ const QuickActionComponent = memo<QuickAction>(({
           height: 20,
           borderRadius: '10px',
           bgcolor: 'error.main',
-          color: 'white',
+          color: 'hsl(var(--destructive-foreground))',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -313,7 +313,7 @@ const RecentItemComponent = memo<RecentItem>(({
 }) => (
   <div
     className={`flex items-center p-3 border border-border rounded-2xl bg-background/70 transition-[background-color,border-color,box-shadow,transform] duration-standard ease-standard
-      ${onClick ? 'hover:border-primary/40 cursor-pointer active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' : ''}`}
+      ${onClick ? 'hover:border-primary/40 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' : ''}`}
     onClick={onClick}
     role={onClick ? 'button' : undefined}
     tabIndex={onClick ? 0 : undefined}
@@ -378,7 +378,7 @@ const SectionSkeleton = memo(() => (
       <Skeleton variant="text" width="40%" height={32} sx={{ mb: 3 }} />
       <div className="space-y-3">
         {[1, 2, 3].map((i) => (
-          <Box key={i} className="flex items-center p-3 border border-border rounded-lg">
+          <Box key={i} className="flex items-center p-3 border border-border rounded-2xl">
             <Skeleton variant="circular" width={40} height={40} sx={{ mr: 2 }} />
             <Box sx={{ flex: 1 }}>
               <Skeleton variant="text" width="60%" height={20} />

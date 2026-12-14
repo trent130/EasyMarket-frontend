@@ -47,7 +47,7 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
 
   if (error) {
     return (
-      <div className="min-h-[100dvh] bg-background flex items-center justify-center px-4">
+      <div className="min-h-[calc(100dvh-80px)] bg-background flex items-center justify-center px-4">
         <div className="card-surface w-full max-w-md rounded-3xl p-8 text-center">
           <h1 className="text-xl font-semibold text-destructive font-display">Payment error</h1>
           <p className="mt-3 text-sm text-muted-foreground">{error}</p>
@@ -61,14 +61,15 @@ export default function PaymentPage({ params }: { params: Promise<{ orderId: str
 
   if (!order) {
     return (
-      <div className="min-h-[100dvh] bg-background flex items-center justify-center">
-        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-primary" />
+      <div className="min-h-[calc(100dvh-80px)] bg-background flex items-center justify-center" role="status">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary" />
+        <span className="sr-only">Loading order details</span>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[100dvh] bg-background">
+    <div className="min-h-[calc(100dvh-80px)] bg-background">
       <section className="bg-mesh">
         <div className="container mx-auto px-4 py-14 sm:px-6 lg:px-16">
           <div className="card-surface rounded-3xl p-8">
