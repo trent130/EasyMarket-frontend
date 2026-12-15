@@ -1,4 +1,34 @@
 /** @type {import('next').NextConfig} */
+
+// Remote images (products, categories, avatars) are served by the EasyMarket
+// API, whose origin is configured through NEXT_PUBLIC_API_BASE_URL. The image
+// optimizer allowlist follows that origin instead of accepting arbitrary hosts.
+const DEFAULT_API_ORIGIN = 'http://localhost:8000';
+
+function getApiOrigin() {
+  try {
+    const { origin, protocol } = new URL(
+      process.env.NEXT_PUBLIC_API_BASE_URL || DEFAULT_API_ORIGIN
+    );
+    return protocol === 'http:' || protocol === 'https:' ? origin : DEFAULT_API_ORIGIN;
+  } catch {
+    return DEFAULT_API_ORIGIN;
+  }
+}
+
+function toRemotePattern(origin) {
+  const { protocol, hostname, port } = new URL(origin);
+  return {
+    protocol: protocol.replace(':', ''),
+    hostname,
+    ...(port ? { port } : {}),
+  };
+}
+
+// Loopback aliases keep local development working when the API runs on this
+// machine (the default) instead of a deployed origin.
+const imageOrigins = [...new Set([getApiOrigin(), 'http://127.0.0.1:8000'])];
+
 const nextConfig = {
   eslint: {
     // Only ignore during builds in production environment
@@ -13,22 +43,7 @@ const nextConfig = {
     // ignoreBuildErrors: process.env.NODE_ENV === 'production',
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-        port: '8000',
-      },
-      {
-        protocol: 'http',
-        hostname: '127.0.0.1',
-        port: '8000',
-      },
-    ],
+    remotePatterns: imageOrigins.map(toRemotePattern),
     // Add image optimization settings
     formats: ['image/webp', 'image/avif'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
