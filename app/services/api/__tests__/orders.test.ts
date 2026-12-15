@@ -4,6 +4,7 @@ const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 
 vi.mock('@/services/api-client', () => ({
     default: { get },
+    getAccessToken: () => null,
 }));
 
 import ordersApiService from '../orders';
@@ -13,6 +14,23 @@ describe('ordersApiService.getOrders', () => {
         get.mockRejectedValueOnce(new Error('network down'));
 
         await expect(ordersApiService.getOrders()).rejects.toThrow('network down');
+    });
+
+    it('shares one request between concurrent identical calls', async () => {
+        let resolveGet!: (value: unknown) => void;
+        get.mockReturnValueOnce(new Promise((resolve) => {
+            resolveGet = resolve;
+        }));
+        const callsBefore = get.mock.calls.length;
+
+        const first = ordersApiService.getOrders({ page: 1, per_page: 100 });
+        const second = ordersApiService.getOrders({ page: 1, per_page: 100 });
+        resolveGet({ data: { count: 1, results: [{ id: 1 }] } });
+
+        const [a, b] = await Promise.all([first, second]);
+        expect(get.mock.calls.length - callsBefore).toBe(1);
+        expect(a.data).toEqual([{ id: 1 }]);
+        expect(b.meta.total).toBe(1);
     });
 
     it('keeps the requested page and the real total in meta', async () => {

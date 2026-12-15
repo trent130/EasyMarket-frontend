@@ -1,4 +1,4 @@
-import apiClient from '@/services/api-client';
+import apiClient, { getAccessToken } from '@/services/api-client';
 import { API_CONFIG } from './config';
 import { handleApiError } from '@/utils/errorHandling';
 import { toPaginated } from './pagination';
@@ -56,17 +56,32 @@ function normaliseDRFList(raw: unknown, perPage: number, page: number): OrdersRe
     };
 }
 
+// Identical order requests that are still in flight, so a double-invoked
+// dashboard effect does not hit the network twice. Keyed by the token as well
+// so one session can never join another session's pending request.
+const inFlightOrderRequests = new Map<string, Promise<OrdersResponse>>();
+
 const ordersApiService = {
     async getOrders(filters: OrderFilters = {}): Promise<OrdersResponse> {
-        try {
-            const { data } = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.LIST, {
-                params: toDRFParams(filters),
-            });
-            return normaliseDRFList(data, filters.per_page ?? 10, filters.page ?? 1);
-        } catch (error) {
-            // Let callers render a real error state instead of a fake empty page.
-            throw handleApiError(error);
-        }
+        const params = toDRFParams(filters);
+        const requestKey = `${getAccessToken() ?? 'anonymous'}:${JSON.stringify(params)}`;
+        const pending = inFlightOrderRequests.get(requestKey);
+        if (pending) return pending;
+
+        const request = (async () => {
+            try {
+                const { data } = await apiClient.get(API_CONFIG.ENDPOINTS.ORDERS.LIST, { params });
+                return normaliseDRFList(data, filters.per_page ?? 10, filters.page ?? 1);
+            } catch (error) {
+                // Let callers render a real error state instead of a fake empty page.
+                throw handleApiError(error);
+            } finally {
+                inFlightOrderRequests.delete(requestKey);
+            }
+        })();
+
+        inFlightOrderRequests.set(requestKey, request);
+        return request;
     },
 
     /**

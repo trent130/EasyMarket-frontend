@@ -15,12 +15,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Filter, Heart, Search, ShoppingCart } from "lucide-react";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useAppContext } from "@/AppContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { searchListings } from "@/lib/searchListings";
 import { isViewerSeller } from "@/utils/cardActions";
 import { canBuyProduct } from "@/utils/cart";
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
-  const { user, getCartQuantity } = useAppContext();
+  const { user, isAuthenticated, getCartQuantity } = useAppContext();
+  const { loading: authLoading } = useAuth();
   const query = searchParams.get("q");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -63,6 +66,10 @@ function SearchPageContent() {
   useEffect(() => {
     const requestId = ++requestIdRef.current;
 
+    // Wait for the session restore before picking an endpoint: the access token
+    // lives in memory, so `isAuthenticated` is briefly false on every reload.
+    if (authLoading) return;
+
     const performSearch = async () => {
       if (!debouncedQuery && !filters.category) {
         if (requestId === requestIdRef.current) {
@@ -89,14 +96,17 @@ function SearchPageContent() {
           }
         };
 
-        const searchResults = await marketplaceApiService.search({
-          q: debouncedQuery || "",
-          category: filters.category ? String(filters.category) : undefined,
-          min_price: filters.min_price,
-          max_price: filters.max_price,
-          sort_by: mapSortOption(filters.sort_by),
-          page: filters.page,
-        });
+        const searchResults = await searchListings(
+          {
+            q: debouncedQuery || "",
+            category: filters.category,
+            min_price: filters.min_price,
+            max_price: filters.max_price,
+            sort_by: mapSortOption(filters.sort_by),
+            page: filters.page,
+          },
+          isAuthenticated
+        );
         if (requestId !== requestIdRef.current) return;
         setProducts(searchResults);
       } catch (e: unknown) {
@@ -111,7 +121,7 @@ function SearchPageContent() {
     };
 
     performSearch();
-  }, [debouncedQuery, filters.category, filters.min_price, filters.max_price, filters.sort_by, filters.page]);
+  }, [authLoading, isAuthenticated, debouncedQuery, filters.category, filters.min_price, filters.max_price, filters.sort_by, filters.page]);
 
   const handleFilterChange = (field: keyof ProductSearchFilters, value: string | number | boolean | undefined) => {
     setFilters((prev) => ({

@@ -1,14 +1,54 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { productsList } = vi.hoisted(() => ({ productsList: vi.fn() }));
+const { productsList, getCart, getWishlist } = vi.hoisted(() => ({
+    productsList: vi.fn(),
+    getCart: vi.fn(),
+    getWishlist: vi.fn(),
+}));
 
 vi.mock('@/services/api/unified', () => ({
-    marketplaceApi: {},
+    marketplaceApi: { getCart, getWishlist },
     categoriesApi: {},
     productsApi: { list: productsList },
 }));
 
 import { marketplaceApiService } from '../marketplace';
+import { cartCache, wishlistCache } from '../cache';
+
+beforeEach(() => {
+    cartCache.clear();
+    wishlistCache.clear();
+});
+
+describe('marketplaceApiService cart and wishlist deduplication', () => {
+    it('shares one cart request between concurrent callers', async () => {
+        let resolveCart!: (value: unknown) => void;
+        getCart.mockReturnValueOnce(new Promise((resolve) => {
+            resolveCart = resolve;
+        }));
+
+        const first = marketplaceApiService.getCart();
+        const second = marketplaceApiService.getCart();
+        resolveCart({ items: [] });
+
+        await expect(Promise.all([first, second])).resolves.toEqual([[], []]);
+        expect(getCart).toHaveBeenCalledTimes(1);
+    });
+
+    it('shares one wishlist request between concurrent callers', async () => {
+        let resolveWishlist!: (value: unknown) => void;
+        getWishlist.mockReturnValueOnce(new Promise((resolve) => {
+            resolveWishlist = resolve;
+        }));
+
+        const first = marketplaceApiService.getWishlist();
+        const second = marketplaceApiService.getWishlist();
+        resolveWishlist({ products: [] });
+
+        await expect(Promise.all([first, second])).resolves.toEqual([[], []]);
+        expect(getWishlist).toHaveBeenCalledTimes(1);
+    });
+});
 
 describe('marketplaceApiService.getProducts', () => {
     it('does not invent statistics, variants, reviews or dates the API omitted', async () => {

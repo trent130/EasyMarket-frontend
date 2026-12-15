@@ -159,16 +159,13 @@ export const marketplaceApiService = {
   async getWishlist(): Promise<WishlistItem[]> {
     try {
       const cacheKey = generateCacheKey('wishlist');
-      const cached = wishlistCache.get<WishlistItem[]>(cacheKey);
-      if (cached && Array.isArray(cached)) return cached;
-
-      // Backend returns a single WishList object: { id, user, products: [...], total_items }
-      const raw: ApiWishList = await marketplaceApi.getWishlist();
-      const products: ApiProduct[] = raw?.products ?? [];
-      const transformedItems = products.map(transformWishlistProduct);
-
-      wishlistCache.set(cacheKey, transformedItems);
-      return transformedItems;
+      // Deduplicate: the app shell and a dashboard can ask at the same time.
+      return await wishlistCache.getOrLoad(cacheKey, async () => {
+        // Backend returns a single WishList object: { id, user, products: [...], total_items }
+        const raw: ApiWishList = await marketplaceApi.getWishlist();
+        const products: ApiProduct[] = raw?.products ?? [];
+        return products.map(transformWishlistProduct);
+      });
     } catch (error) {
       throw handleApiError(error);
     }
@@ -196,16 +193,13 @@ export const marketplaceApiService = {
   async getCart(): Promise<CartItem[]> {
     try {
       const cacheKey = generateCacheKey('cart');
-      const cached = cartCache.get<CartItem[]>(cacheKey);
-      if (cached && Array.isArray(cached)) return cached;
-
-      // Backend returns a single Cart object: { id, user, items: [...CartItem], total_items, total_price }
-      const raw: ApiCart = await marketplaceApi.getCart();
-      const items: ApiCartItem[] = raw?.items ?? [];
-      const transformedItems = items.map(transformCartItem);
-
-      cartCache.set(cacheKey, transformedItems);
-      return transformedItems;
+      // Deduplicate: the app shell and a dashboard can ask at the same time.
+      return await cartCache.getOrLoad(cacheKey, async () => {
+        // Backend returns a single Cart object: { id, user, items: [...CartItem], total_items, total_price }
+        const raw: ApiCart = await marketplaceApi.getCart();
+        const items: ApiCartItem[] = raw?.items ?? [];
+        return items.map(transformCartItem);
+      });
     } catch (error) {
       throw handleApiError(error);
     }

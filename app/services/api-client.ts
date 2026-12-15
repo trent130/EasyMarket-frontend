@@ -183,7 +183,7 @@ const notifyUnauthorized = (): void => {
 const refreshBaseUrl = baseURL.replace(/\/$/, '');
 const REFRESH_TIMEOUT_MS = 10_000;
 
-interface RefreshResult {
+export interface RefreshResult {
   accessToken: string | null;
   // True only when the server definitively rejected the session (or there is no
   // refresh token left). Network failures leave the session intact for a retry.
@@ -245,7 +245,7 @@ const refreshAccessToken = async (): Promise<RefreshResult> => {
 // an auth generation: if another tab rotates the session while a refresh is in
 // flight, waiting 401s retry with the current token instead of failing with a
 // generic error.
-const ensureRefreshedAccessToken = async (): Promise<RefreshResult> => {
+export const ensureRefreshedAccessToken = async (): Promise<RefreshResult> => {
   let result: RefreshResult = { accessToken: null, sessionInvalid: false };
 
   // At most two refreshes: one for the current generation and one retry after

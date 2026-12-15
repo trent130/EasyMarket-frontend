@@ -14,6 +14,8 @@ import { UpdateSettingsData, UserSettings } from '@/types/common';
 import apiClient, { 
   beginAuthSession,
   clearAuthData, 
+  ensureRefreshedAccessToken,
+  getAccessToken,
   getRefreshToken,
   setAuthToken,
   setRefreshToken,
@@ -32,6 +34,28 @@ const getResponseError = (error: unknown): unknown => {
   }
   const response = (error as { response?: { data?: { error?: unknown } } }).response;
   return response?.data?.error;
+};
+
+/**
+ * The access token lives in memory only, so after a reload there is just a
+ * refresh token. Exchange it before calling endpoints that require a session;
+ * otherwise /me is sent without an Authorization header and always 401s first.
+ *
+ * This goes through the api-client's single-flight refresh (the same promise
+ * the 401 interceptor awaits) so a concurrent private request cannot redeem
+ * the rotating refresh token a second time and invalidate the session.
+ */
+const ensureSessionAccessToken = async (): Promise<void> => {
+  if (!getAccessToken() && getRefreshToken()) {
+    await ensureRefreshedAccessToken();
+  }
+
+  if (!getAccessToken()) {
+    // No usable token: never send /me unauthenticated. A definitive refresh
+    // failure has already cleared the session, and this non-auth error keeps
+    // AuthContext's handling of real 401s from /me unchanged.
+    throw new Error('Unable to refresh the authentication token');
+  }
 };
 
 // Simplified auth API service
@@ -124,6 +148,7 @@ export const authApiService = {
 
   async getCurrentUser(): Promise<User> {
     try {
+      await ensureSessionAccessToken();
       const response = await authApi.getCurrentUser();
       // Backend returns flat User object; support legacy nested {user: ...} shape too
       if (response && typeof response === 'object' && 'user' in response && !('username' in response)) {

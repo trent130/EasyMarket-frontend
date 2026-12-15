@@ -8,8 +8,14 @@ interface CacheOptions {
   maxSize?: number; // Maximum number of items to store
 }
 
-class ApiCache {
+export class ApiCache {
   private cache: Map<string, CacheItem<unknown>> = new Map();
+  // Identical requests that are still in flight, so concurrent callers (the
+  // app shell and a dashboard, or a double-invoked effect) share one request.
+  private inFlight: Map<string, Promise<unknown>> = new Map();
+  // Bumped by clear(): a response started before an invalidation must not
+  // repopulate the cache with the data that was just invalidated.
+  private generation = 0;
   private readonly defaultTTL: number = 5 * 60 * 1000; // 5 minutes
   private readonly maxSize: number = 100;
 
@@ -46,12 +52,42 @@ class ApiCache {
     return item.data as T;
   }
 
+  /**
+   * Return the cached value, join an identical request that is already in
+   * flight, or run `loader` once and cache its result.
+   */
+  async getOrLoad<T>(key: string, loader: () => Promise<T>): Promise<T> {
+    const cached = this.get<T>(key);
+    if (cached !== null) return cached;
+
+    const pending = this.inFlight.get(key) as Promise<T> | undefined;
+    if (pending) return pending;
+
+    const generation = this.generation;
+    const request = loader()
+      .then((data) => {
+        if (generation === this.generation) this.set(key, data);
+        return data;
+      })
+      .finally(() => {
+        // Only remove our own entry: a clear()/newer request may have replaced it.
+        if (this.inFlight.get(key) === request) {
+          this.inFlight.delete(key);
+        }
+      });
+
+    this.inFlight.set(key, request);
+    return request;
+  }
+
   delete(key: string): void {
     this.cache.delete(key);
   }
 
   clear(): void {
     this.cache.clear();
+    this.inFlight.clear();
+    this.generation += 1;
   }
 
   private getOldestKey(): string | null {
