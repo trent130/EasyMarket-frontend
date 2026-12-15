@@ -47,6 +47,14 @@ type Timer = ReturnType<typeof setTimeout>;
 /** Reconnect backoff is exponential but never grows past this ceiling. */
 export const MAX_RECONNECT_DELAY_MS = 30_000;
 
+/**
+ * Subprotocol marker offered together with the access token on the WebSocket
+ * handshake: `Sec-WebSocket-Protocol: access_token, <access JWT>`. Browsers
+ * cannot set an Authorization header here, and the token must stay out of the
+ * URL so proxies and access logs cannot record it.
+ */
+export const ACCESS_TOKEN_SUBPROTOCOL = 'access_token';
+
 /** Delay before the next reconnect attempt (0-based attempt counter). */
 export const computeReconnectDelay = (
     attempt: number,
@@ -122,12 +130,10 @@ export class WebSocketService {
         return Math.max(this.heartbeatIntervalMs * 2, this.reconnectDelay * 2, 5_000);
     }
 
-    /** Builds the socket URL, reading the token at connect time. */
-    private buildUrl(): string {
+    /** Subprotocols offered on the handshake, reading the token at connect time. */
+    private buildProtocols(): string[] {
         const token = this.options.getToken?.();
-        if (!token) return this.options.url;
-        const separator = this.options.url.includes('?') ? '&' : '?';
-        return `${this.options.url}${separator}token=${encodeURIComponent(token)}`;
+        return token ? [ACCESS_TOKEN_SUBPROTOCOL, token] : [];
     }
 
     /**
@@ -146,7 +152,11 @@ export class WebSocketService {
             return;
         }
 
-        this.socket = new WebSocket(this.buildUrl());
+        const protocols = this.buildProtocols();
+        this.socket =
+            protocols.length > 0
+                ? new WebSocket(this.options.url, protocols)
+                : new WebSocket(this.options.url);
 
         this.socket.onopen = () => {
             this.clearStabilityTimer();
