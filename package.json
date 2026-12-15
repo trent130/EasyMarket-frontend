@@ -80,7 +80,8 @@
     "vitest": "^5.1.2"
   },
   "resolutions": {
-    "postcss": "^8.5.18"
+    "postcss": "^8.5.18",
+    "yaml": "^1.10.3"
   },
   "main": "index.js",
   "repository": "git@github.com-personal:trent130/Easymarket-frontend.git",
