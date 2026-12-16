@@ -15,7 +15,9 @@ yarn install --frozen-lockfile
 
 The default configuration expects the backend at `http://localhost:8000`. Set
 `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_WS_URL` in `.env.local` when using a
-different backend address.
+different backend address. Remote images are only allowed from the API origin
+(plus loopback addresses for local development) by the image optimizer, as
+configured in `next.config.js`.
 
 Start the development server with:
 
