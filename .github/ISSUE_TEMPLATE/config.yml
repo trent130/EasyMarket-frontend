@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/trent130/EasyMarket-frontend/blob/main/SECURITY.md
+    about: Report security issues privately, never in a public issue.
+  - name: Accessibility barrier
+    url: https://github.com/trent130/EasyMarket-frontend/blob/main/ACCESSIBILITY.md
+    about: Supported browsers and assistive technology, and how to report a barrier.
+  - name: Contributing guide
+    url: https://github.com/trent130/EasyMarket-frontend/blob/main/CONTRIBUTING.md
+    about: Local setup, checks, code size rules and the pull request workflow.
