@@ -1,0 +1,5 @@
+#!/bin/sh
+# Enforces the 500-line file cap and the 1,000-line commit guard.
+# Enable once per clone with: git config core.hooksPath .githooks
+# Bypass an intentional bulk commit with: ALLOW_LARGE_COMMIT=1 git commit ...
+exec node scripts/check-code-sizes.mjs --staged

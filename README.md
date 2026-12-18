@@ -38,3 +38,7 @@ yarn build
 ```
 
 `yarn check-all` runs the type check and lint together.
+
+## Code size rules
+
+Keep code files at 500 lines or fewer and break large changes into smaller commits. Enable the pre-commit hook once with `yarn hooks:install`; see `docs/code-size-rules.md` for the scope, the exclusions, and how to bypass the commit-size guard for intentional bulk changes.

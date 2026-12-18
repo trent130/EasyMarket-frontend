@@ -26,6 +26,9 @@ jobs:
     - name: Install dependencies
       run: yarn install --frozen-lockfile
 
+    - name: Check code file sizes
+      run: node scripts/check-code-sizes.mjs --all
+
     - name: Type check
       run: yarn type-check
 

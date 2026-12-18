@@ -14,7 +14,10 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "check-all": "npm run type-check && npm run lint",
-    "analyze": "ANALYZE=true npm run build"
+    "analyze": "ANALYZE=true npm run build",
+    "size-check": "node scripts/check-code-sizes.mjs --all",
+    "size-check:staged": "node scripts/check-code-sizes.mjs --staged",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
