@@ -1,7 +1,8 @@
 # Contributing to the EasyMarket frontend
 
 Thanks for helping improve the EasyMarket frontend (Next.js App Router +
-TypeScript). This guide covers the local workflow.
+TypeScript). This guide covers the local workflow. Participation is covered by
+the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Getting started
 
