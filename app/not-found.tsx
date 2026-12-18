@@ -3,7 +3,7 @@
 import { ShoppingCart, Home } from "lucide-react";
 import Link from "next/link";
 import { ClientSafeIcon } from '@/components/ClientSafeIcon';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 
 export default function NotFound() {
   return (
